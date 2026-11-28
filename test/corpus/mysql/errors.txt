@@ -1432,3 +1432,13 @@ Malformed UUID in MySQL ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS is invalid
 CHANGE REPLICATION SOURCE TO ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa';
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Non-separator suffix after UUID in MySQL ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS is invalid
+:error
+:language(mysql)
+================================================================================
+
+CHANGE REPLICATION SOURCE TO ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS = '3E11FA47-71CA-11E1-9E33-C80AA9429562x';
+
+--------------------------------------------------------------------------------

@@ -833,6 +833,7 @@ START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY, READ ONLY;
 SET LOCAL TRANSACTION READ ONLY, ISOLATION LEVEL SERIALIZABLE;
 ANALYZE TABLES metrics UPDATE HISTOGRAM ON n AUTO UPDATE;
 CHANGE REPLICATION SOURCE TO SOURCE_HOST = 'src.internal', SOURCE_PORT = 3306, SOURCE_PASSWORD = '12345678901234567890123456789012', SOURCE_COMPRESSION_ALGORITHMS = 'zstd', GTID_ONLY = 1, ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS = '3E11FA47-71CA-11E1-9E33-C80AA9429562';
+CHANGE REPLICATION SOURCE TO ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS = '3E11FA47-71CA-11E1-9E33-C80AA9429562:source';
 GRANT SELECT (id), UPDATE (salary), AUDIT_ADMIN ON db.employees TO user1;
 
 --------------------------------------------------------------------------------
@@ -862,6 +863,8 @@ GRANT SELECT (id), UPDATE (salary), AUDIT_ADMIN ON db.employees TO user1;
     (string_literal)
     (string_literal)
     (numeric_literal)
+    (string_literal))
+  (change_replication_source_statement
     (string_literal))
   (grant_statement
     (privilege_item

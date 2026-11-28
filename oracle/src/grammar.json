@@ -94123,6 +94123,10 @@
           "value": "OVER"
         },
         {
+          "type": "SYMBOL",
+          "name": "_allow_over"
+        },
+        {
           "type": "CHOICE",
           "members": [
             {
@@ -97091,6 +97095,10 @@
     {
       "type": "SYMBOL",
       "name": "_allow_subquery"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_allow_over"
     },
     {
       "type": "SYMBOL",

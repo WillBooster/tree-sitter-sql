@@ -1396,12 +1396,40 @@ static bool scan_source_password_literal(TSLexer *lexer, int32_t quote) {
   return emit(lexer, ok ? SOURCE_PASSWORD_LITERAL : ILLEGAL_TOKEN);
 }
 
+static bool is_c_space_byte(uint8_t b) { return b == ' ' || (b >= '\t' && b <= '\r'); }
+
+static void step_tsid_cstr_byte(uint8_t b, char *uuid_buf, unsigned *uuid_len, bool *seen_nul, uint8_t *state) {
+  if (*seen_nul) return;
+  if (b == 0) {
+    *seen_nul = true;
+    return;
+  }
+  if (*uuid_len < 36) {
+    uuid_buf[(*uuid_len)++] = (char)b;
+    return;
+  }
+  if (*state != 0 || is_c_space_byte(b)) return;
+  *state = (b == ':' || b == ',') ? 1 : 2;
+}
+
 static bool scan_uuid_string_literal(TSLexer *lexer, int32_t quote) {
-  char buf[36];
-  unsigned len = 0;
-  bool has_lf = false;
-  bool ok = read_decoded_cstr(lexer, quote, buf, 36, &len, &has_lf) && len == 36 && is_uuid36(buf);
-  return emit(lexer, ok ? UUID_STRING_LITERAL : ILLEGAL_TOKEN);
+  advance(lexer);
+  char uuid_buf[36];
+  unsigned uuid_len = 0;
+  bool seen_nul = false;
+  uint8_t state = 0;
+  while (!at_eof(lexer)) {
+    uint8_t bytes[4];
+    unsigned n = 0;
+    bool closed = false;
+    if (!step_decoded_string_bytes(lexer, quote, bytes, &n, &closed)) return emit(lexer, ILLEGAL_TOKEN);
+    if (closed) {
+      bool ok = uuid_len == 36 && is_uuid36(uuid_buf) && state != 2;
+      return emit(lexer, ok ? UUID_STRING_LITERAL : ILLEGAL_TOKEN);
+    }
+    for (unsigned i = 0; i < n; i++) step_tsid_cstr_byte(bytes[i], uuid_buf, &uuid_len, &seen_nul, &state);
+  }
+  return emit(lexer, ILLEGAL_TOKEN);
 }
 
 static int find_signal_item_index(const char *word) {

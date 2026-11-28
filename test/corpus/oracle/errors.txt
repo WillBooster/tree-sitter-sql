@@ -1319,3 +1319,13 @@ Oracle Spatial aggregate inside MATCH_RECOGNIZE is invalid
 SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES FINAL FIRST(SDO_AGGR_MBR(a.shape)) AS x ALL ROWS PER MATCH PATTERN (a+) DEFINE a AS a.price > 0);
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Window function inside Oracle aggregate FILTER condition is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT JSON_ARRAYAGG(price) FILTER (WHERE ROW_NUMBER() OVER (ORDER BY price) = 1) FROM items;
+
+--------------------------------------------------------------------------------

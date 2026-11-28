@@ -1943,6 +1943,7 @@ export default grammar({
     $._filter_enter,
     $._filter_exit,
     $._allow_subquery,
+    $._allow_over,
     $._seq_opt_open,
     $._seq_chk_start,
     $._seq_chk_increment,
@@ -8646,7 +8647,11 @@ export default grammar({
     filter_clause: ($) => seq(keyword('FILTER'), '(', $._filter_enter, $.where_clause, ')', $._filter_exit),
 
     over_clause: ($) =>
-      seq(keyword('OVER'), choice(field('window', $._name), seq('(', optional($.window_specification), ')'))),
+      seq(
+        keyword('OVER'),
+        $._allow_over,
+        choice(field('window', $._name), seq('(', optional($.window_specification), ')'))
+      ),
 
     window_specification: ($) =>
       choice(seq(field('base', $._name), optional($._window_spec_after_base)), $._window_spec_after_base),
