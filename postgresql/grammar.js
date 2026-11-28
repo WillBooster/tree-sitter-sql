@@ -682,6 +682,20 @@ const optGate = ($, sym) => choice(sym, prec(1, $._illegal));
  */
 const kwIdent = ($, ...words) => choiceOf(words.map((w) => alias(keyword(w), $.identifier)));
 
+/** @param {GrammarSymbols<string>} $ */
+const nonPgCatalogQuotedIdentifiers = ($) => [
+  $.quoted_identifier,
+  alias($._quoted_pg_bit_type, $.quoted_identifier),
+  alias($._quoted_pg_char_type, $.quoted_identifier),
+  alias($._quoted_pg_numeric_type, $.quoted_identifier),
+];
+
+/** @param {GrammarSymbols<string>} $ */
+const anyQuotedIdentifiers = ($) => [
+  ...nonPgCatalogQuotedIdentifiers($),
+  alias($._quoted_pg_catalog, $.quoted_identifier),
+];
+
 /**
  * @param {RuleOrLiteral} operand
  * @param {number} precedence
@@ -1080,6 +1094,10 @@ export default grammar({
     $._def_boolean_string,
     $._quoted_role_option,
     $._quoted_stats_kind,
+    $._quoted_pg_catalog,
+    $._quoted_pg_bit_type,
+    $._quoted_pg_char_type,
+    $._quoted_pg_numeric_type,
     $._ddl_opt_open,
     $._ddl_opt_close_paren,
     $._ddl_opt_close,
@@ -1132,6 +1150,7 @@ export default grammar({
     [$._varbit_type_ident, $._func_identifier],
     [$._bpchar_type_ident, $._func_identifier],
     [$._pg_catalog_ident, $._column_identifier],
+    [$._pg_catalog_ident, $._func_identifier],
     [$._pg_catalog_ident, $._column_identifier, $._func_identifier],
     [$._scalar_keyword_simple_type],
     [$.table_function],
@@ -4280,7 +4299,7 @@ export default grammar({
         $.string_literal,
         reserved('ident', $.identifier),
         ...BUILTIN_TYPE_STARTER_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier))),
-        $.quoted_identifier,
+        ...anyQuotedIdentifiers($),
         $._signed_integer,
         seq(
           keyword('INTERVAL'),
@@ -4677,14 +4696,23 @@ export default grammar({
 
     _bpchar_type_ident: ($) => prec(-1, alias(keyword('BPCHAR'), $.identifier)),
 
+    _pg_catalog_bit_type: ($) => choice(kwIdent($, 'BIT', 'VARBIT'), alias($._quoted_pg_bit_type, $.quoted_identifier)),
+
+    _pg_catalog_char_type: ($) =>
+      choice(kwIdent($, 'BPCHAR', 'VARCHAR'), alias($._quoted_pg_char_type, $.quoted_identifier)),
+
+    _pg_catalog_numeric_type: ($) =>
+      choice(alias(keyword('NUMERIC'), $.identifier), alias($._quoted_pg_numeric_type, $.quoted_identifier)),
+
     _qualified_type_name: ($) =>
       prec.right(
         choice(
           seq($._varbit_type_ident, optional($._bit_typmod_parens)),
           seq($._bpchar_type_ident, optional($._char_typmod_parens)),
-          seq($._pg_catalog_ident, '.', kwIdent($, 'BIT', 'VARBIT'), optional($._bit_typmod_parens)),
-          seq($._pg_catalog_ident, '.', kwIdent($, 'BPCHAR', 'VARCHAR'), optional($._char_typmod_parens)),
-          seq($._pg_catalog_ident, '.', alias(keyword('NUMERIC'), $.identifier), optional($._numeric_typmod_parens)),
+          seq($._pg_catalog_ident, optional($._type_modifiers)),
+          seq($._pg_catalog_ident, '.', $._pg_catalog_bit_type, optional($._bit_typmod_parens)),
+          seq($._pg_catalog_ident, '.', $._pg_catalog_char_type, optional($._char_typmod_parens)),
+          seq($._pg_catalog_ident, '.', $._pg_catalog_numeric_type, optional($._numeric_typmod_parens)),
           seq($._pg_catalog_ident, '.', $._other_pg_catalog_col_label, optional($._type_modifiers)),
           seq($._pg_catalog_ident, '.', $._col_label, '.', $._col_label, optional($._type_modifiers)),
           seq($._other_type_func_identifier, optional($._type_modifiers)),
@@ -5352,7 +5380,8 @@ export default grammar({
         optional($._table_alias)
       ),
 
-    _pg_catalog_ident: ($) => prec(-1, alias(keyword('PG_CATALOG'), $.identifier)),
+    _pg_catalog_ident: ($) =>
+      choice(prec(-1, alias(keyword('PG_CATALOG'), $.identifier)), alias($._quoted_pg_catalog, $.quoted_identifier)),
 
     _pg_scalar_type_ident: ($) =>
       choice(
@@ -5367,19 +5396,11 @@ export default grammar({
       choice(
         $._scalar_keyword_simple_type,
         seq(keyword('INTERVAL'), optional($._interval_qualifier)),
-        seq(
-          optional(seq($._pg_catalog_ident, '.')),
-          alias(keyword('VARBIT'), $.identifier),
-          optional($._bit_typmod_parens)
-        ),
-        seq($._pg_catalog_ident, '.', alias(keyword('BIT'), $.identifier), optional($._bit_typmod_parens)),
-        seq(
-          optional(seq($._pg_catalog_ident, '.')),
-          alias(keyword('BPCHAR'), $.identifier),
-          optional($._char_typmod_parens)
-        ),
-        seq($._pg_catalog_ident, '.', alias(keyword('VARCHAR'), $.identifier), optional($._char_typmod_parens)),
-        seq($._pg_catalog_ident, '.', alias(keyword('NUMERIC'), $.identifier), optional($._numeric_typmod_parens)),
+        seq(alias(keyword('VARBIT'), $.identifier), optional($._bit_typmod_parens)),
+        seq($._pg_catalog_ident, '.', $._pg_catalog_bit_type, optional($._bit_typmod_parens)),
+        seq(alias(keyword('BPCHAR'), $.identifier), optional($._char_typmod_parens)),
+        seq($._pg_catalog_ident, '.', $._pg_catalog_char_type, optional($._char_typmod_parens)),
+        seq($._pg_catalog_ident, '.', $._pg_catalog_numeric_type, optional($._numeric_typmod_parens)),
         seq(optional(seq($._pg_catalog_ident, '.')), $._pg_scalar_type_ident, optional($._type_modifiers))
       ),
 
@@ -5806,7 +5827,7 @@ export default grammar({
     _non_reserved_word: ($) =>
       choice(
         $.identifier,
-        $.quoted_identifier,
+        ...anyQuotedIdentifiers($),
         ...[
           ...COL_NAME_KEYWORDS,
           ...TYPE_FUNC_NAME_KEYWORDS,
@@ -5834,7 +5855,7 @@ export default grammar({
     _non_pg_catalog_column_identifier: ($) =>
       choice(
         $.identifier,
-        $.quoted_identifier,
+        ...nonPgCatalogQuotedIdentifiers($),
         ...[...COL_NAME_KEYWORDS, ...UNRESERVED_STARTER_KEYWORDS, 'BPCHAR', 'VARBIT'].map((word) =>
           prec(-1, alias(keyword(word), $.identifier))
         )
@@ -5843,7 +5864,7 @@ export default grammar({
     _column_identifier: ($) =>
       choice(
         $.identifier,
-        $.quoted_identifier,
+        ...anyQuotedIdentifiers($),
         ...[...COL_NAME_KEYWORDS, ...UNRESERVED_STARTER_KEYWORDS, ...BUILTIN_TYPE_STARTER_KEYWORDS].map((word) =>
           prec(-1, alias(keyword(word), $.identifier))
         )
@@ -5852,7 +5873,7 @@ export default grammar({
     _other_type_func_identifier: ($) =>
       choice(
         reserved('func_id', $.identifier),
-        $.quoted_identifier,
+        ...nonPgCatalogQuotedIdentifiers($),
         ...[...TYPE_FUNC_NAME_KEYWORDS, ...UNRESERVED_STARTER_KEYWORDS].map((word) =>
           prec(-1, alias(keyword(word), $.identifier))
         )
@@ -5861,7 +5882,7 @@ export default grammar({
     _func_identifier: ($) =>
       choice(
         reserved('func_id', $.identifier),
-        $.quoted_identifier,
+        ...anyQuotedIdentifiers($),
         ...[...TYPE_FUNC_NAME_KEYWORDS, ...UNRESERVED_STARTER_KEYWORDS, ...BUILTIN_TYPE_STARTER_KEYWORDS].map((word) =>
           prec(-1, alias(keyword(word), $.identifier))
         )
@@ -5871,6 +5892,7 @@ export default grammar({
       choice(
         $.identifier,
         $.quoted_identifier,
+        alias($._quoted_pg_catalog, $.quoted_identifier),
         ...[
           ...FUNC_RESERVED_KEYWORDS.filter((word) => !['BIT', 'NUMERIC', 'VARCHAR'].includes(word)),
           ...UNRESERVED_STARTER_KEYWORDS,
@@ -5881,7 +5903,7 @@ export default grammar({
     _col_label: ($) =>
       choice(
         $.identifier,
-        $.quoted_identifier,
+        ...anyQuotedIdentifiers($),
         ...[...FUNC_RESERVED_KEYWORDS, ...UNRESERVED_STARTER_KEYWORDS, ...BUILTIN_TYPE_STARTER_KEYWORDS].map((word) =>
           prec(-1, alias(keyword(word), $.identifier))
         )
@@ -5890,7 +5912,7 @@ export default grammar({
     _bare_col_label: ($) =>
       choice(
         reserved('bare_label', $.identifier),
-        $.quoted_identifier,
+        ...anyQuotedIdentifiers($),
         ...[...BARE_LABEL_EXTRA_KEYWORDS, ...BUILTIN_TYPE_STARTER_KEYWORDS, 'AT', 'BETWEEN', 'OPERATOR'].map((word) =>
           prec(-1, alias(keyword(word), $.identifier))
         )

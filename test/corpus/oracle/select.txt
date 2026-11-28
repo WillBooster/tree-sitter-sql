@@ -1540,3 +1540,62 @@ SELECT j.sku FROM purchase_orders po NESTED PATH po.data.items[*], '$' NULL ON E
               (type_name)
               (string_literal))))
         (identifier)))))
+
+================================================================================
+Oracle MATCH_RECOGNIZE recognition calls and constant offset expressions
+:language(oracle)
+================================================================================
+
+SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES CLASSIFIER() AS cls, MATCH_NUMBER() AS mno, LAST(a.price, CASE WHEN :n IS NULL THEN 0 ELSE TO_NUMBER('2' DEFAULT 1 ON CONVERSION ERROR) END) AS prev_p ALL ROWS PER MATCH PATTERN (a+) DEFINE a AS CLASSIFIER() = 'A' AND a.price > 0);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_list
+        (all_columns))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier)))
+        (match_recognize_clause
+          (order_by_clause
+            (ordering_term
+              (identifier)))
+          (function_call
+            (identifier))
+          (identifier)
+          (function_call
+            (identifier))
+          (identifier)
+          (function_call
+            (identifier)
+            (function_argument
+              (member_expression
+                (identifier)
+                (identifier)))
+            (function_argument
+              (case_expression
+                (when_clause
+                  (is_expression
+                    (bind_variable))
+                  (numeric_literal))
+                (function_call
+                  (identifier)
+                  (function_argument
+                    (string_literal)
+                    (numeric_literal))))))
+          (identifier)
+          (identifier)
+          (identifier)
+          (binary_expression
+            (binary_expression
+              (function_call
+                (identifier))
+              (string_literal))
+            (binary_expression
+              (member_expression
+                (identifier)
+                (identifier))
+              (numeric_literal))))))))

@@ -1219,3 +1219,33 @@ Standalone RENAME TO combined with UNUSABLE in Oracle ALTER INDEX is invalid
 ALTER INDEX emp_idx RENAME TO new_emp_idx UNUSABLE;
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Unsupported built-in aggregate in Oracle MATCH_RECOGNIZE is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES STDDEV(FINAL LAST(a.price)) AS x ALL ROWS PER MATCH PATTERN (a+) DEFINE a AS a.price > 0);
+
+--------------------------------------------------------------------------------
+
+================================================================================
+CLASSIFIER nested inside Oracle MATCH_RECOGNIZE aggregate is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES FINAL SUM(CASE WHEN CLASSIFIER() = 'A' THEN a.price ELSE 0 END) AS x ALL ROWS PER MATCH PATTERN (a+) DEFINE a AS a.price > 0);
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Column reference inside Oracle MATCH_RECOGNIZE navigation offset is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES LAST(a.price, a.price) AS x PATTERN (a+) DEFINE a AS a.price > 0);
+
+--------------------------------------------------------------------------------

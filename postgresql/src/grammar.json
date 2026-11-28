@@ -55592,6 +55592,42 @@
           "name": "quoted_identifier"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_bit_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_char_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_numeric_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_catalog"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
           "type": "SYMBOL",
           "name": "_signed_integer"
         },
@@ -61536,6 +61572,128 @@
         "value": "identifier"
       }
     },
+    "_pg_catalog_bit_type": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Bb][Ii][Tt]"
+                },
+                "named": false,
+                "value": "BIT"
+              },
+              "named": true,
+              "value": "identifier"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Vv][Aa][Rr][Bb][Ii][Tt]"
+                },
+                "named": false,
+                "value": "VARBIT"
+              },
+              "named": true,
+              "value": "identifier"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_bit_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        }
+      ]
+    },
+    "_pg_catalog_char_type": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Bb][Pp][Cc][Hh][Aa][Rr]"
+                },
+                "named": false,
+                "value": "BPCHAR"
+              },
+              "named": true,
+              "value": "identifier"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Vv][Aa][Rr][Cc][Hh][Aa][Rr]"
+                },
+                "named": false,
+                "value": "VARCHAR"
+              },
+              "named": true,
+              "value": "identifier"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_char_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        }
+      ]
+    },
+    "_pg_catalog_numeric_type": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[Nn][Uu][Mm][Ee][Rr][Ii][Cc]"
+            },
+            "named": false,
+            "value": "NUMERIC"
+          },
+          "named": true,
+          "value": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_numeric_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        }
+      ]
+    },
     "_qualified_type_name": {
       "type": "PREC_RIGHT",
       "value": 0,
@@ -61592,41 +61750,33 @@
                 "name": "_pg_catalog_ident"
               },
               {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_type_modifiers"
+                  },
+                  {
+                    "type": "BLANK"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_pg_catalog_ident"
+              },
+              {
                 "type": "STRING",
                 "value": "."
               },
               {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Bb][Ii][Tt]"
-                      },
-                      "named": false,
-                      "value": "BIT"
-                    },
-                    "named": true,
-                    "value": "identifier"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Vv][Aa][Rr][Bb][Ii][Tt]"
-                      },
-                      "named": false,
-                      "value": "VARBIT"
-                    },
-                    "named": true,
-                    "value": "identifier"
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "_pg_catalog_bit_type"
               },
               {
                 "type": "CHOICE",
@@ -61654,37 +61804,8 @@
                 "value": "."
               },
               {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Bb][Pp][Cc][Hh][Aa][Rr]"
-                      },
-                      "named": false,
-                      "value": "BPCHAR"
-                    },
-                    "named": true,
-                    "value": "identifier"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Vv][Aa][Rr][Cc][Hh][Aa][Rr]"
-                      },
-                      "named": false,
-                      "value": "VARCHAR"
-                    },
-                    "named": true,
-                    "value": "identifier"
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "_pg_catalog_char_type"
               },
               {
                 "type": "CHOICE",
@@ -61712,18 +61833,8 @@
                 "value": "."
               },
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Nn][Uu][Mm][Ee][Rr][Ii][Cc]"
-                  },
-                  "named": false,
-                  "value": "NUMERIC"
-                },
-                "named": true,
-                "value": "identifier"
+                "type": "SYMBOL",
+                "name": "_pg_catalog_numeric_type"
               },
               {
                 "type": "CHOICE",
@@ -68102,22 +68213,36 @@
       ]
     },
     "_pg_catalog_ident": {
-      "type": "PREC",
-      "value": -1,
-      "content": {
-        "type": "ALIAS",
-        "content": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Pp][Gg]_[Cc][Aa][Tt][Aa][Ll][Oo][Gg]"
+              },
+              "named": false,
+              "value": "PG_CATALOG"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "[Pp][Gg]_[Cc][Aa][Tt][Aa][Ll][Oo][Gg]"
+            "type": "SYMBOL",
+            "name": "_quoted_pg_catalog"
           },
-          "named": false,
-          "value": "PG_CATALOG"
-        },
-        "named": true,
-        "value": "identifier"
-      }
+          "named": true,
+          "value": "quoted_identifier"
+        }
+      ]
     },
     "_pg_scalar_type_ident": {
       "type": "CHOICE",
@@ -68458,27 +68583,6 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_pg_catalog_ident"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "."
-                    }
-                  ]
-                },
-                {
-                  "type": "BLANK"
-                }
-              ]
-            },
-            {
               "type": "ALIAS",
               "content": {
                 "type": "ALIAS",
@@ -68518,18 +68622,8 @@
               "value": "."
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "[Bb][Ii][Tt]"
-                },
-                "named": false,
-                "value": "BIT"
-              },
-              "named": true,
-              "value": "identifier"
+              "type": "SYMBOL",
+              "name": "_pg_catalog_bit_type"
             },
             {
               "type": "CHOICE",
@@ -68548,27 +68642,6 @@
         {
           "type": "SEQ",
           "members": [
-            {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_pg_catalog_ident"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "."
-                    }
-                  ]
-                },
-                {
-                  "type": "BLANK"
-                }
-              ]
-            },
             {
               "type": "ALIAS",
               "content": {
@@ -68609,18 +68682,8 @@
               "value": "."
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "[Vv][Aa][Rr][Cc][Hh][Aa][Rr]"
-                },
-                "named": false,
-                "value": "VARCHAR"
-              },
-              "named": true,
-              "value": "identifier"
+              "type": "SYMBOL",
+              "name": "_pg_catalog_char_type"
             },
             {
               "type": "CHOICE",
@@ -68648,18 +68711,8 @@
               "value": "."
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "[Nn][Uu][Mm][Ee][Rr][Ii][Cc]"
-                },
-                "named": false,
-                "value": "NUMERIC"
-              },
-              "named": true,
-              "value": "identifier"
+              "type": "SYMBOL",
+              "name": "_pg_catalog_numeric_type"
             },
             {
               "type": "CHOICE",
@@ -73455,6 +73508,42 @@
           "name": "quoted_identifier"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_bit_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_char_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_numeric_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_catalog"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
           "type": "PREC",
           "value": -1,
           "content": {
@@ -75270,6 +75359,33 @@
           "name": "quoted_identifier"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_bit_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_char_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_numeric_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
           "type": "PREC",
           "value": -1,
           "content": {
@@ -76559,6 +76675,42 @@
         {
           "type": "SYMBOL",
           "name": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_bit_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_char_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_numeric_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_catalog"
+          },
+          "named": true,
+          "value": "quoted_identifier"
         },
         {
           "type": "PREC",
@@ -77874,6 +78026,33 @@
           "name": "quoted_identifier"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_bit_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_char_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_numeric_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
           "type": "PREC",
           "value": -1,
           "content": {
@@ -78411,6 +78590,42 @@
         {
           "type": "SYMBOL",
           "name": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_bit_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_char_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_numeric_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_catalog"
+          },
+          "named": true,
+          "value": "quoted_identifier"
         },
         {
           "type": "PREC",
@@ -79000,6 +79215,15 @@
         {
           "type": "SYMBOL",
           "name": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_catalog"
+          },
+          "named": true,
+          "value": "quoted_identifier"
         },
         {
           "type": "PREC",
@@ -82037,6 +82261,42 @@
         {
           "type": "SYMBOL",
           "name": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_bit_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_char_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_numeric_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_catalog"
+          },
+          "named": true,
+          "value": "quoted_identifier"
         },
         {
           "type": "PREC",
@@ -85170,6 +85430,42 @@
           "name": "quoted_identifier"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_bit_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_char_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_numeric_type"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_quoted_pg_catalog"
+          },
+          "named": true,
+          "value": "quoted_identifier"
+        },
+        {
           "type": "PREC",
           "value": -1,
           "content": {
@@ -86975,6 +87271,10 @@
     ],
     [
       "_pg_catalog_ident",
+      "_func_identifier"
+    ],
+    [
+      "_pg_catalog_ident",
       "_column_identifier",
       "_func_identifier"
     ],
@@ -87122,6 +87422,22 @@
     {
       "type": "SYMBOL",
       "name": "_quoted_stats_kind"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_quoted_pg_catalog"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_quoted_pg_bit_type"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_quoted_pg_char_type"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_quoted_pg_numeric_type"
     },
     {
       "type": "SYMBOL",

@@ -348,6 +348,92 @@ const COLUMN_HEAD_CONTEXT_KEYWORDS = ['DOMAIN', 'PERIOD', 'REF', 'SCOPE', 'SUPPL
 
 const MR_OPERATOR_KEYWORDS = ['AVG', 'COUNT', 'FIRST', 'LAST', 'MAX', 'MIN', 'NEXT', 'PREV', 'SUM'];
 
+const MR_RECOGNITION_KEYWORDS = ['CLASSIFIER', 'MATCH_NUMBER'];
+
+const MR_EXISTING_AGGREGATE_KEYWORDS = [
+  'COLLECT',
+  'DENSE_RANK',
+  'GROUPING',
+  'JSON_ARRAYAGG',
+  'JSON_OBJECTAGG',
+  'LISTAGG',
+  'XMLAGG',
+];
+
+const NON_MR_AGGREGATE_KEYWORDS = [
+  'ANY_VALUE',
+  'APPROX_COUNT',
+  'APPROX_COUNT_DISTINCT',
+  'APPROX_COUNT_DISTINCT_AGG',
+  'APPROX_COUNT_DISTINCT_DETAIL',
+  'APPROX_MEDIAN',
+  'APPROX_PERCENTILE',
+  'APPROX_PERCENTILE_AGG',
+  'APPROX_PERCENTILE_DETAIL',
+  'APPROX_RANK',
+  'APPROX_SUM',
+  'BIT_AND_AGG',
+  'BIT_OR_AGG',
+  'BIT_XOR_AGG',
+  'CHECKSUM',
+  'CORR',
+  'CORR_K',
+  'CORR_S',
+  'COVAR_POP',
+  'COVAR_SAMP',
+  'CUME_DIST',
+  'FIRST_VALUE',
+  'GROUP_ID',
+  'GROUPING_ID',
+  'KURTOSIS_POP',
+  'KURTOSIS_SAMP',
+  'LAG',
+  'LAST_VALUE',
+  'LEAD',
+  'MEDIAN',
+  'NTH_VALUE',
+  'NTILE',
+  'PERCENT_RANK',
+  'PERCENTILE_CONT',
+  'PERCENTILE_DISC',
+  'RANK',
+  'RATIO_TO_REPORT',
+  'REGR_AVGX',
+  'REGR_AVGY',
+  'REGR_COUNT',
+  'REGR_INTERCEPT',
+  'REGR_R2',
+  'REGR_SLOPE',
+  'REGR_SXX',
+  'REGR_SXY',
+  'REGR_SYY',
+  'ROW_NUMBER',
+  'SKEWNESS_POP',
+  'SKEWNESS_SAMP',
+  'STATS_BINOMIAL_TEST',
+  'STATS_CROSSTAB',
+  'STATS_F_TEST',
+  'STATS_KS_TEST',
+  'STATS_MODE',
+  'STATS_MW_TEST',
+  'STATS_ONE_WAY_ANOVA',
+  'STATS_T_TEST_INDEP',
+  'STATS_T_TEST_INDEPU',
+  'STATS_T_TEST_ONE',
+  'STATS_T_TEST_PAIRED',
+  'STATS_WSR_TEST',
+  'STDDEV',
+  'STDDEV_POP',
+  'STDDEV_SAMP',
+  'SYS_OP_ZONE_ID',
+  'SYS_XMLAGG',
+  'VAR_POP',
+  'VAR_SAMP',
+  'VARIANCE',
+];
+
+const NON_MR_AGGREGATE_TOKEN = () => token(choice(...NON_MR_AGGREGATE_KEYWORDS.map(keywordPattern)));
+
 const IDENTIFIER_START = String.raw`A-Za-z\u0080-\uFEFE\uFF00-\u{10FFFF}`;
 const IDENTIFIER_PART = String.raw`A-Za-z0-9_$#\u0080-\u{10FFFF}`;
 
@@ -400,6 +486,7 @@ const binaryExpression = (operand, operators) =>
 const selectCoreBody = ($, intoSlot) =>
   seq(
     keyword('SELECT'),
+    $._mr_non_offset,
     optional(choice(keyword('DISTINCT'), keyword('UNIQUE'), keyword('ALL'))),
     $.select_list,
     ...(intoSlot ? [intoSlot] : []),
@@ -477,6 +564,7 @@ const buildExpressionFamily = (prefix) => {
         choice(
           $.bind_variable,
           $.pseudocolumn,
+          ...(isRowPattern ? [seq($._mr_offset_bad_ident, $._unreachable)] : []),
           $.inquiry_directive,
           pub($, 'parenthesized_expression'),
           $.subquery,
@@ -512,7 +600,15 @@ const buildExpressionFamily = (prefix) => {
     ],
     ...buildMemberExpressionRules(k, ref, pub, def, isPlsql, isRowPattern),
     def('dblink_expression', ($) =>
-      prec.left(PREC.POSTFIX, seq(field('object', ref($, '_primary_expression')), '@', field('dblink', $.dblink_name)))
+      prec.left(
+        PREC.POSTFIX,
+        seq(
+          field('object', ref($, '_primary_expression')),
+          '@',
+          ...(isRowPattern ? [$._mr_non_offset] : []),
+          field('dblink', $.dblink_name)
+        )
+      )
     ),
     def('new_expression', ($) =>
       seq(
@@ -529,7 +625,7 @@ const buildExpressionFamily = (prefix) => {
         seq(baseIdentifier($), repeat(seq('.', field('member', $._member_name)))),
     ],
     ...buildCaseAndBuiltinRules(k, ref, pub, def, isPlsql),
-    ...buildOperatorAndPredicateRules(k, ref, pub, def, isPlsql),
+    ...buildOperatorAndPredicateRules(k, ref, pub, def, isPlsql, isRowPattern),
     ...modeTailEntries({ k, ref, pub, def, baseIdentifier }, prefix),
   ]);
 };
@@ -635,7 +731,13 @@ const exprIdentifierExtras = ($, isPlsql, isRowPattern) => {
     alias(keyword('COLLECT'), $.identifier),
   ];
   if (!isRowPattern) return base;
-  return [...base, ...['RUNNING', 'FINAL', ...MR_OPERATOR_KEYWORDS].map((word) => alias(keyword(word), $.identifier))];
+  return [
+    ...base,
+    alias($._non_mr_agg_name, $.identifier),
+    ...['RUNNING', 'FINAL', 'DENSE_RANK', 'GROUPING', ...MR_OPERATOR_KEYWORDS, ...MR_RECOGNITION_KEYWORDS].map((word) =>
+      alias(keyword(word), $.identifier)
+    ),
+  ];
 };
 
 /**
@@ -666,9 +768,10 @@ const modeTailEntries = ({ k, ref, pub, def, baseIdentifier }, prefix) => {
  * @param {($: GrammarSymbols<string>, publicName: string) => RuleOrLiteral} pub
  * @param {(publicName: string, fn: ($: GrammarSymbols<string>) => RuleOrLiteral) => [string, ($: GrammarSymbols<string>) => RuleOrLiteral]} def
  * @param {boolean} isPlsql
+ * @param {boolean} isRowPattern
  * @returns {[string, ($: GrammarSymbols<string>) => RuleOrLiteral][]}
  */
-const buildOperatorAndPredicateRules = (k, ref, pub, def, isPlsql) => [
+const buildOperatorAndPredicateRules = (k, ref, pub, def, isPlsql, isRowPattern) => [
   def('interval_expression', ($) => seq(field('value', pub($, 'parenthesized_expression')), $._interval_qualifier)),
   [
     k('_scalar_unary_expression'),
@@ -676,7 +779,16 @@ const buildOperatorAndPredicateRules = (k, ref, pub, def, isPlsql) => [
       prec.right(
         PREC.UNARY,
         seq(
-          field('operator', choice('+', '-', keyword('PRIOR'), keyword('CONNECT_BY_ROOT'))),
+          field(
+            'operator',
+            choice(
+              '+',
+              '-',
+              isRowPattern
+                ? seq(choice(keyword('PRIOR'), keyword('CONNECT_BY_ROOT')), $._mr_non_offset)
+                : choice(keyword('PRIOR'), keyword('CONNECT_BY_ROOT'))
+            )
+          ),
           field('operand', ref($, '_scalar_expression'))
         )
       ),
@@ -1040,6 +1152,7 @@ function makeFamilyHelpers(prefix) {
  */
 function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
   const isPlsql = k('') === '_plsql';
+  const isRowPattern = k('') === '_mr';
   const allowJsonAgg = k('') === '' || k('') === '_ret';
   return [
     def('json_function_expression', ($) =>
@@ -1099,16 +1212,7 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
     ],
     [
       k('_json_object_items'),
-      /** @param {GrammarSymbols<string>} $ */ ($) =>
-        choice(
-          ...(isPlsql ? [] : [alias('*', $.all_columns)]),
-          commaSep1(
-            choice(
-              pub($, 'json_object_entry'),
-              ...(isPlsql ? [] : [alias($._json_object_wildcard, $.qualified_wildcard)])
-            )
-          )
-        ),
+      /** @param {GrammarSymbols<string>} $ */ ($) => jsonObjectItemsRule($, pub, isPlsql, isRowPattern),
     ],
     [
       k('_json_object_body'),
@@ -1250,6 +1354,20 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
         ),
     ],
   ];
+}
+
+/**
+ * @param {GrammarSymbols<string>} $
+ * @param {($: GrammarSymbols<string>, publicName: string) => RuleOrLiteral} pub
+ * @param {boolean} isPlsql
+ * @param {boolean} isRowPattern
+ * @returns {RuleOrLiteral}
+ */
+function jsonObjectItemsRule($, pub, isPlsql, isRowPattern) {
+  const starBranch = isRowPattern ? seq(alias('*', $.all_columns), $._mr_non_offset) : alias('*', $.all_columns);
+  const entry = pub($, 'json_object_entry');
+  if (isPlsql) return commaSep1(entry);
+  return choice(starBranch, commaSep1(choice(entry, alias($._json_object_wildcard, $.qualified_wildcard))));
 }
 
 /**
@@ -1531,6 +1649,7 @@ function rowPatternOnlyExpressionRules(k, ref, pub, def) {
         seq(
           field('object', choice(alias(ref($, '_field_member'), $.member_expression), pub($, 'json_array_access'))),
           '[',
+          $._mr_non_offset,
           choice(alias('*', $.all_columns), $._json_any_step_list),
           ']'
         )
@@ -1553,7 +1672,7 @@ function rowPatternOnlyExpressionRules(k, ref, pub, def) {
       k('_function_argument'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
         choice(
-          seq(field('parameter', $._plsql_name), '=>', field('value', ref($, '_expression'))),
+          seq(field('parameter', $._mr_param_name), '=>', field('value', ref($, '_expression'))),
           ref($, '_expression')
         ),
     ],
@@ -1575,7 +1694,7 @@ function rowPatternOnlyExpressionRules(k, ref, pub, def) {
       /** @param {GrammarSymbols<string>} $ */ ($) =>
         seq(
           choice(
-            seq(field('parameter', $._plsql_name), '=>', field('value', ref($, '_expression'))),
+            seq(field('parameter', $._mr_param_name), '=>', field('value', ref($, '_expression'))),
             ref($, '_expression')
           ),
           optional(seq(keyword('DEFAULT'), field('default', ref($, '_expression')), keywords('ON CONVERSION ERROR')))
@@ -1612,7 +1731,25 @@ function buildRowPatternOpRules(k, ref) {
   return [
     [
       k('_pattern_op_call'),
-      ($) => choice(ref($, '_first_last_call'), ref($, '_prev_next_call'), ref($, '_count_call'), ref($, '_agg_call')),
+      ($) =>
+        choice(
+          ref($, '_first_last_call'),
+          ref($, '_prev_next_call'),
+          ref($, '_count_call'),
+          ref($, '_agg_call'),
+          ref($, '_recognition_call'),
+          seq($._non_mr_agg_name, '(', $._unreachable)
+        ),
+    ],
+    [
+      k('_recognition_call'),
+      ($) =>
+        seq(
+          field('name', choice(...MR_RECOGNITION_KEYWORDS.map((word) => alias(keyword(word), $.identifier)))),
+          '(',
+          $._mr_allow_recognition,
+          ')'
+        ),
     ],
     [
       k('_first_last_call'),
@@ -1620,7 +1757,7 @@ function buildRowPatternOpRules(k, ref) {
         seq(
           firstLastHead($, $._mr_enter_inner, $._mr_check_final_enter_inner),
           alias(ref($, '_expression'), $.function_argument),
-          optional(seq(',', alias($._mr_offset_expr, $.function_argument))),
+          optional(seq(',', $._mr_enter_offset, alias(ref($, '_expression'), $.function_argument))),
           ')',
           $._mr_exit
         ),
@@ -1631,7 +1768,7 @@ function buildRowPatternOpRules(k, ref) {
         seq(
           firstLastHead($, $._mr_enter_prev_inner, $._mr_check_prev_final_enter_inner),
           alias(ref($, '_expression'), $.function_argument),
-          optional(seq(',', alias($._mr_offset_expr, $.function_argument))),
+          optional(seq(',', $._mr_enter_offset, alias(ref($, '_expression'), $.function_argument))),
           ')',
           $._mr_exit
         ),
@@ -1645,7 +1782,7 @@ function buildRowPatternOpRules(k, ref) {
           '(',
           $._mr_enter_prev,
           choice(alias(ref($, '_prev_fl_arg'), $.function_argument), alias(ref($, '_expression'), $.function_argument)),
-          optional(seq(',', alias($._mr_offset_expr, $.function_argument))),
+          optional(seq(',', $._mr_enter_offset, alias(ref($, '_expression'), $.function_argument))),
           ')',
           $._mr_exit
         ),
@@ -1779,6 +1916,10 @@ export default grammar({
     $._mr_enter_prev_inner,
     $._mr_check_prev_final_enter_inner,
     $._mr_exit,
+    $._mr_enter_offset,
+    $._mr_non_offset,
+    $._mr_offset_bad_ident,
+    $._mr_allow_recognition,
     $._seq_opt_open,
     $._seq_chk_start,
     $._seq_chk_increment,
@@ -1823,7 +1964,10 @@ export default grammar({
     global: () => SQL_RESERVED.map(keywordPattern),
     table_alias: () => TABLE_ALIAS_EXCLUDED.map(keywordPattern),
     plsql: () => PLSQL_RESERVED.map(keywordPattern),
-    mr_func: () => [...SQL_RESERVED, ...MR_OPERATOR_KEYWORDS].map(keywordPattern),
+    mr_func: () =>
+      [...SQL_RESERVED, ...MR_OPERATOR_KEYWORDS, ...MR_RECOGNITION_KEYWORDS, ...MR_EXISTING_AGGREGATE_KEYWORDS].map(
+        keywordPattern
+      ),
     member: () => [],
   },
 
@@ -3682,8 +3826,7 @@ export default grammar({
           optional($._table_sharing_clause),
           optional(seq('(', commaSep1($._json_collection_element), ')')),
           optional(seq(choice(keyword('WITH'), keyword('WITHOUT')), keyword('ETAG'))),
-          repeat($._table_property),
-          optional(seq(keyword('AS'), alias($._subquery_statement, $.select_statement)))
+          optional($._table_props_opt_as)
         )
       ),
 
@@ -8138,118 +8281,19 @@ export default grammar({
         alias(keyword('FINAL'), $.identifier)
       ),
 
+    _mr_param_name: ($) =>
+      choice(
+        $._plsql_identifier,
+        alias($._non_mr_agg_name, $.identifier),
+        ...['DENSE_RANK', 'GROUPING', ...MR_OPERATOR_KEYWORDS, ...MR_RECOGNITION_KEYWORDS].map((word) =>
+          alias(keyword(word), $.identifier)
+        ),
+        prec(1, $._illegal)
+      ),
+
     _mr_pattern_var_wildcard: ($) => seq(field('object', $._mr_expr_identifier), '.', '*'),
 
-    _mr_offset_expr: ($) =>
-      choice(
-        $._literal,
-        $.bind_variable,
-        alias($._const_pseudocolumn, $.pseudocolumn),
-        $.inquiry_directive,
-        alias($._mr_offset_parens, $.parenthesized_expression),
-        alias($._mr_offset_unary, $.unary_expression),
-        alias($._mr_offset_binary, $.binary_expression),
-        alias($._mr_offset_call, $.function_call),
-        alias($._mr_offset_conv_call, $.function_call),
-        alias($._mr_offset_cast, $.cast_expression),
-        alias($._mr_offset_extract, $.extract_expression),
-        alias($._mr_offset_case, $.case_expression)
-      ),
-
-    _mr_offset_parens: ($) => seq('(', $._mr_offset_expr, ')'),
-
-    _mr_offset_unary: ($) =>
-      prec.right(PREC.UNARY, seq(field('operator', choice('+', '-')), field('operand', $._mr_offset_expr))),
-
-    _mr_offset_binary: ($) => binaryExpression($._mr_offset_expr, sqlArithmeticOperators()),
-
-    _mr_offset_callable: ($) => choice($._mr_scalar_func_id, alias($._mr_offset_callable_member, $.member_expression)),
-
-    _mr_offset_callable_member: ($) =>
-      prec.left(
-        PREC.POSTFIX,
-        seq(
-          field('object', choice($._mr_expr_identifier, alias($._mr_offset_callable_member, $.member_expression))),
-          '.',
-          field('member', $._member_name)
-        )
-      ),
-
-    _mr_offset_call: ($) =>
-      seq(
-        field('name', $._mr_offset_callable),
-        '(',
-        optional(commaSep1(alias($._mr_offset_arg, $.function_argument))),
-        ')'
-      ),
-
-    _mr_offset_arg: ($) =>
-      choice(seq(field('parameter', $._plsql_name), '=>', field('value', $._mr_offset_expr)), $._mr_offset_expr),
-
-    _mr_offset_conv_call: ($) =>
-      seq(
-        field('name', alias($._conversion_function_name, $.identifier)),
-        '(',
-        alias($._mr_offset_arg, $.function_argument),
-        optional(seq(',', commaSep1(alias($._mr_offset_arg, $.function_argument)))),
-        ')'
-      ),
-
-    _mr_offset_cast: ($) =>
-      seq(keyword('CAST'), '(', field('value', $._mr_offset_expr), keyword('AS'), field('type', $._any_type_name), ')'),
-
-    _mr_offset_extract: ($) =>
-      seq(
-        keyword('EXTRACT'),
-        '(',
-        field('field', $._extract_field),
-        keyword('FROM'),
-        field('source', $._mr_offset_expr),
-        ')'
-      ),
-
-    _mr_offset_case: ($) =>
-      seq(
-        keyword('CASE'),
-        choice(
-          seq(field('operand', $._mr_offset_expr), repeat1(alias($._mr_offset_simple_when, $.when_clause))),
-          repeat1(alias($._mr_offset_searched_when, $.when_clause))
-        ),
-        optional(seq(keyword('ELSE'), field('else', $._mr_offset_expr))),
-        keyword('END')
-      ),
-
-    _mr_offset_simple_when: ($) =>
-      seq(keyword('WHEN'), commaSep1($._mr_offset_expr), keyword('THEN'), field('result', $._mr_offset_expr)),
-
-    _mr_offset_searched_when: ($) =>
-      seq(keyword('WHEN'), field('condition', $._mr_offset_cond), keyword('THEN'), field('result', $._mr_offset_expr)),
-
-    _mr_offset_cond: ($) =>
-      choice(
-        alias($._mr_offset_cmp, $.binary_expression),
-        alias($._mr_offset_not, $.unary_expression),
-        alias($._mr_offset_logic, $.binary_expression)
-      ),
-
-    _mr_offset_not: ($) =>
-      prec.right(PREC.NOT, seq(field('operator', keyword('NOT')), field('operand', $._mr_offset_cond))),
-
-    _mr_offset_logic: ($) =>
-      binaryExpression($._mr_offset_cond, [
-        [PREC.OR, keyword('OR'), 'left'],
-        [PREC.AND, keyword('AND'), 'left'],
-      ]),
-
-    _mr_offset_cmp: ($) =>
-      prec.left(
-        PREC.COMPARISON,
-        seq(
-          field('left', $._mr_offset_expr),
-          field('operator', COMPARISON_OPERATOR()),
-          field('right', $._mr_offset_expr)
-        )
-      ),
+    _non_mr_agg_name: () => NON_MR_AGGREGATE_TOKEN(),
 
     _dangling_cmp_op: () => field('operator', COMPARISON_OPERATOR()),
 

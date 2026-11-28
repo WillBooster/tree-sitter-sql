@@ -30,6 +30,10 @@ enum TokenType {
   DEF_BOOLEAN_STRING,
   QUOTED_ROLE_OPTION,
   QUOTED_STATS_KIND,
+  QUOTED_PG_CATALOG,
+  QUOTED_PG_BIT_TYPE,
+  QUOTED_PG_CHAR_TYPE,
+  QUOTED_PG_NUMERIC_TYPE,
   DDL_OPT_OPEN,
   DDL_OPT_CLOSE_PAREN,
   DDL_OPT_CLOSE,
@@ -71,6 +75,24 @@ static const char *const STATS_KIND_IDENTS[] = {
     "ndistinct",
     "dependencies",
     "mcv",
+};
+
+static const char *const PG_CATALOG_IDENTS[] = {
+    "pg_catalog",
+};
+
+static const char *const PG_BIT_TYPE_IDENTS[] = {
+    "bit",
+    "varbit",
+};
+
+static const char *const PG_CHAR_TYPE_IDENTS[] = {
+    "bpchar",
+    "varchar",
+};
+
+static const char *const PG_NUMERIC_TYPE_IDENTS[] = {
+    "numeric",
 };
 
 static const char *const DEF_BOOLEAN_WORDS[] = {
@@ -386,6 +408,22 @@ static bool is_stats_kind_ident(const CharArray *buf) {
   return matches_word_table(buf, STATS_KIND_IDENTS, sizeof STATS_KIND_IDENTS / sizeof *STATS_KIND_IDENTS, false);
 }
 
+static bool is_pg_catalog_ident(const CharArray *buf) {
+  return matches_word_table(buf, PG_CATALOG_IDENTS, sizeof PG_CATALOG_IDENTS / sizeof *PG_CATALOG_IDENTS, false);
+}
+
+static bool is_pg_bit_type_ident(const CharArray *buf) {
+  return matches_word_table(buf, PG_BIT_TYPE_IDENTS, sizeof PG_BIT_TYPE_IDENTS / sizeof *PG_BIT_TYPE_IDENTS, false);
+}
+
+static bool is_pg_char_type_ident(const CharArray *buf) {
+  return matches_word_table(buf, PG_CHAR_TYPE_IDENTS, sizeof PG_CHAR_TYPE_IDENTS / sizeof *PG_CHAR_TYPE_IDENTS, false);
+}
+
+static bool is_pg_numeric_type_ident(const CharArray *buf) {
+  return matches_word_table(buf, PG_NUMERIC_TYPE_IDENTS, sizeof PG_NUMERIC_TYPE_IDENTS / sizeof *PG_NUMERIC_TYPE_IDENTS, false);
+}
+
 static bool is_def_boolean_text(const CharArray *buf) {
   return matches_word_table(buf, DEF_BOOLEAN_WORDS, sizeof DEF_BOOLEAN_WORDS / sizeof *DEF_BOOLEAN_WORDS, true);
 }
@@ -595,9 +633,19 @@ static bool scan_uescape_clause(TSLexer *lexer, int32_t *esc_out) {
   return ok;
 }
 
+static bool has_special_quoted_ident(const bool *valid_symbols) {
+  return valid_symbols[QUOTED_ROLE_OPTION] || valid_symbols[QUOTED_STATS_KIND] || valid_symbols[QUOTED_PG_CATALOG] ||
+         valid_symbols[QUOTED_PG_BIT_TYPE] || valid_symbols[QUOTED_PG_CHAR_TYPE] ||
+         valid_symbols[QUOTED_PG_NUMERIC_TYPE];
+}
+
 static enum TokenType select_quoted_ident_symbol(const bool *valid_symbols, const CharArray *decoded) {
   if (valid_symbols[QUOTED_ROLE_OPTION] && is_role_option_ident(decoded)) return QUOTED_ROLE_OPTION;
   if (valid_symbols[QUOTED_STATS_KIND] && is_stats_kind_ident(decoded)) return QUOTED_STATS_KIND;
+  if (valid_symbols[QUOTED_PG_CATALOG] && is_pg_catalog_ident(decoded)) return QUOTED_PG_CATALOG;
+  if (valid_symbols[QUOTED_PG_BIT_TYPE] && is_pg_bit_type_ident(decoded)) return QUOTED_PG_BIT_TYPE;
+  if (valid_symbols[QUOTED_PG_CHAR_TYPE] && is_pg_char_type_ident(decoded)) return QUOTED_PG_CHAR_TYPE;
+  if (valid_symbols[QUOTED_PG_NUMERIC_TYPE] && is_pg_numeric_type_ident(decoded)) return QUOTED_PG_NUMERIC_TYPE;
   return QUOTED_IDENTIFIER;
 }
 
@@ -624,7 +672,10 @@ static bool finish_decoded_string(
 static bool emit_typmod_or_expr_ident(
     TSLexer *lexer, const bool *valid_symbols, enum TokenType typmod_sym, const CharArray *decoded, bool ok) {
   if (ok && check_decoded_typmod(typmod_sym, decoded)) return emit_result(lexer, valid_symbols, typmod_sym, true);
-  if (ok && valid_symbols[QUOTED_IDENTIFIER]) return emit_result(lexer, valid_symbols, QUOTED_IDENTIFIER, true);
+  if (ok) {
+    enum TokenType ident_sym = select_quoted_ident_symbol(valid_symbols, decoded);
+    if (valid_symbols[ident_sym]) return emit_result(lexer, valid_symbols, ident_sym, true);
+  }
   return emit_result(lexer, valid_symbols, typmod_sym, false);
 }
 
@@ -639,7 +690,7 @@ static bool scan_unicode_literal(TSLexer *lexer, const bool *valid_symbols, bool
   bool non_rec = !is_error_recovery(valid_symbols);
   enum TokenType typmod_sym = active_typmod_symbol(valid_symbols);
   bool want_bool = !is_ident && non_rec && valid_symbols[DEF_BOOLEAN_STRING];
-  bool check_ident = is_ident && non_rec && (valid_symbols[QUOTED_ROLE_OPTION] || valid_symbols[QUOTED_STATS_KIND]);
+  bool check_ident = is_ident && non_rec && has_special_quoted_ident(valid_symbols);
   bool need_decode = typmod_sym != UNREACHABLE || want_bool || check_ident;
   CharArray decoded = array_new();
   bool valid = decode_unicode_escapes(&body, esc, need_decode ? &decoded : NULL);
@@ -1014,7 +1065,7 @@ static bool scan_number_or_iconst(TSLexer *lexer, const bool *valid_symbols, boo
 static bool scan_double_quoted_token(TSLexer *lexer, const bool *valid_symbols) {
   bool non_rec = !is_error_recovery(valid_symbols);
   enum TokenType typmod_sym = active_typmod_symbol(valid_symbols);
-  bool check_ident = non_rec && (valid_symbols[QUOTED_ROLE_OPTION] || valid_symbols[QUOTED_STATS_KIND]);
+  bool check_ident = non_rec && has_special_quoted_ident(valid_symbols);
   CharArray body = array_new();
   bool ok = scan_double_quoted(lexer, (typmod_sym != UNREACHABLE || check_ident) ? &body : NULL);
   bool res = typmod_sym != UNREACHABLE

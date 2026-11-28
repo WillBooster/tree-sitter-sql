@@ -13051,7 +13051,7 @@
       },
       "object": {
         "multiple": true,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "NEW",
@@ -18882,7 +18882,7 @@
     "fields": {
       "name": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "bind_variable",
@@ -25945,7 +25945,7 @@
       },
       "object": {
         "multiple": true,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "INDICATOR",
@@ -39711,7 +39711,7 @@
         ]
       },
       "operator": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
