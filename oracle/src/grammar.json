@@ -1530,7 +1530,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_mr_non_offset"
+          "name": "_allow_subquery"
         },
         {
           "type": "CHOICE",
@@ -1604,7 +1604,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_mr_non_offset"
+          "name": "_allow_subquery"
         },
         {
           "type": "CHOICE",
@@ -16163,6 +16163,23 @@
             {
               "type": "STRING",
               "value": ")"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_ret_filter_clause"
+                  },
+                  "named": true,
+                  "value": "filter_clause"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
             }
           ]
         },
@@ -16201,6 +16218,23 @@
             {
               "type": "STRING",
               "value": ")"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_ret_filter_clause"
+                  },
+                  "named": true,
+                  "value": "filter_clause"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
             }
           ]
         }
@@ -18873,13 +18907,8 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_ret_within_group_clause"
-              },
-              "named": true,
-              "value": "within_group_clause"
+              "type": "SYMBOL",
+              "name": "_ret_listagg_post_tail"
             },
             {
               "type": "BLANK"
@@ -18887,6 +18916,55 @@
           ]
         }
       ]
+    },
+    "_ret_listagg_post_tail": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_ret_within_group_clause"
+                },
+                "named": true,
+                "value": "within_group_clause"
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_ret_filter_clause"
+                    },
+                    "named": true,
+                    "value": "filter_clause"
+                  },
+                  {
+                    "type": "BLANK"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_ret_filter_clause"
+            },
+            "named": true,
+            "value": "filter_clause"
+          }
+        ]
+      }
     },
     "_ret_listagg_args_tail": {
       "type": "CHOICE",
@@ -19181,6 +19259,10 @@
           "value": "("
         },
         {
+          "type": "SYMBOL",
+          "name": "_filter_enter"
+        },
+        {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
@@ -19192,6 +19274,10 @@
         {
           "type": "STRING",
           "value": ")"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_filter_exit"
         }
       ]
     },
@@ -74805,7 +74891,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "over_clause"
+                  "name": "_analytic_filter_tail"
                 },
                 {
                   "type": "BLANK"
@@ -74855,7 +74941,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "over_clause"
+                  "name": "_analytic_filter_tail"
                 },
                 {
                   "type": "BLANK"
@@ -91150,6 +91236,14 @@
           },
           {
             "type": "PATTERN",
+            "value": "[Bb][Oo][Oo][Ll][Ee][Aa][Nn]_[Aa][Nn][Dd]_[Aa][Gg][Gg]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[Bb][Oo][Oo][Ll][Ee][Aa][Nn]_[Oo][Rr]_[Aa][Gg][Gg]"
+          },
+          {
+            "type": "PATTERN",
             "value": "[Cc][Hh][Ee][Cc][Kk][Ss][Uu][Mm]"
           },
           {
@@ -91178,6 +91272,10 @@
           },
           {
             "type": "PATTERN",
+            "value": "[Ee][Vv][Ee][Rr][Yy]"
+          },
+          {
+            "type": "PATTERN",
             "value": "[Ff][Ii][Rr][Ss][Tt]_[Vv][Aa][Ll][Uu][Ee]"
           },
           {
@@ -91187,6 +91285,10 @@
           {
             "type": "PATTERN",
             "value": "[Gg][Rr][Oo][Uu][Pp][Ii][Nn][Gg]_[Ii][Dd]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[Jj][Ss][Oo][Nn]_[Dd][Aa][Tt][Aa][Gg][Uu][Ii][Dd][Ee]"
           },
           {
             "type": "PATTERN",
@@ -93956,11 +94058,19 @@
         },
         {
           "type": "SYMBOL",
+          "name": "_filter_enter"
+        },
+        {
+          "type": "SYMBOL",
           "name": "where_clause"
         },
         {
           "type": "STRING",
           "value": ")"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_filter_exit"
         }
       ]
     },
@@ -95052,7 +95162,7 @@
                 "members": [
                   {
                     "type": "SYMBOL",
-                    "name": "over_clause"
+                    "name": "_analytic_filter_tail"
                   },
                   {
                     "type": "BLANK"
@@ -95063,7 +95173,7 @@
           },
           {
             "type": "SYMBOL",
-            "name": "over_clause"
+            "name": "_analytic_filter_tail"
           }
         ]
       }
@@ -96933,6 +97043,18 @@
     {
       "type": "SYMBOL",
       "name": "_mr_allow_recognition"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_filter_enter"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_filter_exit"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_allow_subquery"
     },
     {
       "type": "SYMBOL",

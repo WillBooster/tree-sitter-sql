@@ -1546,7 +1546,7 @@ Oracle MATCH_RECOGNIZE recognition calls and constant offset expressions
 :language(oracle)
 ================================================================================
 
-SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES CLASSIFIER() AS cls, MATCH_NUMBER() AS mno, LAST(a.price, CASE WHEN :n IS NULL THEN 0 ELSE TO_NUMBER('2' DEFAULT 1 ON CONVERSION ERROR) END) AS prev_p ALL ROWS PER MATCH PATTERN (a+) DEFINE a AS CLASSIFIER() = 'A' AND a.price > 0);
+SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES CLASSIFIER() AS cls, MATCH_NUMBER() AS mno, LAST(a.price, CASE WHEN :n MEMBER OF :allowed_offsets THEN :n ELSE TO_NUMBER('2' DEFAULT 1 ON CONVERSION ERROR) END) AS prev_p ALL ROWS PER MATCH PATTERN (a+) DEFINE a AS CLASSIFIER() = 'A' AND a.price > 0);
 
 --------------------------------------------------------------------------------
 
@@ -1578,9 +1578,10 @@ SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES CLASSIFIER() AS c
             (function_argument
               (case_expression
                 (when_clause
-                  (is_expression
+                  (member_of_expression
+                    (bind_variable)
                     (bind_variable))
-                  (numeric_literal))
+                  (bind_variable))
                 (function_call
                   (identifier)
                   (function_argument

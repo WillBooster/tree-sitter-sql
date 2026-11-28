@@ -375,6 +375,8 @@ const NON_MR_AGGREGATE_KEYWORDS = [
   'BIT_AND_AGG',
   'BIT_OR_AGG',
   'BIT_XOR_AGG',
+  'BOOLEAN_AND_AGG',
+  'BOOLEAN_OR_AGG',
   'CHECKSUM',
   'CORR',
   'CORR_K',
@@ -382,9 +384,11 @@ const NON_MR_AGGREGATE_KEYWORDS = [
   'COVAR_POP',
   'COVAR_SAMP',
   'CUME_DIST',
+  'EVERY',
   'FIRST_VALUE',
   'GROUP_ID',
   'GROUPING_ID',
+  'JSON_DATAGUIDE',
   'KURTOSIS_POP',
   'KURTOSIS_SAMP',
   'LAG',
@@ -486,7 +490,7 @@ const binaryExpression = (operand, operators) =>
 const selectCoreBody = ($, intoSlot) =>
   seq(
     keyword('SELECT'),
-    $._mr_non_offset,
+    $._allow_subquery,
     optional(choice(keyword('DISTINCT'), keyword('UNIQUE'), keyword('ALL'))),
     $.select_list,
     ...(intoSlot ? [intoSlot] : []),
@@ -1170,7 +1174,7 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
                 pub($, 'json_object_entry'),
                 repeat($._json_agg_option),
                 ')',
-                ...(k('') === '_ret' ? [] : [optional($.over_clause)])
+                optional(k('') === '_ret' ? alias($._ret_filter_clause, $.filter_clause) : $._analytic_filter_tail)
               ),
               seq(
                 keyword('JSON_ARRAYAGG'),
@@ -1178,7 +1182,7 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
                 ref($, '_expression'),
                 optional(k('') === '_ret' ? $._ret_json_arrayagg_tail : $._json_arrayagg_tail),
                 ')',
-                ...(k('') === '_ret' ? [] : [optional($.over_clause)])
+                optional(k('') === '_ret' ? alias($._ret_filter_clause, $.filter_clause) : $._analytic_filter_tail)
               ),
             ]
           : [])
@@ -1920,6 +1924,9 @@ export default grammar({
     $._mr_non_offset,
     $._mr_offset_bad_ident,
     $._mr_allow_recognition,
+    $._filter_enter,
+    $._filter_exit,
+    $._allow_subquery,
     $._seq_opt_open,
     $._seq_chk_start,
     $._seq_chk_increment,
@@ -3711,7 +3718,18 @@ export default grammar({
         field('value', $._ret_expression),
         optional($._ret_listagg_args_tail),
         ')',
-        optional(alias($._ret_within_group_clause, $.within_group_clause))
+        optional($._ret_listagg_post_tail)
+      ),
+
+    _ret_listagg_post_tail: ($) =>
+      prec.right(
+        choice(
+          seq(
+            alias($._ret_within_group_clause, $.within_group_clause),
+            optional(alias($._ret_filter_clause, $.filter_clause))
+          ),
+          alias($._ret_filter_clause, $.filter_clause)
+        )
       ),
 
     _ret_listagg_args_tail: ($) =>
@@ -3752,7 +3770,8 @@ export default grammar({
     _ret_within_group_clause: ($) =>
       seq(keywords('WITHIN GROUP'), '(', alias($._ret_order_by_clause, $.order_by_clause), ')'),
 
-    _ret_filter_clause: ($) => seq(keyword('FILTER'), '(', alias($._ret_where_clause, $.where_clause), ')'),
+    _ret_filter_clause: ($) =>
+      seq(keyword('FILTER'), '(', $._filter_enter, alias($._ret_where_clause, $.where_clause), ')', $._filter_exit),
 
     _ret_where_clause: ($) => seq(keyword('WHERE'), field('condition', $._ret_expression)),
 
@@ -8608,7 +8627,7 @@ export default grammar({
 
     within_group_clause: ($) => seq(keywords('WITHIN GROUP'), '(', $.order_by_clause, ')'),
 
-    filter_clause: ($) => seq(keyword('FILTER'), '(', $.where_clause, ')'),
+    filter_clause: ($) => seq(keyword('FILTER'), '(', $._filter_enter, $.where_clause, ')', $._filter_exit),
 
     over_clause: ($) =>
       seq(keyword('OVER'), choice(field('window', $._name), seq('(', optional($.window_specification), ')'))),
@@ -8710,7 +8729,8 @@ export default grammar({
 
     _conversion_function_name: () => CONVERSION_FUNCTION_TOKEN(),
 
-    _listagg_post_tail: ($) => prec.right(choice(seq($.within_group_clause, optional($.over_clause)), $.over_clause)),
+    _listagg_post_tail: ($) =>
+      prec.right(choice(seq($.within_group_clause, optional($._analytic_filter_tail)), $._analytic_filter_tail)),
 
     _xml_entity_escaping: () => choice(keyword('ENTITYESCAPING'), keyword('NOENTITYESCAPING')),
 

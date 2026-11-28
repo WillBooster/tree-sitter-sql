@@ -1279,3 +1279,23 @@ Consecutive array steps in unquoted Oracle JSON_TABLE NESTED path is invalid
 SELECT jt.city FROM purchase_orders po, JSON_TABLE(po.data COLUMNS (NESTED address[0][1].city COLUMNS (city))) jt;
 
 --------------------------------------------------------------------------------
+
+================================================================================
+JSON_DATAGUIDE aggregate inside Oracle MATCH_RECOGNIZE is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES FINAL FIRST(LENGTH(JSON_DATAGUIDE(a.payload))) AS x ALL ROWS PER MATCH PATTERN (a+) DEFINE a AS a.price > 0);
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Subquery inside Oracle RETURNING aggregate FILTER condition is invalid
+:error
+:language(oracle)
+================================================================================
+
+UPDATE items SET price = 2 RETURNING SUM(NEW price) FILTER (WHERE OLD price IN (SELECT price FROM exclusions)) INTO :out;
+
+--------------------------------------------------------------------------------

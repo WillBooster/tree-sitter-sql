@@ -815,8 +815,8 @@ Oracle static DML RETURNING ordered aggregates with OLD and NEW sort keys
 
 BEGIN
   DELETE FROM items WHERE batch_id = :id
-    RETURNING LISTAGG(OLD description, ',') WITHIN GROUP (ORDER BY OLD price),
-              JSON_ARRAYAGG(OLD description ORDER BY NEW price),
+    RETURNING LISTAGG(OLD description, ',') WITHIN GROUP (ORDER BY OLD price) FILTER (WHERE OLD price > 0),
+              JSON_ARRAYAGG(OLD description ORDER BY NEW price) FILTER (WHERE NEW price > 0),
               XMLAGG(XMLELEMENT(NAME p, OLD description) ORDER BY OLD price),
               MAX(OLD price) KEEP (DENSE_RANK FIRST ORDER BY NEW price)
     INTO :out_list, :out_json, :out_xml, :out_max;
@@ -840,12 +840,22 @@ END;
           (within_group_clause
             (order_by_clause
               (ordering_term
-                (identifier)))))
+                (identifier))))
+          (filter_clause
+            (where_clause
+              (binary_expression
+                (identifier)
+                (numeric_literal)))))
         (json_function_expression
           (identifier)
           (order_by_clause
             (ordering_term
-              (identifier))))
+              (identifier)))
+          (filter_clause
+            (where_clause
+              (binary_expression
+                (identifier)
+                (numeric_literal)))))
         (function_call
           (identifier)
           (function_argument

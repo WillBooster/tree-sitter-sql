@@ -22988,6 +22988,10 @@
           "named": true
         },
         {
+          "type": "filter_clause",
+          "named": true
+        },
+        {
           "type": "function_call",
           "named": true
         },
@@ -25421,6 +25425,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "filter_clause",
+          "named": true
+        },
         {
           "type": "listagg_overflow_clause",
           "named": true

@@ -13,6 +13,7 @@ enum TokenType {
   MR_OPEN, MR_ENTER_MEAS, MR_ENTER_DEF, MR_ENTER_INNER, MR_CHECK_FINAL_ENTER_INNER,
   MR_ENTER_PREV, MR_ENTER_PREV_INNER, MR_CHECK_PREV_FINAL_ENTER_INNER, MR_EXIT,
   MR_ENTER_OFFSET, MR_NON_OFFSET, MR_OFFSET_BAD_IDENT, MR_ALLOW_RECOGNITION,
+  FILTER_ENTER, FILTER_EXIT, ALLOW_SUBQUERY,
   SEQ_OPT_OPEN, SEQ_CHK_START, SEQ_CHK_INCREMENT, SEQ_CHK_MAXVALUE, SEQ_CHK_MINVALUE, SEQ_CHK_CYCLE,
   SEQ_CHK_CACHE, SEQ_CHK_ORDER, SEQ_CHK_KEEP, SEQ_CHK_SCALE, SEQ_CHK_SHARD, SEQ_CHK_SESSION, SEQ_CHK_RESTART,
   PLSQL_CAP_UNIT_NAME, PLSQL_MARK_TRIGGER, PLSQL_MARK_BARE_RETURN,
@@ -37,7 +38,7 @@ typedef struct {
   uint8_t frame_ready_for_begin;
 } PlsqlState;
 
-typedef struct { uint32_t root, unresolved, plsql_state; uint16_t seq_opt_mask; uint8_t mr_depth; } ScanHeader;
+typedef struct { uint32_t root, unresolved, plsql_state; uint16_t seq_opt_mask; uint8_t mr_depth, filter_depth; } ScanHeader;
 
 typedef struct {
   TrieNode *nodes; uint32_t node_len, node_cap;
@@ -981,20 +982,23 @@ static bool is_mr_offset_const_or_reserved_kw(const char *buf, size_t len) {
 
 static bool is_mr_offset_clause_starter_kw(const char *buf, size_t len, int32_t c) {
   static const char *const quote_kws[] = {
-      "APPEND", "BOTH", "DATE", "FROM", "INSERT", "INTERVAL", "KEEP", "KEY", "LEADING", "MERGE", "N",
-      "NESTED", "PREPEND", "Q", "REMOVE", "RENAME", "REPLACE", "SORT", "THEN", "TIMESTAMP", "TRAILING", "WHEN",
+      "APPEND", "BOTH", "CONTENT", "DATE", "DOCUMENT", "ENTITYESCAPING", "EVALNAME", "FROM", "INSERT", "INTERVAL",
+      "KEEP", "KEY", "LEADING", "LIKE2", "LIKE4", "LIKEC", "MERGE", "N", "NAME", "NESTED", "NOENTITYESCAPING",
+      "NOSCHEMACHECK", "OF", "PREPEND", "Q", "REMOVE", "RENAME", "REPLACE", "SCHEMACHECK", "SORT", "THEN", "TIMESTAMP",
+      "TRAILING", "WHEN",
   };
   static const char *const prefix_kws[] = {
-      "ABSENT", "ADD_SET", "ALLOW", "ASCII", "BOTH", "DISALLOW", "EMPTY", "ERROR", "FROM", "KEEP", "KEY", "LEADING",
-      "LIKE2", "LIKE4", "LIKEC", "MEMBER", "NESTED", "NO", "OMIT", "ORDERED", "PRETTY", "REMOVE_SET", "RETURNING",
-      "STRICT", "SUBMULTISET", "THEN", "TRAILING", "TRUNCATE", "WHEN", "WITHOUT",
+      "ABSENT", "ADD_SET", "ALLOW", "ASCII", "BOTH", "CONTENT", "DISALLOW", "DOCUMENT", "EMPTY", "ENTITYESCAPING",
+      "ERROR", "EVALNAME", "FROM", "KEEP", "KEY", "LEADING", "LIKE2", "LIKE4", "LIKEC", "MEMBER", "NAME", "NESTED",
+      "NO", "NOENTITYESCAPING", "NOSCHEMACHECK", "OF", "OMIT", "ORDERED", "PRETTY", "REMOVE_SET", "RETURNING",
+      "SCHEMACHECK", "STRICT", "SUBMULTISET", "THEN", "TRAILING", "TRUNCATE", "WHEN", "WITHOUT",
   };
   static const char *const standalone_opt_kws[] = {"ASCII", "KEY", "ORDERED", "PRETTY", "STRICT", "TRUNCATE"};
   if (c == '\'' && kw_in_list(buf, len, quote_kws, sizeof(quote_kws) / sizeof(quote_kws[0]))) return true;
   if ((c == '{' || c == '[') && len == 4 && memcmp(buf, "JSON", 4) == 0) return true;
   if (!kw_in_list(buf, len, prefix_kws, sizeof(prefix_kws) / sizeof(prefix_kws[0]))) return false;
   if (c == ')' || c == ',') return kw_in_list(buf, len, standalone_opt_kws, 6);
-  return is_identifier_start(c) || is_digit(c) || c == ':' || c == '(' || c == '+' || c == '-';
+  return is_identifier_start(c) || is_digit(c) || c == '"' || c == ':' || c == '(' || c == '+' || c == '-';
 }
 
 static bool is_mr_offset_allowed_follow(TSLexer *lexer, const char *upper, size_t len, bool unquoted) {
@@ -1043,6 +1047,20 @@ static bool scan_mr_offset_ident_or_quoted(TSLexer *lexer, const bool *valid_sym
   lexer->mark_end(lexer);
   bool ok = is_mr_offset_const_or_reserved_kw(upper, len) || is_mr_offset_allowed_follow(lexer, upper, len, true);
   return !ok && ((lexer->result_symbol = MR_OFFSET_BAD_IDENT), true);
+}
+
+static bool scan_filter_subquery_step(Scanner *s, TSLexer *lexer, const bool *valid_symbols) {
+  if (valid_symbols[ERROR_SENTINEL] || s == NULL) return false;
+  if (valid_symbols[FILTER_ENTER]) {
+    if (s->hdr.filter_depth < 255) s->hdr.filter_depth++;
+    return emit_zero_width(lexer, FILTER_ENTER);
+  }
+  if (valid_symbols[FILTER_EXIT]) {
+    if (s->hdr.filter_depth > 0) s->hdr.filter_depth--;
+    return emit_zero_width(lexer, FILTER_EXIT);
+  }
+  return valid_symbols[ALLOW_SUBQUERY] && s->hdr.filter_depth == 0 && mr_top(s) != MR_OFFSET &&
+         emit_zero_width(lexer, ALLOW_SUBQUERY);
 }
 
 static bool scan_mr_pred_step(const Scanner *s, TSLexer *lexer, const bool *valid_symbols) {
@@ -1205,7 +1223,7 @@ void tree_sitter_oracle_external_scanner_destroy(void *payload) {
 unsigned tree_sitter_oracle_external_scanner_serialize(void *payload, char *buffer) {
   const Scanner *s = (const Scanner *)payload;
   if (!s || (s->hdr.root == 0 && s->hdr.unresolved == 0 && s->hdr.plsql_state == 0 && s->hdr.seq_opt_mask == 0 &&
-             s->hdr.mr_depth == 0)) {
+             s->hdr.mr_depth == 0 && s->hdr.filter_depth == 0)) {
     return 0;
   }
   memcpy(buffer, &s->hdr, sizeof(ScanHeader));
@@ -1249,7 +1267,10 @@ static bool scan_nul_or_comment(TSLexer *lexer, const bool *valid_symbols, bool 
 bool tree_sitter_oracle_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   skip_spaces(lexer);
   Scanner *s = (Scanner *)payload;
-  if (lexer->lookahead != 0 && scan_mr_step(s, lexer, valid_symbols)) return true;
+  if ((lexer->lookahead != 0 || lexer->eof(lexer)) &&
+      (scan_filter_subquery_step(s, lexer, valid_symbols) || scan_mr_step(s, lexer, valid_symbols))) {
+    return true;
+  }
   bool result = false;
   if (scan_nul_or_comment(lexer, valid_symbols, &result)) return result;
   if (scan_rel_table_step(s, lexer, valid_symbols)) return true;
