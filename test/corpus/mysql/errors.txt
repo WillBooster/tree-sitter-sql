@@ -1281,3 +1281,114 @@ Non-JSON quoted EXPLAIN FORMAT with INTO variable in MySQL is invalid
 EXPLAIN FORMAT = 'TREE' INTO @plan SELECT 1;
 
 --------------------------------------------------------------------------------
+
+
+================================================================================
+Duplicate ON DELETE action in MySQL FOREIGN KEY REFERENCES is invalid
+:error
+:language(mysql)
+================================================================================
+
+CREATE TABLE child (pid INT, FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE CASCADE ON DELETE SET NULL);
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Unsupported YEAR(2) display width in MySQL 8.4 is invalid
+:error
+:language(mysql)
+================================================================================
+
+CREATE TABLE t (y YEAR(2));
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Fractional-second precision above 6 in MySQL temporal types or casts is invalid
+:error
+:language(mysql)
+================================================================================
+
+CREATE TABLE t (d DATETIME(7));
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Repeated isolation level in MySQL SET LOCAL TRANSACTION is invalid
+:error
+:language(mysql)
+================================================================================
+
+SET LOCAL TRANSACTION ISOLATION LEVEL SERIALIZABLE, ISOLATION LEVEL READ COMMITTED;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Combining DISCARD TABLESPACE with other ALTER TABLE actions in MySQL is invalid
+:error
+:language(mysql)
+================================================================================
+
+ALTER TABLE t DISCARD TABLESPACE, ADD COLUMN c INT;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+String quote immediately after @@ in MySQL default SQL mode is invalid
+:error
+:language(mysql)
+================================================================================
+
+SELECT @@'sql_mode';
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Conflicting READ ONLY and READ WRITE in MySQL START TRANSACTION is invalid
+:error
+:language(mysql)
+================================================================================
+
+START TRANSACTION READ ONLY, READ WRITE;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Integer modifier UNSIGNED on MySQL BIT column is invalid
+:error
+:language(mysql)
+================================================================================
+
+CREATE TABLE t (b BIT(8) UNSIGNED);
+
+--------------------------------------------------------------------------------
+
+================================================================================
+BIT width above 64 in MySQL is invalid
+:error
+:language(mysql)
+================================================================================
+
+CREATE TABLE t (b BIT(65));
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Unknown option or string port in MySQL CHANGE REPLICATION SOURCE TO is invalid
+:error
+:language(mysql)
+================================================================================
+
+CHANGE REPLICATION SOURCE TO SOURCE_HSOT = 'example.com';
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Column list on non-column privilege DROP in MySQL GRANT is invalid
+:error
+:language(mysql)
+================================================================================
+
+GRANT DROP (salary) ON db.employees TO user1;
+
+--------------------------------------------------------------------------------

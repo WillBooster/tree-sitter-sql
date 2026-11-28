@@ -552,3 +552,91 @@ END;
                     (identifier)))
                 (function_argument
                   (identifier))))))))))
+
+
+================================================================================
+Stage11 Oracle PL/SQL closing END names, routine RETURN checks, loop EXIT/CONTINUE labels, final OTHERS, and GOTO dominance
+:language(oracle)
+================================================================================
+
+CREATE OR REPLACE PROCEDURE hr.sync_orders IS
+BEGIN
+  <<main_loop>>
+  LOOP
+    BEGIN
+      IF 1 = 1 THEN
+        CONTINUE main_loop WHEN 1 = 1;
+      END IF;
+      EXIT WHEN 1 = 1;
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        GOTO done_sync;
+      WHEN OTHERS THEN
+        EXIT main_loop;
+    END;
+  END LOOP main_loop;
+  <<done_sync>>
+  RETURN;
+END SYNC_ORDERS;
+
+CREATE OR REPLACE FUNCTION pipe_nums RETURN num_tab PIPELINED IS
+  PROCEDURE helper IS
+  BEGIN
+    RETURN;
+  END helper;
+BEGIN
+  PIPE ROW(1);
+  RETURN;
+END pipe_nums;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_procedure_statement
+    (object_name
+      (identifier)
+      (identifier))
+    (plsql_label
+      (identifier))
+    (loop_statement
+      (anonymous_block
+        (if_statement
+          (binary_expression
+            (numeric_literal)
+            (numeric_literal))
+          (continue_statement
+            (identifier)
+            (binary_expression
+              (numeric_literal)
+              (numeric_literal))))
+        (exit_statement
+          (binary_expression
+            (numeric_literal)
+            (numeric_literal)))
+        (exception_section
+          (exception_handler
+            (identifier)
+            (goto_statement
+              (identifier)))
+          (exception_handler
+            (exit_statement
+              (identifier)))))
+      (identifier))
+    (plsql_label
+      (identifier))
+    (return_statement)
+    (identifier))
+  (create_function_statement
+    (object_name
+      (identifier))
+    (type_name
+      (object_name
+        (identifier)))
+    (plsql_procedure_definition
+      (identifier)
+      (return_statement)
+      (identifier))
+    (pipe_row_statement
+      (numeric_literal))
+    (return_statement)
+    (identifier)))

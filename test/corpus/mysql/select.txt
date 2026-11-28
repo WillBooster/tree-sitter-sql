@@ -791,3 +791,91 @@ SELECT * FROM JSON_TABLE('[{}]', '$[*]' COLUMNS (x INT PATH '$.x' DEFAULT _utf8m
             (bit_literal
               (charset_introducer)))
           (identifier))))))
+
+
+================================================================================
+MySQL HeatWave QUALIFY, TABLESAMPLE, and GROUP BY CUBE and ROLLUP
+:language(mysql)
+================================================================================
+
+SELECT department, ROW_NUMBER() OVER (PARTITION BY department ORDER BY salary DESC) AS rn
+FROM employees AS e TABLESAMPLE BERNOULLI (10)
+QUALIFY rn = 1;
+SELECT region, department, SUM(salary)
+FROM employees TABLESAMPLE SYSTEM (@pct)
+GROUP BY CUBE(region, department);
+SELECT department, COUNT(*) FROM employees GROUP BY ROLLUP(department);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (result_column
+        (column_reference
+          (identifier)))
+      (result_column
+        (function_call
+          (identifier)
+          (over_clause
+            (window_definition
+              (partition_by_clause
+                (column_reference
+                  (identifier)))
+              (order_by_clause
+                (ordering_term
+                  (column_reference
+                    (identifier)))))))
+        (identifier))
+      (from_clause
+        (table
+          (qualified_name
+            (identifier))
+          (identifier)
+          (tablesample_clause
+            (numeric_literal))))
+      (qualify_clause
+        (binary_expression
+          (column_reference
+            (identifier))
+          (numeric_literal)))))
+  (select_statement
+    (select_core
+      (result_column
+        (column_reference
+          (identifier)))
+      (result_column
+        (column_reference
+          (identifier)))
+      (result_column
+        (function_call
+          (identifier)
+          (column_reference
+            (identifier))))
+      (from_clause
+        (table
+          (qualified_name
+            (identifier))
+          (tablesample_clause
+            (user_variable))))
+      (group_by_clause
+        (column_reference
+          (identifier))
+        (column_reference
+          (identifier)))))
+  (select_statement
+    (select_core
+      (result_column
+        (column_reference
+          (identifier)))
+      (result_column
+        (function_call
+          (identifier)
+          (all_columns)))
+      (from_clause
+        (table
+          (qualified_name
+            (identifier))))
+      (group_by_clause
+        (column_reference
+          (identifier))))))

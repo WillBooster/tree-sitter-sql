@@ -10,7 +10,9 @@ enum TokenType {
   COMMENT, RECOVERY_COMMENT, VERSION_COMMENT_START, VERSION_COMMENT_END, STRING_SEGMENT, NATIONAL_STRING_SEGMENT,
   CHARSET_INTRODUCER, BINARY_CHARSET_INTRODUCER, QUOTED_HEX_LITERAL, NONZERO_QUOTED_HEX_LITERAL, QUOTED_BIT_LITERAL,
   USER_VARIABLE, SYS_VAR_READ_SCOPE, SYS_VAR_PERSIST_SCOPE, SYS_VAR_RVALUE_HEAD, SYS_VAR_LVALUE_HEAD,
-  SYS_VAR_PREFIX_SEGMENT, SYS_VAR_RVALUE_SEGMENT, SYS_VAR_LVALUE_SEGMENT, EXPLAIN_FORMAT_JSON, EXPLAIN_FORMAT_OTHER,
+  SYS_VAR_PREFIX_SEGMENT, SYS_VAR_RVALUE_SEGMENT, SYS_VAR_LVALUE_SEGMENT, SYS_VAR_DOT_PREFIX, SYS_VAR_DOT_SEG,
+  BIT_WIDTH_LITERAL, YEAR_WIDTH_LITERAL, FSP_LITERAL, ZERO_OR_ONE_LITERAL, NOW_FUNC_NAME, CURTIME_FUNC_NAME,
+  SYSDATE_FUNC_NAME, ROLLUP_FUNC_HEAD, EXPLAIN_FORMAT_JSON, EXPLAIN_FORMAT_OTHER,
   QUOTED_IDENTIFIER, CONST_QUOTED_IDENTIFIER, DIGIT_IDENTIFIER, HOST_NAME, STATEMENT_TERMINATOR, END_OF_INPUT,
   SQLSTATE_LITERAL, SIGNAL_FIRST_ITEM_NAME, SIGNAL_NEXT_ITEM_NAME, SP_ROUTINE_RESET, SP_SCOPE_PUSH, SP_SCOPE_POP,
   SP_CAPTURE_FIRST_IDENT, SP_CAPTURE_NEXT_IDENT, SP_COMMIT_VARS, SP_CAPTURE_LABEL, SP_ACTIVATE_BLOCK_LABEL,
@@ -40,7 +42,7 @@ static const char *const MYSQL_SIGNAL_ITEMS[] = {
 };
 
 static const char *const MYSQL_NONCONST_FUNCS[] = {
-  "benchmark", "rand", "random_bytes", "sleep", "uuid", "uuid_short",
+  "benchmark", "rand", "random_bytes", "sleep", "sysdate", "uuid", "uuid_short",
 };
 
 static const char *const MYSQL_RESERVED_WORDS[] = {
@@ -767,10 +769,8 @@ static bool scan_quoted_hex_or_bit(TSLexer *lexer, bool is_hex, const bool *vali
   return emit(lexer, valid ? sym : ILLEGAL_TOKEN);
 }
 
-static bool emit_sp_local_if_declared(const Scanner *scanner, TSLexer *lexer, const FoldedIdent *folded) {
+static bool emit_sp_local_with_next(const Scanner *scanner, TSLexer *lexer, const FoldedIdent *folded, int32_t next) {
   if (!sp_trie_contains(scanner, scanner->sp_decl_root, folded->bytes, folded->byte_len)) return false;
-  lexer->mark_end(lexer);
-  int32_t next = peek_next_non_comment_char(scanner, lexer);
   if (next == '(' || next == '.') return false;
   if (folded->all_ascii && folded->char_len < sizeof folded->ascii_upper &&
       is_temporal_keyword(folded->ascii_upper) && next == '\'') {
@@ -778,6 +778,12 @@ static bool emit_sp_local_if_declared(const Scanner *scanner, TSLexer *lexer, co
   }
   lexer->result_symbol = SP_LOCAL_IDENT;
   return true;
+}
+
+static bool emit_sp_local_if_declared(const Scanner *scanner, TSLexer *lexer, const FoldedIdent *folded) {
+  if (!sp_trie_contains(scanner, scanner->sp_decl_root, folded->bytes, folded->byte_len)) return false;
+  lexer->mark_end(lexer);
+  return emit_sp_local_with_next(scanner, lexer, folded, peek_next_non_comment_char(scanner, lexer));
 }
 
 static void record_charset_char(int32_t c, char *charset, unsigned cap, unsigned *len, bool *charset_ok) {
@@ -963,10 +969,9 @@ static enum TokenType classify_sysvar_head(
     if (sysvar_seg_is_scope_reserved(seg)) return ILLEGAL_TOKEN;
   }
   bool allow_def = has_dot && valid_symbols[SYS_VAR_LVALUE_HEAD] && sysvar_seg_is_bare_word(seg, "DEFAULT");
-  if (!allow_def && !seg->quoted && !seg->string_lit && sysvar_seg_is_reserved(seg)) return ILLEGAL_TOKEN;
+  if (!allow_def && !seg->quoted && sysvar_seg_is_reserved(seg)) return ILLEGAL_TOKEN;
   if (!valid_symbols[SYS_VAR_LVALUE_HEAD]) return valid_symbols[SYS_VAR_RVALUE_HEAD] ? SYS_VAR_RVALUE_HEAD : ILLEGAL_TOKEN;
-  bool lval_ok = !seg->string_lit && (seg->quoted || !sysvar_seg_is_lvalue_restricted(seg));
-  return lval_ok ? SYS_VAR_LVALUE_HEAD : ILLEGAL_TOKEN;
+  return (seg->quoted || !sysvar_seg_is_lvalue_restricted(seg)) ? SYS_VAR_LVALUE_HEAD : ILLEGAL_TOKEN;
 }
 
 static bool scan_system_variable_head(const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
@@ -974,9 +979,23 @@ static bool scan_system_variable_head(const Scanner *scanner, TSLexer *lexer, co
   bool any_valid = valid_symbols[SYS_VAR_READ_SCOPE] || valid_symbols[SYS_VAR_PERSIST_SCOPE] ||
                    valid_symbols[SYS_VAR_RVALUE_HEAD] || valid_symbols[SYS_VAR_LVALUE_HEAD];
   SysVarSeg seg;
-  if (!read_sysvar_segment(lexer, valid_symbols[SYS_VAR_RVALUE_HEAD], false, &seg)) return reject_sysvar_tail(lexer);
+  if (!read_sysvar_segment(lexer, false, false, &seg)) return reject_sysvar_tail(lexer);
   lexer->mark_end(lexer);
   lexer->result_symbol = any_valid ? classify_sysvar_head(scanner, lexer, valid_symbols, &seg) : ILLEGAL_TOKEN;
+  return true;
+}
+
+static bool scan_sysvar_contiguous_dot(const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+  advance(lexer);
+  if (!is_identifier_char(lexer->lookahead)) return false;
+  SysVarSeg seg = {{0}, 0, false, false, false, true};
+  if (!read_sysvar_unquoted(lexer, false, &seg)) return reject_sysvar_tail(lexer);
+  lexer->mark_end(lexer);
+  if (valid_symbols[SYS_VAR_DOT_PREFIX] && peek_next_non_comment_char(scanner, lexer) == '.') {
+    lexer->result_symbol = sysvar_seg_is_scope_reserved(&seg) ? ILLEGAL_TOKEN : SYS_VAR_DOT_PREFIX;
+    return true;
+  }
+  lexer->result_symbol = valid_symbols[SYS_VAR_DOT_SEG] ? SYS_VAR_DOT_SEG : ILLEGAL_TOKEN;
   return true;
 }
 
@@ -1099,9 +1118,78 @@ static bool scan_fraction_and_exponent(TSLexer *lexer, bool require_digit) {
   return (lexer->lookahead == 'e' || lexer->lookahead == 'E') && scan_malformed_exponent(lexer);
 }
 
+static bool has_bounded_num_slot(const bool *valid_symbols) {
+  return !valid_symbols[USER_VARIABLE] &&
+         (valid_symbols[BIT_WIDTH_LITERAL] || valid_symbols[YEAR_WIDTH_LITERAL] || valid_symbols[FSP_LITERAL] ||
+          valid_symbols[ZERO_OR_ONE_LITERAL]);
+}
+
+static void consume_malformed_num_tail(TSLexer *lexer) {
+  if (lexer->lookahead == 'e' || lexer->lookahead == 'E') {
+    advance(lexer);
+    if (lexer->lookahead == '+' || lexer->lookahead == '-') advance(lexer);
+  }
+  while (is_identifier_char(lexer->lookahead) || lexer->lookahead == '.') advance(lexer);
+}
+
+static enum TokenType resolve_bounded_num_slot(const bool *valid_symbols, uint32_t val, bool has_dot, bool is_hex) {
+  if (valid_symbols[ZERO_OR_ONE_LITERAL]) return (!has_dot && val <= 1) ? ZERO_OR_ONE_LITERAL : ILLEGAL_TOKEN;
+  if (is_hex) return ILLEGAL_TOKEN;
+  if (valid_symbols[FSP_LITERAL]) return (!has_dot && val <= 6) ? FSP_LITERAL : ILLEGAL_TOKEN;
+  if (valid_symbols[YEAR_WIDTH_LITERAL]) return val == 4 ? YEAR_WIDTH_LITERAL : ILLEGAL_TOKEN;
+  return (val >= 1 && val <= 64) ? BIT_WIDTH_LITERAL : ILLEGAL_TOKEN;
+}
+
+static bool scan_bounded_hex_slot(TSLexer *lexer, const bool *valid_symbols) {
+  advance(lexer);
+  uint32_t val = 0;
+  unsigned digits = 0;
+  while (is_hex_digit(lexer->lookahead)) {
+    int32_t c = lexer->lookahead;
+    uint32_t d = is_digit(c) ? (uint32_t)(c - '0') : (uint32_t)((c | 32) - 'a' + 10);
+    val = val < 10 ? (val << 4) + d : 10;
+    digits++;
+    advance(lexer);
+  }
+  if (digits == 0 || is_identifier_char(lexer->lookahead)) {
+    consume_malformed_num_tail(lexer);
+    return emit(lexer, ILLEGAL_TOKEN);
+  }
+  return emit(lexer, resolve_bounded_num_slot(valid_symbols, val, false, true));
+}
+
+static bool scan_bounded_numeric_slot(TSLexer *lexer, const bool *valid_symbols) {
+  if (lexer->lookahead == '.') {
+    advance(lexer);
+    if (!is_digit(lexer->lookahead)) return false;
+    while (is_digit(lexer->lookahead)) advance(lexer);
+    consume_malformed_num_tail(lexer);
+    return emit(lexer, ILLEGAL_TOKEN);
+  }
+  int32_t first = lexer->lookahead;
+  advance(lexer);
+  if (first == '0' && lexer->lookahead == 'x') return scan_bounded_hex_slot(lexer, valid_symbols);
+  uint32_t val = (uint32_t)(first - '0');
+  while (is_digit(lexer->lookahead)) {
+    val = val < 100 ? val * 10 + (uint32_t)(lexer->lookahead - '0') : 100;
+    advance(lexer);
+  }
+  bool has_dot = lexer->lookahead == '.';
+  if (has_dot) {
+    advance(lexer);
+    while (is_digit(lexer->lookahead)) advance(lexer);
+  }
+  if (is_identifier_char(lexer->lookahead)) {
+    consume_malformed_num_tail(lexer);
+    return emit(lexer, ILLEGAL_TOKEN);
+  }
+  return emit(lexer, resolve_bounded_num_slot(valid_symbols, val, has_dot, false));
+}
+
 // Distinguishes valid numbers (`123`, `1e10`, `0x1F`, `0b01`), digit-leading identifiers (`123abc`, `1e_col`,
 // `0xZZ`, `0X1F`, `0b2`), and malformed floating-point literals (`1e+a`, `1.2e`, `.5e+a`).
 static bool scan_digit_or_float(const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+  if (has_bounded_num_slot(valid_symbols)) return scan_bounded_numeric_slot(lexer, valid_symbols);
   if (lexer->lookahead == '.') return valid_symbols[USER_VARIABLE] && scan_fraction_and_exponent(lexer, true);
 
   FoldedIdent folded;
@@ -1119,19 +1207,48 @@ static bool scan_digit_or_float(const Scanner *scanner, TSLexer *lexer, const bo
   return is_identifier_char(lexer->lookahead) && finish_digit_ident_tail(scanner, lexer, valid_symbols, &folded);
 }
 
-static bool scan_unquoted_word_or_sp_local(Scanner *scanner, TSLexer *lexer, int32_t first, const bool *valid_symbols) {
-  if (!valid_symbols[SP_LOCAL_IDENT] || scanner->sp_decl_root == 0) {
-    return scan_bare_ident_for_supplementary(lexer, first);
+static enum TokenType match_paren_func_keyword(const char *upper, const bool *valid_symbols) {
+  if (valid_symbols[NOW_FUNC_NAME] && strcmp(upper, "NOW") == 0) return NOW_FUNC_NAME;
+  if (valid_symbols[CURTIME_FUNC_NAME] && strcmp(upper, "CURTIME") == 0) return CURTIME_FUNC_NAME;
+  if (strcmp(upper, "SYSDATE") == 0) {
+    if (valid_symbols[SYSDATE_FUNC_NAME]) return SYSDATE_FUNC_NAME;
+    if (valid_symbols[NOW_FUNC_NAME]) return ILLEGAL_TOKEN;
   }
+  if (valid_symbols[ROLLUP_FUNC_HEAD] && strcmp(upper, "ROLLUP") == 0) return ROLLUP_FUNC_HEAD;
+  return UNREACHABLE;
+}
+
+static bool has_paren_func_slot(const bool *valid_symbols) {
+  return valid_symbols[NOW_FUNC_NAME] || valid_symbols[CURTIME_FUNC_NAME] || valid_symbols[SYSDATE_FUNC_NAME] ||
+         valid_symbols[ROLLUP_FUNC_HEAD];
+}
+
+static bool try_emit_paren_func(
+  const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool check_sp, const FoldedIdent *folded, bool *res
+) {
+  if (!folded->all_ascii || folded->char_len > 7) return false;
+  enum TokenType fn_sym = match_paren_func_keyword(folded->ascii_upper, valid_symbols);
+  if (fn_sym == UNREACHABLE) return false;
+  lexer->mark_end(lexer);
+  int32_t next = peek_next_non_comment_char(scanner, lexer);
+  *res = next == '(' ? ((lexer->result_symbol = fn_sym), true)
+                     : (check_sp && emit_sp_local_with_next(scanner, lexer, folded, next));
+  return true;
+}
+
+static bool scan_unquoted_word_or_sp_local(Scanner *scanner, TSLexer *lexer, int32_t first, const bool *valid_symbols) {
+  bool check_sp = valid_symbols[SP_LOCAL_IDENT] && scanner->sp_decl_root != 0;
+  bool check_fn = has_paren_func_slot(valid_symbols);
+  if (!check_sp && !check_fn) return scan_bare_ident_for_supplementary(lexer, first);
   FoldedIdent folded;
   folded_init(&folded);
   folded_push_cp(&folded, first);
   while (is_identifier_char(lexer->lookahead)) advance_folded(lexer, &folded);
   if (folded.has_supplementary) return emit(lexer, ILLEGAL_TOKEN);
-  if (folded.all_ascii && folded.char_len < sizeof folded.ascii_upper && is_mysql_reserved_word(folded.ascii_upper)) {
-    return false;
-  }
-  return emit_sp_local_if_declared(scanner, lexer, &folded);
+  bool fn_res = false;
+  if (check_fn && try_emit_paren_func(scanner, lexer, valid_symbols, check_sp, &folded, &fn_res)) return fn_res;
+  bool reserved = folded.all_ascii && folded.char_len < sizeof folded.ascii_upper && is_mysql_reserved_word(folded.ascii_upper);
+  return check_sp && !reserved && emit_sp_local_if_declared(scanner, lexer, &folded);
 }
 
 static bool scan_prefixed_literal_or_ident(Scanner *scanner, TSLexer *lexer, int32_t c, const bool *valid_symbols) {
@@ -1530,6 +1647,23 @@ static bool scan_nul_run(TSLexer *lexer) {
   return emit(lexer, ILLEGAL_TOKEN);
 }
 
+static bool scan_contextual_sysvar_or_explain(
+  const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool *handled
+) {
+  if ((valid_symbols[SYS_VAR_DOT_PREFIX] || valid_symbols[SYS_VAR_DOT_SEG]) && lexer->lookahead == '.') {
+    return scan_sysvar_contiguous_dot(scanner, lexer, valid_symbols);
+  }
+  if (valid_symbols[SYS_VAR_PREFIX_SEGMENT] || valid_symbols[SYS_VAR_RVALUE_SEGMENT] ||
+      valid_symbols[SYS_VAR_LVALUE_SEGMENT]) {
+    return scan_sysvar_dot_segment(scanner, lexer, valid_symbols);
+  }
+  if (valid_symbols[EXPLAIN_FORMAT_JSON] || valid_symbols[EXPLAIN_FORMAT_OTHER]) {
+    return scan_explain_format_value(lexer, valid_symbols);
+  }
+  *handled = false;
+  return false;
+}
+
 static bool scan_sp_contextual_guard(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool *handled) {
   if (valid_symbols[UNREACHABLE]) return (*handled = false), false;
   *handled = true;
@@ -1545,15 +1679,7 @@ static bool scan_sp_contextual_guard(Scanner *scanner, TSLexer *lexer, const boo
     return scan_sp_check_jump_label(scanner, lexer, valid_symbols[SP_CHECK_ITERATE_LABEL]);
   }
   if (valid_symbols[SP_CAPTURE_LABEL]) return scan_sp_capture_label(scanner, lexer);
-  if (valid_symbols[SYS_VAR_PREFIX_SEGMENT] || valid_symbols[SYS_VAR_RVALUE_SEGMENT] ||
-      valid_symbols[SYS_VAR_LVALUE_SEGMENT]) {
-    return scan_sysvar_dot_segment(scanner, lexer, valid_symbols);
-  }
-  if (valid_symbols[EXPLAIN_FORMAT_JSON] || valid_symbols[EXPLAIN_FORMAT_OTHER]) {
-    return scan_explain_format_value(lexer, valid_symbols);
-  }
-  *handled = false;
-  return false;
+  return scan_contextual_sysvar_or_explain(scanner, lexer, valid_symbols, handled);
 }
 
 bool tree_sitter_mysql_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {

@@ -233,6 +233,7 @@ const PLSQL_RESERVED = [
   'OPTION',
   'OR',
   'ORDER',
+  'OTHERS',
   'PRIOR',
   'PUBLIC',
   'REVOKE',
@@ -421,25 +422,8 @@ const qualifiedObjectName = ($, firstSegment) =>
 /** @param {'' | '_plsql' | '_mr'} prefix */
 const buildExpressionFamily = (prefix) => {
   const isPlsql = prefix === '_plsql';
-  const isAliased = prefix !== '';
   const isRowPattern = prefix === '_mr';
-  const k = (/** @type {string} */ base) => `${prefix}${base}`;
-  /**
-   * @param {GrammarSymbols<string>} $
-   * @param {string} base
-   */
-  const ref = ($, base) => $[`${prefix}${base}`];
-  /**
-   * @param {GrammarSymbols<string>} $
-   * @param {string} publicName
-   */
-  const pub = ($, publicName) => (isAliased ? alias($[`${prefix}_${publicName}`], $[publicName]) : $[publicName]);
-  /**
-   * @param {string} publicName
-   * @param {(s: GrammarSymbols<string>) => RuleOrLiteral} fn
-   * @returns {[string, (s: GrammarSymbols<string>) => RuleOrLiteral]}
-   */
-  const def = (publicName, fn) => [isAliased ? `${prefix}_${publicName}` : publicName, fn];
+  const { k, ref, pub, def } = makeFamilyHelpers(prefix);
   /** @param {GrammarSymbols<string>} $ */
   const baseIdentifier = ($) => (isPlsql ? $._plsql_identifier : $._identifier);
 
@@ -899,7 +883,7 @@ function buildCaseAndBuiltinRules(k, ref, pub, def, isPlsql) {
         seq(
           field('value', ref($, '_expression')),
           keyword('AS'),
-          field('type', $.type_name),
+          field('type', $._any_type_name),
           optional(ref($, '_cast_tail'))
         ),
     ],
@@ -930,12 +914,19 @@ function buildCaseAndBuiltinRules(k, ref, pub, def, isPlsql) {
         seq(
           field('value', ref($, '_expression')),
           keyword('AS'),
-          field('type', $.type_name),
+          field('type', $._any_type_name),
           optional(ref($, '_fmt_nlsparam_tail'))
         ),
     ],
     def('treat_expression', ($) =>
-      seq(keyword('TREAT'), '(', field('value', ref($, '_expression')), keyword('AS'), field('type', $.type_name), ')')
+      seq(
+        keyword('TREAT'),
+        '(',
+        field('value', ref($, '_expression')),
+        keyword('AS'),
+        field('type', $._any_type_name),
+        ')'
+      )
     ),
     def('extract_expression', ($) =>
       seq(
@@ -953,12 +944,16 @@ function buildCaseAndBuiltinRules(k, ref, pub, def, isPlsql) {
       /** @param {GrammarSymbols<string>} $ */ ($) =>
         choice(
           seq(
-            choice(keyword('LEADING'), keyword('TRAILING'), keyword('BOTH')),
-            optional(field('trim_character', ref($, '_expression'))),
+            choice(
+              seq(
+                choice(keyword('LEADING'), keyword('TRAILING'), keyword('BOTH')),
+                optional(field('trim_character', ref($, '_expression')))
+              ),
+              field('trim_character', ref($, '_expression'))
+            ),
             keyword('FROM'),
             field('source', ref($, '_expression'))
           ),
-          seq(field('trim_character', ref($, '_expression')), keyword('FROM'), field('source', ref($, '_expression'))),
           field('source', ref($, '_expression'))
         ),
     ],
@@ -1003,6 +998,38 @@ function buildCaseAndBuiltinRules(k, ref, pub, def, isPlsql) {
   ];
 }
 
+/** @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>} */
+function buildReturningJsonXmlRules() {
+  const { k, ref, pub, def } = makeFamilyHelpers('_ret');
+  return Object.fromEntries([
+    ...buildJsonExpressionRules(k, ref, pub, def, ($) => $._identifier),
+    ...buildXmlExpressionRules(k, ref, pub, def),
+  ]);
+}
+
+/** @param {'' | '_plsql' | '_mr' | '_ret'} prefix */
+function makeFamilyHelpers(prefix) {
+  const isAliased = prefix !== '';
+  const k = (/** @type {string} */ base) => `${prefix}${base}`;
+  /**
+   * @param {GrammarSymbols<string>} $
+   * @param {string} base
+   */
+  const ref = ($, base) => $[`${prefix}${base}`];
+  /**
+   * @param {GrammarSymbols<string>} $
+   * @param {string} publicName
+   */
+  const pub = ($, publicName) => (isAliased ? alias($[`${prefix}_${publicName}`], $[publicName]) : $[publicName]);
+  /**
+   * @param {string} publicName
+   * @param {(s: GrammarSymbols<string>) => RuleOrLiteral} fn
+   * @returns {[string, (s: GrammarSymbols<string>) => RuleOrLiteral]}
+   */
+  const def = (publicName, fn) => [isAliased ? `${prefix}_${publicName}` : publicName, fn];
+  return { k, ref, pub, def };
+}
+
 /**
  * @param {(base: string) => string} k
  * @param {($: GrammarSymbols<string>, base: string) => RuleOrLiteral} ref
@@ -1013,7 +1040,7 @@ function buildCaseAndBuiltinRules(k, ref, pub, def, isPlsql) {
  */
 function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
   const isPlsql = k('') === '_plsql';
-  const isSqlRoot = k('') === '';
+  const allowJsonAgg = k('') === '' || k('') === '_ret';
   return [
     def('json_function_expression', ($) =>
       choice(
@@ -1022,10 +1049,24 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
         seq(keyword('JSON_TRANSFORM'), '(', ref($, '_json_transform_body'), ')'),
         seq(keyword('JSON_OBJECT'), '(', optional(ref($, '_json_object_body')), ')'),
         seq(keyword('JSON_ARRAY'), '(', optional(ref($, '_json_array_body')), ')'),
-        ...(isSqlRoot
+        ...(allowJsonAgg
           ? [
-              seq(keyword('JSON_OBJECTAGG'), '(', $._json_objectagg_body, ')', optional($.over_clause)),
-              seq(keyword('JSON_ARRAYAGG'), '(', $._json_arrayagg_body, ')', optional($.over_clause)),
+              seq(
+                keyword('JSON_OBJECTAGG'),
+                '(',
+                pub($, 'json_object_entry'),
+                repeat($._json_agg_option),
+                ')',
+                ...(k('') === '_ret' ? [] : [optional($.over_clause)])
+              ),
+              seq(
+                keyword('JSON_ARRAYAGG'),
+                '(',
+                ref($, '_expression'),
+                optional($._json_arrayagg_tail),
+                ')',
+                ...(k('') === '_ret' ? [] : [optional($.over_clause)])
+              ),
             ]
           : [])
       )
@@ -1043,13 +1084,7 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
     ],
     [
       k('_json_serialize_body'),
-      /** @param {GrammarSymbols<string>} $ */ ($) =>
-        seq(
-          ref($, '_expression'),
-          optional($._json_serialize_returning),
-          optional($._json_ser_mods_15),
-          optional($._json_serialize_on_error)
-        ),
+      /** @param {GrammarSymbols<string>} $ */ ($) => seq(ref($, '_expression'), optional($._json_serialize_tail)),
     ],
     [
       k('_json_transform_body'),
@@ -1059,48 +1094,31 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
           optional(keywords('FORMAT JSON')),
           ',',
           commaSep1(ref($, '_json_transform_op')),
-          repeat(
-            choice($._json_returning_clause, ref($, '_json_passing_or_behavior'), keyword('PRETTY'), keyword('ascii'))
+          repeat(choice($._json_transform_static_opt, ref($, '_json_passing_or_behavior')))
+        ),
+    ],
+    [
+      k('_json_object_items'),
+      /** @param {GrammarSymbols<string>} $ */ ($) =>
+        choice(
+          ...(isPlsql ? [] : [alias('*', $.all_columns)]),
+          commaSep1(
+            choice(
+              pub($, 'json_object_entry'),
+              ...(isPlsql ? [] : [alias($._json_object_wildcard, $.qualified_wildcard)])
+            )
           )
         ),
     ],
     [
       k('_json_object_body'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
-        choice(
-          seq(
-            choice(
-              ...(isPlsql ? [] : [alias('*', $.all_columns)]),
-              commaSep1(
-                choice(
-                  pub($, 'json_object_entry'),
-                  ...(isPlsql ? [] : [alias($._json_object_wildcard, $.qualified_wildcard)])
-                )
-              )
-            ),
-            repeat($._json_agg_option)
-          ),
-          repeat1($._json_agg_option)
-        ),
+        choice(seq(ref($, '_json_object_items'), repeat($._json_agg_option)), repeat1($._json_agg_option)),
     ],
     [
       k('_json_ctor_obj_body'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
-        choice(
-          seq(
-            choice(
-              ...(isPlsql ? [] : [alias('*', $.all_columns)]),
-              commaSep1(
-                choice(
-                  pub($, 'json_object_entry'),
-                  ...(isPlsql ? [] : [alias($._json_object_wildcard, $.qualified_wildcard)])
-                )
-              )
-            ),
-            repeat($._json_ctor_obj_option)
-          ),
-          repeat1($._json_ctor_obj_option)
-        ),
+        choice(seq(ref($, '_json_object_items'), repeat($._json_ctor_obj_option)), repeat1($._json_ctor_obj_option)),
     ],
     [
       k('_json_array_body'),
@@ -1157,8 +1175,7 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
         choice(
           seq(keyword('PASSING'), commaSep1(seq(ref($, '_expression'), keyword('AS'), baseIdentifier($)))),
           ref($, '_json_on_error_or_empty'),
-          seq(keyword('ALLOW'), keywords('SCALARS')),
-          seq(keyword('DISALLOW'), keywords('SCALARS'))
+          seq(choice(keyword('ALLOW'), keyword('DISALLOW')), keyword('SCALARS'))
         ),
     ],
     [
@@ -1173,33 +1190,19 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
     [
       k('_json_path_option'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
-        choice(
-          ref($, '_json_passing_or_behavior'),
-          $._json_returning_clause,
-          $._json_wrapper_clause,
-          keyword('PRETTY'),
-          keyword('ascii'),
-          keyword('TRUNCATE'),
-          seq(choice(keyword('KEEP'), keyword('OMIT')), keyword('QUOTES'))
-        ),
+        choice(ref($, '_json_passing_or_behavior'), $._json_path_static_option),
     ],
     [
       k('_json_transform_op'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
         choice(
           seq(optional($._json_transform_assign_verb), $.string_literal, '=', ref($, '_json_transform_assign_tail')),
-          seq(keyword('REMOVE'), $.string_literal, repeat(ref($, '_json_transform_handler'))),
-          seq(keyword('KEEP'), commaSep1($.string_literal), repeat(ref($, '_json_transform_handler'))),
-          seq(
-            keyword('SORT'),
-            $.string_literal,
-            repeat(
-              choice(
-                keyword('REVERSE'),
-                keyword('UNIQUE'),
-                seq(keywords('ORDER BY'), commaSep1($.ordering_term)),
-                ref($, '_json_transform_handler')
-              )
+          prec.right(seq($._json_remove_or_keep_head, repeat(ref($, '_json_transform_handler')))),
+          prec.right(
+            seq(
+              keyword('SORT'),
+              $.string_literal,
+              repeat(choice($._json_sort_static_opt, ref($, '_json_transform_handler')))
             )
           ),
           seq(
@@ -1272,11 +1275,16 @@ function buildXmlExpressionRules(k, ref, pub, def) {
       )
     ),
     [
+      k('_xml_name_spec'),
+      /** @param {GrammarSymbols<string>} $ */ ($) =>
+        choice(seq(keyword('EVALNAME'), ref($, '_expression')), seq(optional(keyword('NAME')), $._name)),
+    ],
+    [
       k('_xmlelement_body'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
         seq(
-          optional(choice(keyword('ENTITYESCAPING'), keyword('NOENTITYESCAPING'))),
-          choice(seq(keyword('EVALNAME'), ref($, '_expression')), seq(optional(keyword('NAME')), $._name)),
+          optional($._xml_entity_escaping),
+          ref($, '_xml_name_spec'),
           optional(seq(',', pub($, 'xml_attributes_clause'))),
           repeat(seq(',', ref($, '_xml_aliased_value')))
         ),
@@ -1295,21 +1303,27 @@ function buildXmlExpressionRules(k, ref, pub, def) {
         seq(
           choice(keyword('DOCUMENT'), keyword('CONTENT')),
           field('value', ref($, '_expression')),
-          optional(seq(keyword('AS'), field('type', alias($._xmlserialize_return_type, $.type_name)))),
-          optional(seq(keyword('ENCODING'), ref($, '_expression'))),
-          optional(seq(keyword('VERSION'), $.string_literal)),
-          optional(
-            choice(
-              keywords('NO INDENT'),
-              prec.right(
-                seq(
-                  keyword('INDENT'),
-                  optional(seq(keyword('SIZE'), '=', alias($._whole_number_literal, $.numeric_literal)))
-                )
-              )
-            )
+          optional(ref($, '_xmlserialize_after_val'))
+        ),
+    ],
+    [
+      k('_xmlserialize_after_val'),
+      /** @param {GrammarSymbols<string>} $ */ ($) =>
+        choice(
+          seq(
+            keyword('AS'),
+            field('type', alias($._xmlserialize_return_type, $.type_name)),
+            optional(ref($, '_xmlserialize_after_as'))
           ),
-          optional($._xmlserialize_tail_defaults)
+          ref($, '_xmlserialize_after_as')
+        ),
+    ],
+    [
+      k('_xmlserialize_after_as'),
+      /** @param {GrammarSymbols<string>} $ */ ($) =>
+        choice(
+          seq(keyword('ENCODING'), ref($, '_expression'), optional($._xmlserialize_options_tail)),
+          $._xmlserialize_options_tail
         ),
     ],
     [
@@ -1339,7 +1353,7 @@ function buildXmlExpressionRules(k, ref, pub, def) {
     [
       k('_xmlcast_body'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
-        seq(field('value', ref($, '_expression')), keyword('AS'), field('type', $.type_name)),
+        seq(field('value', ref($, '_expression')), keyword('AS'), field('type', $._any_type_name)),
     ],
     [
       k('_xmlroot_body'),
@@ -1349,16 +1363,13 @@ function buildXmlExpressionRules(k, ref, pub, def) {
           ',',
           keyword('VERSION'),
           choice(ref($, '_expression'), keywords('NO VALUE')),
-          optional(seq(',', keyword('STANDALONE'), choice(keyword('YES'), keyword('NO'), keywords('NO VALUE'))))
+          optional($._xmlroot_standalone_tail)
         ),
     ],
     [
       k('_xmlpi_body'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
-        seq(
-          choice(seq(keyword('EVALNAME'), ref($, '_expression')), seq(optional(keyword('NAME')), $._name)),
-          optional(seq(',', ref($, '_expression')))
-        ),
+        seq(ref($, '_xml_name_spec'), optional(seq(',', ref($, '_expression')))),
     ],
     [
       k('_xml_passing_clause'),
@@ -1440,24 +1451,19 @@ function sqlOnlyExpressionRules() {
     outer_join_expression: ($) =>
       seq(field('column', choice($._identifier, $.member_expression)), $.outer_join_indicator),
     _ordered_aggregate_call: ($) =>
-      choice(
-        seq(
-          field('name', alias(keyword('XMLAGG'), $.identifier)),
-          '(',
-          alias($._expression, $.function_argument),
-          optional($.order_by_clause),
-          ')',
-          optional($.filter_clause)
+      seq(
+        choice(
+          seq(field('name', alias(keyword('XMLAGG'), $.identifier)), '('),
+          seq(
+            field('name', alias(keyword('COLLECT'), $.identifier)),
+            '(',
+            optional(choice(keyword('DISTINCT'), keyword('UNIQUE')))
+          )
         ),
-        seq(
-          field('name', alias(keyword('COLLECT'), $.identifier)),
-          '(',
-          optional(choice(keyword('DISTINCT'), keyword('UNIQUE'))),
-          alias($._expression, $.function_argument),
-          optional($.order_by_clause),
-          ')',
-          optional($.filter_clause)
-        )
+        alias($._expression, $.function_argument),
+        optional($.order_by_clause),
+        ')',
+        optional($.filter_clause)
       ),
     function_call: ($) =>
       seq(field('name', $._callable_expression), '(', optional($._sql_func_args), ')', optional($._analytic_tail)),
@@ -1488,8 +1494,6 @@ function sqlOnlyExpressionRules() {
         choice(seq(field('parameter', $._plsql_name), '=>', field('value', $._expression)), $._expression),
         optional(seq(keyword('DEFAULT'), field('default', $._expression), keywords('ON CONVERSION ERROR')))
       ),
-    _json_objectagg_body: ($) => seq($.json_object_entry, repeat($._json_agg_option)),
-    _json_arrayagg_body: ($) => seq($._expression, optional($._json_arrayagg_tail)),
     quantified_comparison_expression: ($) =>
       prec.left(
         PREC.COMPARISON,
@@ -1724,18 +1728,18 @@ function firstLastHead($, enterRunning, enterFinal) {
 }
 
 /** @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>} */
-function buildJsonSerializeModifierRules() {
-  const mods = ['PRETTY', 'ascii', 'ORDERED', 'TRUNCATE'];
+function buildJsonColHandlerRules() {
+  const handlers = ['_json_on_error_clause', '_json_on_empty_clause', '_json_on_mismatch_clause'];
   return Object.fromEntries(
-    Array.from({ length: (1 << mods.length) - 1 }, (_, index) => {
+    Array.from({ length: (1 << handlers.length) - 1 }, (_, index) => {
       const mask = index + 1;
       return [
-        `_json_ser_mods_${mask}`,
+        `_json_col_handlers_${mask}`,
         (/** @type {GrammarSymbols<string>} */ $) => {
-          const alts = mods.flatMap((mod, bit) => {
+          const alts = handlers.flatMap((ruleName, bit) => {
             if (!(mask & (1 << bit))) return [];
             const rem = mask & ~(1 << bit);
-            return [rem === 0 ? keyword(mod) : seq(keyword(mod), optional($[`_json_ser_mods_${rem}`]))];
+            return [rem === 0 ? $[ruleName] : seq($[ruleName], optional($[`_json_col_handlers_${rem}`]))];
           });
           return alts.length === 1 ? alts[0] : choice(...alts);
         },
@@ -1775,6 +1779,42 @@ export default grammar({
     $._mr_enter_prev_inner,
     $._mr_check_prev_final_enter_inner,
     $._mr_exit,
+    $._seq_opt_open,
+    $._seq_chk_start,
+    $._seq_chk_increment,
+    $._seq_chk_maxvalue,
+    $._seq_chk_minvalue,
+    $._seq_chk_cycle,
+    $._seq_chk_cache,
+    $._seq_chk_order,
+    $._seq_chk_keep,
+    $._seq_chk_scale,
+    $._seq_chk_shard,
+    $._seq_chk_session,
+    $._seq_chk_restart,
+    $._plsql_cap_unit_name,
+    $._plsql_mark_trigger,
+    $._plsql_mark_bare_return,
+    $._plsql_push_proc_unit,
+    $._plsql_push_func_unit,
+    $._plsql_push_timing_unit,
+    $._plsql_on_label,
+    $._plsql_after_label,
+    $._plsql_enter_block_decl,
+    $._plsql_enter_begin,
+    $._plsql_enter_if_then,
+    $._plsql_enter_case,
+    $._plsql_enter_branch_sibling,
+    $._plsql_enter_loop,
+    $._plsql_enter_handler,
+    $._plsql_check_in_loop,
+    $._plsql_check_loop_label,
+    $._plsql_check_return_bare,
+    $._plsql_check_return_expr,
+    $._plsql_record_goto,
+    $._plsql_check_end_name,
+    $._plsql_clear_trigger,
+    $._plsql_pop_semi,
   ],
 
   word: ($) => $.identifier,
@@ -1796,9 +1836,10 @@ export default grammar({
     [$._ret_callable, $._ret_outer_join],
     [$._special_expr_id, $.new_expression],
     [$._special_expr_id, $._mr_new_expression],
+    [$._special_expr_id, $._ret_old_new_literal],
     [$._expr_identifier, $._json_object_wildcard, $._json_wildcard_rel_member],
     [$._mr_expr_identifier, $._json_object_wildcard, $._json_wildcard_rel_member],
-    [$._name, $._new_type_name],
+    [$._expr_identifier, $._new_type_name],
     [$.table_reference],
     [$._dml_target],
     [$._context_table_alias_id, $._partition_or_subpartition],
@@ -1812,12 +1853,12 @@ export default grammar({
     [$._ret_conv_call],
     [$.listagg_expression],
     [$.json_function_expression],
-    [$._json_transform_op],
-    [$._plsql_json_transform_op],
-    [$._mr_json_transform_op],
+    [$._json_remove_or_keep_head],
+    [$._json_sort_static_opt],
     [$.json_object_entry],
     [$._plsql_json_object_entry],
     [$._mr_json_object_entry],
+    [$._ret_json_object_entry],
     [$.insert_into_clause],
     [$.error_logging_clause],
     [$._error_logging_tail],
@@ -2075,20 +2116,7 @@ export default grammar({
     select_list: ($) => commaSep1(choice(alias('*', $.all_columns), $.qualified_wildcard, $.select_item)),
 
     qualified_wildcard: ($) =>
-      seq(
-        field(
-          'object',
-          choice(
-            $._expr_identifier,
-            alias($._id_member, $.member_expression),
-            alias($._field_member, $.member_expression),
-            alias($._other_member, $.member_expression),
-            $._non_id_primary
-          )
-        ),
-        '.',
-        '*'
-      ),
+      seq(field('object', choice($._expr_identifier, alias($._id_member, $.member_expression))), '.', '*'),
 
     select_item: ($) => seq(field('value', $._expression), optional($._column_alias)),
 
@@ -2112,14 +2140,7 @@ export default grammar({
 
     into_clause: ($) => seq(optional(keywords('BULK COLLECT')), keyword('INTO'), commaSep1($._plsql_expression)),
 
-    from_clause: ($) =>
-      seq(
-        keyword('FROM'),
-        $._from_item,
-        repeat(
-          choice(seq(',', choice($._from_item, seq($.nested_table_clause, optional($._dml_alias)))), $.join_clause)
-        )
-      ),
+    from_clause: ($) => seq(keyword('FROM'), $._from_item, repeat(choice(seq(',', $._from_item), $.join_clause))),
 
     _from_item: ($) =>
       prec.right(
@@ -2282,7 +2303,9 @@ export default grammar({
         field('source', $._expression),
         optional(seq(optional(keyword('FORMAT')), keyword('JSON'))),
         optional(seq(',', field('path', $.string_literal))),
-        repeat($._json_passing_or_behavior),
+        optional(seq(keyword('PASSING'), commaSep1(seq($._expression, keyword('AS'), $._identifier)))),
+        optional($._json_row_handlers),
+        optional(seq(keyword('TYPE'), '(', choice(keyword('STRICT'), keyword('LAX')), ')')),
         $.json_table_columns_clause
       ),
 
@@ -2292,19 +2315,33 @@ export default grammar({
         optional(keyword('PATH')),
         field('column', $.json_column_path),
         optional(seq(',', field('path', $.string_literal))),
-        optional(seq(optional(keyword('FORMAT')), keyword('JSON'))),
-        repeat($._json_passing_or_behavior),
+        optional($._json_row_handlers),
         $.json_table_columns_clause
+      ),
+
+    _json_row_handlers: ($) =>
+      choice(
+        seq($._json_on_error_clause, optional($._json_on_empty_clause)),
+        seq($._json_on_empty_clause, optional($._json_on_error_clause))
+      ),
+
+    _json_on_error_clause: ($) =>
+      seq(choice($._json_behavior_static_val, seq(keyword('DEFAULT'), $._expression)), keywords('ON ERROR')),
+
+    _json_on_empty_clause: ($) =>
+      seq(choice($._json_behavior_static_val, seq(keyword('DEFAULT'), $._expression)), keywords('ON EMPTY')),
+
+    _json_on_mismatch_clause: ($) =>
+      seq(
+        choice($._json_behavior_static_val, keyword('IGNORE'), seq(keyword('DEFAULT'), $._expression)),
+        keywords('ON MISMATCH')
       ),
 
     json_column_path: ($) =>
       seq(field('name', $._name), repeat(choice(seq('.', field('member', $._member_name)), $._json_array_step))),
 
     json_relative_path: ($) =>
-      choice(
-        seq('$', repeat1(choice(seq('.', field('member', $._member_name)), $._json_array_step))),
-        seq(field('step', $._name), repeat(choice(seq('.', field('member', $._member_name)), $._json_array_step)))
-      ),
+      seq(field('step', $._name), repeat(choice(seq('.', field('member', $._member_name)), $._json_array_step))),
 
     _json_array_step: ($) => seq('[', choice(alias('*', $.all_columns), $._json_any_step_list), ']'),
 
@@ -2321,21 +2358,30 @@ export default grammar({
         seq(field('name', $._name), keywords('FOR ORDINALITY')),
         seq(
           field('name', $._name),
-          optional($.type_name),
-          repeat(
-            choice(
-              keywords('FORMAT JSON'),
-              seq(optional(keyword('ALLOW')), keywords('SCALARS')),
-              seq(keyword('DISALLOW'), keywords('SCALARS')),
-              keyword('EXISTS'),
-              keyword('TRUNCATE'),
-              seq(keyword('PATH'), field('path', $.string_literal)),
-              $._json_wrapper_clause,
-              $._json_on_error_or_empty
-            )
-          )
+          optional($._any_type_name),
+          optional(keyword('TRUNCATE')),
+          optional($._json_col_mode),
+          optional($._json_col_path_and_handlers)
         )
       ),
+
+    _json_col_mode: ($) =>
+      choice(
+        keyword('EXISTS'),
+        seq(keywords('FORMAT JSON'), optional($._json_scalars_clause), optional($._json_wrapper_clause)),
+        seq($._json_scalars_clause, optional($._json_wrapper_clause)),
+        $._json_wrapper_clause
+      ),
+
+    _json_scalars_clause: () => seq(choice(optional(keyword('ALLOW')), keyword('DISALLOW')), keywords('SCALARS')),
+
+    _json_col_path_and_handlers: ($) =>
+      choice(
+        seq(keyword('PATH'), field('path', $.string_literal), optional($._json_col_handlers_7)),
+        $._json_col_handlers_7
+      ),
+
+    ...buildJsonColHandlerRules(),
 
     xmltable_expression: ($) => seq(keyword('XMLTABLE'), '(', $._xmltable_body, ')'),
 
@@ -2361,7 +2407,7 @@ export default grammar({
         seq(field('name', $._name), keywords('FOR ORDINALITY')),
         seq(
           field('name', $._name),
-          $.type_name,
+          $._any_type_name,
           optional(keywords('BY REF')),
           optional(seq(keyword('PATH'), $.string_literal)),
           optional(seq(keyword('DEFAULT'), $._expression))
@@ -2379,7 +2425,7 @@ export default grammar({
         optional($.where_clause),
         keyword('COLUMNS'),
         '(',
-        commaSep1(choice(seq($._primary_expression, '.', '*'), seq($._expression, optional($._column_alias)))),
+        commaSep1(choice(seq($._expr_identifier, '.', '*'), seq($._expression, optional($._column_alias)))),
         ')'
       ),
 
@@ -2513,10 +2559,10 @@ export default grammar({
 
     _match_recognize_body: ($) =>
       seq(
-        repeat($._match_recognize_option),
+        optional($._mr_header_clauses),
         keyword('PATTERN'),
         '(',
-        repeat1($._pattern_element),
+        $._row_pattern,
         ')',
         optional(seq(keyword('SUBSET'), commaSep1(seq($._name, '=', '(', commaSep1($._name), ')')))),
         keyword('DEFINE'),
@@ -2524,11 +2570,27 @@ export default grammar({
         commaSep1(seq($._name, keyword('AS'), $._mr_expression))
       ),
 
-    _match_recognize_option: ($) =>
+    _mr_header_clauses: ($) =>
+      choice(seq($.partition_by_clause, optional($._mr_after_partition)), $._mr_after_partition),
+
+    _mr_after_partition: ($) => choice(seq($.order_by_clause, optional($._mr_after_order)), $._mr_after_order),
+
+    _mr_after_order: ($) =>
       choice(
-        $.partition_by_clause,
-        $.order_by_clause,
-        seq(keyword('MEASURES'), $._mr_enter_meas, commaSep1(seq($._mr_expression, optional(keyword('AS')), $._name))),
+        seq(
+          keyword('MEASURES'),
+          $._mr_enter_meas,
+          commaSep1(seq($._mr_expression, optional(keyword('AS')), $._name)),
+          optional($._mr_rows_or_skip)
+        ),
+        $._mr_rows_or_skip
+      ),
+
+    _mr_rows_or_skip: ($) =>
+      choice(seq($._mr_rows_per_match, optional($._mr_after_match_skip)), $._mr_after_match_skip),
+
+    _mr_rows_per_match: () =>
+      choice(
         keywords('ONE ROW PER MATCH'),
         prec.right(
           seq(
@@ -2537,30 +2599,52 @@ export default grammar({
               choice(keywords('SHOW EMPTY MATCHES'), keywords('OMIT EMPTY MATCHES'), keywords('WITH UNMATCHED ROWS'))
             )
           )
-        ),
-        seq(
-          keywords('AFTER MATCH SKIP'),
-          choice(
-            keywords('PAST LAST ROW'),
-            keywords('TO NEXT ROW'),
-            seq(keywords('TO'), optional(choice(keyword('FIRST'), keyword('LAST'))), $._name)
-          )
         )
       ),
 
-    _pattern_element: ($) =>
+    _mr_after_match_skip: ($) =>
+      seq(
+        keywords('AFTER MATCH SKIP'),
+        choice(
+          keywords('PAST LAST ROW'),
+          keywords('TO NEXT ROW'),
+          seq(keyword('TO'), optional(choice(keyword('FIRST'), keyword('LAST'))), $._name)
+        )
+      ),
+
+    _row_pattern: ($) => seq($._row_pattern_term, repeat(seq('|', $._row_pattern_term))),
+
+    _row_pattern_term: ($) => repeat1($._row_pattern_factor),
+
+    _row_pattern_factor: ($) => choice('^', '$', seq($._row_pattern_primary, optional($._row_pattern_quantifier))),
+
+    _row_pattern_primary: ($) =>
       choice(
         $._name,
-        '^',
-        '$',
-        '|',
-        '*',
-        '+',
-        '?',
-        seq('{', optional($.numeric_literal), optional(seq(',', optional($.numeric_literal))), '}'),
-        seq('(', repeat1($._pattern_element), ')'),
-        seq('{-', repeat1($._pattern_element), '-}'),
-        seq(keyword('PERMUTE'), '(', commaSep1(repeat1($._pattern_element)), ')')
+        seq('(', optional($._row_pattern), ')'),
+        seq('{-', $._row_pattern, '-}'),
+        seq(keyword('PERMUTE'), '(', commaSep1($._row_pattern), ')')
+      ),
+
+    _row_pattern_quantifier: ($) =>
+      seq(
+        choice(
+          '*',
+          '+',
+          '?',
+          seq(
+            '{',
+            choice(
+              seq(
+                alias($._whole_number_literal, $.numeric_literal),
+                optional(seq(',', optional(alias($._whole_number_literal, $.numeric_literal))))
+              ),
+              seq(',', alias($._whole_number_literal, $.numeric_literal))
+            ),
+            '}'
+          )
+        ),
+        optional('?')
       ),
 
     join_clause: ($) =>
@@ -2790,21 +2874,25 @@ export default grammar({
         seq($._expression, keyword('FOR'), $._name, keyword('IN'), '(', commaSep1($._expression), ')'),
         seq(
           keyword('FOR'),
-          $._name,
           choice(
-            seq(keyword('IN'), '(', $._model_single_for_in_list, ')'),
             seq(
-              optional(seq(keyword('LIKE'), $._expression)),
-              keyword('FROM'),
-              $._expression,
-              keyword('TO'),
-              $._expression,
-              choice(keyword('INCREMENT'), keyword('DECREMENT')),
-              $._expression
-            )
+              $._name,
+              choice(
+                seq(keyword('IN'), '(', $._model_single_for_in_list, ')'),
+                seq(
+                  optional(seq(keyword('LIKE'), $._expression)),
+                  keyword('FROM'),
+                  $._expression,
+                  keyword('TO'),
+                  $._expression,
+                  choice(keyword('INCREMENT'), keyword('DECREMENT')),
+                  $._expression
+                )
+              )
+            ),
+            seq($.column_list, keyword('IN'), '(', $._model_multi_for_in_list, ')')
           )
-        ),
-        seq(keyword('FOR'), $.column_list, keyword('IN'), '(', $._model_multi_for_in_list, ')')
+        )
       ),
 
     _model_single_for_in_list: ($) =>
@@ -3119,7 +3207,7 @@ export default grammar({
             )
           ),
           '(',
-          commaSep1(alias($._plsql_expression, $.function_argument)),
+          alias($._plsql_expression, $.function_argument),
           ')'
         )
       ),
@@ -3141,6 +3229,7 @@ export default grammar({
       choice(
         $._ret_primary,
         $._literal,
+        $._ret_old_new_literal,
         alias($._ret_scalar_unary, $.unary_expression),
         alias($._ret_scalar_binary, $.binary_expression),
         alias($._ret_collate, $.collate_expression),
@@ -3151,6 +3240,7 @@ export default grammar({
     _ret_primary: ($) =>
       choice(
         $._expr_identifier,
+        $._ret_old_new_id,
         alias($._ret_member, $.member_expression),
         alias($._ret_json_array_access, $.json_array_access),
         $._ret_non_id_primary
@@ -3158,7 +3248,6 @@ export default grammar({
 
     _ret_non_id_primary: ($) =>
       choice(
-        $._ret_old_new_column,
         $.bind_variable,
         $.pseudocolumn,
         $.inquiry_directive,
@@ -3166,36 +3255,38 @@ export default grammar({
         $.subquery,
         alias($._ret_dblink, $.dblink_expression),
         alias($._ret_outer_join, $.outer_join_expression),
-        alias($._ordered_aggregate_call, $.function_call),
+        alias($._ret_ordered_aggregate_call, $.function_call),
         alias($._ret_function_call, $.function_call),
         alias($._ret_conv_call, $.function_call),
-        $.new_expression,
+        alias($._ret_new_expression, $.new_expression),
         alias($._ret_case_expression, $.case_expression),
         alias($._ret_cast_expression, $.cast_expression),
-        $.validate_conversion_expression,
-        $.treat_expression,
+        alias($._ret_validate_conversion_expression, $.validate_conversion_expression),
+        alias($._ret_treat_expression, $.treat_expression),
         $.cursor_expression,
         $.multiset_expression,
         alias($._ret_extract_expression, $.extract_expression),
         alias($._ret_trim_expression, $.trim_expression),
-        $.translate_expression,
-        $.chr_expression,
+        alias($._ret_translate_expression, $.translate_expression),
+        alias($._ret_chr_expression, $.chr_expression),
         alias($._ret_listagg_expression, $.listagg_expression),
-        $.json_function_expression,
-        $.json_constructor_expression,
-        $.xml_function_expression
+        alias($._ret_json_function_expression, $.json_function_expression),
+        alias($._ret_json_constructor_expression, $.json_constructor_expression),
+        alias($._ret_xml_function_expression, $.xml_function_expression)
       ),
 
-    _ret_old_new_column: ($) => prec.dynamic(-1, seq(choice(keyword('OLD'), keyword('NEW')), $._name)),
+    _ret_old_new_id: ($) => prec.dynamic(-1, seq(choice(keyword('OLD'), keyword('NEW')), $._expr_identifier)),
+
+    _ret_old_new_literal: ($) => prec.dynamic(-1, seq(choice(keyword('OLD'), keyword('NEW')), $._literal)),
 
     _ret_parens: ($) => seq('(', $._ret_expression, ')'),
 
     _ret_interval: ($) => seq(field('value', alias($._ret_parens, $.parenthesized_expression)), $._interval_qualifier),
 
-    _ret_member: ($) => choice($._ret_id_member, $._ret_field_member, $._ret_other_member),
+    _ret_member: ($) => choice($._id_member, $._ret_old_new_member, $._ret_field_member, $._ret_other_member),
 
-    _ret_id_member: ($) =>
-      prec.left(PREC.POSTFIX, seq(field('object', $._expr_identifier), '.', field('member', $._member_name))),
+    _ret_old_new_member: ($) =>
+      prec.left(PREC.POSTFIX, seq(field('object', $._ret_old_new_id), '.', field('member', $._member_name))),
 
     _ret_field_member: ($) =>
       prec.left(
@@ -3204,7 +3295,8 @@ export default grammar({
           field(
             'object',
             choice(
-              alias($._ret_id_member, $.member_expression),
+              alias($._id_member, $.member_expression),
+              alias($._ret_old_new_member, $.member_expression),
               alias($._ret_field_member, $.member_expression),
               alias($._ret_json_array_access, $.json_array_access)
             )
@@ -3255,20 +3347,29 @@ export default grammar({
         alias($._ret_function_call, $.function_call)
       ),
 
-    _ret_qualified_wildcard: ($) =>
+    _ret_ordered_aggregate_call: ($) =>
       seq(
-        field(
-          'object',
-          choice(
-            $._expr_identifier,
-            alias($._ret_id_member, $.member_expression),
-            alias($._ret_field_member, $.member_expression),
-            alias($._ret_other_member, $.member_expression),
-            $._ret_non_id_primary
+        choice(
+          seq(field('name', alias(keyword('XMLAGG'), $.identifier)), '('),
+          seq(
+            field('name', alias(keyword('COLLECT'), $.identifier)),
+            '(',
+            optional(choice(keyword('DISTINCT'), keyword('UNIQUE')))
           )
         ),
-        '.',
-        '*'
+        alias($._ret_expression, $.function_argument),
+        optional($.order_by_clause),
+        ')',
+        optional($.filter_clause)
+      ),
+
+    _ret_new_expression: ($) =>
+      seq(
+        keyword('NEW'),
+        field('type', alias($._new_type_name, $.object_name)),
+        '(',
+        optional(commaSep1(alias($._ret_func_arg, $.function_argument))),
+        ')'
       ),
 
     _ret_function_call: ($) =>
@@ -3277,7 +3378,7 @@ export default grammar({
     _ret_func_args: ($) =>
       choice(
         alias('*', $.all_columns),
-        alias($._ret_qualified_wildcard, $.qualified_wildcard),
+        $.qualified_wildcard,
         seq(
           optional(choice(keyword('DISTINCT'), keyword('UNIQUE'), keyword('ALL'))),
           commaSep1(alias($._ret_func_arg, $.function_argument)),
@@ -3339,10 +3440,67 @@ export default grammar({
         '(',
         field('value', $._ret_expression),
         keyword('AS'),
-        field('type', $.type_name),
-        optional($._cast_tail),
+        field('type', $._any_type_name),
+        optional($._ret_cast_tail),
         ')'
       ),
+
+    _ret_cast_tail: ($) =>
+      choice(
+        seq(
+          keyword('DEFAULT'),
+          field('default', $._ret_expression),
+          keywords('ON CONVERSION ERROR'),
+          optional($._ret_fmt_nlsparam_tail)
+        ),
+        $._ret_fmt_nlsparam_tail
+      ),
+
+    _ret_fmt_nlsparam_tail: ($) => seq(',', $._ret_expression, optional(seq(',', $._ret_expression))),
+
+    _ret_validate_conversion_expression: ($) =>
+      seq(
+        keyword('VALIDATE_CONVERSION'),
+        '(',
+        field('value', $._ret_expression),
+        keyword('AS'),
+        field('type', $._any_type_name),
+        optional($._ret_fmt_nlsparam_tail),
+        ')'
+      ),
+
+    _ret_treat_expression: ($) =>
+      seq(
+        keyword('TREAT'),
+        '(',
+        field('value', $._ret_expression),
+        keyword('AS'),
+        field('type', $._any_type_name),
+        ')'
+      ),
+
+    _ret_translate_expression: ($) =>
+      seq(
+        keyword('TRANSLATE'),
+        '(',
+        field('source', $._ret_expression),
+        choice(
+          seq(keyword('USING'), choice(keyword('CHAR_CS'), keyword('NCHAR_CS'))),
+          seq(',', $._ret_expression, ',', $._ret_expression)
+        ),
+        ')'
+      ),
+
+    _ret_chr_expression: ($) =>
+      seq(
+        keyword('CHR'),
+        '(',
+        field('value', $._ret_expression),
+        optional(seq(keyword('USING'), keyword('NCHAR_CS'))),
+        ')'
+      ),
+
+    ...buildReturningJsonXmlRules(),
 
     _ret_extract_expression: ($) =>
       seq(
@@ -3360,12 +3518,16 @@ export default grammar({
         '(',
         choice(
           seq(
-            choice(keyword('LEADING'), keyword('TRAILING'), keyword('BOTH')),
-            optional(field('trim_character', $._ret_expression)),
+            choice(
+              seq(
+                choice(keyword('LEADING'), keyword('TRAILING'), keyword('BOTH')),
+                optional(field('trim_character', $._ret_expression))
+              ),
+              field('trim_character', $._ret_expression)
+            ),
             keyword('FROM'),
             field('source', $._ret_expression)
           ),
-          seq(field('trim_character', $._ret_expression), keyword('FROM'), field('source', $._ret_expression)),
           field('source', $._ret_expression)
         ),
         ')'
@@ -3384,7 +3546,7 @@ export default grammar({
           )
         ),
         ')',
-        optional($._listagg_post_tail)
+        optional($.within_group_clause)
       ),
 
     _ret_scalar_unary: ($) =>
@@ -3518,6 +3680,7 @@ export default grammar({
           $._create_json_collection_table_head,
           field('name', $.object_name),
           optional($._table_sharing_clause),
+          optional(seq('(', commaSep1($._json_collection_element), ')')),
           optional(seq(choice(keyword('WITH'), keyword('WITHOUT')), keyword('ETAG'))),
           repeat($._table_property),
           optional(seq(keyword('AS'), alias($._subquery_statement, $.select_statement)))
@@ -3525,10 +3688,36 @@ export default grammar({
       ),
 
     _create_json_collection_table_head: ($) =>
-      createReplaceableHead(
-        $,
-        [optional(seq(optional(choice(keyword('GLOBAL'), keyword('PRIVATE'))), keyword('TEMPORARY')))],
-        keywords('JSON COLLECTION TABLE')
+      seq(
+        keyword('CREATE'),
+        optional(seq(optional(choice(keyword('GLOBAL'), keyword('PRIVATE'))), keyword('TEMPORARY'))),
+        keywords('JSON COLLECTION TABLE'),
+        optionalIfNotExists($)
+      ),
+
+    _json_collection_element: ($) =>
+      choice(alias($._json_collection_column_definition, $.column_definition), $.table_constraint),
+
+    _json_collection_column_definition: ($) =>
+      prec.right(
+        seq(
+          field('name', $._column_name),
+          optional(field('type', $.type_name)),
+          optional(seq(keyword('COLLATE'), $._name)),
+          optional(choice(keyword('VISIBLE'), keyword('INVISIBLE'))),
+          alias($._json_collection_expr_clause, $.virtual_column_clause),
+          repeat(choice(keyword('VISIBLE'), keyword('INVISIBLE'), $.annotations_clause, $._column_constraint))
+        )
+      ),
+
+    _json_collection_expr_clause: ($) =>
+      seq(
+        optional(keywords('GENERATED ALWAYS')),
+        keyword('AS'),
+        '(',
+        field('expression', $._expression),
+        ')',
+        optional(choice(keyword('VIRTUAL'), keyword('MATERIALIZED')))
       ),
 
     _table_props_opt_as: ($) =>
@@ -3819,6 +4008,7 @@ export default grammar({
           keyword('GENERATED'),
           optional(choice(keyword('ALWAYS'), seq(keywords('BY DEFAULT'), optional(keywords('ON NULL'))))),
           keywords('AS IDENTITY'),
+          $._seq_opt_open,
           optional(choice(seq('(', repeat(seq($.sequence_option, optional(','))), ')'), repeat1($.sequence_option)))
         )
       ),
@@ -3829,6 +4019,7 @@ export default grammar({
           keyword('GENERATED'),
           optional(choice(keyword('ALWAYS'), seq(keywords('BY DEFAULT'), optional(keywords('ON NULL'))))),
           keywords('AS IDENTITY'),
+          $._seq_opt_open,
           optional(
             choice(
               seq('(', repeat(seq($._modify_identity_option, optional(','))), ')'),
@@ -3840,7 +4031,7 @@ export default grammar({
 
     _modify_identity_option: ($) => choice($.sequence_option, alias($._identity_start_with_limit, $.sequence_option)),
 
-    _identity_start_with_limit: () => keywords('START WITH LIMIT VALUE'),
+    _identity_start_with_limit: ($) => seq(keywords('START WITH'), $._seq_chk_start, keywords('LIMIT VALUE')),
 
     virtual_column_clause: ($) =>
       seq(
@@ -3958,10 +4149,8 @@ export default grammar({
           seq(
             keywords('ON COMMIT'),
             choice(
-              keywords('DELETE ROWS'),
-              keywords('PRESERVE ROWS'),
-              keywords('DROP DEFINITION'),
-              keywords('PRESERVE DEFINITION')
+              seq(choice(keyword('DELETE'), keyword('PRESERVE')), keyword('ROWS')),
+              seq(choice(keyword('DROP'), keyword('PRESERVE')), keyword('DEFINITION'))
             )
           ),
           $.organization_clause,
@@ -3987,8 +4176,7 @@ export default grammar({
               keyword('INMEMORY'),
               repeat(
                 choice(
-                  keywords('MEMCOMPRESS FOR QUERY'),
-                  keywords('MEMCOMPRESS FOR CAPACITY'),
+                  seq(keywords('MEMCOMPRESS FOR'), choice(keyword('QUERY'), keyword('CAPACITY'))),
                   keywords('NO MEMCOMPRESS'),
                   seq(keyword('PRIORITY'), $._name)
                 )
@@ -3996,8 +4184,7 @@ export default grammar({
             )
           ),
           seq(keywords('DEFAULT COLLATION'), $._name),
-          keywords('READ ONLY'),
-          keywords('READ WRITE')
+          seq(keyword('READ'), choice(keyword('ONLY'), keyword('WRITE')))
         )
       ),
 
@@ -4031,12 +4218,8 @@ export default grammar({
                   keyword('FOR'),
                   choice(
                     keyword('OLTP'),
-                    keywords('QUERY LOW'),
-                    keywords('QUERY HIGH'),
-                    keywords('ARCHIVE LOW'),
-                    keywords('ARCHIVE HIGH'),
-                    keywords('ALL OPERATIONS'),
-                    keywords('DIRECT_LOAD OPERATIONS')
+                    seq(choice(keyword('QUERY'), keyword('ARCHIVE')), choice(keyword('LOW'), keyword('HIGH'))),
+                    seq(choice(keyword('ALL'), keyword('DIRECT_LOAD')), keyword('OPERATIONS'))
                   )
                 ),
                 $.numeric_literal
@@ -4351,11 +4534,21 @@ export default grammar({
         seq(keyword('VALUES'), '(', commaSep1(choice($._expression, keyword('DEFAULT'))), ')')
       ),
 
+    _any_type_name: ($) => choice($.type_name, alias($._unsized_varlen_type, $.type_name)),
+
+    _unsized_varlen_type: ($) => choice($._varchar_type_head, $._nvarchar_type_head, keyword('RAW')),
+
     type_name: ($) =>
       prec.right(
         choice(
-          seq($._char_type_head, optional($._char_len_parens)),
-          seq($._nchar_type_head, optional(seq('(', $.numeric_literal, ')'))),
+          seq($._varchar_type_head, $._char_len_parens),
+          seq($._nvarchar_type_head, '(', $.numeric_literal, ')'),
+          seq(keyword('RAW'), '(', $.numeric_literal, ')'),
+          seq(choice(keyword('CHAR'), keyword('CHARACTER')), optional($._char_len_parens)),
+          seq(
+            choice(keyword('NCHAR'), seq(keyword('NATIONAL'), choice(keyword('CHAR'), keyword('CHARACTER')))),
+            optional(seq('(', $.numeric_literal, ')'))
+          ),
           seq($._number_type_head, optional($._number_prec_parens)),
           keyword('INTEGER'),
           keyword('INT'),
@@ -4377,7 +4570,6 @@ export default grammar({
             keywords('TO SECOND'),
             optional(seq('(', $.numeric_literal, ')'))
           ),
-          seq(keyword('RAW'), optional(seq('(', $.numeric_literal, ')'))),
           seq(keyword('LONG'), optional(keyword('RAW'))),
           keyword('CLOB'),
           keyword('NCLOB'),
@@ -4397,18 +4589,19 @@ export default grammar({
         )
       ),
 
-    _char_type_head: () =>
-      seq(
-        choice(keyword('VARCHAR2'), keyword('VARCHAR'), keyword('CHAR'), keyword('CHARACTER')),
-        optional(keyword('VARYING'))
+    _varchar_type_head: () =>
+      choice(
+        seq(choice(keyword('VARCHAR2'), keyword('VARCHAR')), optional(keyword('VARYING'))),
+        seq(choice(keyword('CHAR'), keyword('CHARACTER')), keyword('VARYING'))
       ),
 
     _char_len_parens: ($) => seq('(', $.numeric_literal, optional(choice(keyword('BYTE'), keyword('CHAR'))), ')'),
 
-    _nchar_type_head: () =>
+    _nvarchar_type_head: () =>
       choice(
-        seq(choice(keyword('NVARCHAR2'), keyword('NCHAR')), optional(keyword('VARYING'))),
-        seq(keyword('NATIONAL'), choice(keyword('CHAR'), keyword('CHARACTER')), optional(keyword('VARYING')))
+        seq(keyword('NVARCHAR2'), optional(keyword('VARYING'))),
+        seq(keyword('NCHAR'), keyword('VARYING')),
+        seq(keyword('NATIONAL'), choice(keyword('CHAR'), keyword('CHARACTER')), keyword('VARYING'))
       ),
 
     _number_type_head: () => choice(keyword('NUMBER'), keyword('NUMERIC'), keyword('DECIMAL'), keyword('DEC')),
@@ -4436,7 +4629,7 @@ export default grammar({
         ')'
       ),
 
-    _plsql_type_name: ($) => choice($.type_name, alias($._type_cc_directive, $.conditional_compilation_directive)),
+    _plsql_type_name: ($) => choice($._any_type_name, alias($._type_cc_directive, $.conditional_compilation_directive)),
 
     _vector_format: ($) =>
       alias(
@@ -4451,9 +4644,14 @@ export default grammar({
     _signed_integer: ($) => seq(optional(choice('+', '-')), $.numeric_literal),
 
     alter_table_statement: ($) =>
-      seq(keywords('ALTER TABLE'), optionalIfExists($), field('table', $.object_name), repeat1($._alter_table_action)),
+      seq(
+        keywords('ALTER TABLE'),
+        optionalIfExists($),
+        field('table', $.object_name),
+        choice($._alter_table_standalone_action, repeat1($._alter_table_combinable_action))
+      ),
 
-    _alter_table_action: ($) =>
+    _alter_table_combinable_action: ($) =>
       prec.right(
         choice(
           seq(
@@ -4475,8 +4673,7 @@ export default grammar({
               $.table_constraint,
               $.supplemental_log_clause,
               $.table_domain_clause,
-              $.column_definition,
-              $.partition_definition
+              $.column_definition
             )
           ),
           seq(
@@ -4490,13 +4687,6 @@ export default grammar({
                   seq(keyword('UNIQUE'), $.column_list)
                 ),
                 repeat1($._constraint_state)
-              ),
-              seq(
-                keyword('PARTITION'),
-                $._name,
-                repeat1(
-                  choice($._segment_or_storage_attr, keyword('UNUSABLE'), keywords('REBUILD UNUSABLE LOCAL INDEXES'))
-                )
               ),
               alias($._modify_column_definition, $.column_definition)
             )
@@ -4522,8 +4712,7 @@ export default grammar({
                     keyword('ONLINE')
                   )
                 )
-              ),
-              seq(keyword('PARTITION'), optionalIfExists($), $._name, optional($._update_index_clauses))
+              )
             ),
             repeat(
               choice(
@@ -4531,15 +4720,6 @@ export default grammar({
                 keyword('INVALIDATE'),
                 seq(keyword('CHECKPOINT'), $.numeric_literal)
               )
-            )
-          ),
-          seq(
-            keyword('RENAME'),
-            choice(
-              seq(keyword('TO'), field('new_name', $._name)),
-              seq(keyword('COLUMN'), field('old_name', $._name), keyword('TO'), field('new_name', $._name)),
-              seq(keyword('CONSTRAINT'), field('old_name', $._name), keyword('TO'), field('new_name', $._name)),
-              seq(keyword('PARTITION'), field('old_name', $._name), keyword('TO'), field('new_name', $._name))
             )
           ),
           seq(
@@ -4559,47 +4739,90 @@ export default grammar({
             ),
             repeat(choice(keyword('CASCADE'), $.using_index_clause, seq(keywords('EXCEPTIONS INTO'), $.object_name)))
           ),
-          prec.right(
-            seq(
-              keyword('MOVE'),
-              optional(
-                seq(
-                  choice(keyword('PARTITION'), keyword('SUBPARTITION')),
-                  choice($._name, seq(keyword('FOR'), '(', commaSep1($._expression), ')'))
-                )
-              ),
-              repeat($._move_table_option),
-              optional(seq(keyword('ONLINE'), repeat($._move_table_option)))
+          seq(keywords('SHRINK SPACE'), optional(keyword('COMPACT')), optional(keyword('CASCADE'))),
+          $._table_property
+        )
+      ),
+
+    _alter_table_standalone_action: ($) =>
+      prec.right(
+        choice(
+          seq(
+            keyword('RENAME'),
+            choice(
+              seq(keyword('TO'), field('new_name', $._name)),
+              seq(keyword('COLUMN'), field('old_name', $._name), keyword('TO'), field('new_name', $._name)),
+              seq(keyword('CONSTRAINT'), field('old_name', $._name), keyword('TO'), field('new_name', $._name)),
+              seq($._partition_or_subpartition, field('old_name', $._name), keyword('TO'), field('new_name', $._name))
             )
           ),
           seq(
-            keywords('TRUNCATE PARTITION'),
+            keyword('MODIFY'),
+            $._partition_or_subpartition,
             $._name,
-            optional(seq(choice(keyword('DROP'), keyword('REUSE')), keyword('STORAGE'))),
-            optional($._update_index_clauses)
-          ),
-          seq(
-            keywords('SPLIT PARTITION'),
-            $._name,
-            choice(seq(keyword('AT'), '(', commaSep1($._expression), ')'), $.partition_values_clause),
-            optional(seq(keyword('INTO'), '(', commaSep1($.partition_definition), ')')),
-            optional($._update_index_clauses)
-          ),
-          seq(
-            keywords('EXCHANGE PARTITION'),
-            $._name,
-            keywords('WITH TABLE'),
-            $.object_name,
-            repeat(
+            repeat1(
               choice(
-                seq(choice(keyword('INCLUDING'), keyword('EXCLUDING')), keyword('INDEXES')),
-                seq(choice(keyword('WITH'), keyword('WITHOUT')), keyword('VALIDATION'))
+                $._segment_or_storage_attr,
+                $.lob_storage_clause,
+                keyword('UNUSABLE'),
+                keywords('REBUILD UNUSABLE LOCAL INDEXES'),
+                keywords('READ ONLY'),
+                keywords('READ WRITE')
+              )
+            )
+          ),
+          seq(
+            keyword('MOVE'),
+            optional(
+              seq(
+                $._partition_or_subpartition,
+                choice($._name, seq(keyword('FOR'), '(', commaSep1($._expression), ')'))
               )
             ),
-            optional($._update_index_clauses)
+            repeat(choice($._move_table_option, keyword('ONLINE')))
           ),
-          seq(keywords('SHRINK SPACE'), optional(keyword('COMPACT')), optional(keyword('CASCADE'))),
-          $._table_property
+          seq($._alter_table_part_maint_core, optional($._update_index_clauses))
+        )
+      ),
+
+    _alter_table_part_maint_core: ($) =>
+      choice(
+        seq(keyword('ADD'), commaSep1($.partition_definition)),
+        seq(keyword('DROP'), $._partition_or_subpartition, optionalIfExists($), $._name),
+        seq(
+          keyword('TRUNCATE'),
+          $._partition_or_subpartition,
+          $._name,
+          optional(seq(choice(keyword('DROP'), keyword('REUSE')), keyword('STORAGE')))
+        ),
+        seq(
+          keyword('SPLIT'),
+          $._partition_or_subpartition,
+          $._name,
+          choice(seq(keyword('AT'), '(', commaSep1($._expression), ')'), $.partition_values_clause),
+          optional(seq(keyword('INTO'), '(', commaSep1(choice($.partition_definition, $.subpartition_definition)), ')'))
+        ),
+        seq(
+          keyword('MERGE'),
+          choice(keyword('PARTITIONS'), keyword('SUBPARTITIONS')),
+          $._name,
+          choice(',', keyword('TO')),
+          $._name,
+          optional(seq(keyword('INTO'), choice($.partition_definition, $.subpartition_definition)))
+        ),
+        seq(keyword('COALESCE'), $._partition_or_subpartition, optional($._name)),
+        seq(
+          keyword('EXCHANGE'),
+          $._partition_or_subpartition,
+          $._name,
+          keywords('WITH TABLE'),
+          $.object_name,
+          repeat(
+            choice(
+              seq(choice(keyword('INCLUDING'), keyword('EXCLUDING')), keyword('INDEXES')),
+              seq(choice(keyword('WITH'), keyword('WITHOUT')), keyword('VALIDATION'))
+            )
+          )
         )
       ),
 
@@ -4674,20 +4897,53 @@ export default grammar({
         keywords('ALTER INDEX'),
         optionalIfExists($),
         field('name', $.object_name),
-        repeat1(
-          choice(
-            prec.right(
-              seq(keyword('REBUILD'), optional(seq(keyword('PARTITION'), $._name)), repeat($._index_attribute))
-            ),
-            seq(keywords('RENAME TO'), field('new_name', $._name)),
-            seq(keywords('RENAME PARTITION'), $._name, keyword('TO'), $._name),
-            keyword('COALESCE'),
-            keyword('UNUSABLE'),
-            keyword('COMPILE'),
-            seq(choice(keyword('MONITORING'), keyword('NOMONITORING')), keyword('USAGE')),
-            seq(keywords('SHRINK SPACE'), optional(keyword('COMPACT'))),
-            $._index_attribute
-          )
+        choice(
+          prec.right(
+            seq(
+              keyword('REBUILD'),
+              optional(choice(seq($._partition_or_subpartition, $._name), keyword('NOREVERSE'))),
+              repeat($._index_attribute)
+            )
+          ),
+          seq(keywords('RENAME TO'), field('new_name', $._name)),
+          seq(keyword('RENAME'), $._partition_or_subpartition, $._name, keyword('TO'), $._name),
+          seq(keyword('DROP'), keyword('PARTITION'), optionalIfExists($), $._name),
+          seq(
+            keyword('SPLIT'),
+            keyword('PARTITION'),
+            $._name,
+            keyword('AT'),
+            '(',
+            commaSep1($._expression),
+            ')',
+            optional(seq(keyword('INTO'), '(', commaSep1($.partition_definition), ')')),
+            optional($.parallel_clause)
+          ),
+          seq(
+            keyword('MODIFY'),
+            $._partition_or_subpartition,
+            $._name,
+            repeat1(choice($._segment_or_storage_attr, keyword('UNUSABLE'), keywords('COALESCE')))
+          ),
+          prec.right(
+            seq(
+              keyword('COALESCE'),
+              optional(keyword('PARTITION')),
+              optional(keyword('CLEANUP')),
+              optional($.parallel_clause)
+            )
+          ),
+          prec.right(
+            seq(
+              keyword('UNUSABLE'),
+              optional(keyword('ONLINE')),
+              optional(seq(choice(keyword('DEFERRED'), keyword('IMMEDIATE')), keyword('INVALIDATION')))
+            )
+          ),
+          keyword('COMPILE'),
+          seq(choice(keyword('MONITORING'), keyword('NOMONITORING')), keyword('USAGE')),
+          seq(keywords('SHRINK SPACE'), optional(keyword('COMPACT')), optional(keyword('CASCADE'))),
+          repeat1($._index_attribute)
         )
       ),
 
@@ -4957,6 +5213,7 @@ export default grammar({
     create_sequence_statement: ($) =>
       seq(
         keywords('CREATE SEQUENCE'),
+        $._seq_opt_open,
         optionalIfNotExists($),
         field('name', $.object_name),
         optional(seq(keyword('SHARING'), '=', choice(keyword('METADATA'), keyword('DATA'), keyword('NONE')))),
@@ -4964,30 +5221,47 @@ export default grammar({
       ),
 
     alter_sequence_statement: ($) =>
-      seq(keywords('ALTER SEQUENCE'), optionalIfExists($), field('name', $.object_name), repeat1($.sequence_option)),
+      seq(
+        keywords('ALTER SEQUENCE'),
+        $._seq_opt_open,
+        optionalIfExists($),
+        field('name', $.object_name),
+        repeat1(
+          choice(
+            alias($._shared_sequence_option, $.sequence_option),
+            alias($._alter_restart_sequence_option, $.sequence_option)
+          )
+        )
+      ),
 
     sequence_option: ($) =>
+      prec.right(choice(seq(keywords('START WITH'), $._seq_chk_start, $._signed_integer), $._shared_sequence_option)),
+
+    _alter_restart_sequence_option: ($) =>
+      prec.right(seq(keyword('RESTART'), $._seq_chk_restart, optional(seq(keywords('START WITH'), $._signed_integer)))),
+
+    _shared_sequence_option: ($) =>
       prec.right(
         choice(
-          seq(keywords('START WITH'), $._signed_integer),
-          seq(keywords('INCREMENT BY'), $._signed_integer),
-          seq(keyword('MAXVALUE'), $._signed_integer),
-          keyword('NOMAXVALUE'),
-          seq(keyword('MINVALUE'), $._signed_integer),
-          keyword('NOMINVALUE'),
-          keyword('CYCLE'),
-          keyword('NOCYCLE'),
-          seq(keyword('CACHE'), $.numeric_literal),
-          keyword('NOCACHE'),
-          keyword('ORDER'),
-          keyword('NOORDER'),
-          keyword('KEEP'),
-          keyword('NOKEEP'),
-          seq(keyword('SCALE'), optional(choice(keyword('EXTEND'), keyword('NOEXTEND')))),
-          keyword('NOSCALE'),
-          keyword('SESSION'),
-          keyword('GLOBAL'),
-          seq(keyword('RESTART'), optional(seq(keywords('START WITH'), $._signed_integer)))
+          seq(keywords('INCREMENT BY'), $._seq_chk_increment, $._signed_integer),
+          seq(keyword('MAXVALUE'), $._seq_chk_maxvalue, $._signed_integer),
+          seq(keyword('NOMAXVALUE'), $._seq_chk_maxvalue),
+          seq(keyword('MINVALUE'), $._seq_chk_minvalue, $._signed_integer),
+          seq(keyword('NOMINVALUE'), $._seq_chk_minvalue),
+          seq(keyword('CYCLE'), $._seq_chk_cycle),
+          seq(keyword('NOCYCLE'), $._seq_chk_cycle),
+          seq(keyword('CACHE'), $._seq_chk_cache, $.numeric_literal),
+          seq(keyword('NOCACHE'), $._seq_chk_cache),
+          seq(keyword('ORDER'), $._seq_chk_order),
+          seq(keyword('NOORDER'), $._seq_chk_order),
+          seq(keyword('KEEP'), $._seq_chk_keep),
+          seq(keyword('NOKEEP'), $._seq_chk_keep),
+          seq(keyword('SCALE'), $._seq_chk_scale, optional(choice(keyword('EXTEND'), keyword('NOEXTEND')))),
+          seq(keyword('NOSCALE'), $._seq_chk_scale),
+          seq(keyword('SHARD'), $._seq_chk_shard, optional(choice(keyword('EXTEND'), keyword('NOEXTEND')))),
+          seq(keyword('NOSHARD'), $._seq_chk_shard),
+          seq(keyword('SESSION'), $._seq_chk_session),
+          seq(keyword('GLOBAL'), $._seq_chk_session)
         )
       ),
 
@@ -5127,12 +5401,18 @@ export default grammar({
           optional(keyword('AS')),
           '(',
           commaSep1(
-            seq($._name, optional(keyword('AS')), $.type_name, optional(keyword('STRICT')), repeat($._domain_property))
+            seq(
+              $._name,
+              optional(keyword('AS')),
+              $._any_type_name,
+              optional(keyword('STRICT')),
+              repeat($._domain_property)
+            )
           ),
           ')',
           repeat($._domain_property)
         ),
-        seq(optional(keyword('AS')), $.type_name, optional(keyword('STRICT')), repeat($._domain_property))
+        seq(optional(keyword('AS')), $._any_type_name, optional(keyword('STRICT')), repeat($._domain_property))
       ),
 
     _domain_property: ($) =>
@@ -5702,10 +5982,15 @@ export default grammar({
             $.numeric_literal,
             ')',
             keyword('OF'),
-            $.type_name,
+            $._any_type_name,
             optional(keywords('NOT NULL'))
           ),
-          seq(choice(keyword('IS'), keyword('AS')), keywords('TABLE OF'), $.type_name, optional(keywords('NOT NULL')))
+          seq(
+            choice(keyword('IS'), keyword('AS')),
+            keywords('TABLE OF'),
+            $._any_type_name,
+            optional(keywords('NOT NULL'))
+          )
         ),
         repeat(seq(optional(keyword('NOT')), choice(keyword('FINAL'), keyword('INSTANTIABLE'), keyword('PERSISTABLE'))))
       ),
@@ -5736,19 +6021,14 @@ export default grammar({
                   field('name', $._plsql_name),
                   optional($.plsql_parameter_list),
                   keyword('RETURN'),
-                  choice(keywords('SELF AS RESULT'), $.type_name),
-                  repeat($._function_property),
-                  optional(seq(choice(keyword('IS'), keyword('AS')), $._plsql_call_spec))
+                  choice(keywords('SELF AS RESULT'), $._any_type_name),
+                  repeat($._function_property)
                 ),
-                seq(
-                  keyword('PROCEDURE'),
-                  field('name', $._plsql_name),
-                  optional($.plsql_parameter_list),
-                  optional(seq(choice(keyword('IS'), keyword('AS')), $._plsql_call_spec))
-                )
-              )
+                seq(keyword('PROCEDURE'), field('name', $._plsql_name), optional($.plsql_parameter_list))
+              ),
+              optional(seq(choice(keyword('IS'), keyword('AS')), $._plsql_call_spec))
             ),
-            seq(field('name', $._name), field('type', $.type_name)),
+            seq(field('name', $._name), field('type', $._any_type_name)),
             alias($._type_elem_cc_directive, $.conditional_compilation_directive),
             $.conditional_error_directive
           ),
@@ -5759,8 +6039,9 @@ export default grammar({
     create_type_body_statement: ($) =>
       seq(
         $._create_type_body_head,
-        field('name', $.object_name),
+        field('name', alias($._plsql_unit_object_name, $.object_name)),
         choice(keyword('IS'), keyword('AS')),
+        $._plsql_push_proc_unit,
         repeat1(
           choice(
             $.type_body_member,
@@ -5769,8 +6050,8 @@ export default grammar({
           )
         ),
         keyword('END'),
-        optional($._plsql_name),
-        ';'
+        optional(seq($._plsql_check_end_name, $._plsql_name)),
+        alias($._plsql_pop_semi, ';')
       ),
 
     _create_type_body_head: ($) => createReplaceableHead($, [optional($._editionable)], keywords('TYPE BODY')),
@@ -5793,10 +6074,11 @@ export default grammar({
     create_procedure_statement: ($) =>
       seq(
         $._create_procedure_head,
-        field('name', $.object_name),
+        field('name', alias($._plsql_unit_object_name, $.object_name)),
         optional($.plsql_parameter_list),
         repeat($._invoker_or_sharing_clause),
         choice(keyword('IS'), keyword('AS')),
+        $._plsql_push_proc_unit,
         $._plsql_subprogram_body
       ),
 
@@ -5805,16 +6087,26 @@ export default grammar({
     create_function_statement: ($) =>
       seq(
         $._create_function_head,
-        field('name', $.object_name),
+        field('name', alias($._plsql_unit_object_name, $.object_name)),
         optional($.plsql_parameter_list),
         keyword('RETURN'),
-        field('return_type', $.type_name),
+        field('return_type', $._any_type_name),
         repeat(choice($._invoker_or_sharing_clause, $._function_property)),
         choice(keyword('IS'), keyword('AS')),
+        $._plsql_push_func_unit,
         $._plsql_subprogram_body
       ),
 
     _create_function_head: ($) => createReplaceableHead($, [optional($._editionable)], keyword('FUNCTION')),
+
+    _plsql_unit_object_name: ($) =>
+      prec.right(
+        seq(
+          $._plsql_cap_unit_name,
+          field('name', $._name),
+          repeat(seq('.', $._plsql_cap_unit_name, field('member', $._member_name)))
+        )
+      ),
 
     _invoker_or_sharing_clause: ($) =>
       choice(
@@ -5845,7 +6137,7 @@ export default grammar({
     _function_property: ($) =>
       choice(
         keyword('DETERMINISTIC'),
-        seq(keyword('PIPELINED'), optional(seq(keyword('USING'), $.object_name))),
+        seq(keyword('PIPELINED'), $._plsql_mark_bare_return, optional(seq(keyword('USING'), $.object_name))),
         seq(
           keyword('PARALLEL_ENABLE'),
           optional(
@@ -5895,13 +6187,14 @@ export default grammar({
         seq(
           repeat($._plsql_declaration),
           keyword('BEGIN'),
+          $._plsql_enter_begin,
           repeat1($._plsql_inner_statement),
           optional($.exception_section),
           keyword('END'),
-          optional($._plsql_name),
-          ';'
+          optional(seq($._plsql_check_end_name, $._plsql_name)),
+          alias($._plsql_pop_semi, ';')
         ),
-        seq($._plsql_call_spec, ';')
+        seq($._plsql_call_spec, alias($._plsql_pop_semi, ';'))
       ),
 
     _plsql_call_spec: ($) =>
@@ -5926,8 +6219,9 @@ export default grammar({
     _c_external_parameter: ($) =>
       choice(
         keyword('CONTEXT'),
+        seq(keyword('SELF'), optional(choice(keyword('TDO'), $._c_param_property))),
         seq(
-          choice(keyword('SELF'), keyword('RETURN'), $._plsql_name),
+          choice(keyword('RETURN'), $._plsql_name),
           optional($._c_param_property),
           optional(keywords('BY REFERENCE')),
           optional($._c_external_type)
@@ -5936,7 +6230,6 @@ export default grammar({
 
     _c_param_property: () =>
       choice(
-        keyword('TDO'),
         seq(keyword('INDICATOR'), optional(choice(keyword('STRUCT'), keyword('TDO')))),
         keyword('LENGTH'),
         keyword('DURATION'),
@@ -5945,7 +6238,7 @@ export default grammar({
         keyword('CHARSETFORM')
       ),
 
-    _c_external_type: ($) =>
+    _c_external_type: () =>
       choice(
         seq(keyword('UNSIGNED'), choice(keyword('CHAR'), keyword('SHORT'), keyword('INT'), keyword('LONG'))),
         keyword('CHAR'),
@@ -5956,39 +6249,67 @@ export default grammar({
         keyword('DOUBLE'),
         keyword('RAW'),
         keyword('STRING'),
-        $._plsql_name
+        token(
+          choice(
+            ...[
+              'SB1',
+              'UB1',
+              'SB2',
+              'UB2',
+              'SB4',
+              'UB4',
+              'SIZE_T',
+              'OCISTRING',
+              'OCIRAW',
+              'OCIDATE',
+              'OCIDATETIME',
+              'OCIINTERVAL',
+              'OCINUMBER',
+              'OCILOBLOCATOR',
+              'OCIBFILELOCATOR',
+              'OCICOLL',
+              'OCITABLE',
+              'OCIARRAY',
+              'OCIREF',
+              'OCITYPE',
+            ].map(keywordPattern)
+          )
+        )
       ),
 
     plsql_procedure_definition: ($) =>
       seq(
         keyword('PROCEDURE'),
+        $._plsql_cap_unit_name,
         field('name', $._plsql_name),
         optional($.plsql_parameter_list),
         repeat($._invoker_or_sharing_clause),
-        choice(';', seq(choice(keyword('IS'), keyword('AS')), $._plsql_subprogram_body))
+        choice(';', seq(choice(keyword('IS'), keyword('AS')), $._plsql_push_proc_unit, $._plsql_subprogram_body))
       ),
 
     plsql_function_definition: ($) =>
       seq(
         keyword('FUNCTION'),
+        $._plsql_cap_unit_name,
         field('name', $._plsql_name),
         optional($.plsql_parameter_list),
         keyword('RETURN'),
-        choice(keywords('SELF AS RESULT'), $.type_name),
+        choice(seq(keywords('SELF AS RESULT'), $._plsql_mark_bare_return), $._any_type_name),
         repeat(choice($._invoker_or_sharing_clause, $._function_property)),
-        choice(';', seq(choice(keyword('IS'), keyword('AS')), $._plsql_subprogram_body))
+        choice(';', seq(choice(keyword('IS'), keyword('AS')), $._plsql_push_func_unit, $._plsql_subprogram_body))
       ),
 
     create_package_statement: ($) =>
       seq(
         $._create_package_head,
-        field('name', $.object_name),
+        field('name', alias($._plsql_unit_object_name, $.object_name)),
         repeat($._invoker_or_sharing_clause),
         choice(keyword('IS'), keyword('AS')),
+        $._plsql_push_proc_unit,
         repeat($._plsql_declaration),
         keyword('END'),
-        optional($._plsql_name),
-        ';'
+        optional(seq($._plsql_check_end_name, $._plsql_name)),
+        alias($._plsql_pop_semi, ';')
       ),
 
     _create_package_head: ($) => createReplaceableHead($, [optional($._editionable)], keyword('PACKAGE')),
@@ -5996,13 +6317,16 @@ export default grammar({
     create_package_body_statement: ($) =>
       seq(
         $._create_package_body_head,
-        field('name', $.object_name),
+        field('name', alias($._plsql_unit_object_name, $.object_name)),
         choice(keyword('IS'), keyword('AS')),
+        $._plsql_push_proc_unit,
         repeat($._plsql_declaration),
-        optional(seq(keyword('BEGIN'), repeat1($._plsql_inner_statement), optional($.exception_section))),
+        optional(
+          seq(keyword('BEGIN'), $._plsql_enter_begin, repeat1($._plsql_inner_statement), optional($.exception_section))
+        ),
         keyword('END'),
-        optional($._plsql_name),
-        ';'
+        optional(seq($._plsql_check_end_name, $._plsql_name)),
+        alias($._plsql_pop_semi, ';')
       ),
 
     _create_package_body_head: ($) => createReplaceableHead($, [optional($._editionable)], keywords('PACKAGE BODY')),
@@ -6010,15 +6334,16 @@ export default grammar({
     create_trigger_statement: ($) =>
       seq(
         $._create_trigger_head,
-        field('name', $.object_name),
+        field('name', alias($._plsql_unit_object_name, $.object_name)),
         choice(
           seq(
             $._trigger_timing,
             $._trigger_event_list,
             keyword('ON'),
+            $._plsql_mark_trigger,
             $._trigger_target,
             repeat($._trigger_option),
-            choice(seq(keyword('CALL'), $._plsql_primary_expression, ';'), $.anonymous_block)
+            choice(seq(keyword('CALL'), $._plsql_clear_trigger, $._plsql_primary_expression, ';'), $.anonymous_block)
           ),
           seq(
             keyword('FOR'),
@@ -6027,11 +6352,12 @@ export default grammar({
             choice(seq(keywords('NESTED TABLE'), $._name, keyword('OF'), $.object_name), $.object_name),
             repeat($._trigger_option),
             keywords('COMPOUND TRIGGER'),
+            $._plsql_push_proc_unit,
             repeat($._plsql_declaration),
             repeat1($.compound_trigger_timing_point),
             keyword('END'),
-            optional($._plsql_name),
-            ';'
+            optional(seq($._plsql_check_end_name, $._plsql_name)),
+            alias($._plsql_pop_semi, ';')
           )
         )
       ),
@@ -6093,13 +6419,15 @@ export default grammar({
       seq(
         $._compound_timing_spec,
         keyword('IS'),
+        $._plsql_push_timing_unit,
         repeat($._plsql_declaration),
         keyword('BEGIN'),
+        $._plsql_enter_begin,
         repeat1($._plsql_inner_statement),
         optional($.exception_section),
         keyword('END'),
         $._compound_timing_spec,
-        ';'
+        alias($._plsql_pop_semi, ';')
       ),
 
     _compound_timing_spec: ($) => seq($._trigger_timing, choice(keyword('STATEMENT'), keywords('EACH ROW'))),
@@ -6108,16 +6436,17 @@ export default grammar({
 
     _anonymous_block_body: ($) =>
       seq(
-        optional(seq(keyword('DECLARE'), repeat($._plsql_declaration))),
+        optional(seq(keyword('DECLARE'), $._plsql_enter_block_decl, repeat($._plsql_declaration))),
         keyword('BEGIN'),
+        $._plsql_enter_begin,
         repeat1($._plsql_inner_statement),
         optional($.exception_section),
         keyword('END'),
-        optional($._plsql_name),
-        ';'
+        optional(seq($._plsql_check_end_name, $._plsql_name)),
+        alias($._plsql_pop_semi, ';')
       ),
 
-    plsql_label: ($) => seq('<<', field('name', $._plsql_name), '>>'),
+    plsql_label: ($) => seq('<<', $._plsql_on_label, field('name', $._plsql_name), '>>', $._plsql_after_label),
 
     _plsql_declaration: ($) =>
       choice(
@@ -6150,9 +6479,9 @@ export default grammar({
           seq(keyword('RECORD'), '(', commaSep1($.record_field_definition), ')'),
           seq(
             keywords('TABLE OF'),
-            $.type_name,
+            $._any_type_name,
             optional(keywords('NOT NULL')),
-            optional(seq(keywords('INDEX BY'), $.type_name))
+            optional(seq(keywords('INDEX BY'), $._any_type_name))
           ),
           seq(
             choice(keyword('VARRAY'), keywords('VARYING ARRAY')),
@@ -6160,10 +6489,10 @@ export default grammar({
             $.numeric_literal,
             ')',
             keyword('OF'),
-            $.type_name,
+            $._any_type_name,
             optional(keywords('NOT NULL'))
           ),
-          seq(keywords('REF CURSOR'), optional(seq(keyword('RETURN'), $.type_name)))
+          seq(keywords('REF CURSOR'), optional(seq(keyword('RETURN'), $._any_type_name)))
         ),
         ';'
       ),
@@ -6181,7 +6510,7 @@ export default grammar({
         keyword('SUBTYPE'),
         field('name', $._plsql_name),
         keyword('IS'),
-        $.type_name,
+        $._any_type_name,
         optional(seq(keyword('RANGE'), $._plsql_expression, '..', $._plsql_expression)),
         optional(keywords('NOT NULL')),
         ';'
@@ -6192,7 +6521,7 @@ export default grammar({
         keyword('CURSOR'),
         field('name', $._plsql_name),
         optional($.plsql_parameter_list),
-        optional(seq(keyword('RETURN'), $.type_name)),
+        optional(seq(keyword('RETURN'), $._any_type_name)),
         optional(seq(keyword('IS'), $.select_statement)),
         ';'
       ),
@@ -6209,16 +6538,31 @@ export default grammar({
         ';'
       ),
 
-    exception_section: ($) => seq(keyword('EXCEPTION'), repeat1($.exception_handler)),
+    exception_section: ($) =>
+      seq(
+        keyword('EXCEPTION'),
+        choice(
+          seq(repeat1($.exception_handler), optional(alias($._others_exception_handler, $.exception_handler))),
+          alias($._others_exception_handler, $.exception_handler)
+        )
+      ),
 
     exception_handler: ($) =>
       seq(
         keyword('WHEN'),
-        choice(
-          keyword('OTHERS'),
-          seq($._plsql_primary_expression, repeat(seq(keyword('OR'), $._plsql_primary_expression)))
-        ),
+        $._plsql_primary_expression,
+        repeat(seq(keyword('OR'), $._plsql_primary_expression)),
         keyword('THEN'),
+        $._plsql_enter_handler,
+        repeat1($._plsql_inner_statement)
+      ),
+
+    _others_exception_handler: ($) =>
+      seq(
+        keyword('WHEN'),
+        keyword('OTHERS'),
+        keyword('THEN'),
+        $._plsql_enter_handler,
         repeat1($._plsql_inner_statement)
       ),
 
@@ -6247,20 +6591,25 @@ export default grammar({
           $.pragma_declaration,
           alias($._stmt_cc_directive, $.conditional_compilation_directive),
           $.conditional_error_directive,
-          seq(alias($._plsql_select_statement, $.select_statement), ';'),
-          seq(alias($._plsql_insert_statement, $.insert_statement), ';'),
-          seq(alias($._plsql_update_statement, $.update_statement), ';'),
-          seq(alias($._plsql_delete_statement, $.delete_statement), ';'),
-          seq($.merge_statement, ';'),
-          seq($.commit_statement, ';'),
-          seq($.rollback_statement, ';'),
-          seq($.savepoint_statement, ';'),
-          seq($.set_transaction_statement, ';'),
-          seq($.set_constraints_statement, ';'),
-          seq($.lock_table_statement, ';'),
+          seq($._plsql_embedded_sql, ';'),
           $.assignment_statement,
           $.procedure_call_statement
         )
+      ),
+
+    _plsql_embedded_sql: ($) =>
+      choice(
+        alias($._plsql_select_statement, $.select_statement),
+        alias($._plsql_insert_statement, $.insert_statement),
+        alias($._plsql_update_statement, $.update_statement),
+        alias($._plsql_delete_statement, $.delete_statement),
+        $.merge_statement,
+        $.commit_statement,
+        $.rollback_statement,
+        $.savepoint_statement,
+        $.set_transaction_statement,
+        $.set_constraints_statement,
+        $.lock_table_statement
       ),
 
     conditional_error_directive: ($) => seq($._cc_error, field('message', $._plsql_expression), $._cc_end),
@@ -6295,9 +6644,9 @@ export default grammar({
     _type_cc_directive: ($) =>
       seq(
         $._cc_if_head,
-        $.type_name,
-        repeat(seq($._cc_elsif_head, $.type_name)),
-        optional(seq($._cc_else, $.type_name)),
+        $._any_type_name,
+        repeat(seq($._cc_elsif_head, $._any_type_name)),
+        optional(seq($._cc_else, $._any_type_name)),
         $._cc_end
       ),
 
@@ -6405,11 +6754,12 @@ export default grammar({
         keyword('IF'),
         field('condition', $._plsql_expression),
         keyword('THEN'),
+        $._plsql_enter_if_then,
         repeat1($._plsql_inner_statement),
         repeat($.elsif_clause),
-        optional(seq(keyword('ELSE'), repeat1($._plsql_inner_statement))),
+        optional(seq(keyword('ELSE'), $._plsql_enter_branch_sibling, repeat1($._plsql_inner_statement))),
         keywords('END IF'),
-        ';'
+        alias($._plsql_pop_semi, ';')
       ),
 
     elsif_clause: ($) =>
@@ -6417,12 +6767,14 @@ export default grammar({
         keyword('ELSIF'),
         field('condition', $._plsql_expression),
         keyword('THEN'),
+        $._plsql_enter_branch_sibling,
         repeat1($._plsql_inner_statement)
       ),
 
     plsql_case_statement: ($) =>
       seq(
         keyword('CASE'),
+        $._plsql_enter_case,
         choice(
           seq(
             field('operand', $._plsql_expression),
@@ -6430,35 +6782,50 @@ export default grammar({
           ),
           repeat1($.plsql_when_clause)
         ),
-        optional(seq(keyword('ELSE'), repeat1($._plsql_inner_statement))),
+        optional(seq(keyword('ELSE'), $._plsql_enter_branch_sibling, repeat1($._plsql_inner_statement))),
         keywords('END CASE'),
-        optional($._plsql_name),
-        ';'
+        optional(seq($._plsql_check_end_name, $._plsql_name)),
+        alias($._plsql_pop_semi, ';')
       ),
 
     plsql_when_clause: ($) =>
-      seq(keyword('WHEN'), field('condition', $._plsql_expression), keyword('THEN'), repeat1($._plsql_inner_statement)),
+      seq(
+        keyword('WHEN'),
+        field('condition', $._plsql_expression),
+        keyword('THEN'),
+        $._plsql_enter_branch_sibling,
+        repeat1($._plsql_inner_statement)
+      ),
 
     _plsql_stmt_simple_when_clause: ($) =>
       seq(
         keyword('WHEN'),
         commaSep1(choice($._plsql_expression, $._plsql_dangling_predicate)),
         keyword('THEN'),
+        $._plsql_enter_branch_sibling,
         repeat1($._plsql_inner_statement)
       ),
 
     loop_statement: ($) =>
-      seq(keyword('LOOP'), repeat1($._plsql_inner_statement), keywords('END LOOP'), optional($._plsql_name), ';'),
+      seq(
+        keyword('LOOP'),
+        $._plsql_enter_loop,
+        repeat1($._plsql_inner_statement),
+        keywords('END LOOP'),
+        optional(seq($._plsql_check_end_name, $._plsql_name)),
+        alias($._plsql_pop_semi, ';')
+      ),
 
     while_statement: ($) =>
       seq(
         keyword('WHILE'),
         field('condition', $._plsql_expression),
         keyword('LOOP'),
+        $._plsql_enter_loop,
         repeat1($._plsql_inner_statement),
         keywords('END LOOP'),
-        optional($._plsql_name),
-        ';'
+        optional(seq($._plsql_check_end_name, $._plsql_name)),
+        alias($._plsql_pop_semi, ';')
       ),
 
     for_statement: ($) =>
@@ -6469,17 +6836,18 @@ export default grammar({
         keyword('IN'),
         commaSep1($._qual_iteration_ctl),
         keyword('LOOP'),
+        $._plsql_enter_loop,
         repeat1($._plsql_inner_statement),
         keywords('END LOOP'),
-        optional($._plsql_name),
-        ';'
+        optional(seq($._plsql_check_end_name, $._plsql_name)),
+        alias($._plsql_pop_semi, ';')
       ),
 
     _for_iterand_decl: ($) =>
       seq(
         field('iterator', $._plsql_name),
         optional(choice(keyword('MUTABLE'), keyword('IMMUTABLE'))),
-        optional($.type_name)
+        optional($._any_type_name)
       ),
 
     _qual_iteration_ctl: ($) =>
@@ -6540,14 +6908,29 @@ export default grammar({
       ),
 
     exit_statement: ($) =>
-      seq(keyword('EXIT'), optional($._plsql_name), optional(seq(keyword('WHEN'), $._plsql_expression)), ';'),
+      seq(
+        keyword('EXIT'),
+        choice(seq($._plsql_check_loop_label, $._plsql_name), $._plsql_check_in_loop),
+        optional(seq(keyword('WHEN'), $._plsql_expression)),
+        ';'
+      ),
 
     continue_statement: ($) =>
-      seq(keyword('CONTINUE'), optional($._plsql_name), optional(seq(keyword('WHEN'), $._plsql_expression)), ';'),
+      seq(
+        keyword('CONTINUE'),
+        choice(seq($._plsql_check_loop_label, $._plsql_name), $._plsql_check_in_loop),
+        optional(seq(keyword('WHEN'), $._plsql_expression)),
+        ';'
+      ),
 
-    goto_statement: ($) => seq(keyword('GOTO'), field('label', $._plsql_name), ';'),
+    goto_statement: ($) => seq(keyword('GOTO'), $._plsql_record_goto, field('label', $._plsql_name), ';'),
 
-    return_statement: ($) => seq(keyword('RETURN'), optional($._plsql_expression), ';'),
+    return_statement: ($) =>
+      seq(
+        keyword('RETURN'),
+        choice($._plsql_check_return_bare, seq($._plsql_check_return_expr, $._plsql_expression)),
+        ';'
+      ),
 
     raise_statement: ($) => seq(keyword('RAISE'), optional($._plsql_primary_expression), ';'),
 
@@ -6630,7 +7013,7 @@ export default grammar({
               seq(
                 choice(keyword('ADD'), keyword('MODIFY')),
                 keyword('ATTRIBUTE'),
-                choice(seq('(', commaSep1(seq($._name, $.type_name)), ')'), seq($._name, $.type_name))
+                choice(seq('(', commaSep1(seq($._name, $._any_type_name)), ')'), seq($._name, $._any_type_name))
               ),
               seq(keyword('DROP'), keyword('ATTRIBUTE'), choice(seq('(', commaSep1($._name), ')'), $._name)),
               seq(choice(keyword('ADD'), keyword('DROP')), $._type_element),
@@ -6693,15 +7076,42 @@ export default grammar({
               )
             )
           ),
-          keywords('SAVE STATE'),
-          keywords('DISCARD STATE'),
+          seq(choice(keyword('SAVE'), keyword('DISCARD')), keyword('STATE')),
           keyword('ARCHIVELOG'),
           keyword('NOARCHIVELOG'),
           seq(optional(keyword('NO')), keywords('FORCE LOGGING')),
           seq(keyword('FLASHBACK'), choice(keyword('ON'), keyword('OFF'))),
-          keywords('BEGIN BACKUP'),
-          keywords('END BACKUP'),
-          seq(choice(keyword('ADD'), keyword('DROP')), alias($._db_supplemental_log_clause, $.supplemental_log_clause)),
+          seq(choice(keyword('BEGIN'), keyword('END')), keyword('BACKUP')),
+          seq(
+            keyword('ADD'),
+            choice(
+              alias($._db_supplemental_log_clause, $.supplemental_log_clause),
+              seq(
+                optional(keyword('STANDBY')),
+                keyword('LOGFILE'),
+                optional(seq(keyword('THREAD'), $.numeric_literal)),
+                optional(seq(keyword('GROUP'), $.numeric_literal)),
+                choice($.string_literal, seq('(', commaSep1($.string_literal), ')')),
+                optional(seq(keyword('SIZE'), $.size_spec)),
+                optional(keyword('REUSE'))
+              )
+            )
+          ),
+          seq(
+            keyword('DROP'),
+            choice(
+              alias($._db_supplemental_log_clause, $.supplemental_log_clause),
+              seq(
+                optional(keyword('STANDBY')),
+                keyword('LOGFILE'),
+                choice(
+                  seq(keyword('GROUP'), $.numeric_literal),
+                  $.string_literal,
+                  seq('(', commaSep1($.string_literal), ')')
+                )
+              )
+            )
+          ),
           seq(keywords('RENAME FILE'), commaSep1($.string_literal), keyword('TO'), commaSep1($.string_literal)),
           seq(keywords('RENAME GLOBAL_NAME TO'), $.dblink_name),
           seq(keywords('SET TIME_ZONE'), '=', $.string_literal),
@@ -6720,26 +7130,6 @@ export default grammar({
               $._autoextend_clause,
               keyword('ONLINE'),
               seq(keyword('OFFLINE'), optional(choice(keyword('DROP'), keyword('FOR'), keyword('NORMAL'))))
-            )
-          ),
-          seq(
-            keyword('ADD'),
-            optional(keyword('STANDBY')),
-            keyword('LOGFILE'),
-            optional(seq(keyword('THREAD'), $.numeric_literal)),
-            optional(seq(keyword('GROUP'), $.numeric_literal)),
-            choice($.string_literal, seq('(', commaSep1($.string_literal), ')')),
-            optional(seq(keyword('SIZE'), $.size_spec)),
-            optional(keyword('REUSE'))
-          ),
-          seq(
-            keyword('DROP'),
-            optional(keyword('STANDBY')),
-            keyword('LOGFILE'),
-            choice(
-              seq(keyword('GROUP'), $.numeric_literal),
-              $.string_literal,
-              seq('(', commaSep1($.string_literal), ')')
             )
           )
         )
@@ -6809,24 +7199,32 @@ export default grammar({
             optional(keyword('FORCE')),
             optional(seq(choice(keyword('DEFERRED'), keyword('IMMEDIATE')), keyword('INVALIDATION')))
           ),
-          seq(keyword('SEQUENCE'), optionalIfExists($), field('name', $.object_name)),
-          seq(keyword('DIMENSION'), optionalIfExists($), field('name', $.object_name)),
           seq(
-            optional(keyword('PUBLIC')),
-            keyword('SYNONYM'),
+            choice(keyword('SEQUENCE'), keyword('DIMENSION'), keyword('LIBRARY'), keywords('PROPERTY GRAPH')),
             optionalIfExists($),
-            field('name', $.object_name),
-            optional(keyword('FORCE'))
+            field('name', $.object_name)
           ),
           seq(
             optional(keyword('PUBLIC')),
-            keywords('DATABASE LINK'),
-            optionalIfExists($),
-            field('name', $.dblink_name)
+            choice(
+              seq(keyword('SYNONYM'), optionalIfExists($), field('name', $.object_name), optional(keyword('FORCE'))),
+              seq(keywords('DATABASE LINK'), optionalIfExists($), field('name', $.dblink_name))
+            )
           ),
-          seq(keyword('DIRECTORY'), optionalIfExists($), field('name', $._name)),
-          seq(keyword('CONTEXT'), field('name', $._name)),
-          seq(keyword('LIBRARY'), optionalIfExists($), field('name', $.object_name)),
+          seq(
+            choice(keyword('DIRECTORY'), keywords('AUDIT POLICY'), keyword('ROLE')),
+            optionalIfExists($),
+            field('name', $._name)
+          ),
+          seq(
+            choice(
+              keyword('CONTEXT'),
+              keywords('RESTORE POINT'),
+              keywords('ROLLBACK SEGMENT'),
+              keywords('FLASHBACK ARCHIVE')
+            ),
+            field('name', $._name)
+          ),
           seq(
             optional(keyword('USECASE')),
             keyword('DOMAIN'),
@@ -6834,14 +7232,12 @@ export default grammar({
             field('name', $.object_name),
             optional(choice(keyword('FORCE'), keyword('PRESERVE')))
           ),
-          seq(keywords('PROPERTY GRAPH'), optionalIfExists($), field('name', $.object_name)),
-          seq(keywords('RESTORE POINT'), field('name', $._name)),
-          seq(keywords('ROLLBACK SEGMENT'), field('name', $._name)),
-          seq(keywords('FLASHBACK ARCHIVE'), field('name', $._name)),
-          seq(keywords('AUDIT POLICY'), optionalIfExists($), field('name', $._name)),
-          seq(keyword('USER'), optionalIfExists($), field('name', $._name), optional(keyword('CASCADE'))),
-          seq(keyword('ROLE'), optionalIfExists($), field('name', $._name)),
-          seq(keyword('PROFILE'), optionalIfExists($), field('name', $._name), optional(keyword('CASCADE'))),
+          seq(
+            choice(keyword('USER'), keyword('PROFILE')),
+            optionalIfExists($),
+            field('name', $._name),
+            optional(keyword('CASCADE'))
+          ),
           seq(
             keyword('TABLESPACE'),
             optionalIfExists($),
@@ -6898,16 +7294,20 @@ export default grammar({
       seq(
         keywords('COMMENT ON'),
         choice(
-          seq(keyword('TABLE'), field('target', $.object_name)),
-          seq(keyword('COLUMN'), field('target', $.object_name)),
-          seq(keywords('MATERIALIZED VIEW'), field('target', $.object_name)),
-          seq(keyword('INDEXTYPE'), field('target', $.object_name)),
-          seq(keyword('OPERATOR'), field('target', $.object_name)),
-          seq(keyword('DOMAIN'), field('target', $.object_name)),
-          seq(keywords('PROPERTY GRAPH'), field('target', $.object_name)),
-          seq(keywords('MINING MODEL'), field('target', $.object_name)),
-          seq(keywords('AUDIT POLICY'), field('target', $._name)),
-          seq(keyword('EDITION'), field('target', $._name))
+          seq(
+            choice(
+              keyword('TABLE'),
+              keyword('COLUMN'),
+              keywords('MATERIALIZED VIEW'),
+              keyword('INDEXTYPE'),
+              keyword('OPERATOR'),
+              keyword('DOMAIN'),
+              keywords('PROPERTY GRAPH'),
+              keywords('MINING MODEL')
+            ),
+            field('target', $.object_name)
+          ),
+          seq(choice(keywords('AUDIT POLICY'), keyword('EDITION')), field('target', $._name))
         ),
         keyword('IS'),
         field('comment', $.string_literal)
@@ -7024,17 +7424,23 @@ export default grammar({
         keywords('RESTRICTED SESSION'),
         keywords('UNLIMITED TABLESPACE'),
         seq(choice(keyword('EXPORT'), keyword('IMPORT')), keywords('FULL DATABASE')),
-        keyword('ADVISOR'),
-        keyword('LOGMINING'),
-        keyword('RESUMABLE'),
-        keyword('SYSDBA'),
-        keyword('SYSOPER'),
-        keyword('SYSASM'),
-        keyword('SYSBACKUP'),
-        keyword('SYSDG'),
-        keyword('SYSKM'),
-        keyword('SYSRAC'),
-        keyword('SYSPRELIM'),
+        token(
+          choice(
+            ...[
+              'ADVISOR',
+              'LOGMINING',
+              'RESUMABLE',
+              'SYSDBA',
+              'SYSOPER',
+              'SYSASM',
+              'SYSBACKUP',
+              'SYSDG',
+              'SYSKM',
+              'SYSRAC',
+              'SYSPRELIM',
+            ].map(keywordPattern)
+          )
+        ),
         keyword('CONNECT'),
         keyword('RESOURCE'),
         seq(keyword('ADMINISTER'), $._administer_privilege_target),
@@ -7058,9 +7464,66 @@ export default grammar({
 
     _exact_object_system_privilege: ($) =>
       choice(
-        seq(keyword('CREATE'), $._sys_priv_create_tail),
-        seq(keyword('ALTER'), $._sys_priv_alter_tail),
-        seq(keyword('DROP'), $._sys_priv_drop_tail),
+        seq(
+          keyword('CREATE'),
+          choice(
+            seq(
+              keyword('ANY'),
+              choice(
+                $._sys_priv_shared_crud_obj,
+                $._sys_priv_any_crud_obj,
+                keywords('NOTIFICATION DIRECTIVE'),
+                $._sys_priv_any_cd_obj,
+                keyword('SYNONYM'),
+                keyword('VIEW'),
+                keyword('CREDENTIAL'),
+                keywords('VALIDATION DIRECTIVE'),
+                keyword('JOB')
+              )
+            ),
+            $._sys_priv_direct_crud_obj,
+            $._sys_priv_direct_cd_obj,
+            seq(keyword('PUBLIC'), choice(keywords('DATABASE LINK'), keyword('SYNONYM'))),
+            $._sys_priv_create_only_tail
+          )
+        ),
+        seq(
+          keyword('ALTER'),
+          choice(
+            seq(
+              keyword('ANY'),
+              choice(
+                $._sys_priv_shared_crud_obj,
+                $._sys_priv_any_crud_obj,
+                keywords('NOTIFICATION DIRECTIVE'),
+                keyword('ROLE')
+              )
+            ),
+            $._sys_priv_direct_crud_obj,
+            $._sys_priv_alter_only_tail
+          )
+        ),
+        seq(
+          keyword('DROP'),
+          choice(
+            seq(
+              keyword('ANY'),
+              choice(
+                $._sys_priv_shared_crud_obj,
+                $._sys_priv_any_crud_obj,
+                keywords('NOTIFICATION DIRECTIVE'),
+                $._sys_priv_any_cd_obj,
+                keyword('SYNONYM'),
+                keyword('VIEW'),
+                keywords('DATA GRANT'),
+                keyword('ROLE')
+              )
+            ),
+            $._sys_priv_direct_crud_obj,
+            $._sys_priv_direct_cd_obj,
+            seq(keyword('PUBLIC'), choice(keywords('DATABASE LINK'), keyword('SYNONYM')))
+          )
+        ),
         seq(
           keywords('EXECUTE ANY'),
           choice($._sys_priv_crud_exec_obj, keyword('ASSEMBLY'), keyword('CLASS'), keyword('PROGRAM'))
@@ -7105,27 +7568,10 @@ export default grammar({
         seq(keywords('USE ANY'), choice(keywords('JOB RESOURCE'), keywords('SQL TRANSLATION PROFILE')))
       ),
 
-    _sys_priv_create_tail: ($) =>
+    _sys_priv_create_only_tail: ($) =>
       choice(
-        seq(
-          keyword('ANY'),
-          choice(
-            $._sys_priv_shared_crud_obj,
-            $._sys_priv_any_crud_obj,
-            $._sys_priv_any_cd_obj,
-            keyword('CREDENTIAL'),
-            keywords('NOTIFICATION DIRECTIVE'),
-            keywords('VALIDATION DIRECTIVE'),
-            keyword('JOB'),
-            keyword('SYNONYM'),
-            keyword('VIEW')
-          )
-        ),
-        seq(keyword('PUBLIC'), choice(keywords('DATABASE LINK'), keyword('SYNONYM'))),
         keywords('EXTERNAL JOB'),
         $._sys_priv_shared_crud_obj,
-        $._sys_priv_direct_crud_obj,
-        $._sys_priv_direct_cd_obj,
         keyword('CREDENTIAL'),
         keywords('DATA GRANT'),
         keywords('DATABASE LINK'),
@@ -7138,43 +7584,13 @@ export default grammar({
         keyword('VIEW')
       ),
 
-    _sys_priv_alter_tail: ($) =>
+    _sys_priv_alter_only_tail: () =>
       choice(
-        seq(
-          keyword('ANY'),
-          choice(
-            $._sys_priv_shared_crud_obj,
-            $._sys_priv_any_crud_obj,
-            keywords('NOTIFICATION DIRECTIVE'),
-            keyword('ROLE')
-          )
-        ),
         seq(optional(keyword('PUBLIC')), keywords('DATABASE LINK')),
         keyword('DATABASE'),
         keyword('SYSTEM'),
         keywords('RESOURCE COST'),
-        keyword('SESSION'),
-        $._sys_priv_direct_crud_obj
-      ),
-
-    _sys_priv_drop_tail: ($) =>
-      choice(
-        seq(
-          keyword('ANY'),
-          choice(
-            $._sys_priv_shared_crud_obj,
-            $._sys_priv_any_crud_obj,
-            $._sys_priv_any_cd_obj,
-            keywords('DATA GRANT'),
-            keywords('NOTIFICATION DIRECTIVE'),
-            keyword('ROLE'),
-            keyword('SYNONYM'),
-            keyword('VIEW')
-          )
-        ),
-        seq(keyword('PUBLIC'), choice(keywords('DATABASE LINK'), keyword('SYNONYM'))),
-        $._sys_priv_direct_crud_obj,
-        $._sys_priv_direct_cd_obj
+        keyword('SESSION')
       ),
 
     _sys_priv_select_any_target: () =>
@@ -7257,17 +7673,12 @@ export default grammar({
 
     _traditional_audit_object: () =>
       choice(
-        keyword('TABLE'),
-        keywords('EXTERNAL TABLE'),
-        keyword('VIEW'),
-        keywords('EDITIONING VIEW'),
-        keywords('MATERIALIZED VIEW'),
-        keyword('INDEX'),
-        keywords('VECTOR INDEX'),
+        seq(optional(keyword('EXTERNAL')), choice(keyword('TABLE'), keyword('JOB'))),
+        seq(optional(choice(keyword('EDITIONING'), keyword('MATERIALIZED'), keyword('ANALYTIC'))), keyword('VIEW')),
+        seq(optional(keyword('VECTOR')), keyword('INDEX')),
         keyword('INDEXTYPE'),
         keyword('SEQUENCE'),
-        keyword('SYNONYM'),
-        keywords('SCHEMA SYNONYM'),
+        seq(optional(keyword('SCHEMA')), keyword('SYNONYM')),
         keywords('DATABASE LINK'),
         keyword('PROCEDURE'),
         keyword('CLUSTER'),
@@ -7280,7 +7691,7 @@ export default grammar({
         keyword('CONTEXT'),
         keyword('EDITION'),
         keyword('ASSEMBLY'),
-        keyword('PROFILE'),
+        seq(optional(choice(keyword('LOCKDOWN'), keyword('SQL'), keywords('SQL TRANSLATION'))), keyword('PROFILE')),
         keyword('ROLE'),
         keyword('USER'),
         keyword('TABLESPACE'),
@@ -7288,33 +7699,23 @@ export default grammar({
         keyword('OUTLINE'),
         keyword('DICTIONARY'),
         keyword('TRANSACTION'),
-        keyword('DOMAIN'),
-        keywords('USECASE DOMAIN'),
+        seq(optional(keyword('USECASE')), keyword('DOMAIN')),
         keywords('PROPERTY GRAPH'),
         keywords('MINING MODEL'),
-        keywords('ANALYTIC VIEW'),
         keywords('ATTRIBUTE DIMENSION'),
         keyword('HIERARCHY'),
         keywords('AUDIT POLICY'),
-        keywords('LOCKDOWN PROFILE'),
-        keywords('SQL PROFILE'),
-        keywords('SQL TRANSLATION PROFILE'),
         keywords('PLUGGABLE DATABASE'),
         keywords('TRUE CACHE'),
         keywords('FILE GROUP'),
         keyword('QUEUE'),
-        keyword('JOB'),
-        keywords('EXTERNAL JOB'),
         keywords('JOB RESOURCE'),
         keyword('CLASS'),
         keyword('PROGRAM'),
         keyword('CREDENTIAL'),
-        keyword('RULE'),
-        keywords('RULE SET'),
+        seq(keyword('RULE'), optional(keyword('SET'))),
         keywords('EVALUATION CONTEXT'),
-        keyword('CUBE'),
-        keywords('CUBE DIMENSION'),
-        keywords('CUBE BUILD PROCESS'),
+        seq(keyword('CUBE'), optional(choice(keyword('DIMENSION'), keywords('BUILD PROCESS')))),
         keywords('MEASURE FOLDER'),
         keyword('MLE'),
         keyword('SESSION')
@@ -7331,9 +7732,7 @@ export default grammar({
             keywords('MINING MODEL'),
             keywords('PROPERTY GRAPH'),
             keywords('SQL TRANSLATION PROFILE'),
-            keywords('JAVA SOURCE'),
-            keywords('JAVA CLASS'),
-            keywords('JAVA RESOURCE')
+            seq(keyword('JAVA'), choice(keyword('SOURCE'), keyword('CLASS'), keyword('RESOURCE')))
           )
         ),
         $.object_name
@@ -7745,7 +8144,7 @@ export default grammar({
       choice(
         $._literal,
         $.bind_variable,
-        $.pseudocolumn,
+        alias($._const_pseudocolumn, $.pseudocolumn),
         $.inquiry_directive,
         alias($._mr_offset_parens, $.parenthesized_expression),
         alias($._mr_offset_unary, $.unary_expression),
@@ -7753,6 +8152,7 @@ export default grammar({
         alias($._mr_offset_call, $.function_call),
         alias($._mr_offset_conv_call, $.function_call),
         alias($._mr_offset_cast, $.cast_expression),
+        alias($._mr_offset_extract, $.extract_expression),
         alias($._mr_offset_case, $.case_expression)
       ),
 
@@ -7796,36 +8196,50 @@ export default grammar({
       ),
 
     _mr_offset_cast: ($) =>
-      seq(keyword('CAST'), '(', field('value', $._mr_offset_expr), keyword('AS'), field('type', $.type_name), ')'),
+      seq(keyword('CAST'), '(', field('value', $._mr_offset_expr), keyword('AS'), field('type', $._any_type_name), ')'),
+
+    _mr_offset_extract: ($) =>
+      seq(
+        keyword('EXTRACT'),
+        '(',
+        field('field', $._extract_field),
+        keyword('FROM'),
+        field('source', $._mr_offset_expr),
+        ')'
+      ),
 
     _mr_offset_case: ($) =>
       seq(
         keyword('CASE'),
         choice(
-          seq(
-            field('operand', $._mr_offset_expr),
-            repeat1(
-              alias(
-                seq(keyword('WHEN'), commaSep1($._mr_offset_expr), keyword('THEN'), field('result', $._mr_offset_expr)),
-                $.when_clause
-              )
-            )
-          ),
-          repeat1(
-            alias(
-              seq(
-                keyword('WHEN'),
-                field('condition', $._mr_offset_cmp),
-                keyword('THEN'),
-                field('result', $._mr_offset_expr)
-              ),
-              $.when_clause
-            )
-          )
+          seq(field('operand', $._mr_offset_expr), repeat1(alias($._mr_offset_simple_when, $.when_clause))),
+          repeat1(alias($._mr_offset_searched_when, $.when_clause))
         ),
         optional(seq(keyword('ELSE'), field('else', $._mr_offset_expr))),
         keyword('END')
       ),
+
+    _mr_offset_simple_when: ($) =>
+      seq(keyword('WHEN'), commaSep1($._mr_offset_expr), keyword('THEN'), field('result', $._mr_offset_expr)),
+
+    _mr_offset_searched_when: ($) =>
+      seq(keyword('WHEN'), field('condition', $._mr_offset_cond), keyword('THEN'), field('result', $._mr_offset_expr)),
+
+    _mr_offset_cond: ($) =>
+      choice(
+        alias($._mr_offset_cmp, $.binary_expression),
+        alias($._mr_offset_not, $.unary_expression),
+        alias($._mr_offset_logic, $.binary_expression)
+      ),
+
+    _mr_offset_not: ($) =>
+      prec.right(PREC.NOT, seq(field('operator', keyword('NOT')), field('operand', $._mr_offset_cond))),
+
+    _mr_offset_logic: ($) =>
+      binaryExpression($._mr_offset_cond, [
+        [PREC.OR, keyword('OR'), 'left'],
+        [PREC.AND, keyword('AND'), 'left'],
+      ]),
 
     _mr_offset_cmp: ($) =>
       prec.left(
@@ -7862,21 +8276,20 @@ export default grammar({
     _extract_field: ($) =>
       choice(
         $._interval_unit,
-        keyword('TIMEZONE_HOUR'),
-        keyword('TIMEZONE_MINUTE'),
-        keyword('TIMEZONE_REGION'),
-        keyword('TIMEZONE_ABBR')
+        token(choice(...['TIMEZONE_HOUR', 'TIMEZONE_MINUTE', 'TIMEZONE_REGION', 'TIMEZONE_ABBR'].map(keywordPattern)))
       ),
 
     _interval_qualifier: ($) =>
-      choice(
-        seq(
-          keyword('DAY'),
-          optional(seq('(', $.numeric_literal, ')')),
-          keywords('TO SECOND'),
-          optional(seq('(', $.numeric_literal, ')'))
-        ),
-        seq(keyword('YEAR'), optional(seq('(', $.numeric_literal, ')')), keywords('TO MONTH'))
+      prec.right(
+        choice(
+          seq(
+            keyword('DAY'),
+            optional(seq('(', $.numeric_literal, ')')),
+            keywords('TO SECOND'),
+            optional(seq('(', $.numeric_literal, ')'))
+          ),
+          seq(keyword('YEAR'), optional(seq('(', $.numeric_literal, ')')), keywords('TO MONTH'))
+        )
       ),
 
     _is_predicate_tail: ($) => seq(keyword('IS'), optional(keyword('NOT')), $._is_predicate_rhs),
@@ -7962,26 +8375,25 @@ export default grammar({
       choice(keyword('YEAR'), keyword('MONTH'), keyword('DAY'), keyword('HOUR'), keyword('MINUTE'), keyword('SECOND')),
 
     pseudocolumn: ($) =>
+      choice(
+        $._const_pseudocolumn,
+        keyword('ROWID'),
+        keyword('ROWNUM'),
+        keyword('LEVEL'),
+        token(choice(...['ORA_ROWSCN', 'COLUMN_VALUE', 'OBJECT_ID', 'OBJECT_VALUE'].map(keywordPattern)))
+      ),
+
+    _const_pseudocolumn: ($) =>
       prec.right(
         choice(
-          keyword('ROWID'),
-          keyword('ROWNUM'),
-          keyword('LEVEL'),
           keyword('SYSDATE'),
-          keyword('SYSTIMESTAMP'),
           keyword('UID'),
           keyword('USER'),
-          keyword('CURRENT_DATE'),
+          token(choice(...['SYSTIMESTAMP', 'CURRENT_DATE', 'SESSIONTIMEZONE', 'DBTIMEZONE'].map(keywordPattern))),
           seq(
             choice(keyword('CURRENT_TIMESTAMP'), keyword('LOCALTIMESTAMP')),
             optional(seq('(', $.numeric_literal, ')'))
-          ),
-          keyword('SESSIONTIMEZONE'),
-          keyword('DBTIMEZONE'),
-          keyword('ORA_ROWSCN'),
-          keyword('COLUMN_VALUE'),
-          keyword('OBJECT_ID'),
-          keyword('OBJECT_VALUE')
+          )
         )
       ),
 
@@ -8162,7 +8574,73 @@ export default grammar({
 
     _listagg_post_tail: ($) => prec.right(choice(seq($.within_group_clause, optional($.over_clause)), $.over_clause)),
 
+    _xml_entity_escaping: () => choice(keyword('ENTITYESCAPING'), keyword('NOENTITYESCAPING')),
+
+    _xmlroot_standalone_tail: () =>
+      seq(',', keyword('STANDALONE'), choice(keyword('YES'), keyword('NO'), keywords('NO VALUE'))),
+
+    _json_transform_static_opt: ($) => choice($._json_returning_clause, keyword('PRETTY'), keyword('ascii')),
+
+    _json_remove_or_keep_head: ($) =>
+      choice(seq(keyword('REMOVE'), $.string_literal), seq(keyword('KEEP'), commaSep1($.string_literal))),
+
+    _json_sort_static_opt: ($) =>
+      choice(keyword('REVERSE'), keyword('UNIQUE'), seq(keywords('ORDER BY'), commaSep1($.ordering_term))),
+
+    _xmlserialize_options_tail: ($) =>
+      choice(
+        seq(keyword('VERSION'), $.string_literal, optional($._xmlserialize_indent_or_defaults)),
+        $._xmlserialize_indent_or_defaults
+      ),
+
+    _xmlserialize_indent_or_defaults: ($) =>
+      choice(
+        seq(
+          choice(
+            keywords('NO INDENT'),
+            prec.right(
+              seq(
+                keyword('INDENT'),
+                optional(seq(keyword('SIZE'), '=', alias($._whole_number_literal, $.numeric_literal)))
+              )
+            )
+          ),
+          optional($._xmlserialize_tail_defaults)
+        ),
+        $._xmlserialize_tail_defaults
+      ),
+
     _xmlserialize_tail_defaults: () => seq(choice(keyword('HIDE'), keyword('SHOW')), keyword('DEFAULTS')),
+
+    _json_path_static_option: ($) =>
+      choice(
+        $._json_returning_clause,
+        $._json_wrapper_clause,
+        keyword('PRETTY'),
+        keyword('ascii'),
+        keyword('TRUNCATE'),
+        seq(choice(keyword('KEEP'), keyword('OMIT')), keyword('QUOTES'))
+      ),
+
+    _json_serialize_tail: ($) =>
+      choice(seq($._json_serialize_returning, optional($._json_ser_after_ret)), $._json_ser_after_ret),
+
+    _json_ser_after_ret: ($) =>
+      choice(seq($._json_ser_mods, optional($._json_serialize_on_error)), $._json_serialize_on_error),
+
+    _json_ser_mods: ($) =>
+      choice(
+        seq(
+          choice(
+            seq(keyword('PRETTY'), optional(keyword('ascii'))),
+            seq(keyword('ascii'), optional(keyword('PRETTY')))
+          ),
+          optional($._json_ser_after_ascii)
+        ),
+        $._json_ser_after_ascii
+      ),
+
+    _json_ser_after_ascii: () => choice(seq(keyword('ORDERED'), optional(keyword('TRUNCATE'))), keyword('TRUNCATE')),
 
     listagg_overflow_clause: ($) =>
       seq(
@@ -8179,7 +8657,7 @@ export default grammar({
 
     _json_null_clause: () => seq(choice(keyword('NULL'), keyword('ABSENT')), keywords('ON NULL')),
 
-    _json_returning_clause: ($) => seq(keyword('RETURNING'), $.type_name),
+    _json_returning_clause: ($) => seq(keyword('RETURNING'), $._any_type_name),
 
     _xmlserialize_return_type: ($) =>
       prec.right(
@@ -8209,8 +8687,6 @@ export default grammar({
         choice(keyword('ERROR'), keyword('NULL'), seq(keyword('EMPTY'), choice(keyword('ARRAY'), keyword('OBJECT')))),
         keywords('ON ERROR')
       ),
-
-    ...buildJsonSerializeModifierRules(),
 
     _json_wrapper_clause: ($) => seq($._json_wrapper_head, keyword('WRAPPER')),
 

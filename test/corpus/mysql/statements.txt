@@ -551,9 +551,7 @@ GET DIAGNOSTICS @err_count = NUMBER;
   (xa_statement
     (string_literal))
   (change_replication_source_statement
-    (identifier)
     (string_literal)
-    (identifier)
     (numeric_literal))
   (change_replication_filter_statement
     (identifier))
@@ -822,3 +820,59 @@ EXPLAIN FORMAT = "tree" SELECT * FROM orders;
           (table
             (qualified_name
               (identifier))))))))
+
+
+================================================================================
+Contiguous default key-cache system variables, transaction modes, ANALYZE TABLES, replication source, and column GRANT
+:language(mysql)
+================================================================================
+
+SELECT @@global.default.key_buffer_size, @@global.'sql_mode', @@`max_connections`;
+SET @@global.default.key_buffer_size = 1024;
+START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY, READ ONLY;
+SET LOCAL TRANSACTION READ ONLY, ISOLATION LEVEL SERIALIZABLE;
+ANALYZE TABLES metrics UPDATE HISTOGRAM ON n AUTO UPDATE;
+CHANGE REPLICATION SOURCE TO SOURCE_HOST = 'src.internal', SOURCE_PORT = 3306, SOURCE_COMPRESSION_ALGORITHMS = 'zstd', GTID_ONLY = 1;
+GRANT SELECT (id), UPDATE (salary), AUDIT_ADMIN ON db.employees TO user1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (result_column
+        (system_variable))
+      (result_column
+        (system_variable))
+      (result_column
+        (system_variable))))
+  (set_statement
+    (variable_assignment
+      (system_variable)
+      (numeric_literal)))
+  (start_transaction_statement)
+  (set_statement)
+  (table_maintenance_statement
+    (qualified_name
+      (identifier))
+    (identifier))
+  (change_replication_source_statement
+    (string_literal)
+    (numeric_literal)
+    (string_literal)
+    (numeric_literal))
+  (grant_statement
+    (privilege_item
+      (column_list
+        (identifier)))
+    (privilege_item
+      (column_list
+        (identifier)))
+    (privilege_item
+      (identifier))
+    (privilege_level
+      (qualified_name
+        (identifier)
+        (identifier)))
+    (account_name
+      (identifier))))

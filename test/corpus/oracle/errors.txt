@@ -958,3 +958,264 @@ Illegal column expression offset in Oracle MATCH_RECOGNIZE LAST navigation
 SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES FINAL LAST(a.price, a.price) AS bad PATTERN (a+) DEFINE a AS a.price > 0);
 
 --------------------------------------------------------------------------------
+
+
+================================================================================
+Computed expression before wildcard in Oracle SELECT list is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT ABS(1).* FROM dual;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Three-part prefix before wildcard in Oracle SELECT list is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT a.b.c.* FROM employees a;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Dangling alternation in Oracle MATCH_RECOGNIZE PATTERN is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT * FROM t MATCH_RECOGNIZE (ORDER BY id PATTERN (A B |) DEFINE A AS 1=1, B AS 1=1);
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Repeated quantifier in Oracle MATCH_RECOGNIZE PATTERN is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT * FROM t MATCH_RECOGNIZE (ORDER BY id PATTERN (A** B) DEFINE A AS 1=1, B AS 1=1);
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Duplicate ORDER BY clause in Oracle MATCH_RECOGNIZE is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT * FROM t MATCH_RECOGNIZE (ORDER BY id ORDER BY id PATTERN (A) DEFINE A AS 1=1);
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Row-dependent pseudocolumn ROWNUM in Oracle MATCH_RECOGNIZE navigation offset is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES FINAL LAST(a.price, ROWNUM) AS p PATTERN (a+) DEFINE a AS a.price > 0);
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Duplicate column error handler in Oracle JSON_TABLE is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT * FROM JSON_TABLE('{}', '$' COLUMNS (x VARCHAR2(100) NULL ON ERROR ERROR ON ERROR)) jt;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Unquoted dollar-rooted path in Oracle JSON_TABLE NESTED column is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT jt.city FROM purchase_orders po, JSON_TABLE(po.data COLUMNS (NESTED $.address COLUMNS (city))) jt;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+OR REPLACE on Oracle CREATE JSON COLLECTION TABLE is invalid
+:error
+:language(oracle)
+================================================================================
+
+CREATE OR REPLACE JSON COLLECTION TABLE purchaseorders WITH ETAG;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Explicit C datatype or BY REFERENCE on SELF in Oracle LANGUAGE C PARAMETERS is invalid
+:error
+:language(oracle)
+================================================================================
+
+CREATE TYPE t AS OBJECT (id NUMBER, MEMBER PROCEDURE p AS LANGUAGE C LIBRARY lib PARAMETERS (SELF BY REFERENCE INT));
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Duplicate row handler on Oracle FROM NESTED clause is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT * FROM orders NESTED data ERROR ON ERROR NULL ON ERROR COLUMNS (x);
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Standalone comma-joined NESTED item in Oracle FROM clause is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT * FROM orders o, NESTED o.data COLUMNS (x);
+
+--------------------------------------------------------------------------------
+
+================================================================================
+EXIT statement outside loop in Oracle PL/SQL is invalid
+:error
+:language(oracle)
+================================================================================
+
+BEGIN EXIT; END;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+EXIT targeting non-enclosing loop label in Oracle PL/SQL is invalid
+:error
+:language(oracle)
+================================================================================
+
+BEGIN LOOP EXIT missing; END LOOP; END;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+RETURN with expression in Oracle PL/SQL procedure is invalid
+:error
+:language(oracle)
+================================================================================
+
+CREATE PROCEDURE p AS BEGIN RETURN 1; END;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Bare RETURN without expression in ordinary Oracle PL/SQL function is invalid
+:error
+:language(oracle)
+================================================================================
+
+CREATE FUNCTION f RETURN NUMBER AS BEGIN RETURN; END;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Multi-argument collection subscript in Oracle RETURNING INTO target is invalid
+:error
+:language(oracle)
+================================================================================
+
+BEGIN UPDATE items SET price = 2 RETURNING price INTO result(i, j); END;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Non-final WHEN OTHERS exception handler in Oracle PL/SQL is invalid
+:error
+:language(oracle)
+================================================================================
+
+BEGIN NULL; EXCEPTION WHEN OTHERS THEN NULL; WHEN NO_DATA_FOUND THEN NULL; END;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Mismatched closing END identifier on Oracle PL/SQL procedure is invalid
+:error
+:language(oracle)
+================================================================================
+
+CREATE PROCEDURE p IS BEGIN NULL; END q;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+ALTER-only RESTART option in Oracle CREATE SEQUENCE is invalid
+:error
+:language(oracle)
+================================================================================
+
+CREATE SEQUENCE s RESTART;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Conflicting CYCLE and NOCYCLE options in Oracle CREATE SEQUENCE is invalid
+:error
+:language(oracle)
+================================================================================
+
+CREATE SEQUENCE s CYCLE NOCYCLE;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+GOTO branching into nested IF block in Oracle PL/SQL is invalid
+:error
+:language(oracle)
+================================================================================
+
+BEGIN GOTO inside_label; IF TRUE THEN <<inside_label>> NULL; END IF; END;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Unresolved GOTO target label in Oracle PL/SQL is invalid
+:error
+:language(oracle)
+================================================================================
+
+BEGIN GOTO absent; END;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Unsized VARCHAR2 table column in Oracle CREATE TABLE is invalid
+:error
+:language(oracle)
+================================================================================
+
+CREATE TABLE t (c VARCHAR2);
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Standalone RENAME TO combined with ADD in Oracle ALTER TABLE is invalid
+:error
+:language(oracle)
+================================================================================
+
+ALTER TABLE employees RENAME TO staff ADD (salary NUMBER);
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Standalone RENAME TO combined with UNUSABLE in Oracle ALTER INDEX is invalid
+:error
+:language(oracle)
+================================================================================
+
+ALTER INDEX emp_idx RENAME TO new_emp_idx UNUSABLE;
+
+--------------------------------------------------------------------------------

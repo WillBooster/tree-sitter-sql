@@ -1076,3 +1076,70 @@ END;
             (identifier))))
       (return_statement
         (numeric_literal)))))
+
+
+================================================================================
+MySQL 8.4 numeric options, BIT/YEAR/FSP bounds, column attributes, REFERENCES order, and standalone TABLESPACE
+:language(mysql)
+================================================================================
+
+CREATE TABLE hw_orders (
+  id BIGINT UNSIGNED SERIAL DEFAULT VALUE,
+  flags BIT(64),
+  qty INT ZEROFILL UNSIGNED,
+  fiscal_yr YEAR(4),
+  ts DATETIME(6) DEFAULT NOW(6),
+  description BLOB NOT SECONDARY,
+  ndb_col INT STORAGE DEFAULT,
+  parent_id BIGINT REFERENCES hw_orders (id) MATCH FULL ON UPDATE SET NULL ON DELETE CASCADE
+) ENGINE = NDB;
+ALTER TABLE hw_orders ALGORITHM = DEFAULT, LOCK = NONE, DISCARD TABLESPACE;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_table_statement
+    (qualified_name
+      (identifier))
+    (column_definition
+      (identifier)
+      (data_type))
+    (column_definition
+      (identifier)
+      (data_type
+        (numeric_literal)))
+    (column_definition
+      (identifier)
+      (data_type))
+    (column_definition
+      (identifier)
+      (data_type
+        (numeric_literal)))
+    (column_definition
+      (identifier)
+      (data_type
+        (numeric_literal))
+      (default_clause
+        (numeric_literal)))
+    (column_definition
+      (identifier)
+      (data_type))
+    (column_definition
+      (identifier)
+      (data_type))
+    (column_definition
+      (identifier)
+      (data_type)
+      (references_clause
+        (qualified_name
+          (identifier))
+        (column_list
+          (identifier))))
+    (table_option
+      (identifier)))
+  (alter_table_statement
+    (qualified_name
+      (identifier))
+    (alter_table_action)
+    (alter_table_action)
+    (alter_table_action)))

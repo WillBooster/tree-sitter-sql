@@ -4063,7 +4063,7 @@
           "named": true
         },
         {
-          "type": "identifier",
+          "type": "hex_literal",
           "named": true
         },
         {
@@ -4072,10 +4072,6 @@
         },
         {
           "type": "numeric_literal",
-          "named": true
-        },
-        {
-          "type": "quoted_identifier",
           "named": true
         },
         {
@@ -8509,10 +8505,6 @@
           },
           {
             "type": "LOCALTIMESTAMP",
-            "named": false
-          },
-          {
-            "type": "NOW",
             "named": false
           },
           {
@@ -16354,6 +16346,10 @@
         {
           "type": "quoted_identifier",
           "named": true
+        },
+        {
+          "type": "string_literal",
+          "named": true
         }
       ]
     }
@@ -16586,6 +16582,154 @@
           },
           {
             "type": "quoted_identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "qualify_clause",
+    "named": true,
+    "fields": {
+      "condition": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "assignment_expression",
+            "named": true
+          },
+          {
+            "type": "between_expression",
+            "named": true
+          },
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "bit_literal",
+            "named": true
+          },
+          {
+            "type": "boolean_literal",
+            "named": true
+          },
+          {
+            "type": "case_expression",
+            "named": true
+          },
+          {
+            "type": "cast_expression",
+            "named": true
+          },
+          {
+            "type": "collate_expression",
+            "named": true
+          },
+          {
+            "type": "column_reference",
+            "named": true
+          },
+          {
+            "type": "convert_expression",
+            "named": true
+          },
+          {
+            "type": "current_time_expression",
+            "named": true
+          },
+          {
+            "type": "exists_expression",
+            "named": true
+          },
+          {
+            "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "hex_literal",
+            "named": true
+          },
+          {
+            "type": "in_expression",
+            "named": true
+          },
+          {
+            "type": "interval_expression",
+            "named": true
+          },
+          {
+            "type": "is_expression",
+            "named": true
+          },
+          {
+            "type": "like_expression",
+            "named": true
+          },
+          {
+            "type": "match_expression",
+            "named": true
+          },
+          {
+            "type": "member_of_expression",
+            "named": true
+          },
+          {
+            "type": "null",
+            "named": true
+          },
+          {
+            "type": "numeric_literal",
+            "named": true
+          },
+          {
+            "type": "odbc_escape_expression",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "placeholder",
+            "named": true
+          },
+          {
+            "type": "quantified_comparison_expression",
+            "named": true
+          },
+          {
+            "type": "row_constructor",
+            "named": true
+          },
+          {
+            "type": "row_value",
+            "named": true
+          },
+          {
+            "type": "string_literal",
+            "named": true
+          },
+          {
+            "type": "subquery",
+            "named": true
+          },
+          {
+            "type": "system_variable",
+            "named": true
+          },
+          {
+            "type": "temporal_literal",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "user_variable",
             "named": true
           }
         ]
@@ -18339,6 +18483,10 @@
           "named": true
         },
         {
+          "type": "qualify_clause",
+          "named": true
+        },
+        {
           "type": "result_column",
           "named": true
         },
@@ -18864,6 +19012,10 @@
         {
           "type": "partition_names_clause",
           "named": true
+        },
+        {
+          "type": "tablesample_clause",
+          "named": true
         }
       ]
     }
@@ -19046,6 +19198,29 @@
           }
         ]
       }
+    }
+  },
+  {
+    "type": "tablesample_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "numeric_literal",
+          "named": true
+        },
+        {
+          "type": "placeholder",
+          "named": true
+        },
+        {
+          "type": "user_variable",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -21123,6 +21298,10 @@
     "named": false
   },
   {
+    "type": "ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS",
+    "named": false
+  },
+  {
     "type": "AT",
     "named": false
   },
@@ -21160,6 +21339,10 @@
   },
   {
     "type": "BEGIN",
+    "named": false
+  },
+  {
+    "type": "BERNOULLI",
     "named": false
   },
   {
@@ -22443,10 +22626,6 @@
     "named": false
   },
   {
-    "type": "NOW",
-    "named": false
-  },
-  {
     "type": "NOWAIT",
     "named": false
   },
@@ -22476,6 +22655,10 @@
   },
   {
     "type": "OF",
+    "named": false
+  },
+  {
+    "type": "OFF",
     "named": false
   },
   {
@@ -22883,6 +23066,10 @@
     "named": false
   },
   {
+    "type": "REQUIRE_TABLE_PRIMARY_KEY_CHECK",
+    "named": false
+  },
+  {
     "type": "RESET",
     "named": false
   },
@@ -22996,6 +23183,10 @@
   },
   {
     "type": "SECOND",
+    "named": false
+  },
+  {
+    "type": "SECONDARY",
     "named": false
   },
   {
@@ -23123,11 +23314,19 @@
     "named": false
   },
   {
+    "type": "SOURCE_HEARTBEAT_PERIOD",
+    "named": false
+  },
+  {
     "type": "SOURCE_LOG_FILE",
     "named": false
   },
   {
     "type": "SOURCE_LOG_POS",
+    "named": false
+  },
+  {
+    "type": "SOURCE_TLS_CIPHERSUITES",
     "named": false
   },
   {

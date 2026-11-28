@@ -1293,7 +1293,7 @@ ALTER SERVER srv_null VERSION NULL OPTIONS (SET host 'db2');
       (identifier)
       (type_name
         (identifier)
-        (string_literal)))
+        (numeric_literal)))
     (column_definition
       (identifier)
       (type_name
@@ -1340,3 +1340,166 @@ ALTER SERVER srv_null VERSION NULL OPTIONS (SET host 'db2');
     (null)
     (identifier)
     (string_literal)))
+
+================================================================================
+Stage11 PostgreSQL radix/underscore typmods, operator/transform/opfamily DDL, statistics kinds, and DROP forms
+:language(postgresql)
+================================================================================
+
+CREATE TABLE typmod_checks (
+  b1 BIT('0x10'),
+  b2 VARBIT('1_0'),
+  c1 VARCHAR(10485760),
+  c2 BPCHAR('0x10'),
+  f1 FLOAT(53),
+  n1 NUMERIC(1000, -1000),
+  n2 DECIMAL('10', '-2'),
+  u1 custom_schema.varbit(1, 2)
+);
+CREATE OPERATOR === (PROCEDURE = int4eq, RIGHTARG = int4, SORT1 = <);
+ALTER OPERATOR === (int4, int4) SET (RESTRICT = NONE, JOIN = eqjoinsel, COMMUTATOR = OPERATOR(public.===), HASHES = true, MERGES = 'off');
+CREATE OR REPLACE TRANSFORM FOR int4 LANGUAGE sql (TO SQL WITH FUNCTION f_to(internal), FROM SQL WITH FUNCTION f_from(internal));
+ALTER OPERATOR FAMILY integer_ops USING btree ADD OPERATOR 1 < (int4, int4) FOR SEARCH, FUNCTION 1 (int4, int4) btint4cmp(int4, int4);
+ALTER OPERATOR FAMILY integer_ops USING btree DROP OPERATOR 1 (int4, int4), FUNCTION 1 (int4, int4);
+CREATE STATISTICS (NDISTINCT, "dependencies", U&"\006dcv") ON a, b FROM stats_t;
+DROP TABLESPACE IF EXISTS space1;
+DROP INDEX CONCURRENTLY IF EXISTS idx_one RESTRICT;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_table_statement
+    (qualified_name
+      (identifier))
+    (column_definition
+      (identifier)
+      (type_name
+        (numeric_literal)))
+    (column_definition
+      (identifier)
+      (type_name
+        (identifier)
+        (numeric_literal)))
+    (column_definition
+      (identifier)
+      (type_name
+        (numeric_literal)))
+    (column_definition
+      (identifier)
+      (type_name
+        (identifier)
+        (numeric_literal)))
+    (column_definition
+      (identifier)
+      (type_name
+        (numeric_literal)))
+    (column_definition
+      (identifier)
+      (type_name
+        (numeric_literal)
+        (unary_expression
+          (numeric_literal))))
+    (column_definition
+      (identifier)
+      (type_name
+        (numeric_literal)
+        (numeric_literal)))
+    (column_definition
+      (identifier)
+      (type_name
+        (identifier)
+        (identifier)
+        (numeric_literal)
+        (numeric_literal))))
+  (create_operator_statement
+    (custom_operator)
+    (identifier)
+    (type_name
+      (identifier))
+    (identifier)
+    (type_name
+      (identifier))
+    (identifier))
+  (alter_operator_statement
+    (custom_operator)
+    (type_name
+      (identifier))
+    (type_name
+      (identifier))
+    (identifier)
+    (identifier)
+    (type_name
+      (identifier))
+    (identifier)
+    (operator_invocation
+      (identifier)
+      (custom_operator))
+    (identifier)
+    (boolean_literal)
+    (identifier)
+    (string_literal))
+  (create_transform_statement
+    (type_name
+      (identifier))
+    (identifier)
+    (qualified_name
+      (identifier))
+    (function_parameter
+      (type_name
+        (identifier)))
+    (qualified_name
+      (identifier))
+    (function_parameter
+      (type_name
+        (identifier))))
+  (alter_operator_family_statement
+    (qualified_name
+      (identifier))
+    (identifier)
+    (numeric_literal)
+    (type_name
+      (identifier))
+    (type_name
+      (identifier))
+    (numeric_literal)
+    (type_name
+      (identifier))
+    (type_name
+      (identifier))
+    (qualified_name
+      (identifier))
+    (function_parameter
+      (type_name
+        (identifier)))
+    (function_parameter
+      (type_name
+        (identifier))))
+  (alter_operator_family_statement
+    (qualified_name
+      (identifier))
+    (identifier)
+    (numeric_literal)
+    (type_name
+      (identifier))
+    (type_name
+      (identifier))
+    (numeric_literal)
+    (type_name
+      (identifier))
+    (type_name
+      (identifier)))
+  (create_statistics_statement
+    (identifier)
+    (quoted_identifier)
+    (quoted_identifier)
+    (identifier)
+    (identifier)
+    (qualified_name
+      (identifier)))
+  (drop_statement
+    (if_exists)
+    (identifier))
+  (drop_statement
+    (if_exists)
+    (qualified_name
+      (identifier))))

@@ -705,3 +705,105 @@ END;
           (identifier)
           (function_argument
             (numeric_literal)))))))
+
+
+================================================================================
+Stage11 Oracle static DML RETURNING constants, SQL/JSON and SQL/XML calls, qualified JSON paths, and collection subscripts
+:language(oracle)
+================================================================================
+
+UPDATE items SET price = 2 RETURNING OLD 1, NEW 'updated', JSON_OBJECT('price' VALUE OLD price), JSON {'price': NEW price}, XMLELEMENT(NAME p, OLD price), TRANSLATE(OLD description, 'x', 'y'), VALIDATE_CONVERSION(OLD description AS NUMBER) INTO :a, :b, :c, :d, :e, :f, :g;
+UPDATE purchase_orders t SET data = :doc RETURNING OLD t.data.items[0].sku, NEW t.data.items[0].sku INTO :o1, :o2;
+BEGIN
+  UPDATE items SET price = 2 RETURNING price INTO result(i)(j).amount;
+END;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (update_statement
+    (object_name
+      (identifier))
+    (set_clause
+      (update_assignment
+        (object_name
+          (identifier))
+        (numeric_literal)))
+    (returning_into_clause
+      (numeric_literal)
+      (string_literal)
+      (json_function_expression
+        (json_object_entry
+          (string_literal)
+          (identifier)))
+      (json_constructor_expression
+        (json_object_entry
+          (string_literal)
+          (identifier)))
+      (xml_function_expression
+        (identifier)
+        (identifier))
+      (translate_expression
+        (identifier)
+        (string_literal)
+        (string_literal))
+      (validate_conversion_expression
+        (identifier)
+        (type_name))
+      (bind_variable)
+      (bind_variable)
+      (bind_variable)
+      (bind_variable)
+      (bind_variable)
+      (bind_variable)
+      (bind_variable)))
+  (update_statement
+    (object_name
+      (identifier))
+    (identifier)
+    (set_clause
+      (update_assignment
+        (object_name
+          (identifier))
+        (bind_variable)))
+    (returning_into_clause
+      (member_expression
+        (json_array_access
+          (member_expression
+            (member_expression
+              (identifier)
+              (identifier))
+            (identifier))
+          (numeric_literal))
+        (identifier))
+      (member_expression
+        (json_array_access
+          (member_expression
+            (member_expression
+              (identifier)
+              (identifier))
+            (identifier))
+          (numeric_literal))
+        (identifier))
+      (bind_variable)
+      (bind_variable)))
+  (anonymous_block
+    (update_statement
+      (object_name
+        (identifier))
+      (set_clause
+        (update_assignment
+          (object_name
+            (identifier))
+          (numeric_literal)))
+      (returning_into_clause
+        (identifier)
+        (member_expression
+          (function_call
+            (function_call
+              (identifier)
+              (function_argument
+                (identifier)))
+            (function_argument
+              (identifier)))
+          (identifier))))))

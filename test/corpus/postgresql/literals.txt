@@ -101,9 +101,13 @@ SELECT E'line\nbreak', e'quote\'s \\ path', E'part1'
       (result_column
         (string_literal))
       (result_column
-        (string_literal))
+        (typed_literal
+          (type_name)
+          (string_literal)))
       (result_column
-        (string_literal)))))
+        (typed_literal
+          (type_name)
+          (string_literal))))))
 
 ================================================================================
 Dollar-quoted string literals
@@ -349,3 +353,22 @@ SELECT "a""b", "select", col$1, _priv, données, テーブル FROM "my schema"."
           (qualified_name
             (quoted_identifier)
             (quoted_identifier)))))))
+
+================================================================================
+Continued national-character string literal
+:language(postgresql)
+================================================================================
+
+SELECT N'part1'
+  -- continued segment
+  'part2';
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (result_column
+        (typed_literal
+          (type_name)
+          (string_literal))))))

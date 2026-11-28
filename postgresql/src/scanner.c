@@ -1,4 +1,4 @@
-// code-gauge-allow-file fileNcss -- tree-sitter compiles one scanner.c covering PostgreSQL comments, literals, numbers, parameters, and custom operators
+// code-gauge-allow-file fileNcss -- tree-sitter compiles one scanner.c covering PostgreSQL comments, literals, numbers, parameters, typmods, and DDL option masks
 #include "tree_sitter/alloc.h"
 #include "tree_sitter/array.h"
 #include "tree_sitter/parser.h"
@@ -11,6 +11,7 @@ enum TokenType {
   COMMENT,
   STRING_LITERAL,
   BIT_STRING_LITERAL,
+  NCHAR_PREFIX,
   QUOTED_IDENTIFIER,
   POSITIONAL_PARAMETER,
   CUSTOM_OPERATOR,
@@ -20,18 +21,68 @@ enum TokenType {
   INT64_LITERAL,
   INT64_MIN_MAG_LITERAL,
   BIT_TYPMOD_LITERAL,
+  CHAR_TYPMOD_LITERAL,
+  CHAR_ICONST_LITERAL,
+  FLOAT_PREC_LITERAL,
+  NUMERIC_PREC_LITERAL,
+  NUMERIC_SCALE_LITERAL,
+  NUMERIC_SCALE_MAG_LITERAL,
+  DEF_BOOLEAN_STRING,
   QUOTED_ROLE_OPTION,
+  QUOTED_STATS_KIND,
+  DDL_OPT_OPEN,
+  DDL_OPT_CLOSE_PAREN,
+  DDL_OPT_CLOSE,
+  ROUTINE_BODY_CLOSE,
+  ROUTINE_OPT_BODY,
+  ROUTINE_OPT_LANGUAGE,
+  ROUTINE_OPT_VOLATILITY,
+  ROUTINE_OPT_STRICTNESS,
+  ROUTINE_OPT_SECURITY,
+  ROUTINE_OPT_LEAKPROOF,
+  ROUTINE_OPT_COST,
+  ROUTINE_OPT_ROWS,
+  ROUTINE_OPT_SUPPORT,
+  ROUTINE_OPT_PARALLEL,
+  ROUTINE_OPT_WINDOW,
+  ROUTINE_OPT_TRANSFORM,
+  SEQ_OPT_AS,
+  SEQ_OPT_INCREMENT,
+  SEQ_OPT_MINVALUE,
+  SEQ_OPT_MAXVALUE,
+  SEQ_OPT_START,
+  SEQ_OPT_CACHE,
+  SEQ_OPT_CYCLE,
+  SEQ_OPT_OWNED_BY,
+  SEQ_OPT_RESTART,
+  SEQ_OPT_LOGGED,
+  SEQ_OPT_SEQUENCE_NAME,
+  SEQ_OPT_GENERATED,
   ILLEGAL_TOKEN,
   UNREACHABLE,
 };
 
 static const char *const ROLE_OPTION_IDENTS[] = {
-    "superuser", "nosuperuser", "createdb",      "nocreatedb",  "createrole",  "nocreaterole", "noinherit",
-    "login",     "nologin",     "replication",   "noreplication", "bypassrls", "nobypassrls",
+    "superuser", "nosuperuser", "createdb",    "nocreatedb",    "createrole", "nocreaterole", "noinherit",
+    "login",     "nologin",     "replication", "noreplication", "bypassrls",  "nobypassrls",
+};
+
+static const char *const STATS_KIND_IDENTS[] = {
+    "ndistinct",
+    "dependencies",
+    "mcv",
+};
+
+static const char *const DEF_BOOLEAN_WORDS[] = {
+    "true",
+    "false",
+    "on",
+    "off",
 };
 
 typedef struct {
   uint32_t pure_pm_end;
+  uint16_t ddl_opt_mask;
 } Scanner;
 
 typedef Array(int32_t) CharArray;
@@ -56,7 +107,11 @@ static int32_t hex_value(int32_t c) {
   return is_digit(c) ? (c - '0') : ((c >= 'a' && c <= 'f') ? (c - 'a' + 10) : (c - 'A' + 10));
 }
 
-static bool is_ident_start(int32_t c) { return c >= 0x80 || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'; }
+static int32_t ascii_lower(int32_t c) { return (c >= 'A' && c <= 'Z') ? (c - 'A' + 'a') : c; }
+
+static bool is_ident_start(int32_t c) {
+  return c >= 0x80 || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
+}
 
 static bool is_ident_cont(int32_t c) { return is_ident_start(c) || is_digit(c) || c == '$'; }
 
@@ -282,7 +337,7 @@ static bool skip_spaces_and_comments(TSLexer *lexer) {
 static bool match_ascii_word(TSLexer *lexer, const char *word) {
   for (; *word != '\0'; word++) {
     int32_t c = lexer->lookahead;
-    if (c != *word && c != (*word - 'a' + 'A')) return false;
+    if (ascii_lower(c) != *word) return false;
     advance(lexer);
   }
   return !is_ident_cont(lexer->lookahead);
@@ -305,14 +360,15 @@ static bool parse_hex_run(const CharArray *buf, unsigned *idx, unsigned digits, 
   return true;
 }
 
-static bool is_role_option_ident(const CharArray *buf) {
-  for (unsigned i = 0; i < sizeof ROLE_OPTION_IDENTS / sizeof *ROLE_OPTION_IDENTS; i++) {
-    const char *kw = ROLE_OPTION_IDENTS[i];
+static bool matches_word_table(const CharArray *buf, const char *const *words, unsigned count, bool case_fold) {
+  for (unsigned i = 0; i < count; i++) {
+    const char *kw = words[i];
     unsigned len = (unsigned)strlen(kw);
     if (buf->size != len) continue;
     bool match = true;
     for (unsigned j = 0; j < len; j++) {
-      if (buf->contents[j] != (int32_t)kw[j]) {
+      int32_t ch = case_fold ? ascii_lower(buf->contents[j]) : buf->contents[j];
+      if (ch != (int32_t)kw[j]) {
         match = false;
         break;
       }
@@ -320,6 +376,103 @@ static bool is_role_option_ident(const CharArray *buf) {
     if (match) return true;
   }
   return false;
+}
+
+static bool is_role_option_ident(const CharArray *buf) {
+  return matches_word_table(buf, ROLE_OPTION_IDENTS, sizeof ROLE_OPTION_IDENTS / sizeof *ROLE_OPTION_IDENTS, false);
+}
+
+static bool is_stats_kind_ident(const CharArray *buf) {
+  return matches_word_table(buf, STATS_KIND_IDENTS, sizeof STATS_KIND_IDENTS / sizeof *STATS_KIND_IDENTS, false);
+}
+
+static bool is_def_boolean_text(const CharArray *buf) {
+  return matches_word_table(buf, DEF_BOOLEAN_WORDS, sizeof DEF_BOOLEAN_WORDS / sizeof *DEF_BOOLEAN_WORDS, true);
+}
+
+static void select_int_radix(const CharArray *buf, unsigned *idx, unsigned *base, bool (**valid_digit)(int32_t)) {
+  *base = 10;
+  *valid_digit = is_digit;
+  if (*idx + 1 >= buf->size || buf->contents[*idx] != '0') return;
+  int32_t r = ascii_lower(buf->contents[*idx + 1]);
+  if (r == 'x') {
+    *base = 16;
+    *valid_digit = is_hex_digit;
+  } else if (r == 'o') {
+    *base = 8;
+    *valid_digit = is_oct_digit;
+  } else if (r == 'b') {
+    *base = 2;
+    *valid_digit = is_bin_digit;
+  } else {
+    return;
+  }
+  *idx += 2;
+  if (*idx < buf->size && buf->contents[*idx] == '_') (*idx)++;
+}
+
+static bool parse_int32_digits(
+    const CharArray *buf, unsigned *idx, unsigned base, bool (*valid_digit)(int32_t), uint64_t limit, uint64_t *out) {
+  if (*idx >= buf->size || !valid_digit(buf->contents[*idx])) return false;
+  uint64_t accum = 0;
+  bool prev_underscore = false;
+  while (*idx < buf->size) {
+    int32_t c = buf->contents[*idx];
+    if (valid_digit(c)) {
+      uint64_t d = (uint64_t)hex_value(c);
+      if (accum > (limit - d) / base) return false;
+      accum = accum * base + d;
+      prev_underscore = false;
+    } else if (c == '_') {
+      if (prev_underscore) return false;
+      prev_underscore = true;
+    } else {
+      break;
+    }
+    (*idx)++;
+  }
+  *out = accum;
+  return !prev_underscore;
+}
+
+// Matches PostgreSQL 18 `pg_strtoint32_safe`: ASCII spaces, optional +/-, 0x/0o/0b radix, single `_` separators.
+static bool parse_pg_int32_text(const CharArray *buf, int32_t *out) {
+  unsigned i = 0;
+  while (i < buf->size && is_space(buf->contents[i])) i++;
+  if (i >= buf->size) return false;
+  bool neg = buf->contents[i] == '-';
+  if (neg || buf->contents[i] == '+') i++;
+  unsigned base = 10;
+  bool (*valid_digit)(int32_t) = is_digit;
+  select_int_radix(buf, &i, &base, &valid_digit);
+  uint64_t limit = neg ? ((uint64_t)INT32_MAX + 1ULL) : (uint64_t)INT32_MAX;
+  uint64_t accum = 0;
+  if (!parse_int32_digits(buf, &i, base, valid_digit, limit, &accum)) return false;
+  while (i < buf->size && is_space(buf->contents[i])) i++;
+  if (i != buf->size) return false;
+  *out = neg ? (accum == (uint64_t)INT32_MAX + 1ULL ? INT32_MIN : -(int32_t)accum) : (int32_t)accum;
+  return true;
+}
+
+static enum TokenType active_typmod_symbol(const bool *valid_symbols) {
+  if (is_error_recovery(valid_symbols)) return UNREACHABLE;
+  if (valid_symbols[BIT_TYPMOD_LITERAL]) return BIT_TYPMOD_LITERAL;
+  if (valid_symbols[CHAR_TYPMOD_LITERAL]) return CHAR_TYPMOD_LITERAL;
+  if (valid_symbols[NUMERIC_PREC_LITERAL]) return NUMERIC_PREC_LITERAL;
+  if (valid_symbols[NUMERIC_SCALE_LITERAL]) return NUMERIC_SCALE_LITERAL;
+  return UNREACHABLE;
+}
+
+static bool check_typmod_int32_range(enum TokenType sym, int32_t val) {
+  if (sym == BIT_TYPMOD_LITERAL) return val >= 1 && val <= 83886080;
+  if (sym == CHAR_TYPMOD_LITERAL) return val >= 1 && val <= 10485760;
+  if (sym == NUMERIC_PREC_LITERAL) return val >= 1 && val <= 1000;
+  return sym == NUMERIC_SCALE_LITERAL && val >= -1000 && val <= 1000;
+}
+
+static bool check_decoded_typmod(enum TokenType sym, const CharArray *buf) {
+  int32_t val = 0;
+  return parse_pg_int32_text(buf, &val) && check_typmod_int32_range(sym, val);
 }
 
 static void push_decoded_codepoint(CharArray *decoded, uint32_t cp, uint32_t *high_surrogate) {
@@ -442,32 +595,37 @@ static bool scan_uescape_clause(TSLexer *lexer, int32_t *esc_out) {
   return ok;
 }
 
-static bool is_valid_bit_typmod_text(const CharArray *buf) {
-  unsigned i = 0;
-  while (i < buf->size && is_space(buf->contents[i])) i++;
-  if (i < buf->size && buf->contents[i] == '+') i++;
-  unsigned digits_start = i;
-  uint64_t val = 0;
-  while (i < buf->size && is_digit(buf->contents[i])) {
-    val = val * 10 + (uint64_t)(buf->contents[i] - '0');
-    if (val > 83886080ULL) return false;
-    i++;
-  }
-  if (i == digits_start || val < 1) return false;
-  while (i < buf->size && is_space(buf->contents[i])) i++;
-  return i == buf->size;
-}
-
-static enum TokenType select_unicode_symbol(bool is_ident, bool want_bit, bool check_role, const CharArray *decoded) {
-  if (want_bit) return BIT_TYPMOD_LITERAL;
-  if (!is_ident) return STRING_LITERAL;
-  return (check_role && is_role_option_ident(decoded)) ? QUOTED_ROLE_OPTION : QUOTED_IDENTIFIER;
+static enum TokenType select_quoted_ident_symbol(const bool *valid_symbols, const CharArray *decoded) {
+  if (valid_symbols[QUOTED_ROLE_OPTION] && is_role_option_ident(decoded)) return QUOTED_ROLE_OPTION;
+  if (valid_symbols[QUOTED_STATS_KIND] && is_stats_kind_ident(decoded)) return QUOTED_STATS_KIND;
+  return QUOTED_IDENTIFIER;
 }
 
 static bool maybe_scan_uescape(TSLexer *lexer, int32_t *esc) {
   if (!skip_spaces_and_comments(lexer)) return true;
   if (lexer->lookahead != 'u' && lexer->lookahead != 'U') return true;
   return !match_ascii_word(lexer, "uescape") || scan_uescape_clause(lexer, esc);
+}
+
+static bool finish_decoded_string(
+    TSLexer *lexer, const bool *valid_symbols, enum TokenType typmod_sym, bool want_bool, const CharArray *decoded,
+    bool ok) {
+  if (typmod_sym != UNREACHABLE) {
+    if (ok && check_decoded_typmod(typmod_sym, decoded)) return emit_result(lexer, valid_symbols, typmod_sym, true);
+    if (ok && valid_symbols[STRING_LITERAL]) return emit_result(lexer, valid_symbols, STRING_LITERAL, true);
+    return emit_result(lexer, valid_symbols, typmod_sym, false);
+  }
+  if (want_bool) {
+    return emit_result(lexer, valid_symbols, DEF_BOOLEAN_STRING, ok && is_def_boolean_text(decoded));
+  }
+  return emit_result(lexer, valid_symbols, STRING_LITERAL, ok);
+}
+
+static bool emit_typmod_or_expr_ident(
+    TSLexer *lexer, const bool *valid_symbols, enum TokenType typmod_sym, const CharArray *decoded, bool ok) {
+  if (ok && check_decoded_typmod(typmod_sym, decoded)) return emit_result(lexer, valid_symbols, typmod_sym, true);
+  if (ok && valid_symbols[QUOTED_IDENTIFIER]) return emit_result(lexer, valid_symbols, QUOTED_IDENTIFIER, true);
+  return emit_result(lexer, valid_symbols, typmod_sym, false);
 }
 
 static bool scan_unicode_literal(TSLexer *lexer, const bool *valid_symbols, bool is_ident) {
@@ -479,15 +637,23 @@ static bool scan_unicode_literal(TSLexer *lexer, const bool *valid_symbols, bool
     return emit_result(lexer, valid_symbols, ILLEGAL_TOKEN, false);
   }
   bool non_rec = !is_error_recovery(valid_symbols);
-  bool check_role = is_ident && non_rec && valid_symbols[QUOTED_ROLE_OPTION];
-  bool want_bit = non_rec && valid_symbols[BIT_TYPMOD_LITERAL];
+  enum TokenType typmod_sym = active_typmod_symbol(valid_symbols);
+  bool want_bool = !is_ident && non_rec && valid_symbols[DEF_BOOLEAN_STRING];
+  bool check_ident = is_ident && non_rec && (valid_symbols[QUOTED_ROLE_OPTION] || valid_symbols[QUOTED_STATS_KIND]);
+  bool need_decode = typmod_sym != UNREACHABLE || want_bool || check_ident;
   CharArray decoded = array_new();
-  bool valid = decode_unicode_escapes(&body, esc, (check_role || want_bit) ? &decoded : NULL);
-  enum TokenType sym = select_unicode_symbol(is_ident, want_bit, check_role, &decoded);
-  if (want_bit) valid = valid && is_valid_bit_typmod_text(&decoded);
+  bool valid = decode_unicode_escapes(&body, esc, need_decode ? &decoded : NULL);
+  bool res = !is_ident
+                 ? finish_decoded_string(lexer, valid_symbols, typmod_sym, want_bool, &decoded, valid)
+                 : (typmod_sym != UNREACHABLE
+                        ? emit_typmod_or_expr_ident(lexer, valid_symbols, typmod_sym, &decoded, valid)
+                        : emit_result(
+                              lexer, valid_symbols,
+                              check_ident ? select_quoted_ident_symbol(valid_symbols, &decoded) : QUOTED_IDENTIFIER,
+                              valid));
   array_delete(&decoded);
   array_delete(&body);
-  return emit_result(lexer, valid_symbols, sym, valid);
+  return res;
 }
 
 static bool scan_positional_param(TSLexer *lexer, const bool *valid_symbols) {
@@ -509,11 +675,14 @@ static bool scan_positional_param(TSLexer *lexer, const bool *valid_symbols) {
 static bool scan_dollar(TSLexer *lexer, const bool *valid_symbols) {
   advance(lexer);
   if (is_digit(lexer->lookahead)) return scan_positional_param(lexer, valid_symbols);
-  if (!is_error_recovery(valid_symbols) && valid_symbols[BIT_TYPMOD_LITERAL]) {
+  enum TokenType typmod_sym = active_typmod_symbol(valid_symbols);
+  bool want_bool = !is_error_recovery(valid_symbols) && valid_symbols[DEF_BOOLEAN_STRING];
+  if (typmod_sym != UNREACHABLE || want_bool) {
     CharArray body = array_new();
-    bool ok = scan_dollar_string(lexer, &body, 0) && is_valid_bit_typmod_text(&body);
+    bool ok = scan_dollar_string(lexer, &body, 0);
+    bool res = finish_decoded_string(lexer, valid_symbols, typmod_sym, want_bool, &body, ok);
     array_delete(&body);
-    return emit_result(lexer, valid_symbols, BIT_TYPMOD_LITERAL, ok);
+    return res;
   }
   return emit_result(lexer, valid_symbols, STRING_LITERAL, scan_dollar_string(lexer, NULL, 0));
 }
@@ -523,7 +692,7 @@ typedef struct {
   bool is_int32;
   bool is_int64;
   bool is_int64_min_mag;
-  bool is_bit_len;
+  uint64_t val;
 } NumberClass;
 
 static NumberClass classify_int_value(bool ok, uint64_t val, bool overflow) {
@@ -533,7 +702,7 @@ static NumberClass classify_int_value(bool ok, uint64_t val, bool overflow) {
     .is_int32 = fits && val <= (uint64_t)INT32_MAX,
     .is_int64 = fits && val <= (uint64_t)INT64_MAX,
     .is_int64_min_mag = fits && val == (uint64_t)INT64_MAX + 1ULL,
-    .is_bit_len = fits && val >= 1 && val <= 83886080ULL,
+    .val = val,
   };
 }
 
@@ -695,6 +864,18 @@ static bool scan_custom_operator_tail(Scanner *scanner, TSLexer *lexer, const bo
       pm_run_end);
 }
 
+static bool scan_comment_after_first(TSLexer *lexer, const bool *valid_symbols, int32_t first, bool *skipped_comment) {
+  bool skip = is_error_recovery(valid_symbols);
+  lexer->advance(lexer, first == '-' && skip);
+  bool ok = first == '-' ? scan_line_comment_body(lexer, skip) : scan_block_comment_body(lexer, skip);
+  if (ok && skip) {
+    *skipped_comment = true;
+    return false;
+  }
+  lexer->mark_end(lexer);
+  return emit_result(lexer, valid_symbols, COMMENT, ok);
+}
+
 static bool scan_operator_or_comment(
     Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, bool *skipped_comment) {
   int32_t first = lexer->lookahead;
@@ -706,15 +887,7 @@ static bool scan_operator_or_comment(
   }
   advance(lexer);
   if (is_comment_start(first, lexer->lookahead)) {
-    bool skip = is_error_recovery(valid_symbols);
-    lexer->advance(lexer, first == '-' && skip);
-    bool ok = first == '-' ? scan_line_comment_body(lexer, skip) : scan_block_comment_body(lexer, skip);
-    if (ok && skip) {
-      *skipped_comment = true;
-      return false;
-    }
-    lexer->mark_end(lexer);
-    return emit_result(lexer, valid_symbols, COMMENT, ok);
+    return scan_comment_after_first(lexer, valid_symbols, first, skipped_comment);
   }
   bool any_op_valid =
       valid_symbols[CUSTOM_OPERATOR] || valid_symbols[PLUS] || valid_symbols[MINUS] || valid_symbols[ILLEGAL_TOKEN];
@@ -744,13 +917,15 @@ static bool scan_bit_string(TSLexer *lexer, bool is_hex) {
   }
 }
 
-static bool scan_plain_or_escape_string_token(TSLexer *lexer, const bool *valid_symbols, bool c_escapes, bool allow_bit) {
-  if (!is_error_recovery(valid_symbols) && valid_symbols[BIT_TYPMOD_LITERAL]) {
+static bool scan_plain_or_escape_string_token(TSLexer *lexer, const bool *valid_symbols, bool c_escapes) {
+  enum TokenType typmod_sym = active_typmod_symbol(valid_symbols);
+  bool want_bool = !is_error_recovery(valid_symbols) && valid_symbols[DEF_BOOLEAN_STRING];
+  if (typmod_sym != UNREACHABLE || want_bool) {
     CharArray body = array_new();
-    bool ok = scan_string_segments(lexer, c_escapes, allow_bit ? &body : NULL, 0) && allow_bit &&
-              is_valid_bit_typmod_text(&body);
+    bool ok = scan_string_segments(lexer, c_escapes, &body, 0);
+    bool res = finish_decoded_string(lexer, valid_symbols, typmod_sym, want_bool, &body, ok);
     array_delete(&body);
-    return emit_result(lexer, valid_symbols, BIT_TYPMOD_LITERAL, ok);
+    return res;
   }
   return emit_result(lexer, valid_symbols, STRING_LITERAL, scan_string_segments(lexer, c_escapes, NULL, 0));
 }
@@ -763,12 +938,16 @@ static bool scan_prefixed_literal(TSLexer *lexer, const bool *valid_symbols, int
     return (lexer->lookahead == '\'' || lexer->lookahead == '"') &&
            scan_unicode_literal(lexer, valid_symbols, lexer->lookahead == '"');
   }
+  if (prefix == 'n' || prefix == 'N') {
+    if (lexer->lookahead != '\'') return false;
+    lexer->mark_end(lexer);
+    return emit_result(lexer, valid_symbols, NCHAR_PREFIX, !is_error_recovery(valid_symbols));
+  }
   if (lexer->lookahead != '\'') return false;
   if (prefix == 'b' || prefix == 'B' || prefix == 'x' || prefix == 'X') {
     return emit_result(lexer, valid_symbols, BIT_STRING_LITERAL, scan_bit_string(lexer, prefix == 'x' || prefix == 'X'));
   }
-  bool is_escape = prefix == 'e' || prefix == 'E';
-  return scan_plain_or_escape_string_token(lexer, valid_symbols, is_escape, is_escape);
+  return scan_plain_or_escape_string_token(lexer, valid_symbols, true);
 }
 
 static bool emit_int64_slot(TSLexer *lexer, const bool *valid_symbols, NumberClass num) {
@@ -788,32 +967,125 @@ static bool scan_leading_dot_number(TSLexer *lexer, const bool *valid_symbols, b
   return emit_result(lexer, valid_symbols, ILLEGAL_TOKEN, false);
 }
 
+static enum TokenType active_iconst_range_symbol(const bool *valid_symbols) {
+  if (is_error_recovery(valid_symbols)) return UNREACHABLE;
+  if (valid_symbols[CHAR_ICONST_LITERAL]) return CHAR_ICONST_LITERAL;
+  if (valid_symbols[FLOAT_PREC_LITERAL]) return FLOAT_PREC_LITERAL;
+  if (valid_symbols[NUMERIC_SCALE_MAG_LITERAL]) return NUMERIC_SCALE_MAG_LITERAL;
+  return UNREACHABLE;
+}
+
+static bool check_iconst_range_symbol(enum TokenType sym, NumberClass num) {
+  if (!num.is_int32) return false;
+  if (sym == CHAR_ICONST_LITERAL) return num.val >= 1 && num.val <= 10485760ULL;
+  if (sym == FLOAT_PREC_LITERAL) return num.val >= 1 && num.val <= 53ULL;
+  return sym == NUMERIC_SCALE_MAG_LITERAL && num.val <= 1000ULL;
+}
+
+static bool emit_bounded_number_slot(
+    TSLexer *lexer, const bool *valid_symbols, enum TokenType sym, bool ok, NumberClass num) {
+  if (!ok && num.valid && valid_symbols[POSITIONAL_PARAMETER]) return false;
+  return emit_result(lexer, valid_symbols, sym, ok);
+}
+
 static bool scan_number_or_iconst(TSLexer *lexer, const bool *valid_symbols, bool leading_dot) {
   bool non_rec = !is_error_recovery(valid_symbols);
+  enum TokenType typmod_sym = active_typmod_symbol(valid_symbols);
+  enum TokenType range_sym = active_iconst_range_symbol(valid_symbols);
   bool want_iconst = non_rec && valid_symbols[ICONST];
   bool want_int64 = non_rec && (valid_symbols[INT64_LITERAL] || valid_symbols[INT64_MIN_MAG_LITERAL]);
-  bool want_bit = non_rec && valid_symbols[BIT_TYPMOD_LITERAL];
-  if (leading_dot) return scan_leading_dot_number(lexer, valid_symbols, want_iconst || want_int64 || want_bit);
+  if (leading_dot) {
+    bool want_slot = typmod_sym != UNREACHABLE || range_sym != UNREACHABLE || want_iconst || want_int64;
+    return scan_leading_dot_number(lexer, valid_symbols, want_slot);
+  }
   NumberClass num = scan_number(lexer);
-  if (want_bit) return emit_result(lexer, valid_symbols, BIT_TYPMOD_LITERAL, num.is_bit_len);
+  if (typmod_sym != UNREACHABLE) {
+    bool ok = num.is_int32 && check_typmod_int32_range(typmod_sym, (int32_t)num.val);
+    return emit_bounded_number_slot(lexer, valid_symbols, typmod_sym, ok, num);
+  }
+  if (range_sym != UNREACHABLE) {
+    return emit_bounded_number_slot(lexer, valid_symbols, range_sym, check_iconst_range_symbol(range_sym, num), num);
+  }
   if (want_iconst) return emit_result(lexer, valid_symbols, ICONST, num.is_int32);
   if (want_int64) return emit_int64_slot(lexer, valid_symbols, num);
-  if (num.valid) return false;
-  return emit_result(lexer, valid_symbols, ILLEGAL_TOKEN, false);
+  return !num.valid && emit_result(lexer, valid_symbols, ILLEGAL_TOKEN, false);
 }
 
 static bool scan_double_quoted_token(TSLexer *lexer, const bool *valid_symbols) {
   bool non_rec = !is_error_recovery(valid_symbols);
-  bool check_role = non_rec && valid_symbols[QUOTED_ROLE_OPTION];
-  bool want_bit = non_rec && valid_symbols[BIT_TYPMOD_LITERAL];
+  enum TokenType typmod_sym = active_typmod_symbol(valid_symbols);
+  bool check_ident = non_rec && (valid_symbols[QUOTED_ROLE_OPTION] || valid_symbols[QUOTED_STATS_KIND]);
   CharArray body = array_new();
-  bool ok = scan_double_quoted(lexer, (check_role || want_bit) ? &body : NULL);
-  enum TokenType sym = want_bit
-                           ? BIT_TYPMOD_LITERAL
-                           : ((check_role && is_role_option_ident(&body)) ? QUOTED_ROLE_OPTION : QUOTED_IDENTIFIER);
-  if (want_bit) ok = ok && is_valid_bit_typmod_text(&body);
+  bool ok = scan_double_quoted(lexer, (typmod_sym != UNREACHABLE || check_ident) ? &body : NULL);
+  bool res = typmod_sym != UNREACHABLE
+                 ? emit_typmod_or_expr_ident(lexer, valid_symbols, typmod_sym, &body, ok)
+                 : emit_result(
+                       lexer, valid_symbols,
+                       check_ident ? select_quoted_ident_symbol(valid_symbols, &body) : QUOTED_IDENTIFIER, ok);
   array_delete(&body);
-  return emit_result(lexer, valid_symbols, sym, ok);
+  return res;
+}
+
+static bool is_ddl_close_boundary_after_first(TSLexer *lexer, int32_t first, bool allow_comma_and_schema) {
+  if (first == 0) return true;
+  if (first == ';') return true;
+  if (!allow_comma_and_schema) return false;
+  if (first == ',') return true;
+  int32_t low = ascii_lower(first);
+  if (low == 'c') return match_ascii_word(lexer, "reate");
+  if (low == 'g') return match_ascii_word(lexer, "rant");
+  return false;
+}
+
+static bool scan_ddl_mask_bit(
+    Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, unsigned sym, bool advanced) {
+  unsigned bit_idx = sym <= ROUTINE_OPT_TRANSFORM ? (sym - ROUTINE_OPT_BODY) : (sym - SEQ_OPT_AS);
+  uint16_t bit = (uint16_t)(1u << bit_idx);
+  if ((scanner->ddl_opt_mask & bit) != 0) {
+    if (!advanced && !at_eof(lexer)) advance(lexer);
+    lexer->mark_end(lexer);
+    return emit_result(lexer, valid_symbols, ILLEGAL_TOKEN, false);
+  }
+  scanner->ddl_opt_mask |= bit;
+  lexer->result_symbol = (enum TokenType)sym;
+  return true;
+}
+
+static bool scan_ddl_close_token(
+    Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, int32_t first, bool require_body, bool *handled) {
+  if (!is_ddl_close_boundary_after_first(lexer, first, !require_body)) return false;
+  *handled = true;
+  bool ok = !require_body || (scanner->ddl_opt_mask & 1u) != 0;
+  scanner->ddl_opt_mask = 0;
+  if (!ok) {
+    lexer->mark_end(lexer);
+    return emit_result(lexer, valid_symbols, ILLEGAL_TOKEN, false);
+  }
+  lexer->result_symbol = require_body ? ROUTINE_BODY_CLOSE : DDL_OPT_CLOSE;
+  return true;
+}
+
+static bool try_scan_ddl_opt_token(
+    Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, int32_t first, bool advanced, bool *handled) {
+  *handled = false;
+  if (is_error_recovery(valid_symbols)) {
+    scanner->ddl_opt_mask = 0;
+    return false;
+  }
+  if (valid_symbols[DDL_OPT_OPEN] || valid_symbols[DDL_OPT_CLOSE_PAREN]) {
+    *handled = true;
+    scanner->ddl_opt_mask = 0;
+    lexer->result_symbol = valid_symbols[DDL_OPT_OPEN] ? DDL_OPT_OPEN : DDL_OPT_CLOSE_PAREN;
+    return true;
+  }
+  for (unsigned sym = ROUTINE_OPT_BODY; sym <= SEQ_OPT_GENERATED; sym++) {
+    if (!valid_symbols[sym]) continue;
+    *handled = true;
+    return scan_ddl_mask_bit(scanner, lexer, valid_symbols, sym, advanced);
+  }
+  if (!valid_symbols[ROUTINE_BODY_CLOSE] && !valid_symbols[DDL_OPT_CLOSE]) return false;
+  if (!advanced && !at_eof(lexer)) advance(lexer);
+  return scan_ddl_close_token(scanner, lexer, valid_symbols, first, valid_symbols[ROUTINE_BODY_CLOSE], handled);
 }
 
 void *tree_sitter_postgresql_external_scanner_create(void) { return ts_calloc(1, sizeof(Scanner)); }
@@ -821,15 +1093,20 @@ void tree_sitter_postgresql_external_scanner_destroy(void *p) { ts_free(p); }
 
 unsigned tree_sitter_postgresql_external_scanner_serialize(void *p, char *b) {
   const Scanner *s = (const Scanner *)p;
-  if (s->pure_pm_end == 0) return 0;
+  if (s->pure_pm_end == 0 && s->ddl_opt_mask == 0) return 0;
   memcpy(b, &s->pure_pm_end, sizeof s->pure_pm_end);
-  return sizeof s->pure_pm_end;
+  memcpy(b + sizeof s->pure_pm_end, &s->ddl_opt_mask, sizeof s->ddl_opt_mask);
+  return (unsigned)(sizeof s->pure_pm_end + sizeof s->ddl_opt_mask);
 }
 
 void tree_sitter_postgresql_external_scanner_deserialize(void *p, const char *b, unsigned n) {
   Scanner *s = (Scanner *)p;
   s->pure_pm_end = 0;
-  if (n == sizeof s->pure_pm_end) memcpy(&s->pure_pm_end, b, sizeof s->pure_pm_end);
+  s->ddl_opt_mask = 0;
+  if (n == sizeof s->pure_pm_end + sizeof s->ddl_opt_mask) {
+    memcpy(&s->pure_pm_end, b, sizeof s->pure_pm_end);
+    memcpy(&s->ddl_opt_mask, b + sizeof s->pure_pm_end, sizeof s->ddl_opt_mask);
+  }
 }
 
 static bool scan_nul_run(TSLexer *lexer, const bool *valid_symbols) {
@@ -840,27 +1117,68 @@ static bool scan_nul_run(TSLexer *lexer, const bool *valid_symbols) {
 
 static bool scan_non_op_token(TSLexer *lexer, const bool *valid_symbols, int32_t c) {
   if (c == 0) return scan_nul_run(lexer, valid_symbols);
-  if (c == '\'') return scan_plain_or_escape_string_token(lexer, valid_symbols, false, true);
+  if (c == '\'') return scan_plain_or_escape_string_token(lexer, valid_symbols, false);
   if (c == '"') return scan_double_quoted_token(lexer, valid_symbols);
   if (c > 0 && c < 0x80 && strchr("eEnNbBxXuU", c) != NULL) return scan_prefixed_literal(lexer, valid_symbols, c);
   if (c == '$') return scan_dollar(lexer, valid_symbols);
   return (c == '.' || is_digit(c)) && scan_number_or_iconst(lexer, valid_symbols, c == '.');
 }
 
+static bool peek_comment_and_emit(TSLexer *lexer, const bool *valid_symbols, bool *skipped_comment, bool *was_comment) {
+  *was_comment = false;
+  int32_t c = lexer->lookahead;
+  if (c != '-' && c != '/') return false;
+  advance(lexer);
+  if (!is_comment_start(c, lexer->lookahead)) return false;
+  *was_comment = true;
+  return scan_comment_after_first(lexer, valid_symbols, c, skipped_comment);
+}
+
+static bool scan_dash_or_slash_head(
+    Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, int32_t first, bool *skipped_comment) {
+  if (start < scanner->pure_pm_end && first == '-') {
+    if (!emit_pm_token(scanner, lexer, valid_symbols, '-', scanner->pure_pm_end)) return false;
+    advance(lexer);
+    lexer->mark_end(lexer);
+    return true;
+  }
+  if (start >= scanner->pure_pm_end) scanner->pure_pm_end = 0;
+  bool was_comment = false;
+  bool comment_res = peek_comment_and_emit(lexer, valid_symbols, skipped_comment, &was_comment);
+  if (was_comment) return comment_res;
+  bool ddl_handled = false;
+  bool ddl_res = try_scan_ddl_opt_token(scanner, lexer, valid_symbols, first, true, &ddl_handled);
+  if (ddl_handled) return ddl_res;
+  bool any_op_valid =
+      valid_symbols[CUSTOM_OPERATOR] || valid_symbols[PLUS] || valid_symbols[MINUS] || valid_symbols[ILLEGAL_TOKEN];
+  return any_op_valid && scan_custom_operator_tail(scanner, lexer, valid_symbols, first);
+}
+
+static bool step_scanner_token(
+    Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, int32_t first, bool *skipped_comment) {
+  if (first == '-' || first == '/') {
+    return scan_dash_or_slash_head(scanner, lexer, valid_symbols, start, first, skipped_comment);
+  }
+  bool ddl_handled = false;
+  bool ddl_res = try_scan_ddl_opt_token(scanner, lexer, valid_symbols, first, false, &ddl_handled);
+  if (ddl_handled) return ddl_res;
+  if (first == 0 && at_eof(lexer)) return false;
+  if (!is_op_char(first)) {
+    scanner->pure_pm_end = 0;
+    return scan_non_op_token(lexer, valid_symbols, first);
+  }
+  if (start >= scanner->pure_pm_end) scanner->pure_pm_end = 0;
+  return scan_operator_or_comment(scanner, lexer, valid_symbols, start, skipped_comment);
+}
+
 bool tree_sitter_postgresql_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   Scanner *scanner = (Scanner *)payload;
   for (;;) {
     while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
-    if (at_eof(lexer)) return false;
-    uint32_t start = current_byte(lexer);
-    int32_t c = lexer->lookahead;
-    if (!is_op_char(c)) {
-      scanner->pure_pm_end = 0;
-      return scan_non_op_token(lexer, valid_symbols, c);
-    }
-    if (start >= scanner->pure_pm_end) scanner->pure_pm_end = 0;
+    lexer->mark_end(lexer);
+    int32_t first = at_eof(lexer) ? 0 : lexer->lookahead;
     bool skipped_comment = false;
-    bool ok = scan_operator_or_comment(scanner, lexer, valid_symbols, start, &skipped_comment);
+    bool ok = step_scanner_token(scanner, lexer, valid_symbols, current_byte(lexer), first, &skipped_comment);
     if (!skipped_comment) return ok;
   }
 }

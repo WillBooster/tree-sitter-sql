@@ -1214,7 +1214,7 @@ Stage10 Oracle FROM NESTED clauses, NESTED table alias, and JSON_TABLE unquoted 
 ================================================================================
 
 SELECT requestor FROM purchase_orders NESTED data.items[*] COLUMNS (requestor VARCHAR2(40), qty NUMBER PATH '$.qty');
-SELECT j.sku FROM purchase_orders po, NESTED PATH po.data.items[*] COLUMNS (sku VARCHAR2(20)) j;
+SELECT j.sku FROM purchase_orders po NESTED PATH po.data.items[*] COLUMNS (sku VARCHAR2(20)) j;
 SELECT nested.id FROM orders nested WHERE nested.id = 1;
 SELECT * FROM JSON_TABLE(po.data, '$' COLUMNS (NESTED order_details.items[*] COLUMNS (sku VARCHAR2(20)), NESTED address COLUMNS (city VARCHAR2(40))));
 
@@ -1403,3 +1403,140 @@ MATCH_RECOGNIZE (
                 (string_literal)
                 (type_name))
               (numeric_literal))))))))
+
+
+================================================================================
+Stage11 Oracle select-list wildcards, structured MATCH_RECOGNIZE, and JSON_TABLE / NESTED options
+:language(oracle)
+================================================================================
+
+SELECT t.*, hr.employees.* FROM hr.employees t;
+SELECT * FROM ticker MATCH_RECOGNIZE (
+  PARTITION BY symbol
+  ORDER BY tstamp
+  MEASURES FINAL LAST(a.price, CASE WHEN SYSDATE = CURRENT_DATE THEN 1 ELSE 2 END) AS last_p
+  ALL ROWS PER MATCH WITH UNMATCHED ROWS
+  AFTER MATCH SKIP TO LAST b
+  PATTERN (^ (a*? | b{2,4}? | () | {- c+ -} | PERMUTE(a, b{,3})) $)
+  SUBSET u = (a, b)
+  DEFINE a AS a.price > 0, b AS b.price > 0, c AS c.price = 0
+);
+SELECT j.sku FROM purchase_orders po NESTED PATH po.data.items[*], '$' NULL ON EMPTY ERROR ON ERROR COLUMNS (
+  sku VARCHAR2(20) TRUNCATE PATH '$.sku' DEFAULT 'N/A' ON ERROR NULL ON EMPTY IGNORE ON MISMATCH,
+  meta VARCHAR2(400) FORMAT JSON WITH ARRAY WRAPPER PATH '$.meta',
+  has_id NUMBER EXISTS PATH '$.id' TRUE ON ERROR
+) j;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_list
+        (qualified_wildcard
+          (identifier))
+        (qualified_wildcard
+          (member_expression
+            (identifier)
+            (identifier))))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier)
+            (identifier))
+          (identifier)))))
+  (select_statement
+    (select_core
+      (select_list
+        (all_columns))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier)))
+        (match_recognize_clause
+          (partition_by_clause
+            (identifier))
+          (order_by_clause
+            (ordering_term
+              (identifier)))
+          (function_call
+            (identifier)
+            (function_argument
+              (member_expression
+                (identifier)
+                (identifier)))
+            (function_argument
+              (case_expression
+                (when_clause
+                  (binary_expression
+                    (pseudocolumn)
+                    (pseudocolumn))
+                  (numeric_literal))
+                (numeric_literal))))
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (numeric_literal)
+          (numeric_literal)
+          (identifier)
+          (identifier)
+          (identifier)
+          (numeric_literal)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (binary_expression
+            (member_expression
+              (identifier)
+              (identifier))
+            (numeric_literal))
+          (identifier)
+          (binary_expression
+            (member_expression
+              (identifier)
+              (identifier))
+            (numeric_literal))
+          (identifier)
+          (binary_expression
+            (member_expression
+              (identifier)
+              (identifier))
+            (numeric_literal))))))
+  (select_statement
+    (select_core
+      (select_list
+        (select_item
+          (member_expression
+            (identifier)
+            (identifier))))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))
+          (identifier))
+        (nested_table_clause
+          (json_column_path
+            (identifier)
+            (identifier)
+            (identifier)
+            (all_columns))
+          (string_literal)
+          (json_table_columns_clause
+            (json_table_column
+              (identifier)
+              (type_name
+                (numeric_literal))
+              (string_literal)
+              (string_literal))
+            (json_table_column
+              (identifier)
+              (type_name
+                (numeric_literal))
+              (string_literal))
+            (json_table_column
+              (identifier)
+              (type_name)
+              (string_literal))))
+        (identifier)))))

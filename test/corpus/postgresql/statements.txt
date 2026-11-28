@@ -554,3 +554,40 @@ COPY accounts (id, code) FROM STDIN WITH (FORMAT csv, FORCE_NULL (id, code), FOR
     (identifier)
     (identifier)
     (string_literal)))
+
+================================================================================
+Stage11 PostgreSQL per-target privileges and SECURITY LABEL targets
+:language(postgresql)
+================================================================================
+
+GRANT USAGE ON seq_orders TO app_user;
+GRANT CREATE, USAGE ON SCHEMA public TO app_user;
+GRANT SET, ALTER SYSTEM ON PARAMETER work_mem TO app_user;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO app_user;
+COMMENT ON INDEX idx_accounts IS 'allowed on comment';
+SECURITY LABEL ON VIEW active_users IS NULL;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (grant_statement
+    (qualified_name
+      (identifier))
+    (identifier))
+  (grant_statement
+    (identifier)
+    (identifier))
+  (grant_statement
+    (qualified_name
+      (identifier))
+    (identifier))
+  (alter_default_privileges_statement
+    (identifier)
+    (identifier))
+  (comment_statement
+    (qualified_name
+      (identifier))
+    (string_literal))
+  (security_label_statement
+    (qualified_name
+      (identifier))))

@@ -607,10 +607,6 @@
       "required": false,
       "types": [
         {
-          "type": "column_list",
-          "named": true
-        },
-        {
           "type": "identifier",
           "named": true
         },
@@ -1309,15 +1305,7 @@
       "required": false,
       "types": [
         {
-          "type": "bit_string_literal",
-          "named": true
-        },
-        {
           "type": "boolean_literal",
-          "named": true
-        },
-        {
-          "type": "current_value",
           "named": true
         },
         {
@@ -1326,14 +1314,6 @@
         },
         {
           "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "null",
-          "named": true
-        },
-        {
-          "type": "numeric_literal",
           "named": true
         },
         {
@@ -1350,10 +1330,6 @@
         },
         {
           "type": "type_name",
-          "named": true
-        },
-        {
-          "type": "unary_expression",
           "named": true
         }
       ]
@@ -7846,10 +7822,6 @@
           "named": true
         },
         {
-          "type": "qualified_name",
-          "named": true
-        },
-        {
           "type": "temporary",
           "named": true
         },
@@ -11520,10 +11492,6 @@
           "named": true
         },
         {
-          "type": "type_name",
-          "named": true
-        },
-        {
           "type": "unary_expression",
           "named": true
         }
@@ -11560,6 +11528,10 @@
         },
         {
           "type": "quoted_identifier",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
           "named": true
         }
       ]
@@ -18356,6 +18328,10 @@
         {
           "type": "quoted_identifier",
           "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
         }
       ]
     }
@@ -18877,10 +18853,6 @@
           "named": true
         },
         {
-          "type": "custom_operator",
-          "named": true
-        },
-        {
           "type": "function_parameter",
           "named": true
         },
@@ -18890,10 +18862,6 @@
         },
         {
           "type": "numeric_literal",
-          "named": true
-        },
-        {
-          "type": "operator_invocation",
           "named": true
         },
         {
@@ -18910,6 +18878,10 @@
         },
         {
           "type": "type_name",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
           "named": true
         }
       ]

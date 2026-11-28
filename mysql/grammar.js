@@ -326,7 +326,7 @@ const CONST_RESERVED_FUNCTION_NAMES = [
   'SCHEMA',
 ];
 
-const NONCONSTANT_FUNCTION_NAMES = ['BENCHMARK', 'RAND', 'RANDOM_BYTES', 'SLEEP', 'SYSDATE', 'UUID', 'UUID_SHORT'];
+const NONCONSTANT_FUNCTION_NAMES = ['BENCHMARK', 'RAND', 'RANDOM_BYTES', 'SLEEP', 'UUID', 'UUID_SHORT'];
 
 const ZERO_ARG_WINDOW_NAMES = ['CUME_DIST', 'DENSE_RANK', 'PERCENT_RANK', 'RANK', 'ROW_NUMBER'];
 
@@ -469,17 +469,13 @@ const RESTRICTED_LVALUE_KEYWORDS = ['GLOBAL', 'LOCAL', 'PERSIST', 'PERSIST_ONLY'
 const UNUSED_RESERVED_WORDS = [
   'ACCESSIBLE',
   'ASENSITIVE',
-  'CUBE',
   'GROUPS',
   'INSENSITIVE',
   'IO_AFTER_GTIDS',
   'IO_BEFORE_GTIDS',
-  'QUALIFY',
   'READ_WRITE',
   'SENSITIVE',
   'SPECIFIC',
-  'SYSTEM',
-  'TABLESAMPLE',
 ];
 
 // Unquoted identifiers in MySQL 8.4 span ASCII and BMP code points up to U+FFFF and may begin with digits unless purely numeric.
@@ -958,62 +954,47 @@ function buildScopedCompoundQueryRules(sp) {
  */
 function buildScopedFromRules(sp) {
   const k = (/** @type {string} */ n) => scopedKey(sp, n);
+  const selectItems = (/** @type {GrammarSymbols<string>} */ $) =>
+    commaSep1(choice(scopedVis($, sp, 'result_column'), alias('*', $.all_columns), $.table_columns));
+  const selectTail = (/** @type {GrammarSymbols<string>} */ $) => [
+    optional(scopedHid($, sp, '_select_filter_tail')),
+    optional(scopedHid($, sp, '_select_post_tail')),
+  ];
   return {
     [k('select_core')]: ($) =>
-      prec.right(
-        seq(
-          keyword('SELECT'),
-          optional($._outer_select_modifiers),
-          commaSep1(choice(scopedVis($, sp, 'result_column'), alias('*', $.all_columns), $.table_columns)),
-          optional(scopedVis($, sp, 'from_clause')),
-          optional(scopedVis($, sp, 'where_clause')),
-          optional(scopedVis($, sp, 'group_by_clause')),
-          optional(scopedVis($, sp, 'having_clause')),
-          optional(scopedVis($, sp, 'window_clause'))
-        )
-      ),
+      prec.right(seq(keyword('SELECT'), optional($._outer_select_modifiers), selectItems($), ...selectTail($))),
     [k('_inner_select_core')]: ($) =>
-      prec.right(
-        seq(
-          keyword('SELECT'),
-          optional($._inner_select_modifiers),
-          commaSep1(choice(scopedVis($, sp, 'result_column'), alias('*', $.all_columns), $.table_columns)),
-          optional(scopedVis($, sp, 'from_clause')),
-          optional(scopedVis($, sp, 'where_clause')),
-          optional(scopedVis($, sp, 'group_by_clause')),
-          optional(scopedVis($, sp, 'having_clause')),
-          optional(scopedVis($, sp, 'window_clause'))
-        )
-      ),
+      prec.right(seq(keyword('SELECT'), optional($._inner_select_modifiers), selectItems($), ...selectTail($))),
     [k('_select_core_with_into')]: ($) =>
       prec.right(
         1,
-        seq(
-          keyword('SELECT'),
-          optional($._outer_select_modifiers),
-          commaSep1(choice(scopedVis($, sp, 'result_column'), alias('*', $.all_columns), $.table_columns)),
-          $.into_clause,
-          optional(scopedVis($, sp, 'from_clause')),
-          optional(scopedVis($, sp, 'where_clause')),
-          optional(scopedVis($, sp, 'group_by_clause')),
-          optional(scopedVis($, sp, 'having_clause')),
-          optional(scopedVis($, sp, 'window_clause'))
-        )
+        seq(keyword('SELECT'), optional($._outer_select_modifiers), selectItems($), $.into_clause, ...selectTail($))
       ),
     [k('_inner_select_core_with_into')]: ($) =>
       prec.right(
         1,
+        seq(keyword('SELECT'), optional($._inner_select_modifiers), selectItems($), $.into_clause, ...selectTail($))
+      ),
+    [k('_select_filter_tail')]: ($) =>
+      choice(
         seq(
-          keyword('SELECT'),
-          optional($._inner_select_modifiers),
-          commaSep1(choice(scopedVis($, sp, 'result_column'), alias('*', $.all_columns), $.table_columns)),
-          $.into_clause,
-          optional(scopedVis($, sp, 'from_clause')),
+          scopedVis($, sp, 'from_clause'),
           optional(scopedVis($, sp, 'where_clause')),
           optional(scopedVis($, sp, 'group_by_clause')),
-          optional(scopedVis($, sp, 'having_clause')),
-          optional(scopedVis($, sp, 'window_clause'))
-        )
+          optional(scopedVis($, sp, 'having_clause'))
+        ),
+        seq(
+          scopedVis($, sp, 'where_clause'),
+          optional(scopedVis($, sp, 'group_by_clause')),
+          optional(scopedVis($, sp, 'having_clause'))
+        ),
+        seq(scopedVis($, sp, 'group_by_clause'), optional(scopedVis($, sp, 'having_clause'))),
+        scopedVis($, sp, 'having_clause')
+      ),
+    [k('_select_post_tail')]: ($) =>
+      choice(
+        seq(scopedVis($, sp, 'window_clause'), optional(scopedVis($, sp, 'qualify_clause'))),
+        scopedVis($, sp, 'qualify_clause')
       ),
     [k('from_clause')]: ($) => seq(keyword('FROM'), choice(keyword('DUAL'), scopedHid($, sp, '_table_references'))),
     [k('_table_references')]: ($) => commaSep1(scopedHid($, sp, '_table_reference')),
@@ -1341,9 +1322,16 @@ function buildScopedClauseRules(sp) {
       ),
     [k('where_clause')]: ($) => seq(keyword('WHERE'), field('condition', scopedHid($, sp, '_expression'))),
     [k('group_by_clause')]: ($) =>
-      seq(keywords('GROUP BY'), commaSep1(scopedHid($, sp, '_expression')), optional(keywords('WITH ROLLUP'))),
+      seq(
+        keywords('GROUP BY'),
+        choice(
+          seq(commaSep1(scopedHid($, sp, '_expression')), optional(keywords('WITH ROLLUP'))),
+          seq(choice(keyword('CUBE'), $._rollup_func_head), '(', commaSep1(scopedHid($, sp, '_expression')), ')')
+        )
+      ),
     [k('having_clause')]: ($) => seq(keyword('HAVING'), field('condition', scopedHid($, sp, '_expression'))),
     [k('window_clause')]: ($) => seq(keyword('WINDOW'), commaSep1(scopedVis($, sp, 'named_window'))),
+    [k('qualify_clause')]: ($) => seq(keyword('QUALIFY'), field('condition', scopedHid($, sp, '_expression'))),
     [k('named_window')]: ($) =>
       seq(field('name', $._identifier), keyword('AS'), '(', optional(scopedVis($, sp, 'window_definition')), ')'),
     [k('window_definition')]: ($) =>
@@ -1675,6 +1663,7 @@ function buildScopedExpressionRules(sp) {
     [k('_scalar_function_call')]: ($) =>
       choice(
         ...pureScalarFunctionAlternatives($, $._function_name, scopedHid($, sp, '_expression'), bitExpr($)),
+        seq(field('name', alias($._sysdate_func_name, $.identifier)), '(', optional($._fsp_literal), ')'),
         seq(
           field('name', alias(keyword('GROUP_CONCAT'), $.identifier)),
           '(',
@@ -1992,6 +1981,12 @@ function bitBinaryRule(bitExpr) {
 function pureScalarFunctionAlternatives($, funcName, expr, bitExpr) {
   return [
     seq(field('name', funcName), '(', commaSep(expr), ')'),
+    seq(
+      field('name', choice(alias($._now_func_name, $.identifier), alias($._curtime_func_name, $.identifier))),
+      '(',
+      optional($._fsp_literal),
+      ')'
+    ),
     seq(field('name', alias(keyword('INTERVAL'), $.identifier)), '(', expr, ',', commaSep1(expr), ')'),
     seq(
       field('name', alias(keyword('CHAR'), $.identifier)),
@@ -2276,6 +2271,16 @@ export default grammar({
     $._sys_var_prefix_segment,
     $._sys_var_rvalue_segment,
     $._sys_var_lvalue_segment,
+    $._sys_var_dot_prefix,
+    $._sys_var_dot_seg,
+    $._bit_width_literal,
+    $._year_width_literal,
+    $._fsp_int_literal,
+    $._zero_or_one_tok,
+    $._now_func_name,
+    $._curtime_func_name,
+    $._sysdate_func_name,
+    $._rollup_func_head,
     $._explain_format_json,
     $._explain_format_other,
     $.quoted_identifier,
@@ -2328,9 +2333,9 @@ export default grammar({
   supertypes: ($) => [$._statement],
 
   conflicts: ($) => [
-    [$._revoke_all_privilege, $.privilege_item],
-    [$._identifier, $._role_identifier],
-    [$.alter_table_action],
+    [$._revoke_all_privilege, $._static_non_column_privilege],
+    [$._column_capable_privilege, $._role_name],
+    [$._non_modifier_alter_action],
     [$.references_clause],
     [$.partition_by_clause_ddl],
     [$.group_by_clause],
@@ -2466,7 +2471,17 @@ export default grammar({
               repeat(choice(alias($._ignore_index_hint, $.index_hint), alias($._force_index_hint, $.index_hint)))
             )
           )
-        )
+        ),
+        optional($.tablesample_clause)
+      ),
+
+    tablesample_clause: ($) =>
+      seq(
+        keyword('TABLESAMPLE'),
+        choice(keyword('SYSTEM'), keyword('BERNOULLI')),
+        '(',
+        choice($.numeric_literal, $.user_variable, $.placeholder),
+        ')'
       ),
 
     partition_names_clause: ($) => seq(keyword('PARTITION'), '(', commaSep1($._identifier), ')'),
@@ -2541,24 +2556,25 @@ export default grammar({
 
     system_variable: ($) =>
       choice(
-        seq(
-          $._sys_var_read_scope,
-          '.',
-          choice($._sys_var_rvalue_segment, seq($._sys_var_prefix_segment, '.', $._sys_var_rvalue_segment))
-        ),
-        seq($._sys_var_persist_scope, '.', $._sys_var_rvalue_segment),
-        seq($._sys_var_rvalue_head, optional(seq('.', $._sys_var_rvalue_segment)))
+        seq($._sys_var_read_scope, choice($._sys_var_rvalue_tail, seq($._sys_var_prefix_tail, $._sys_var_rvalue_tail))),
+        seq($._sys_var_persist_scope, $._sys_var_rvalue_tail),
+        seq($._sys_var_rvalue_head, optional($._sys_var_rvalue_tail))
       ),
 
     _set_system_variable: ($) =>
       choice(
         seq(
           choice($._sys_var_read_scope, $._sys_var_persist_scope),
-          '.',
-          choice($._sys_var_lvalue_segment, seq($._sys_var_prefix_segment, '.', $._sys_var_lvalue_segment))
+          choice($._sys_var_lvalue_tail, seq($._sys_var_prefix_tail, $._sys_var_lvalue_tail))
         ),
-        seq($._sys_var_lvalue_head, optional(seq('.', $._sys_var_lvalue_segment)))
+        seq($._sys_var_lvalue_head, optional($._sys_var_lvalue_tail))
       ),
+
+    _sys_var_prefix_tail: ($) => choice($._sys_var_dot_prefix, seq('.', $._sys_var_prefix_segment)),
+
+    _sys_var_rvalue_tail: ($) => choice($._sys_var_dot_seg, seq('.', $._sys_var_rvalue_segment)),
+
+    _sys_var_lvalue_tail: ($) => choice($._sys_var_dot_seg, seq('.', $._sys_var_lvalue_segment)),
 
     _json_table_on_empty_or_error: ($) =>
       choice(
@@ -2702,11 +2718,13 @@ export default grammar({
 
     _column_attribute: ($) =>
       choice(
-        seq(optional(keyword('NOT')), keyword('NULL')),
+        keyword('NULL'),
+        seq(keyword('NOT'), choice(keyword('NULL'), keyword('SECONDARY'))),
         $.default_clause,
         keyword('VISIBLE'),
         keyword('INVISIBLE'),
         keyword('AUTO_INCREMENT'),
+        keywords('SERIAL DEFAULT VALUE'),
         prec.right(seq(keyword('UNIQUE'), optional(keyword('KEY')))),
         seq(optional(keyword('PRIMARY')), keyword('KEY')),
         seq(keyword('COMMENT'), $.string_literal),
@@ -2714,7 +2732,7 @@ export default grammar({
         seq(keyword('COLUMN_FORMAT'), choice(keyword('FIXED'), keyword('DYNAMIC'), keyword('DEFAULT'))),
         seq(keyword('ENGINE_ATTRIBUTE'), optionalEq($.string_literal)),
         seq(keyword('SECONDARY_ENGINE_ATTRIBUTE'), optionalEq($.string_literal)),
-        seq(keyword('STORAGE'), choice(keyword('DISK'), keyword('MEMORY'))),
+        seq(keyword('STORAGE'), choice(keyword('DISK'), keyword('MEMORY'), keyword('DEFAULT'))),
         seq(keyword('SRID'), $.numeric_literal),
         seq(keywords('ON UPDATE'), $._current_timestamp_value),
         $.generated_column_clause,
@@ -2737,9 +2755,12 @@ export default grammar({
       ),
 
     _current_timestamp_value: ($) =>
-      seq(
-        choice(keyword('CURRENT_TIMESTAMP'), keyword('LOCALTIME'), keyword('LOCALTIMESTAMP'), keyword('NOW')),
-        optional(seq('(', optional($.numeric_literal), ')'))
+      choice(
+        seq(
+          choice(keyword('CURRENT_TIMESTAMP'), keyword('LOCALTIME'), keyword('LOCALTIMESTAMP')),
+          optional(seq('(', optional($._fsp_literal), ')'))
+        ),
+        seq($._now_func_name, '(', optional($._fsp_literal), ')')
       ),
 
     generated_column_clause: ($) =>
@@ -2812,22 +2833,25 @@ export default grammar({
         keyword('REFERENCES'),
         field('table', $.qualified_name),
         optional($.column_list),
-        repeat(choice($._fk_match, $._fk_on_action))
+        optional($._fk_match),
+        optional(
+          choice(seq($._fk_on_delete, optional($._fk_on_update)), seq($._fk_on_update, optional($._fk_on_delete)))
+        )
       ),
 
     _fk_match: () => seq(keyword('MATCH'), choice(keyword('FULL'), keyword('PARTIAL'), keyword('SIMPLE'))),
 
-    _fk_on_action: () =>
-      seq(
-        keyword('ON'),
-        choice(keyword('DELETE'), keyword('UPDATE')),
-        choice(
-          keyword('RESTRICT'),
-          keyword('CASCADE'),
-          keywords('SET NULL'),
-          keywords('NO ACTION'),
-          keywords('SET DEFAULT')
-        )
+    _fk_on_delete: ($) => seq(keywords('ON DELETE'), $._fk_action),
+
+    _fk_on_update: ($) => seq(keywords('ON UPDATE'), $._fk_action),
+
+    _fk_action: () =>
+      choice(
+        keyword('RESTRICT'),
+        keyword('CASCADE'),
+        keywords('SET NULL'),
+        keywords('NO ACTION'),
+        keywords('SET DEFAULT')
       ),
 
     key_part: ($) =>
@@ -2982,10 +3006,10 @@ export default grammar({
     data_type: ($) =>
       prec.right(
         choice(
-          // Numeric types
+          // Numeric & bit types
+          seq(keyword('BIT'), optional($._bit_field_length)),
           seq(
             choice(
-              keyword('BIT'),
               keyword('TINYINT'),
               keyword('SMALLINT'),
               keyword('MEDIUMINT'),
@@ -3000,8 +3024,7 @@ export default grammar({
               keyword('BIGINT')
             ),
             optional($._field_length),
-            optional(choice(keyword('SIGNED'), keyword('UNSIGNED'))),
-            optional(keyword('ZEROFILL'))
+            optional($._field_options)
           ),
           keyword('BOOL'),
           keyword('BOOLEAN'),
@@ -3016,22 +3039,20 @@ export default grammar({
               keyword('FLOAT4')
             ),
             optional($._float_options),
-            optional(choice(keyword('SIGNED'), keyword('UNSIGNED'))),
-            optional(keyword('ZEROFILL'))
+            optional($._field_options)
           ),
           seq(
             choice(keyword('FLOAT8'), seq(keyword('DOUBLE'), optional(keyword('PRECISION'))), keyword('REAL')),
             optional($._real_precision),
-            optional(choice(keyword('SIGNED'), keyword('UNSIGNED'))),
-            optional(keyword('ZEROFILL'))
+            optional($._field_options)
           ),
           // Temporal types
           keyword('DATE'),
           seq(
             choice(keyword('TIME'), keyword('DATETIME'), keyword('TIMESTAMP')),
-            optional(seq('(', $._uint_length_literal, ')'))
+            optional(seq('(', $._fsp_literal, ')'))
           ),
-          seq(keyword('YEAR'), optional($._field_length)),
+          seq(keyword('YEAR'), optional($._year_field_length), optional($._field_options)),
           // String & binary types
           seq(
             choice(
@@ -3097,6 +3118,8 @@ export default grammar({
         )
       ),
 
+    _field_options: () => repeat1(choice(keyword('SIGNED'), keyword('UNSIGNED'), keyword('ZEROFILL'))),
+
     _field_length: ($) =>
       seq(
         '(',
@@ -3106,6 +3129,12 @@ export default grammar({
         ),
         ')'
       ),
+
+    _bit_field_length: ($) => seq('(', alias($._bit_width_literal, $.numeric_literal), ')'),
+
+    _year_field_length: ($) => seq('(', alias($._year_width_literal, $.numeric_literal), ')'),
+
+    _fsp_literal: ($) => alias($._fsp_int_literal, $.numeric_literal),
 
     _uint_length_literal: ($) =>
       choice(
@@ -3135,11 +3164,48 @@ export default grammar({
       seq(
         keywords('ALTER TABLE'),
         field('table', $.qualified_name),
-        optional(commaSep1($.alter_table_action)),
-        optional(choice($.partition_by_clause_ddl, keywords('REMOVE PARTITIONING')))
+        choice(
+          alias($._alter_tablespace_action, $.alter_table_action),
+          seq(
+            commaSep1(alias($._alter_commands_modifier, $.alter_table_action)),
+            choice(
+              seq(',', alias($._alter_tablespace_action, $.alter_table_action)),
+              seq(
+                optional(
+                  seq(
+                    ',',
+                    alias($._non_modifier_alter_action, $.alter_table_action),
+                    repeat(seq(',', $.alter_table_action))
+                  )
+                ),
+                optional($._alter_partition_options)
+              )
+            )
+          ),
+          seq(
+            optional(
+              seq(alias($._non_modifier_alter_action, $.alter_table_action), repeat(seq(',', $.alter_table_action)))
+            ),
+            optional($._alter_partition_options)
+          )
+        )
       ),
 
-    alter_table_action: ($) =>
+    _alter_partition_options: ($) => choice($.partition_by_clause_ddl, keywords('REMOVE PARTITIONING')),
+
+    _alter_commands_modifier: ($) =>
+      choice($._algorithm_or_lock_option, seq(choice(keyword('WITH'), keyword('WITHOUT')), keyword('VALIDATION'))),
+
+    _alter_tablespace_action: ($) =>
+      seq(
+        choice(keyword('DISCARD'), keyword('IMPORT')),
+        optional(seq(keyword('PARTITION'), choice(keyword('ALL'), commaSep1($._identifier)))),
+        keyword('TABLESPACE')
+      ),
+
+    alter_table_action: ($) => choice($._non_modifier_alter_action, $._alter_commands_modifier),
+
+    _non_modifier_alter_action: ($) =>
       choice(
         repeat1($.table_option),
         seq(
@@ -3222,11 +3288,8 @@ export default grammar({
           )
         ),
         seq(keywords('CONVERT TO'), $._charset_clause, optional(seq(keyword('COLLATE'), $._identifier_or_string))),
-        $._algorithm_or_lock_option,
         keyword('FORCE'),
-        seq(choice(keyword('WITH'), keyword('WITHOUT')), keyword('VALIDATION')),
         seq(choice(keyword('DISABLE'), keyword('ENABLE')), keyword('KEYS')),
-        seq(choice(keyword('DISCARD'), keyword('IMPORT')), keyword('TABLESPACE')),
         seq(keywords('ORDER BY'), commaSep1($.ordering_term)),
         seq(
           choice(
@@ -3273,11 +3336,13 @@ export default grammar({
         )
       ),
 
+    _table_or_tables: () => choice(keyword('TABLE'), keyword('TABLES')),
+
     drop_table_statement: ($) =>
       seq(
         keyword('DROP'),
         optional(keyword('TEMPORARY')),
-        keyword('TABLE'),
+        $._table_or_tables,
         optional($.if_exists),
         commaSep1($.qualified_name),
         optional(choice(keyword('RESTRICT'), keyword('CASCADE')))
@@ -3285,7 +3350,8 @@ export default grammar({
 
     rename_table_statement: ($) =>
       seq(
-        keywords('RENAME TABLE'),
+        keyword('RENAME'),
+        $._table_or_tables,
         commaSep1(seq(field('from', $.qualified_name), keyword('TO'), field('to', $.qualified_name)))
       ),
 
@@ -3930,25 +3996,32 @@ export default grammar({
     // Session, Transactions, Locks, Admin & Utility Statements
     // =========================================================================
 
-    _transaction_characteristic: () =>
-      choice(
-        seq(
-          keywords('ISOLATION LEVEL'),
-          choice(
-            keywords('REPEATABLE READ'),
-            keywords('READ COMMITTED'),
-            keywords('READ UNCOMMITTED'),
-            keyword('SERIALIZABLE')
-          )
-        ),
-        keywords('READ WRITE'),
-        keywords('READ ONLY')
+    _isolation_level_clause: () =>
+      seq(
+        keywords('ISOLATION LEVEL'),
+        choice(
+          keywords('REPEATABLE READ'),
+          keywords('READ COMMITTED'),
+          keywords('READ UNCOMMITTED'),
+          keyword('SERIALIZABLE')
+        )
       ),
 
-    start_transaction_statement: () =>
-      seq(
-        keywords('START TRANSACTION'),
-        optional(commaSep1(choice(keywords('WITH CONSISTENT SNAPSHOT'), keywords('READ WRITE'), keywords('READ ONLY'))))
+    _transaction_access_mode: () => choice(keywords('READ WRITE'), keywords('READ ONLY')),
+
+    start_transaction_statement: ($) => seq(keywords('START TRANSACTION'), optional($._start_transaction_options)),
+
+    _start_transaction_options: ($) =>
+      choice(
+        seq(keywords('WITH CONSISTENT SNAPSHOT'), optional(seq(',', $._start_transaction_options))),
+        seq(
+          keywords('READ ONLY'),
+          repeat(seq(',', choice(keywords('WITH CONSISTENT SNAPSHOT'), keywords('READ ONLY'))))
+        ),
+        seq(
+          keywords('READ WRITE'),
+          repeat(seq(',', choice(keywords('WITH CONSISTENT SNAPSHOT'), keywords('READ WRITE'))))
+        )
       ),
 
     begin_statement: () => seq(keyword('BEGIN'), optional(keyword('WORK'))),
@@ -4019,10 +4092,84 @@ export default grammar({
 
     _replication_source_option: ($) =>
       choice(
-        seq(keyword('PRIVILEGE_CHECKS_USER'), '=', choice($.null, $.account_name)),
-        seq(keyword('IGNORE_SERVER_IDS'), '=', '(', commaSep($.numeric_literal), ')'),
-        seq($._identifier, '=', choice($.string_literal, $.numeric_literal, $.null, keyword('ON'), $._identifier))
+        seq(
+          choice(
+            token(
+              choice(
+                ...[
+                  'SOURCE_HOST',
+                  'NETWORK_NAMESPACE',
+                  'SOURCE_BIND',
+                  'SOURCE_USER',
+                  'SOURCE_PASSWORD',
+                  'SOURCE_SSL_CA',
+                  'SOURCE_SSL_CAPATH',
+                  'SOURCE_TLS_VERSION',
+                  'SOURCE_SSL_CERT',
+                  'SOURCE_SSL_CIPHER',
+                  'SOURCE_SSL_KEY',
+                  'SOURCE_SSL_CRL',
+                  'SOURCE_SSL_CRLPATH',
+                  'SOURCE_PUBLIC_KEY_PATH',
+                  'SOURCE_COMPRESSION_ALGORITHMS',
+                ].map(keywordPattern)
+              )
+            ),
+            keyword('SOURCE_LOG_FILE'),
+            keyword('RELAY_LOG_FILE')
+          ),
+          '=',
+          alias($._string_segment, $.string_literal)
+        ),
+        seq(
+          choice(
+            token(
+              choice(
+                ...[
+                  'SOURCE_PORT',
+                  'SOURCE_CONNECT_RETRY',
+                  'SOURCE_RETRY_COUNT',
+                  'SOURCE_DELAY',
+                  'SOURCE_SSL',
+                  'SOURCE_SSL_VERIFY_SERVER_CERT',
+                  'GET_SOURCE_PUBLIC_KEY',
+                  'SOURCE_ZSTD_COMPRESSION_LEVEL',
+                  'SOURCE_AUTO_POSITION',
+                ].map(keywordPattern)
+              )
+            ),
+            keyword('RELAY_LOG_POS')
+          ),
+          '=',
+          $._ulong_num
+        ),
+        seq(choice(keyword('SOURCE_LOG_POS'), keyword('SOURCE_HEARTBEAT_PERIOD')), '=', $.numeric_literal),
+        seq(
+          token(choice(...['REQUIRE_ROW_FORMAT', 'SOURCE_CONNECTION_AUTO_FAILOVER', 'GTID_ONLY'].map(keywordPattern))),
+          '=',
+          $._zero_or_one_literal
+        ),
+        seq(keyword('SOURCE_TLS_CIPHERSUITES'), '=', choice(alias($._string_segment, $.string_literal), $.null)),
+        seq(keyword('PRIVILEGE_CHECKS_USER'), '=', choice($.null, alias($._privilege_check_account, $.account_name))),
+        seq(keyword('IGNORE_SERVER_IDS'), '=', '(', commaSep($._ulong_num), ')'),
+        seq(
+          keyword('REQUIRE_TABLE_PRIMARY_KEY_CHECK'),
+          '=',
+          choice(keyword('ON'), keyword('OFF'), token(choice(...['STREAM', 'GENERATE'].map(keywordPattern))))
+        ),
+        seq(
+          keyword('ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS'),
+          '=',
+          choice(keyword('OFF'), keyword('LOCAL'), alias($._string_segment, $.string_literal))
+        )
       ),
+
+    _ulong_num: ($) => choice($.numeric_literal, alias($._bare_hex_literal, $.hex_literal)),
+
+    _zero_or_one_literal: ($) => alias($._zero_or_one_tok, $.numeric_literal),
+
+    _privilege_check_account: ($) =>
+      seq(field('user', choice($._identifier, alias($._string_segment, $.string_literal))), optional($._account_host)),
 
     change_replication_filter_statement: ($) =>
       seq(
@@ -4459,9 +4606,14 @@ export default grammar({
             optional(keywords('WITH GRANT OPTION'))
           ),
           seq(
-            commaSep1($.privilege_item),
-            keyword('ON'),
-            optional(choice(keyword('TABLE'), keyword('FUNCTION'), keyword('PROCEDURE'))),
+            choice(
+              seq(
+                $._privilege_list_no_cols,
+                keyword('ON'),
+                optional(choice(keyword('TABLE'), keyword('FUNCTION'), keyword('PROCEDURE')))
+              ),
+              seq($._privilege_list_has_cols, keyword('ON'), optional(keyword('TABLE')))
+            ),
             $.privilege_level,
             keyword('TO'),
             commaSep1($.account_name),
@@ -4510,9 +4662,14 @@ export default grammar({
             optional($._revoke_tail)
           ),
           seq(
-            commaSep1($.privilege_item),
-            keyword('ON'),
-            optional(choice(keyword('TABLE'), keyword('FUNCTION'), keyword('PROCEDURE'))),
+            choice(
+              seq(
+                $._privilege_list_no_cols,
+                keyword('ON'),
+                optional(choice(keyword('TABLE'), keyword('FUNCTION'), keyword('PROCEDURE')))
+              ),
+              seq($._privilege_list_has_cols, keyword('ON'), optional(keyword('TABLE')))
+            ),
             $.privilege_level,
             keyword('FROM'),
             commaSep1($.account_name),
@@ -4542,45 +4699,66 @@ export default grammar({
 
     _revoke_tail: () => repeat1(choice(keywords('IGNORE UNKNOWN USER'), keywords('IGNORE UNKNOWN PRIVILEGE_LEVEL'))),
 
-    privilege_item: ($) =>
-      seq(
-        choice(
-          seq(keyword('ALL'), optional(keyword('PRIVILEGES'))),
-          keywords('ALTER ROUTINE'),
-          keyword('ALTER'),
-          keywords('CREATE ROLE'),
-          keywords('CREATE ROUTINE'),
-          keywords('CREATE TABLESPACE'),
-          keywords('CREATE TEMPORARY TABLES'),
-          keywords('CREATE USER'),
-          keywords('CREATE VIEW'),
-          keyword('CREATE'),
-          keyword('DELETE'),
-          keywords('DROP ROLE'),
-          keyword('DROP'),
-          keyword('EVENT'),
-          keyword('EXECUTE'),
-          keyword('FILE'),
-          keywords('GRANT OPTION'),
-          keyword('INDEX'),
-          keyword('INSERT'),
-          keywords('LOCK TABLES'),
-          keyword('PROCESS'),
-          keyword('REFERENCES'),
-          keyword('RELOAD'),
-          keywords('REPLICATION CLIENT'),
-          keywords('REPLICATION SLAVE'),
-          keyword('SELECT'),
-          keywords('SHOW DATABASES'),
-          keywords('SHOW VIEW'),
-          keyword('SHUTDOWN'),
-          keyword('SUPER'),
-          keyword('TRIGGER'),
-          keyword('UPDATE'),
-          keyword('USAGE'),
-          $._identifier
-        ),
-        optional($.column_list)
+    _privilege_list_no_cols: ($) =>
+      choice(
+        alias($._non_column_privilege_item, $.privilege_item),
+        seq($._privilege_list_no_cols, ',', alias($._non_column_privilege_item, $.privilege_item))
+      ),
+
+    _privilege_list_has_cols: ($) =>
+      choice(
+        alias($._column_privilege_with_cols, $.privilege_item),
+        seq($._privilege_list_no_cols, ',', alias($._column_privilege_with_cols, $.privilege_item)),
+        seq($._privilege_list_has_cols, ',', $.privilege_item)
+      ),
+
+    privilege_item: ($) => choice($._non_column_privilege_item, $._column_privilege_with_cols),
+
+    _non_column_privilege_item: ($) => choice($._static_non_column_privilege, $._column_capable_privilege),
+
+    _column_privilege_with_cols: ($) => seq($._column_capable_privilege, $.column_list),
+
+    _column_capable_privilege: ($) =>
+      choice(
+        keyword('SELECT'),
+        keyword('INSERT'),
+        keyword('UPDATE'),
+        keyword('REFERENCES'),
+        $._role_identifier,
+        alias($._string_segment, $.string_literal)
+      ),
+
+    _static_non_column_privilege: () =>
+      choice(
+        seq(keyword('ALL'), optional(keyword('PRIVILEGES'))),
+        keywords('ALTER ROUTINE'),
+        keyword('ALTER'),
+        keywords('CREATE ROLE'),
+        keywords('CREATE ROUTINE'),
+        keywords('CREATE TABLESPACE'),
+        keywords('CREATE TEMPORARY TABLES'),
+        keywords('CREATE USER'),
+        keywords('CREATE VIEW'),
+        keyword('CREATE'),
+        keyword('DELETE'),
+        keywords('DROP ROLE'),
+        keyword('DROP'),
+        keyword('EVENT'),
+        keyword('EXECUTE'),
+        keyword('FILE'),
+        keywords('GRANT OPTION'),
+        keyword('INDEX'),
+        keywords('LOCK TABLES'),
+        keyword('PROCESS'),
+        keyword('RELOAD'),
+        keywords('REPLICATION CLIENT'),
+        keywords('REPLICATION SLAVE'),
+        keywords('SHOW DATABASES'),
+        keywords('SHOW VIEW'),
+        keyword('SHUTDOWN'),
+        keyword('SUPER'),
+        keyword('TRIGGER'),
+        keyword('USAGE')
       ),
 
     privilege_level: ($) => choice(seq('*', optional(seq('.', '*'))), seq($._identifier, '.', '*'), $.qualified_name),
@@ -4594,7 +4772,7 @@ export default grammar({
         seq(
           keyword('ANALYZE'),
           optional(choice(keyword('NO_WRITE_TO_BINLOG'), keyword('LOCAL'))),
-          keyword('TABLE'),
+          $._table_or_tables,
           commaSep1($.qualified_name),
           optional(
             choice(
@@ -4615,7 +4793,7 @@ export default grammar({
         ),
         seq(
           keyword('CHECK'),
-          keyword('TABLE'),
+          $._table_or_tables,
           commaSep1($.qualified_name),
           repeat(
             choice(
@@ -4630,20 +4808,20 @@ export default grammar({
         ),
         seq(
           keyword('CHECKSUM'),
-          keyword('TABLE'),
+          $._table_or_tables,
           commaSep1($.qualified_name),
           optional(choice(keyword('QUICK'), keyword('EXTENDED')))
         ),
         seq(
           keyword('OPTIMIZE'),
           optional(choice(keyword('NO_WRITE_TO_BINLOG'), keyword('LOCAL'))),
-          keyword('TABLE'),
+          $._table_or_tables,
           commaSep1($.qualified_name)
         ),
         seq(
           keyword('REPAIR'),
           optional(choice(keyword('NO_WRITE_TO_BINLOG'), keyword('LOCAL'))),
-          keyword('TABLE'),
+          $._table_or_tables,
           commaSep1($.qualified_name),
           repeat(choice(keyword('QUICK'), keyword('EXTENDED'), keyword('USE_FRM')))
         )
@@ -4655,7 +4833,7 @@ export default grammar({
         optional(choice(keyword('NO_WRITE_TO_BINLOG'), keyword('LOCAL'))),
         choice(
           seq(
-            keyword('TABLES'),
+            $._table_or_tables,
             optional(commaSep1($.qualified_name)),
             optional(choice(keywords('WITH READ LOCK'), keywords('FOR EXPORT')))
           ),
@@ -4755,7 +4933,7 @@ export default grammar({
             keyword('UTC_TIME'),
             keyword('UTC_TIMESTAMP')
           ),
-          optional(seq('(', optional($._uint_length_literal), ')'))
+          optional(seq('(', optional($._fsp_literal), ')'))
         )
       ),
 
@@ -4800,7 +4978,10 @@ export default grammar({
       seq(
         optional(choice(keyword('GLOBAL'), keyword('SESSION'), keyword('LOCAL'))),
         keyword('TRANSACTION'),
-        commaSep1($._transaction_characteristic)
+        choice(
+          seq($._isolation_level_clause, optional(seq(',', $._transaction_access_mode))),
+          seq($._transaction_access_mode, optional(seq(',', $._isolation_level_clause)))
+        )
       ),
 
     _set_names_item: ($) =>
@@ -5031,7 +5212,7 @@ export default grammar({
         )
       ),
 
-    _datetime_cast_type: ($) => seq(keyword('DATETIME'), optional(seq('(', $._uint_length_literal, ')'))),
+    _datetime_cast_type: ($) => seq(keyword('DATETIME'), optional(seq('(', $._fsp_literal, ')'))),
 
     _charset_name: ($) => choice($._identifier, alias($._string_segment, $.string_literal), keyword('BINARY')),
 
@@ -5046,7 +5227,7 @@ export default grammar({
         seq(keyword('NCHAR'), optional($._field_length)),
         keyword('DATE'),
         $._datetime_cast_type,
-        seq(keyword('TIME'), optional(seq('(', $._uint_length_literal, ')'))),
+        seq(keyword('TIME'), optional(seq('(', $._fsp_literal, ')'))),
         seq(choice(keyword('DECIMAL'), keyword('DEC')), optional($._float_options)),
         seq(keyword('DOUBLE'), optional(keyword('PRECISION'))),
         seq(keyword('FLOAT'), optional($._field_length)),
