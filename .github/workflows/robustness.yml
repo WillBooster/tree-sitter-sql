@@ -36,8 +36,8 @@ jobs:
       - run: bun run test/ci
   # Runs each parser under libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer, seeded with the
   # input of each corpus case of that dialect. A grammar change alters which tokens the scanner is asked for, so it runs
-  # on every change affecting that dialect, not only on scanner changes. The parser runs on WillBooster/tree-sitter at
-  # the willbooster-tree-sitter version in Cargo.lock, the runtime the Rust tests use: the error recovery of upstream's
+  # on every change, not only on scanner changes. The parser runs on WillBooster/tree-sitter at the
+  # willbooster-tree-sitter version in Cargo.lock, the runtime the Rust tests use: the error recovery of upstream's
   # runtime never ends on some inputs.
   fuzz:
     strategy:
@@ -52,42 +52,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          fetch-depth: 2
           persist-credentials: false
-      - id: filter
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          GRAMMAR: ${{ matrix.grammar }}
-        run: |
-          if [[ $EVENT_NAME != pull_request ]]; then
-            echo "should_fuzz=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          status=0
-          git diff --quiet HEAD^1 HEAD -- \
-            common/ script/ Cargo.lock .github/workflows/robustness.yml "$GRAMMAR/" "test/corpus/$GRAMMAR/" || status=$?
-          if [[ $status -eq 0 ]]; then
-            echo "No inputs affecting $GRAMMAR changed; skipping fuzz run."
-            echo "should_fuzz=false" >> "$GITHUB_OUTPUT"
-          elif [[ $status -eq 1 ]]; then
-            echo "should_fuzz=true" >> "$GITHUB_OUTPUT"
-          else
-            exit "$status"
-          fi
       - id: runtime
-        if: steps.filter.outputs.should_fuzz == 'true'
         run: |
           version=$(script/runtime-version)
           echo "ref=v$version" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7.0.1
-        if: steps.filter.outputs.should_fuzz == 'true'
         with:
           repository: WillBooster/tree-sitter
           ref: ${{ steps.runtime.outputs.ref }}
           path: .tmp/tree-sitter
           persist-credentials: false
-      - if: steps.filter.outputs.should_fuzz == 'true'
-        env:
+      - env:
           GRAMMAR: ${{ matrix.grammar }}
         run: |
           mkdir -p .tmp/fuzz-seeds
@@ -99,7 +75,6 @@ jobs:
           test "$corpus_nuls" -gt 0
           test "$seed_nuls" -eq "$corpus_nuls"
       - name: Build the fuzzer
-        if: steps.filter.outputs.should_fuzz == 'true'
         run: |
           jq '.. | select((.type? == "STRING" or (.type? == "ALIAS" and .named? == false)) and .value? != "") | .value' \
             "$GRAMMAR/src/grammar.json" | grep -v '\\' | iconv -c -f UTF-8 -t ASCII//TRANSLIT > .tmp/fuzz-dict
@@ -135,7 +110,6 @@ jobs:
         env:
           GRAMMAR: ${{ matrix.grammar }}
       - name: Fuzz
-        if: steps.filter.outputs.should_fuzz == 'true'
         run: |
           mkdir -p .tmp/fuzz-out .tmp/fuzz-artifacts
           .tmp/fuzzer .tmp/fuzz-out .tmp/fuzz-seeds -dict=.tmp/fuzz-dict -artifact_prefix=.tmp/fuzz-artifacts/ \
