@@ -34,18 +34,27 @@ fn main() {
 
     for dialect in dialects {
         let src_dir = std::path::Path::new(dialect).join("src");
-        for entry in std::fs::read_dir(&src_dir).unwrap() {
-            let path = entry.unwrap().path();
-            match path.extension().and_then(|ext| ext.to_str()) {
-                Some("c") => {
-                    c_config.file(&path);
-                    println!("cargo:rerun-if-changed={}", path.to_str().unwrap());
-                }
-                Some("h") => {
-                    println!("cargo:rerun-if-changed={}", path.to_str().unwrap());
-                }
-                _ => {}
-            }
+        for name in ["parser.c", "scanner.c"] {
+            let path = src_dir.join(name);
+            c_config.file(&path);
+            println!("cargo:rerun-if-changed={}", path.to_str().unwrap());
+        }
+        for header in [
+            "tree_sitter/parser.h",
+            "tree_sitter/alloc.h",
+            "tree_sitter/array.h",
+        ] {
+            println!(
+                "cargo:rerun-if-changed={}",
+                src_dir.join(header).to_str().unwrap()
+            );
+        }
+        if dialect == "sqlite" {
+            // The scanner includes the reserved words that script/generate writes beside it.
+            println!(
+                "cargo:rerun-if-changed={}",
+                src_dir.join("reserved_words.h").to_str().unwrap()
+            );
         }
     }
 
