@@ -1591,3 +1591,23 @@ Out-of-range quoted schema pg_catalog numeric typmod
 CREATE TEMP TABLE t (x "pg_catalog"."numeric"(1001));
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Three associated types in PostgreSQL ALTER OPERATOR FAMILY is invalid
+:error
+:language(postgresql)
+================================================================================
+
+ALTER OPERATOR FAMILY integer_ops USING btree DROP OPERATOR 1 (integer, integer, integer);
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Uppercase quoted operator or privilege name in PostgreSQL is invalid
+:error
+:language(postgresql)
+================================================================================
+
+GRANT "SELECT" ON t TO public;
+
+--------------------------------------------------------------------------------

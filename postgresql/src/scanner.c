@@ -34,6 +34,21 @@ enum TokenType {
   QUOTED_PG_BIT_TYPE,
   QUOTED_PG_CHAR_TYPE,
   QUOTED_PG_NUMERIC_TYPE,
+  QUOTED_DEF_BOOLEAN,
+  QUOTED_OP_FUNC,
+  QUOTED_OP_RIGHTARG,
+  QUOTED_OP_LEFTARG,
+  QUOTED_OP_SEL_ATTR,
+  QUOTED_OP_PAIR_ATTR,
+  QUOTED_OP_BOOL_ATTR,
+  QUOTED_PRIV_SEL_UPD,
+  QUOTED_PRIV_INS_REF,
+  QUOTED_PRIV_TBL_ONLY,
+  QUOTED_PRIV_USAGE,
+  QUOTED_PRIV_CREATE,
+  QUOTED_PRIV_DB,
+  QUOTED_PRIV_EXECUTE,
+  QUOTED_PRIV_PARAM,
   DDL_OPT_OPEN,
   DDL_OPT_CLOSE_PAREN,
   DDL_OPT_CLOSE,
@@ -100,6 +115,54 @@ static const char *const DEF_BOOLEAN_WORDS[] = {
     "false",
     "on",
     "off",
+};
+
+static const char *const OP_FUNC_IDENTS[] = {"function", "procedure"};
+static const char *const OP_RIGHTARG_IDENTS[] = {"rightarg"};
+static const char *const OP_LEFTARG_IDENTS[] = {"leftarg"};
+static const char *const OP_SEL_ATTR_IDENTS[] = {"restrict", "join"};
+static const char *const OP_PAIR_ATTR_IDENTS[] = {"commutator", "negator"};
+static const char *const OP_BOOL_ATTR_IDENTS[] = {"hashes", "merges"};
+static const char *const PRIV_SEL_UPD_IDENTS[] = {"select", "update"};
+static const char *const PRIV_INS_REF_IDENTS[] = {"insert", "references"};
+static const char *const PRIV_TBL_ONLY_IDENTS[] = {"delete", "truncate", "trigger", "maintain"};
+static const char *const PRIV_USAGE_IDENTS[] = {"usage"};
+static const char *const PRIV_CREATE_IDENTS[] = {"create"};
+static const char *const PRIV_DB_IDENTS[] = {"connect", "temporary", "temp"};
+static const char *const PRIV_EXECUTE_IDENTS[] = {"execute"};
+static const char *const PRIV_PARAM_IDENTS[] = {"set", "alter system"};
+
+typedef struct {
+  enum TokenType sym;
+  const char *const *words;
+  unsigned count;
+  bool case_fold;
+} QuotedIdentClass;
+
+#define IDENT_CLASS(sym, arr, fold) {sym, arr, (unsigned)(sizeof(arr) / sizeof(*(arr))), fold}
+
+static const QuotedIdentClass QUOTED_IDENT_CLASSES[] = {
+    IDENT_CLASS(QUOTED_ROLE_OPTION, ROLE_OPTION_IDENTS, false),
+    IDENT_CLASS(QUOTED_STATS_KIND, STATS_KIND_IDENTS, false),
+    IDENT_CLASS(QUOTED_PG_CATALOG, PG_CATALOG_IDENTS, false),
+    IDENT_CLASS(QUOTED_PG_BIT_TYPE, PG_BIT_TYPE_IDENTS, false),
+    IDENT_CLASS(QUOTED_PG_CHAR_TYPE, PG_CHAR_TYPE_IDENTS, false),
+    IDENT_CLASS(QUOTED_PG_NUMERIC_TYPE, PG_NUMERIC_TYPE_IDENTS, false),
+    IDENT_CLASS(QUOTED_DEF_BOOLEAN, DEF_BOOLEAN_WORDS, true),
+    IDENT_CLASS(QUOTED_OP_FUNC, OP_FUNC_IDENTS, false),
+    IDENT_CLASS(QUOTED_OP_RIGHTARG, OP_RIGHTARG_IDENTS, false),
+    IDENT_CLASS(QUOTED_OP_LEFTARG, OP_LEFTARG_IDENTS, false),
+    IDENT_CLASS(QUOTED_OP_SEL_ATTR, OP_SEL_ATTR_IDENTS, false),
+    IDENT_CLASS(QUOTED_OP_PAIR_ATTR, OP_PAIR_ATTR_IDENTS, false),
+    IDENT_CLASS(QUOTED_OP_BOOL_ATTR, OP_BOOL_ATTR_IDENTS, false),
+    IDENT_CLASS(QUOTED_PRIV_SEL_UPD, PRIV_SEL_UPD_IDENTS, false),
+    IDENT_CLASS(QUOTED_PRIV_INS_REF, PRIV_INS_REF_IDENTS, false),
+    IDENT_CLASS(QUOTED_PRIV_TBL_ONLY, PRIV_TBL_ONLY_IDENTS, false),
+    IDENT_CLASS(QUOTED_PRIV_USAGE, PRIV_USAGE_IDENTS, false),
+    IDENT_CLASS(QUOTED_PRIV_CREATE, PRIV_CREATE_IDENTS, false),
+    IDENT_CLASS(QUOTED_PRIV_DB, PRIV_DB_IDENTS, false),
+    IDENT_CLASS(QUOTED_PRIV_EXECUTE, PRIV_EXECUTE_IDENTS, false),
+    IDENT_CLASS(QUOTED_PRIV_PARAM, PRIV_PARAM_IDENTS, false),
 };
 
 typedef struct {
@@ -400,30 +463,6 @@ static bool matches_word_table(const CharArray *buf, const char *const *words, u
   return false;
 }
 
-static bool is_role_option_ident(const CharArray *buf) {
-  return matches_word_table(buf, ROLE_OPTION_IDENTS, sizeof ROLE_OPTION_IDENTS / sizeof *ROLE_OPTION_IDENTS, false);
-}
-
-static bool is_stats_kind_ident(const CharArray *buf) {
-  return matches_word_table(buf, STATS_KIND_IDENTS, sizeof STATS_KIND_IDENTS / sizeof *STATS_KIND_IDENTS, false);
-}
-
-static bool is_pg_catalog_ident(const CharArray *buf) {
-  return matches_word_table(buf, PG_CATALOG_IDENTS, sizeof PG_CATALOG_IDENTS / sizeof *PG_CATALOG_IDENTS, false);
-}
-
-static bool is_pg_bit_type_ident(const CharArray *buf) {
-  return matches_word_table(buf, PG_BIT_TYPE_IDENTS, sizeof PG_BIT_TYPE_IDENTS / sizeof *PG_BIT_TYPE_IDENTS, false);
-}
-
-static bool is_pg_char_type_ident(const CharArray *buf) {
-  return matches_word_table(buf, PG_CHAR_TYPE_IDENTS, sizeof PG_CHAR_TYPE_IDENTS / sizeof *PG_CHAR_TYPE_IDENTS, false);
-}
-
-static bool is_pg_numeric_type_ident(const CharArray *buf) {
-  return matches_word_table(buf, PG_NUMERIC_TYPE_IDENTS, sizeof PG_NUMERIC_TYPE_IDENTS / sizeof *PG_NUMERIC_TYPE_IDENTS, false);
-}
-
 static bool is_def_boolean_text(const CharArray *buf) {
   return matches_word_table(buf, DEF_BOOLEAN_WORDS, sizeof DEF_BOOLEAN_WORDS / sizeof *DEF_BOOLEAN_WORDS, true);
 }
@@ -634,18 +673,17 @@ static bool scan_uescape_clause(TSLexer *lexer, int32_t *esc_out) {
 }
 
 static bool has_special_quoted_ident(const bool *valid_symbols) {
-  return valid_symbols[QUOTED_ROLE_OPTION] || valid_symbols[QUOTED_STATS_KIND] || valid_symbols[QUOTED_PG_CATALOG] ||
-         valid_symbols[QUOTED_PG_BIT_TYPE] || valid_symbols[QUOTED_PG_CHAR_TYPE] ||
-         valid_symbols[QUOTED_PG_NUMERIC_TYPE];
+  for (unsigned i = 0; i < sizeof QUOTED_IDENT_CLASSES / sizeof *QUOTED_IDENT_CLASSES; i++) {
+    if (valid_symbols[QUOTED_IDENT_CLASSES[i].sym]) return true;
+  }
+  return false;
 }
 
 static enum TokenType select_quoted_ident_symbol(const bool *valid_symbols, const CharArray *decoded) {
-  if (valid_symbols[QUOTED_ROLE_OPTION] && is_role_option_ident(decoded)) return QUOTED_ROLE_OPTION;
-  if (valid_symbols[QUOTED_STATS_KIND] && is_stats_kind_ident(decoded)) return QUOTED_STATS_KIND;
-  if (valid_symbols[QUOTED_PG_CATALOG] && is_pg_catalog_ident(decoded)) return QUOTED_PG_CATALOG;
-  if (valid_symbols[QUOTED_PG_BIT_TYPE] && is_pg_bit_type_ident(decoded)) return QUOTED_PG_BIT_TYPE;
-  if (valid_symbols[QUOTED_PG_CHAR_TYPE] && is_pg_char_type_ident(decoded)) return QUOTED_PG_CHAR_TYPE;
-  if (valid_symbols[QUOTED_PG_NUMERIC_TYPE] && is_pg_numeric_type_ident(decoded)) return QUOTED_PG_NUMERIC_TYPE;
+  for (unsigned i = 0; i < sizeof QUOTED_IDENT_CLASSES / sizeof *QUOTED_IDENT_CLASSES; i++) {
+    const QuotedIdentClass *cls = &QUOTED_IDENT_CLASSES[i];
+    if (valid_symbols[cls->sym] && matches_word_table(decoded, cls->words, cls->count, cls->case_fold)) return cls->sym;
+  }
   return QUOTED_IDENTIFIER;
 }
 

@@ -1538,3 +1538,54 @@ CREATE TEMP TABLE t (a pg_catalog."varbit"(8), b "pg_catalog"."varchar"(16), c U
         (numeric_literal)
         (unary_expression
           (numeric_literal))))))
+
+================================================================================
+Quoted and Unicode-escaped PostgreSQL operator attributes and privilege names
+:language(postgresql)
+================================================================================
+
+CREATE OPERATOR === ("function" = int4eq, U&"\0072ightarg" = integer, "leftarg" = integer);
+ALTER OPERATOR === (integer, integer) SET ("restrict" = eqsel, "hashes" = "on");
+GRANT "select", "maintain" ON t TO public;
+REVOKE "update"(a) ON t FROM public;
+GRANT "alter system" ON PARAMETER work_mem TO public;
+ALTER DEFAULT PRIVILEGES GRANT "select" ON TABLES TO public;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_operator_statement
+    (custom_operator)
+    (quoted_identifier)
+    (type_name
+      (identifier))
+    (quoted_identifier)
+    (type_name)
+    (quoted_identifier)
+    (type_name))
+  (alter_operator_statement
+    (custom_operator)
+    (type_name)
+    (type_name)
+    (quoted_identifier)
+    (type_name
+      (identifier))
+    (quoted_identifier)
+    (quoted_identifier))
+  (grant_statement
+    (quoted_identifier)
+    (quoted_identifier)
+    (qualified_name
+      (identifier)))
+  (revoke_statement
+    (quoted_identifier)
+    (column_list
+      (identifier))
+    (qualified_name
+      (identifier)))
+  (grant_statement
+    (quoted_identifier)
+    (qualified_name
+      (identifier)))
+  (alter_default_privileges_statement
+    (quoted_identifier)))

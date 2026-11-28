@@ -951,31 +951,39 @@ function reachablePrivilegeMasks(rootMask) {
  * @returns {[RuleOrLiteral, number][]}
  */
 function privilegeStepSpecs($) {
+  const selUpd = choice(keyword('SELECT'), keyword('UPDATE'), alias($._quoted_priv_sel_upd, $.quoted_identifier));
+  const insRef = choice(keyword('INSERT'), keyword('REFERENCES'), alias($._quoted_priv_ins_ref, $.quoted_identifier));
   return [
-    [
-      choice(keyword('SELECT'), keyword('UPDATE')),
-      PRIV_TARGET.BARE | PRIV_TARGET.COL | PRIV_TARGET.TBL | PRIV_TARGET.SEQ | PRIV_TARGET.LO,
-    ],
+    [selUpd, PRIV_TARGET.BARE | PRIV_TARGET.COL | PRIV_TARGET.TBL | PRIV_TARGET.SEQ | PRIV_TARGET.LO],
     [
       choice(
-        keyword('INSERT'),
-        keyword('REFERENCES'),
+        insRef,
         keyword('DELETE'),
         keyword('TRUNCATE'),
         keyword('TRIGGER'),
-        keyword('MAINTAIN')
+        keyword('MAINTAIN'),
+        alias($._quoted_priv_tbl_only, $.quoted_identifier)
       ),
       PRIV_TARGET.BARE | PRIV_TARGET.COL | PRIV_TARGET.TBL,
     ],
+    [seq(choice(selUpd, insRef), $.column_list), PRIV_TARGET.BARE | PRIV_TARGET.COL],
     [
-      seq(choice(keyword('SELECT'), keyword('INSERT'), keyword('UPDATE'), keyword('REFERENCES')), $.column_list),
-      PRIV_TARGET.BARE | PRIV_TARGET.COL,
+      choice(keyword('USAGE'), alias($._quoted_priv_usage, $.quoted_identifier)),
+      PRIV_TARGET.BARE | PRIV_TARGET.SEQ | PRIV_TARGET.USG | PRIV_TARGET.SCH,
     ],
-    [keyword('USAGE'), PRIV_TARGET.BARE | PRIV_TARGET.SEQ | PRIV_TARGET.USG | PRIV_TARGET.SCH],
-    [keyword('CREATE'), PRIV_TARGET.DB | PRIV_TARGET.SCH | PRIV_TARGET.TSP],
-    [choice(keyword('CONNECT'), keyword('TEMPORARY'), keyword('TEMP')), PRIV_TARGET.DB],
-    [keyword('EXECUTE'), PRIV_TARGET.RTN],
-    [choice(keyword('SET'), keywords('ALTER SYSTEM')), PRIV_TARGET.PRM],
+    [
+      choice(keyword('CREATE'), alias($._quoted_priv_create, $.quoted_identifier)),
+      PRIV_TARGET.DB | PRIV_TARGET.SCH | PRIV_TARGET.TSP,
+    ],
+    [
+      choice(keyword('CONNECT'), keyword('TEMPORARY'), keyword('TEMP'), alias($._quoted_priv_db, $.quoted_identifier)),
+      PRIV_TARGET.DB,
+    ],
+    [choice(keyword('EXECUTE'), alias($._quoted_priv_execute, $.quoted_identifier)), PRIV_TARGET.RTN],
+    [
+      choice(keyword('SET'), keywords('ALTER SYSTEM'), alias($._quoted_priv_param, $.quoted_identifier)),
+      PRIV_TARGET.PRM,
+    ],
   ];
 }
 
@@ -1098,6 +1106,21 @@ export default grammar({
     $._quoted_pg_bit_type,
     $._quoted_pg_char_type,
     $._quoted_pg_numeric_type,
+    $._quoted_def_boolean,
+    $._quoted_op_func,
+    $._quoted_op_rightarg,
+    $._quoted_op_leftarg,
+    $._quoted_op_sel_attr,
+    $._quoted_op_pair_attr,
+    $._quoted_op_bool_attr,
+    $._quoted_priv_sel_upd,
+    $._quoted_priv_ins_ref,
+    $._quoted_priv_tbl_only,
+    $._quoted_priv_usage,
+    $._quoted_priv_create,
+    $._quoted_priv_db,
+    $._quoted_priv_execute,
+    $._quoted_priv_param,
     $._ddl_opt_open,
     $._ddl_opt_close_paren,
     $._ddl_opt_close,
@@ -3564,13 +3587,25 @@ export default grammar({
     create_operator_statement: ($) => seq(keywords('CREATE OPERATOR'), $._any_operator, parens($._create_op_list_0)),
 
     _create_op_func_elem: ($) =>
-      seq(kwIdent($, 'FUNCTION', 'PROCEDURE'), '=', choice(alias($._simple_type, $.type_name), $.string_literal)),
+      seq(
+        choice(kwIdent($, 'FUNCTION', 'PROCEDURE'), alias($._quoted_op_func, $.quoted_identifier)),
+        '=',
+        choice(alias($._simple_type, $.type_name), $.string_literal)
+      ),
 
     _create_op_rightarg_elem: ($) =>
-      seq(alias(keyword('RIGHTARG'), $.identifier), '=', choice($.type_name, keyword('NONE'))),
+      seq(
+        choice(alias(keyword('RIGHTARG'), $.identifier), alias($._quoted_op_rightarg, $.quoted_identifier)),
+        '=',
+        choice($.type_name, keyword('NONE'))
+      ),
 
     _create_op_leftarg_elem: ($) =>
-      seq(alias(keyword('LEFTARG'), $.identifier), '=', choice($.type_name, keyword('NONE'))),
+      seq(
+        choice(alias(keyword('LEFTARG'), $.identifier), alias($._quoted_op_leftarg, $.quoted_identifier)),
+        '=',
+        choice($.type_name, keyword('NONE'))
+      ),
 
     _create_op_other_elem: ($) => choice($._create_op_leftarg_elem, seq($._col_label, optional(seq('=', $._def_arg)))),
 
@@ -3600,19 +3635,24 @@ export default grammar({
     _alter_operator_def_elem: ($) =>
       choice(
         seq(
-          kwIdent($, 'RESTRICT', 'JOIN'),
+          choice(kwIdent($, 'RESTRICT', 'JOIN'), alias($._quoted_op_sel_attr, $.quoted_identifier)),
           '=',
           choice(keyword('NONE'), alias($._simple_type, $.type_name), $.string_literal)
         ),
-        seq(kwIdent($, 'COMMUTATOR', 'NEGATOR'), '=', choice($._all_op, $.operator_invocation, $.string_literal)),
         seq(
-          kwIdent($, 'HASHES', 'MERGES'),
+          choice(kwIdent($, 'COMMUTATOR', 'NEGATOR'), alias($._quoted_op_pair_attr, $.quoted_identifier)),
+          '=',
+          choice($._all_op, $.operator_invocation, $.string_literal)
+        ),
+        seq(
+          choice(kwIdent($, 'HASHES', 'MERGES'), alias($._quoted_op_bool_attr, $.quoted_identifier)),
           optional(
             seq(
               '=',
               choice(
                 $.boolean_literal,
                 kwIdent($, 'ON', 'OFF'),
+                alias($._quoted_def_boolean, $.quoted_identifier),
                 alias($._def_boolean_string, $.string_literal),
                 prec(1, $._illegal)
               )
@@ -3621,11 +3661,15 @@ export default grammar({
         )
       ),
 
+    _oper_argtypes: ($) => parens(seq(choice($.type_name, keyword('NONE')), ',', choice($.type_name, keyword('NONE')))),
+
+    _opfamily_types_spec: ($) => parens(seq($.type_name, optional(seq(',', $.type_name)))),
+
     alter_operator_statement: ($) =>
       seq(
         keywords('ALTER OPERATOR'),
         $._any_operator,
-        parens(seq(choice($.type_name, keyword('NONE')), ',', choice($.type_name, keyword('NONE')))),
+        $._oper_argtypes,
         choice(
           seq(keywords('OWNER TO'), $._role_spec),
           seq(keywords('SET SCHEMA'), $._identifier),
@@ -3653,13 +3697,13 @@ export default grammar({
           keyword('OPERATOR'),
           $._iconst_literal,
           $._any_operator,
-          optional(parens(commaSep1($.type_name))),
+          optional($._oper_argtypes),
           optional(choice(keywords('FOR SEARCH'), seq(keywords('FOR ORDER BY'), $.qualified_name)))
         ),
         seq(
           keyword('FUNCTION'),
           $._iconst_literal,
-          optional(parens(commaSep1($.type_name))),
+          optional($._opfamily_types_spec),
           alias($._func_qualified_name, $.qualified_name),
           optional($._routine_arg_types)
         ),
@@ -3703,20 +3747,20 @@ export default grammar({
           keyword('OPERATOR'),
           $._iconst_literal,
           $._any_operator,
-          parens(seq(choice($.type_name, keyword('NONE')), ',', choice($.type_name, keyword('NONE')))),
+          $._oper_argtypes,
           optional(choice(keywords('FOR SEARCH'), seq(keywords('FOR ORDER BY'), $.qualified_name)))
         ),
         seq(
           keyword('FUNCTION'),
           $._iconst_literal,
-          optional(parens(commaSep1($.type_name))),
+          optional($._opfamily_types_spec),
           alias($._func_qualified_name, $.qualified_name),
           optional($._routine_arg_types)
         )
       ),
 
     _opfamily_drop_item: ($) =>
-      seq(choice(keyword('OPERATOR'), keyword('FUNCTION')), $._iconst_literal, parens(commaSep1($.type_name))),
+      seq(choice(keyword('OPERATOR'), keyword('FUNCTION')), $._iconst_literal, $._opfamily_types_spec),
 
     create_cast_statement: ($) =>
       seq(
@@ -4167,6 +4211,22 @@ export default grammar({
     ...buildPrivilegeRules(false),
     ...buildPrivilegeRules(true),
 
+    _grant_role_list: ($) =>
+      seq(
+        choice(
+          $._identifier,
+          alias($._quoted_priv_sel_upd, $.quoted_identifier),
+          alias($._quoted_priv_ins_ref, $.quoted_identifier),
+          alias($._quoted_priv_tbl_only, $.quoted_identifier),
+          alias($._quoted_priv_usage, $.quoted_identifier),
+          alias($._quoted_priv_create, $.quoted_identifier),
+          alias($._quoted_priv_db, $.quoted_identifier),
+          alias($._quoted_priv_execute, $.quoted_identifier),
+          alias($._quoted_priv_param, $.quoted_identifier)
+        ),
+        optional(seq(',', $._grant_role_list))
+      ),
+
     grant_statement: ($) =>
       seq(
         keyword('GRANT'),
@@ -4179,7 +4239,7 @@ export default grammar({
             optional(seq(keywords('GRANTED BY'), $._role_spec))
           ),
           seq(
-            commaSep1($._identifier),
+            $._grant_role_list,
             keyword('TO'),
             commaSep1($._role_spec),
             optional(
@@ -4212,7 +4272,7 @@ export default grammar({
           ),
           seq(
             optional(seq(choice(keyword('ADMIN'), keyword('INHERIT'), keyword('SET')), keywords('OPTION FOR'))),
-            commaSep1($._identifier),
+            $._grant_role_list,
             keyword('FROM'),
             commaSep1($._role_spec),
             optional(seq(keywords('GRANTED BY'), $._role_spec)),
