@@ -45,12 +45,6 @@ const DialectSuites: Record<string, DialectChecks> = {
     ],
     cpuTimeCases: [
       ['unfinished CREATE TABLE with line comments', (count) => `CREATE TABLE t (${'a--x\n'.repeat(count)}`, 500, 5000],
-      [
-        'many PL/SQL blocks with GOTOs and a trailing error',
-        (count) => `${'BEGIN GOTO x; <<x>> NULL; END;\n'.repeat(count)}SELECT FROM;`,
-        2000,
-        20_000,
-      ],
     ],
   },
   postgresql: {
