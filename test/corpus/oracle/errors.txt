@@ -1309,3 +1309,13 @@ Row column sharing SQL/XML keyword name in Oracle MATCH_RECOGNIZE offset is inva
 SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES LAST(a.price, CASE WHEN document IS NULL THEN 1 ELSE 2 END) AS x ALL ROWS PER MATCH PATTERN (a+) DEFINE a AS a.price > 0);
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Oracle Spatial aggregate inside MATCH_RECOGNIZE is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES FINAL FIRST(SDO_AGGR_MBR(a.shape)) AS x ALL ROWS PER MATCH PATTERN (a+) DEFINE a AS a.price > 0);
+
+--------------------------------------------------------------------------------

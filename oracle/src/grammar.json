@@ -91384,6 +91384,42 @@
           },
           {
             "type": "PATTERN",
+            "value": "[Ss][Dd][Oo]_[Aa][Gg][Gg][Rr]_[Cc][Ee][Nn][Tt][Rr][Oo][Ii][Dd]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[Ss][Dd][Oo]_[Aa][Gg][Gg][Rr]_[Cc][Oo][Nn][Cc][Aa][Tt]_[Ll][Ii][Nn][Ee][Ss]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[Ss][Dd][Oo]_[Aa][Gg][Gg][Rr]_[Cc][Oo][Nn][Cc][Aa][Vv][Ee][Hh][Uu][Ll][Ll]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[Ss][Dd][Oo]_[Aa][Gg][Gg][Rr]_[Cc][Oo][Nn][Vv][Ee][Xx][Hh][Uu][Ll][Ll]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[Ss][Dd][Oo]_[Aa][Gg][Gg][Rr]_[Ll][Rr][Ss]_[Cc][Oo][Nn][Cc][Aa][Tt]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[Ss][Dd][Oo]_[Aa][Gg][Gg][Rr]_[Mm][Bb][Rr]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[Ss][Dd][Oo]_[Aa][Gg][Gg][Rr]_[Pp][Oo][Ii][Nn][Tt][Aa][Pp][Pp][Ee][Nn][Dd]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[Ss][Dd][Oo]_[Aa][Gg][Gg][Rr]_[Ss][Ee][Tt]_[Uu][Nn][Ii][Oo][Nn]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[Ss][Dd][Oo]_[Aa][Gg][Gg][Rr]_[Uu][Nn][Ii][Oo][Nn]"
+          },
+          {
+            "type": "PATTERN",
             "value": "[Ss][Kk][Ee][Ww][Nn][Ee][Ss][Ss]_[Pp][Oo][Pp]"
           },
           {
