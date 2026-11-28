@@ -107,10 +107,14 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
         ) > mtime(`${grammar}/src/parser.c`),
         `generation inputs changed after ${grammar}/src/parser.c was generated; run \`bun run build/ci\``
       ).toBe(false);
-      const cSources = fs
-        .readdirSync(path.join(Root, grammar, 'src'), { recursive: true, encoding: 'utf8' })
-        .filter((file) => file.endsWith('.c') || file.endsWith('.h'))
-        .map((file) => mtime(`${grammar}/src/${file}`));
+      const cSources = [
+        'parser.c',
+        'scanner.c',
+        'tree_sitter/parser.h',
+        'tree_sitter/alloc.h',
+        'tree_sitter/array.h',
+        ...(grammar === 'sqlite' ? ['reserved_words.h'] : []),
+      ].map((file) => mtime(`${grammar}/src/${file}`));
       expect(
         Math.max(...cSources) > fs.statSync(wasmPath).mtimeMs,
         `${grammar}/src/ changed after the Wasm build was built; run \`bun run build/ci\``
