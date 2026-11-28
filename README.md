@@ -101,8 +101,8 @@ const parser = new Parser();
 parser.setLanguage(await Language.load(sqlite));
 ```
 
-The package also ships each dialect's `grammar.js`, `package.json`, and `src/node-types.json`, together with
-`common/common.mjs` and `tree-sitter.json`.
+The package also ships each dialect's `src/node-types.json`, `sqlite/grammar.js` and `sqlite/package.json`,
+`common/common.mjs`, and `tree-sitter.json`.
 
 In Rust, depend on [willbooster-tree-sitter-sql](https://crates.io/crates/willbooster-tree-sitter-sql) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) version 23.0.0 or later in the 23.x series:
