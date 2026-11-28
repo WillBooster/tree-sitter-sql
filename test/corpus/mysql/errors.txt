@@ -1412,3 +1412,23 @@ String literal after unscoped MySQL key-cache prefix is invalid
 SELECT @@hot_cache.'key_buffer_size';
 
 --------------------------------------------------------------------------------
+
+================================================================================
+MySQL SOURCE_PASSWORD exceeding 32 decoded bytes is invalid
+:error
+:language(mysql)
+================================================================================
+
+CHANGE REPLICATION SOURCE TO SOURCE_PASSWORD = '123456789012345678901234567890123';
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Malformed UUID in MySQL ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS is invalid
+:error
+:language(mysql)
+================================================================================
+
+CHANGE REPLICATION SOURCE TO ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa';
+
+--------------------------------------------------------------------------------

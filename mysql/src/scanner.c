@@ -15,7 +15,8 @@ enum TokenType {
   BIT_WIDTH_LITERAL, YEAR_WIDTH_LITERAL, FSP_LITERAL, ZERO_OR_ONE_LITERAL, NOW_FUNC_NAME, CURTIME_FUNC_NAME,
   SYSDATE_FUNC_NAME, ROLLUP_FUNC_HEAD, EXPLAIN_FORMAT_JSON, EXPLAIN_FORMAT_OTHER,
   QUOTED_IDENTIFIER, CONST_QUOTED_IDENTIFIER, DIGIT_IDENTIFIER, HOST_NAME, STATEMENT_TERMINATOR, END_OF_INPUT,
-  SQLSTATE_LITERAL, SIGNAL_FIRST_ITEM_NAME, SIGNAL_NEXT_ITEM_NAME, SP_ROUTINE_RESET, SP_SCOPE_PUSH, SP_SCOPE_POP,
+  SQLSTATE_LITERAL, SOURCE_PASSWORD_LITERAL, UUID_STRING_LITERAL, SIGNAL_FIRST_ITEM_NAME, SIGNAL_NEXT_ITEM_NAME,
+  SP_ROUTINE_RESET, SP_SCOPE_PUSH, SP_SCOPE_POP,
   SP_CAPTURE_FIRST_IDENT, SP_CAPTURE_NEXT_IDENT, SP_COMMIT_VARS, SP_CAPTURE_LABEL, SP_ACTIVATE_BLOCK_LABEL,
   SP_ACTIVATE_LOOP_LABEL, SP_MATCH_END_LABEL, SP_LABEL_POP, SP_LABEL_POP_NO_END, SP_HANDLER_BARRIER_PUSH,
   SP_HANDLER_BARRIER_POP, SP_CHECK_LEAVE_LABEL, SP_CHECK_ITERATE_LABEL, SP_LOCAL_IDENT, SP_LOCAL_QUOTED_IDENT,
@@ -1308,6 +1309,101 @@ static bool scan_sqlstate_literal(TSLexer *lexer, int32_t quote) {
   return emit(lexer, ILLEGAL_TOKEN);
 }
 
+static unsigned encode_utf8_cp(int32_t cp, uint8_t out[4]) {
+  if (cp < 0x80) return (out[0] = (uint8_t)cp), 1;
+  if (cp < 0x800) {
+    out[0] = (uint8_t)(0xC0 | (cp >> 6));
+    out[1] = (uint8_t)(0x80 | (cp & 0x3F));
+    return 2;
+  }
+  if (cp < 0x10000) {
+    out[0] = (uint8_t)(0xE0 | (cp >> 12));
+    out[1] = (uint8_t)(0x80 | ((cp >> 6) & 0x3F));
+    out[2] = (uint8_t)(0x80 | (cp & 0x3F));
+    return 3;
+  }
+  out[0] = (uint8_t)(0xF0 | (cp >> 18));
+  out[1] = (uint8_t)(0x80 | ((cp >> 12) & 0x3F));
+  out[2] = (uint8_t)(0x80 | ((cp >> 6) & 0x3F));
+  out[3] = (uint8_t)(0x80 | (cp & 0x3F));
+  return 4;
+}
+
+static bool step_decoded_string_bytes(
+  TSLexer *lexer, int32_t quote, uint8_t out[4], unsigned *out_len, bool *closed
+) {
+  int32_t c = lexer->lookahead;
+  advance(lexer);
+  if (c == '\\') {
+    if (at_eof(lexer)) return false;
+    int32_t e = lexer->lookahead;
+    advance(lexer);
+    if (e == '%' || e == '_') return (out[0] = '\\'), (out[1] = (uint8_t)e), (*out_len = 2), true;
+    bool dummy = true;
+    c = decode_mysql_escape_char(e, &dummy);
+  } else if (c == quote) {
+    if (lexer->lookahead != quote) return (*closed = true), (*out_len = 0), true;
+    advance(lexer);
+  }
+  *out_len = encode_utf8_cp(c, out);
+  return true;
+}
+
+static void push_decoded_cstr_byte(
+  uint8_t b, char *buf, unsigned cap, unsigned *c_len, bool *seen_nul, bool *has_lf
+) {
+  if (*seen_nul) return;
+  if (b == 0) {
+    *seen_nul = true;
+    return;
+  }
+  if (b == '\n') *has_lf = true;
+  if (*c_len < cap) buf[*c_len] = (char)b;
+  (*c_len)++;
+}
+
+static bool read_decoded_cstr(
+  TSLexer *lexer, int32_t quote, char *buf, unsigned cap, unsigned *c_len, bool *has_lf
+) {
+  advance(lexer);
+  *c_len = 0;
+  *has_lf = false;
+  bool seen_nul = false;
+  while (!at_eof(lexer)) {
+    uint8_t bytes[4];
+    unsigned n = 0;
+    bool closed = false;
+    if (!step_decoded_string_bytes(lexer, quote, bytes, &n, &closed)) return false;
+    if (closed) return true;
+    for (unsigned i = 0; i < n; i++) push_decoded_cstr_byte(bytes[i], buf, cap, c_len, &seen_nul, has_lf);
+  }
+  return false;
+}
+
+static bool is_uuid36(const char *s) {
+  for (unsigned i = 0; i < 36; i++) {
+    bool dash = (i == 8 || i == 13 || i == 18 || i == 23);
+    if (dash ? s[i] != '-' : !is_hex_digit((uint8_t)s[i])) return false;
+  }
+  return true;
+}
+
+static bool scan_source_password_literal(TSLexer *lexer, int32_t quote) {
+  char buf[1];
+  unsigned len = 0;
+  bool has_lf = false;
+  bool ok = read_decoded_cstr(lexer, quote, buf, 0, &len, &has_lf) && !has_lf && len <= 32;
+  return emit(lexer, ok ? SOURCE_PASSWORD_LITERAL : ILLEGAL_TOKEN);
+}
+
+static bool scan_uuid_string_literal(TSLexer *lexer, int32_t quote) {
+  char buf[36];
+  unsigned len = 0;
+  bool has_lf = false;
+  bool ok = read_decoded_cstr(lexer, quote, buf, 36, &len, &has_lf) && len == 36 && is_uuid36(buf);
+  return emit(lexer, ok ? UUID_STRING_LITERAL : ILLEGAL_TOKEN);
+}
+
 static int find_signal_item_index(const char *word) {
   for (unsigned i = 0; i < sizeof MYSQL_SIGNAL_ITEMS / sizeof *MYSQL_SIGNAL_ITEMS; i++) {
     if (strcmp(word, MYSQL_SIGNAL_ITEMS[i]) == 0) return (int)i;
@@ -1572,7 +1668,11 @@ static bool scan_top_level_semicolon(Scanner *scanner, TSLexer *lexer) {
 }
 
 static bool scan_quote_or_sqlstate(TSLexer *lexer, int32_t quote, const bool *valid_symbols) {
-  if (valid_symbols[SQLSTATE_LITERAL] && !valid_symbols[UNREACHABLE]) return scan_sqlstate_literal(lexer, quote);
+  if (!valid_symbols[UNREACHABLE]) {
+    if (valid_symbols[SQLSTATE_LITERAL]) return scan_sqlstate_literal(lexer, quote);
+    if (valid_symbols[SOURCE_PASSWORD_LITERAL]) return scan_source_password_literal(lexer, quote);
+    if (valid_symbols[UUID_STRING_LITERAL]) return scan_uuid_string_literal(lexer, quote);
+  }
   return scan_string_token(lexer, quote, valid_symbols[STRING_SEGMENT] ? STRING_SEGMENT : ILLEGAL_TOKEN);
 }
 

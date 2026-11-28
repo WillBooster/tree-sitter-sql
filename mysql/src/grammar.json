@@ -51824,10 +51824,6 @@
                       },
                       {
                         "type": "PATTERN",
-                        "value": "[Ss][Oo][Uu][Rr][Cc][Ee]_[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]"
-                      },
-                      {
-                        "type": "PATTERN",
                         "value": "[Ss][Oo][Uu][Rr][Cc][Ee]_[Ss][Ss][Ll]_[Cc][Aa]"
                       },
                       {
@@ -52239,6 +52235,33 @@
               "type": "ALIAS",
               "content": {
                 "type": "PATTERN",
+                "value": "[Ss][Oo][Uu][Rr][Cc][Ee]_[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]"
+              },
+              "named": false,
+              "value": "SOURCE_PASSWORD"
+            },
+            {
+              "type": "STRING",
+              "value": "="
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_source_password_literal"
+              },
+              "named": true,
+              "value": "string_literal"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
                 "value": "[Aa][Ss][Ss][Ii][Gg][Nn]_[Gg][Tt][Ii][Dd][Ss]_[Tt][Oo]_[Aa][Nn][Oo][Nn][Yy][Mm][Oo][Uu][Ss]_[Tt][Rr][Aa][Nn][Ss][Aa][Cc][Tt][Ii][Oo][Nn][Ss]"
               },
               "named": false,
@@ -52273,7 +52296,7 @@
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_string_segment"
+                    "name": "_uuid_string_literal"
                   },
                   "named": true,
                   "value": "string_literal"
@@ -69957,6 +69980,14 @@
     {
       "type": "SYMBOL",
       "name": "_sqlstate_literal"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_source_password_literal"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_uuid_string_literal"
     },
     {
       "type": "SYMBOL",

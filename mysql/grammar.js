@@ -2291,6 +2291,8 @@ export default grammar({
     $._statement_terminator,
     $._end_of_input,
     $._sqlstate_literal,
+    $._source_password_literal,
+    $._uuid_string_literal,
     $._signal_first_item_name,
     $._signal_next_item_name,
     $._sp_routine_reset,
@@ -4104,7 +4106,6 @@ export default grammar({
                   'NETWORK_NAMESPACE',
                   'SOURCE_BIND',
                   'SOURCE_USER',
-                  'SOURCE_PASSWORD',
                   'SOURCE_SSL_CA',
                   'SOURCE_SSL_CAPATH',
                   'SOURCE_TLS_VERSION',
@@ -4160,10 +4161,11 @@ export default grammar({
           '=',
           choice(keyword('ON'), keyword('OFF'), token(choice(...['STREAM', 'GENERATE'].map(keywordPattern))))
         ),
+        seq(keyword('SOURCE_PASSWORD'), '=', alias($._source_password_literal, $.string_literal)),
         seq(
           keyword('ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS'),
           '=',
-          choice(keyword('OFF'), keyword('LOCAL'), alias($._string_segment, $.string_literal))
+          choice(keyword('OFF'), keyword('LOCAL'), alias($._uuid_string_literal, $.string_literal))
         )
       ),
 

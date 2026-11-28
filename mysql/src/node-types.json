@@ -23326,6 +23326,10 @@
     "named": false
   },
   {
+    "type": "SOURCE_PASSWORD",
+    "named": false
+  },
+  {
     "type": "SOURCE_TLS_CIPHERSUITES",
     "named": false
   },
