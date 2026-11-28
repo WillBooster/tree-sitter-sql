@@ -41002,22 +41002,8 @@
           "value": "="
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "type_name"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Nn][Oo][Nn][Ee]"
-              },
-              "named": false,
-              "value": "NONE"
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "_create_op_arg_type"
         }
       ]
     },
@@ -41057,22 +41043,39 @@
           "value": "="
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "type_name"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Nn][Oo][Nn][Ee]"
-              },
-              "named": false,
-              "value": "NONE"
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "_create_op_arg_type"
+        }
+      ]
+    },
+    "_create_op_arg_type": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "type_name"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_percent_type"
+          },
+          "named": true,
+          "value": "type_name"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Nn][Oo][Nn][Ee]"
+          },
+          "named": false,
+          "value": "NONE"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "string_literal"
         }
       ]
     },

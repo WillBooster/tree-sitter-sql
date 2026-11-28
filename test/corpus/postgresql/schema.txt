@@ -1545,6 +1545,7 @@ Quoted and Unicode-escaped PostgreSQL operator attributes and privilege names
 ================================================================================
 
 CREATE OPERATOR === ("function" = int4eq, U&"\0072ightarg" = integer, "leftarg" = integer);
+CREATE OPERATOR === (FUNCTION = 'int4eq', RIGHTARG = 'int4', LEFTARG = 'int4');
 ALTER OPERATOR === (integer, integer) SET ("restrict" = eqsel, "hashes" = "on");
 GRANT "select", "maintain" ON t TO public;
 REVOKE "update"(a) ON t FROM public;
@@ -1563,6 +1564,14 @@ ALTER DEFAULT PRIVILEGES GRANT "select" ON TABLES TO public;
     (type_name)
     (quoted_identifier)
     (type_name))
+  (create_operator_statement
+    (custom_operator)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (string_literal))
   (alter_operator_statement
     (custom_operator)
     (type_name)

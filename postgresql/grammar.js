@@ -3597,15 +3597,18 @@ export default grammar({
       seq(
         choice(alias(keyword('RIGHTARG'), $.identifier), alias($._quoted_op_rightarg, $.quoted_identifier)),
         '=',
-        choice($.type_name, keyword('NONE'))
+        $._create_op_arg_type
       ),
 
     _create_op_leftarg_elem: ($) =>
       seq(
         choice(alias(keyword('LEFTARG'), $.identifier), alias($._quoted_op_leftarg, $.quoted_identifier)),
         '=',
-        choice($.type_name, keyword('NONE'))
+        $._create_op_arg_type
       ),
+
+    _create_op_arg_type: ($) =>
+      choice($.type_name, alias($._percent_type, $.type_name), keyword('NONE'), $.string_literal),
 
     _create_op_other_elem: ($) => choice($._create_op_leftarg_elem, seq($._col_label, optional(seq('=', $._def_arg)))),
 
