@@ -971,34 +971,75 @@ static bool kw_in_list(const char *buf, size_t len, const char *const *kws, size
   return false;
 }
 
+static size_t scan_mr_upper_word(TSLexer *lexer, char *upper, size_t cap) {
+  size_t len = 0;
+  while (is_identifier_char(lexer->lookahead)) {
+    int32_t ch = lexer->lookahead;
+    if (len < cap) upper[len] = (char)((ch >= 'a' && ch <= 'z') ? (ch - 'a' + 'A') : ch);
+    len++;
+    advance(lexer);
+  }
+  return len;
+}
+
+static bool is_q_string_prefix(const char *u, size_t len) {
+  return (len == 1 && u[0] == 'Q') || (len == 2 && u[0] == 'N' && u[1] == 'Q');
+}
+
 static bool is_mr_offset_const_or_reserved_kw(const char *buf, size_t len) {
   static const char *const kws[] = {
       "ALL", "BETWEEN", "CASE", "CURRENT_DATE", "CURRENT_TIMESTAMP", "DBTIMEZONE", "DEFAULT", "DISTINCT", "ELSE",
-      "FALSE", "IN", "INTERSECT", "IS", "LIKE", "LOCALTIMESTAMP", "MINUS", "NOT", "NULL", "SESSIONTIMEZONE", "SET",
-      "SYSDATE", "SYSTIMESTAMP", "TRUE", "UID", "UNIQUE", "USER", "WITH",
+      "FALSE", "FROM", "IN", "INTERSECT", "IS", "LIKE", "LOCALTIMESTAMP", "MINUS", "NOT", "NULL", "OF",
+      "SESSIONTIMEZONE", "SET", "SYSDATE", "SYSTIMESTAMP", "THEN", "TRUE", "UID", "UNIQUE", "USER", "WITH",
   };
   return kw_in_list(buf, len, kws, sizeof(kws) / sizeof(kws[0]));
 }
 
-static bool is_mr_offset_clause_starter_kw(const char *buf, size_t len, int32_t c) {
-  static const char *const quote_kws[] = {
-      "APPEND", "BOTH", "CONTENT", "DATE", "DOCUMENT", "ENTITYESCAPING", "EVALNAME", "FROM", "INSERT", "INTERVAL",
-      "KEEP", "KEY", "LEADING", "LIKE2", "LIKE4", "LIKEC", "MERGE", "N", "NAME", "NESTED", "NOENTITYESCAPING",
-      "NOSCHEMACHECK", "OF", "PREPEND", "Q", "REMOVE", "RENAME", "REPLACE", "SCHEMACHECK", "SORT", "THEN", "TIMESTAMP",
-      "TRAILING", "WHEN",
+static bool is_mr_const_value_word_start(TSLexer *lexer) {
+  static const char *const val_kws[] = {
+      "CASE", "CURRENT_DATE", "CURRENT_TIMESTAMP", "DATE", "DBTIMEZONE", "EXISTS", "FALSE", "FROM", "INTERVAL", "JSON",
+      "LOCALTIMESTAMP", "NOSCHEMACHECK", "NOT", "NULL", "OF", "SCHEMACHECK", "SESSIONTIMEZONE", "SYSDATE",
+      "SYSTIMESTAMP", "TIMESTAMP", "TRUE", "UID", "USER",
   };
-  static const char *const prefix_kws[] = {
-      "ABSENT", "ADD_SET", "ALLOW", "ASCII", "BOTH", "CONTENT", "DISALLOW", "DOCUMENT", "EMPTY", "ENTITYESCAPING",
-      "ERROR", "EVALNAME", "FROM", "KEEP", "KEY", "LEADING", "LIKE2", "LIKE4", "LIKEC", "MEMBER", "NAME", "NESTED",
-      "NO", "NOENTITYESCAPING", "NOSCHEMACHECK", "OF", "OMIT", "ORDERED", "PRETTY", "REMOVE_SET", "RETURNING",
-      "SCHEMACHECK", "STRICT", "SUBMULTISET", "THEN", "TRAILING", "TRUNCATE", "WHEN", "WITHOUT",
+  char w[24];
+  size_t wlen = scan_mr_upper_word(lexer, w, sizeof(w));
+  if (lexer->lookahead == '\'' && ((wlen == 1 && w[0] == 'N') || is_q_string_prefix(w, wlen))) return true;
+  if (kw_in_list(w, wlen, val_kws, sizeof(val_kws) / sizeof(val_kws[0]))) return true;
+  int32_t next = next_mr_non_comment_char(lexer);
+  return next == '(' || (next == '.' && is_mr_dotted_call(lexer));
+}
+
+static bool is_mr_const_expr_starter(TSLexer *lexer, int32_t c, bool allow_sign) {
+  if (c == '\'' || c == ':' || c == '(' || is_digit(c) || c == '.') return true;
+  if (allow_sign && (c == '+' || c == '-')) return true;
+  if (c == '"') return scan_mr_ident_segment(lexer) && next_mr_non_comment_char(lexer) == '.' && is_mr_dotted_call(lexer);
+  return is_identifier_start(c) && is_mr_const_value_word_start(lexer);
+}
+
+static bool is_mr_fixed_follow_kw(TSLexer *lexer, const char *buf, size_t len, int32_t c) {
+  static const char *const ret_types[] = {"BLOB", "CLOB", "JSON", "NVARCHAR2", "RAW", "VARCHAR2"};
+  if (len == 6 && memcmp(buf, "STRICT", 6) == 0 && c == ')') return true;
+  if (!is_identifier_start(c)) return false;
+  char next_w[16];
+  size_t nlen = scan_mr_upper_word(lexer, next_w, sizeof(next_w));
+  if (len == 6 && memcmp(buf, "ABSENT", 6) == 0) return nlen == 2 && memcmp(next_w, "ON", 2) == 0;
+  if (len == 7 && memcmp(buf, "WITHOUT", 7) == 0) return nlen == 6 && memcmp(next_w, "UNIQUE", 6) == 0;
+  return len == 9 && memcmp(buf, "RETURNING", 9) == 0 && kw_in_list(next_w, nlen, ret_types, 6);
+}
+
+static bool is_mr_offset_clause_starter_kw(TSLexer *lexer, const char *buf, size_t len, int32_t c) {
+  static const char *const temporal_kws[] = {"DATE", "INTERVAL", "TIMESTAMP"};
+  static const char *const val_prefix_kws[] = {
+      "BOTH", "ENTITYESCAPING", "KEY", "LEADING", "LIKE2", "LIKE4", "LIKEC", "MEMBER", "NOENTITYESCAPING",
+      "NOSCHEMACHECK", "SCHEMACHECK", "SUBMULTISET", "TRAILING",
   };
-  static const char *const standalone_opt_kws[] = {"ASCII", "KEY", "ORDERED", "PRETTY", "STRICT", "TRUNCATE"};
-  if (c == '\'' && kw_in_list(buf, len, quote_kws, sizeof(quote_kws) / sizeof(quote_kws[0]))) return true;
+  if (c == '\'' && kw_in_list(buf, len, temporal_kws, 3)) return true;
   if ((c == '{' || c == '[') && len == 4 && memcmp(buf, "JSON", 4) == 0) return true;
-  if (!kw_in_list(buf, len, prefix_kws, sizeof(prefix_kws) / sizeof(prefix_kws[0]))) return false;
-  if (c == ')' || c == ',') return kw_in_list(buf, len, standalone_opt_kws, 6);
-  return is_identifier_start(c) || is_digit(c) || c == '"' || c == ':' || c == '(' || c == '+' || c == '-';
+  if (len == 4 && memcmp(buf, "WHEN", 4) == 0) return is_mr_const_expr_starter(lexer, c, true);
+  if (kw_in_list(buf, len, val_prefix_kws, sizeof(val_prefix_kws) / sizeof(val_prefix_kws[0]))) {
+    return is_mr_const_expr_starter(lexer, c, false);
+  }
+  return is_mr_fixed_follow_kw(lexer, buf, len, c);
 }
 
 static bool is_mr_offset_allowed_follow(TSLexer *lexer, const char *upper, size_t len, bool unquoted) {
@@ -1009,7 +1050,7 @@ static bool is_mr_offset_allowed_follow(TSLexer *lexer, const char *upper, size_
     advance(lexer);
     return lexer->lookahead == '>';
   }
-  return unquoted && is_mr_offset_clause_starter_kw(upper, len, c);
+  return unquoted && is_mr_offset_clause_starter_kw(lexer, upper, len, c);
 }
 
 static bool scan_mr_offset_quoted(TSLexer *lexer, const bool *valid_symbols) {
@@ -1019,21 +1060,6 @@ static bool scan_mr_offset_quoted(TSLexer *lexer, const bool *valid_symbols) {
   bool ok = is_mr_offset_allowed_follow(lexer, "", 0, false);
   lexer->result_symbol = !ok ? MR_OFFSET_BAD_IDENT : (valid_symbols[QUOTED_IDENTIFIER] ? QUOTED_IDENTIFIER : ILLEGAL_TOKEN);
   return true;
-}
-
-static bool is_q_string_prefix(const char *u, size_t len) {
-  return (len == 1 && u[0] == 'Q') || (len == 2 && u[0] == 'N' && u[1] == 'Q');
-}
-
-static size_t scan_mr_upper_word(TSLexer *lexer, char *upper, size_t cap) {
-  size_t len = 0;
-  while (is_identifier_char(lexer->lookahead)) {
-    int32_t ch = lexer->lookahead;
-    if (len < cap) upper[len] = (char)((ch >= 'a' && ch <= 'z') ? (ch - 'a' + 'A') : ch);
-    len++;
-    advance(lexer);
-  }
-  return len;
 }
 
 static bool scan_mr_offset_ident_or_quoted(TSLexer *lexer, const bool *valid_symbols) {

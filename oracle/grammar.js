@@ -1166,26 +1166,7 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
         seq(keyword('JSON_TRANSFORM'), '(', ref($, '_json_transform_body'), ')'),
         seq(keyword('JSON_OBJECT'), '(', optional(ref($, '_json_object_body')), ')'),
         seq(keyword('JSON_ARRAY'), '(', optional(ref($, '_json_array_body')), ')'),
-        ...(allowJsonAgg
-          ? [
-              seq(
-                keyword('JSON_OBJECTAGG'),
-                '(',
-                pub($, 'json_object_entry'),
-                repeat($._json_agg_option),
-                ')',
-                optional(k('') === '_ret' ? alias($._ret_filter_clause, $.filter_clause) : $._analytic_filter_tail)
-              ),
-              seq(
-                keyword('JSON_ARRAYAGG'),
-                '(',
-                ref($, '_expression'),
-                optional(k('') === '_ret' ? $._ret_json_arrayagg_tail : $._json_arrayagg_tail),
-                ')',
-                optional(k('') === '_ret' ? alias($._ret_filter_clause, $.filter_clause) : $._analytic_filter_tail)
-              ),
-            ]
-          : [])
+        ...jsonAggFunctionBranches($, k, ref, pub, allowJsonAgg)
       )
     ),
     [
@@ -1357,6 +1338,32 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
           $._json_transform_handler_event
         ),
     ],
+  ];
+}
+
+/**
+ * @param {GrammarSymbols<string>} $
+ * @param {(base: string) => string} k
+ * @param {($: GrammarSymbols<string>, base: string) => RuleOrLiteral} ref
+ * @param {($: GrammarSymbols<string>, publicName: string) => RuleOrLiteral} pub
+ * @param {boolean} allowJsonAgg
+ * @returns {RuleOrLiteral[]}
+ */
+function jsonAggFunctionBranches($, k, ref, pub, allowJsonAgg) {
+  if (!allowJsonAgg) return [];
+  const isRet = k('') === '_ret';
+  const filterTail = isRet ? alias($._ret_filter_clause, $.filter_clause) : $._analytic_filter_tail;
+  const arrayAggTail = isRet ? $._ret_json_arrayagg_tail : $._json_arrayagg_tail;
+  return [
+    seq(
+      keyword('JSON_OBJECTAGG'),
+      '(',
+      pub($, 'json_object_entry'),
+      repeat($._json_agg_option),
+      ')',
+      optional(filterTail)
+    ),
+    seq(keyword('JSON_ARRAYAGG'), '(', ref($, '_expression'), optional(arrayAggTail), ')', optional(filterTail)),
   ];
 }
 

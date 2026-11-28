@@ -1299,3 +1299,13 @@ Subquery inside Oracle RETURNING aggregate FILTER condition is invalid
 UPDATE items SET price = 2 RETURNING SUM(NEW price) FILTER (WHERE OLD price IN (SELECT price FROM exclusions)) INTO :out;
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Row column sharing SQL/XML keyword name in Oracle MATCH_RECOGNIZE offset is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES LAST(a.price, CASE WHEN document IS NULL THEN 1 ELSE 2 END) AS x ALL ROWS PER MATCH PATTERN (a+) DEFINE a AS a.price > 0);
+
+--------------------------------------------------------------------------------
