@@ -1246,11 +1246,11 @@ Stage11 Oracle JSON collection expression columns, C SELF call specs, SHARD sequ
 :language(oracle)
 ================================================================================
 
-CREATE JSON COLLECTION TABLE IF NOT EXISTS employee (
+CREATE JSON COLLECTION TABLE IF NOT EXISTS employee WITH ETAG (
   salary AS (json_value(DATA, '$.salary.number()')),
   dept VARCHAR2(30) GENERATED ALWAYS AS (json_value(DATA, '$.dept')) MATERIALIZED,
   CONSTRAINT sal_chk CHECK (salary > 0)
-) WITH ETAG TABLESPACE users;
+) TABLESPACE users;
 CREATE TYPE ext_obj AS OBJECT (
   id NUMBER,
   MEMBER FUNCTION f(x NUMBER) RETURN NUMBER AS LANGUAGE C LIBRARY ext_lib WITH CONTEXT PARAMETERS (CONTEXT, SELF, SELF TDO, SELF INDICATOR STRUCT, x INT, RETURN BY REFERENCE UB4)

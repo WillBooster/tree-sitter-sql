@@ -1173,4 +1173,25 @@ SELECT '𠀀', _utf8mb4'🚀', @𠀀 := 1, @`🚀`, 表 FROM `列`;
           (qualified_name
             (quoted_identifier)))))))
 
+================================================================================
+MySQL system variable reads with string-quoted 1-part names and key-cache identifiers
+:language(mysql)
+================================================================================
+
+SELECT @@global.'sql_mode', @@global.default.key_buffer_size, @@global.'hot_cache'.key_buffer_size, @@hot_cache.`key_buffer_size`;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (result_column
+        (system_variable))
+      (result_column
+        (system_variable))
+      (result_column
+        (system_variable))
+      (result_column
+        (system_variable)))))
+
 

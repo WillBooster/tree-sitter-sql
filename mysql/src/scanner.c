@@ -10,7 +10,8 @@ enum TokenType {
   COMMENT, RECOVERY_COMMENT, VERSION_COMMENT_START, VERSION_COMMENT_END, STRING_SEGMENT, NATIONAL_STRING_SEGMENT,
   CHARSET_INTRODUCER, BINARY_CHARSET_INTRODUCER, QUOTED_HEX_LITERAL, NONZERO_QUOTED_HEX_LITERAL, QUOTED_BIT_LITERAL,
   USER_VARIABLE, SYS_VAR_READ_SCOPE, SYS_VAR_PERSIST_SCOPE, SYS_VAR_RVALUE_HEAD, SYS_VAR_LVALUE_HEAD,
-  SYS_VAR_PREFIX_SEGMENT, SYS_VAR_RVALUE_SEGMENT, SYS_VAR_LVALUE_SEGMENT, SYS_VAR_DOT_PREFIX, SYS_VAR_DOT_SEG,
+  SYS_VAR_PREFIX_SEGMENT, SYS_VAR_RVALUE_SEGMENT, SYS_VAR_IDENT_SEGMENT, SYS_VAR_LVALUE_SEGMENT,
+  SYS_VAR_DOT_PREFIX, SYS_VAR_DOT_SEG,
   BIT_WIDTH_LITERAL, YEAR_WIDTH_LITERAL, FSP_LITERAL, ZERO_OR_ONE_LITERAL, NOW_FUNC_NAME, CURTIME_FUNC_NAME,
   SYSDATE_FUNC_NAME, ROLLUP_FUNC_HEAD, EXPLAIN_FORMAT_JSON, EXPLAIN_FORMAT_OTHER,
   QUOTED_IDENTIFIER, CONST_QUOTED_IDENTIFIER, DIGIT_IDENTIFIER, HOST_NAME, STATEMENT_TERMINATOR, END_OF_INPUT,
@@ -1008,24 +1009,21 @@ static enum TokenType classify_sysvar_prefix_seg(const bool *valid_symbols, cons
   return ok ? SYS_VAR_PREFIX_SEGMENT : ILLEGAL_TOKEN;
 }
 
+static enum TokenType classify_sysvar_final_seg(const bool *valid_symbols, const SysVarSeg *seg) {
+  bool ident_ok = !seg->string_lit && (seg->quoted || !sysvar_seg_is_reserved(seg));
+  if (valid_symbols[SYS_VAR_LVALUE_SEGMENT]) {
+    return (ident_ok && (seg->quoted || !sysvar_seg_is_lvalue_restricted(seg))) ? SYS_VAR_LVALUE_SEGMENT : ILLEGAL_TOKEN;
+  }
+  if (valid_symbols[SYS_VAR_IDENT_SEGMENT]) return ident_ok ? SYS_VAR_IDENT_SEGMENT : ILLEGAL_TOKEN;
+  return ((ident_ok || seg->string_lit) && valid_symbols[SYS_VAR_RVALUE_SEGMENT]) ? SYS_VAR_RVALUE_SEGMENT : ILLEGAL_TOKEN;
+}
+
 static bool scan_sysvar_dot_segment(const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
-  bool is_lval = valid_symbols[SYS_VAR_LVALUE_SEGMENT];
   SysVarSeg seg;
-  if (!read_sysvar_segment(lexer, valid_symbols[SYS_VAR_RVALUE_SEGMENT] && !is_lval, false, &seg)) {
-    return reject_sysvar_tail(lexer);
-  }
+  if (!read_sysvar_segment(lexer, true, false, &seg)) return reject_sysvar_tail(lexer);
   lexer->mark_end(lexer);
-  if (valid_symbols[SYS_VAR_PREFIX_SEGMENT] && peek_next_non_comment_char(scanner, lexer) == '.') {
-    lexer->result_symbol = classify_sysvar_prefix_seg(valid_symbols, &seg);
-    return true;
-  }
-  if (is_lval) {
-    bool ok = !seg.string_lit && (seg.quoted || (!sysvar_seg_is_reserved(&seg) && !sysvar_seg_is_lvalue_restricted(&seg)));
-    lexer->result_symbol = ok ? SYS_VAR_LVALUE_SEGMENT : ILLEGAL_TOKEN;
-    return true;
-  }
-  bool ok = (seg.quoted || seg.string_lit || !sysvar_seg_is_reserved(&seg)) && valid_symbols[SYS_VAR_RVALUE_SEGMENT];
-  lexer->result_symbol = ok ? SYS_VAR_RVALUE_SEGMENT : ILLEGAL_TOKEN;
+  bool is_pfx = valid_symbols[SYS_VAR_PREFIX_SEGMENT] && peek_next_non_comment_char(scanner, lexer) == '.';
+  lexer->result_symbol = is_pfx ? classify_sysvar_prefix_seg(valid_symbols, &seg) : classify_sysvar_final_seg(valid_symbols, &seg);
   return true;
 }
 
@@ -1654,7 +1652,7 @@ static bool scan_contextual_sysvar_or_explain(
     return scan_sysvar_contiguous_dot(scanner, lexer, valid_symbols);
   }
   if (valid_symbols[SYS_VAR_PREFIX_SEGMENT] || valid_symbols[SYS_VAR_RVALUE_SEGMENT] ||
-      valid_symbols[SYS_VAR_LVALUE_SEGMENT]) {
+      valid_symbols[SYS_VAR_IDENT_SEGMENT] || valid_symbols[SYS_VAR_LVALUE_SEGMENT]) {
     return scan_sysvar_dot_segment(scanner, lexer, valid_symbols);
   }
   if (valid_symbols[EXPLAIN_FORMAT_JSON] || valid_symbols[EXPLAIN_FORMAT_OTHER]) {

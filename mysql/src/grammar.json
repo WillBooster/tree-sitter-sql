@@ -32054,7 +32054,7 @@
                     },
                     {
                       "type": "SYMBOL",
-                      "name": "_sys_var_rvalue_tail"
+                      "name": "_sys_var_ident_tail"
                     }
                   ]
                 }
@@ -32087,7 +32087,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_sys_var_rvalue_tail"
+                  "name": "_sys_var_ident_tail"
                 },
                 {
                   "type": "BLANK"
@@ -32203,6 +32203,28 @@
             {
               "type": "SYMBOL",
               "name": "_sys_var_rvalue_segment"
+            }
+          ]
+        }
+      ]
+    },
+    "_sys_var_ident_tail": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_sys_var_dot_seg"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "."
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_sys_var_ident_segment"
             }
           ]
         }
@@ -69851,6 +69873,10 @@
     {
       "type": "SYMBOL",
       "name": "_sys_var_rvalue_segment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_sys_var_ident_segment"
     },
     {
       "type": "SYMBOL",

@@ -1599,3 +1599,38 @@ SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES CLASSIFIER() AS c
                 (identifier)
                 (identifier))
               (numeric_literal))))))))
+
+================================================================================
+Oracle JSON_TABLE and NESTED row handlers and per-key array steps
+:language(oracle)
+================================================================================
+
+SELECT * FROM orders o NESTED data ERROR ON ERROR NULL ON EMPTY COLUMNS (NESTED items[0].parts[1] COLUMNS (x NUMBER DEFAULT 0 ON ERROR));
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_list
+        (all_columns))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))
+          (identifier))
+        (nested_table_clause
+          (json_column_path
+            (identifier))
+          (json_table_columns_clause
+            (json_table_column
+              (json_relative_path
+                (identifier)
+                (numeric_literal)
+                (identifier)
+                (numeric_literal))
+              (json_table_columns_clause
+                (json_table_column
+                  (identifier)
+                  (type_name)
+                  (numeric_literal))))))))))

@@ -1392,3 +1392,23 @@ Column list on non-column privilege DROP in MySQL GRANT is invalid
 GRANT DROP (salary) ON db.employees TO user1;
 
 --------------------------------------------------------------------------------
+
+================================================================================
+String literal after MySQL system-variable key-cache name is invalid
+:error
+:language(mysql)
+================================================================================
+
+SELECT @@global.default.'key_buffer_size';
+
+--------------------------------------------------------------------------------
+
+================================================================================
+String literal after unscoped MySQL key-cache prefix is invalid
+:error
+:language(mysql)
+================================================================================
+
+SELECT @@hot_cache.'key_buffer_size';
+
+--------------------------------------------------------------------------------

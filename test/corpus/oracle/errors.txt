@@ -1249,3 +1249,33 @@ Column reference inside Oracle MATCH_RECOGNIZE navigation offset is invalid
 SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES LAST(a.price, a.price) AS x PATTERN (a+) DEFINE a AS a.price > 0);
 
 --------------------------------------------------------------------------------
+
+================================================================================
+WITH ETAG after column list in Oracle CREATE JSON COLLECTION TABLE is invalid
+:error
+:language(oracle)
+================================================================================
+
+CREATE JSON COLLECTION TABLE employee (salary AS (json_value(DATA, '$.salary.number()'))) WITH ETAG;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+DEFAULT expression in row-level Oracle NESTED handler is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT * FROM orders NESTED data DEFAULT 1 ON ERROR COLUMNS (x);
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Consecutive array steps in unquoted Oracle JSON_TABLE NESTED path is invalid
+:error
+:language(oracle)
+================================================================================
+
+SELECT jt.city FROM purchase_orders po, JSON_TABLE(po.data COLUMNS (NESTED address[0][1].city COLUMNS (city))) jt;
+
+--------------------------------------------------------------------------------

@@ -2270,6 +2270,7 @@ export default grammar({
     $._sys_var_lvalue_head,
     $._sys_var_prefix_segment,
     $._sys_var_rvalue_segment,
+    $._sys_var_ident_segment,
     $._sys_var_lvalue_segment,
     $._sys_var_dot_prefix,
     $._sys_var_dot_seg,
@@ -2556,9 +2557,9 @@ export default grammar({
 
     system_variable: ($) =>
       choice(
-        seq($._sys_var_read_scope, choice($._sys_var_rvalue_tail, seq($._sys_var_prefix_tail, $._sys_var_rvalue_tail))),
+        seq($._sys_var_read_scope, choice($._sys_var_rvalue_tail, seq($._sys_var_prefix_tail, $._sys_var_ident_tail))),
         seq($._sys_var_persist_scope, $._sys_var_rvalue_tail),
-        seq($._sys_var_rvalue_head, optional($._sys_var_rvalue_tail))
+        seq($._sys_var_rvalue_head, optional($._sys_var_ident_tail))
       ),
 
     _set_system_variable: ($) =>
@@ -2573,6 +2574,8 @@ export default grammar({
     _sys_var_prefix_tail: ($) => choice($._sys_var_dot_prefix, seq('.', $._sys_var_prefix_segment)),
 
     _sys_var_rvalue_tail: ($) => choice($._sys_var_dot_seg, seq('.', $._sys_var_rvalue_segment)),
+
+    _sys_var_ident_tail: ($) => choice($._sys_var_dot_seg, seq('.', $._sys_var_ident_segment)),
 
     _sys_var_lvalue_tail: ($) => choice($._sys_var_dot_seg, seq('.', $._sys_var_lvalue_segment)),
 

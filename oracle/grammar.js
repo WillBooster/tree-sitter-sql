@@ -1176,7 +1176,7 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
                 keyword('JSON_ARRAYAGG'),
                 '(',
                 ref($, '_expression'),
-                optional($._json_arrayagg_tail),
+                optional(k('') === '_ret' ? $._ret_json_arrayagg_tail : $._json_arrayagg_tail),
                 ')',
                 ...(k('') === '_ret' ? [] : [optional($.over_clause)])
               ),
@@ -2446,9 +2446,27 @@ export default grammar({
       seq(
         field('source', $._expression),
         optional(seq(optional(keyword('FORMAT')), keyword('JSON'))),
-        optional(seq(',', field('path', $.string_literal))),
-        optional(seq(keyword('PASSING'), commaSep1(seq($._expression, keyword('AS'), $._identifier)))),
-        optional($._json_row_handlers),
+        $._json_table_after_fmt
+      ),
+
+    _json_table_after_fmt: ($) =>
+      choice(seq(',', field('path', $.string_literal), $._json_table_after_path), $._json_table_after_path),
+
+    _json_table_after_path: ($) =>
+      choice(
+        seq(
+          keyword('PASSING'),
+          commaSep1(seq($._expression, keyword('AS'), $._identifier)),
+          $._json_table_after_passing
+        ),
+        $._json_table_after_passing
+      ),
+
+    _json_table_after_passing: ($) =>
+      choice(seq($._json_row_handlers, $._json_table_after_handlers), $._json_table_after_handlers),
+
+    _json_table_after_handlers: ($) =>
+      seq(
         optional(seq(keyword('TYPE'), '(', choice(keyword('STRICT'), keyword('LAX')), ')')),
         $.json_table_columns_clause
       ),
@@ -2465,9 +2483,13 @@ export default grammar({
 
     _json_row_handlers: ($) =>
       choice(
-        seq($._json_on_error_clause, optional($._json_on_empty_clause)),
-        seq($._json_on_empty_clause, optional($._json_on_error_clause))
+        seq($._json_row_on_error, optional($._json_row_on_empty)),
+        seq($._json_row_on_empty, optional($._json_row_on_error))
       ),
+
+    _json_row_on_error: () => seq(choice(keyword('ERROR'), keyword('NULL')), keywords('ON ERROR')),
+
+    _json_row_on_empty: () => seq(choice(keyword('ERROR'), keyword('NULL')), keywords('ON EMPTY')),
 
     _json_on_error_clause: ($) =>
       seq(choice($._json_behavior_static_val, seq(keyword('DEFAULT'), $._expression)), keywords('ON ERROR')),
@@ -2482,10 +2504,18 @@ export default grammar({
       ),
 
     json_column_path: ($) =>
-      seq(field('name', $._name), repeat(choice(seq('.', field('member', $._member_name)), $._json_array_step))),
+      seq(
+        field('name', $._name),
+        optional($._json_array_step),
+        repeat(seq('.', field('member', $._member_name), optional($._json_array_step)))
+      ),
 
     json_relative_path: ($) =>
-      seq(field('step', $._name), repeat(choice(seq('.', field('member', $._member_name)), $._json_array_step))),
+      seq(
+        field('step', $._name),
+        optional($._json_array_step),
+        repeat(seq('.', field('member', $._member_name), optional($._json_array_step)))
+      ),
 
     _json_array_step: ($) => seq('[', choice(alias('*', $.all_columns), $._json_any_step_list), ']'),
 
@@ -2529,13 +2559,17 @@ export default grammar({
 
     xmltable_expression: ($) => seq(keyword('XMLTABLE'), '(', $._xmltable_body, ')'),
 
-    _xmltable_body: ($) =>
-      seq(
-        optional(seq($.xmlnamespaces_clause, ',')),
-        field('xpath', $._expression),
-        optional($._xml_passing_clause),
-        optional(keywords('RETURNING SEQUENCE BY REF')),
-        optional(seq(keyword('COLUMNS'), commaSep1($.xmltable_column)))
+    _xmltable_body: ($) => seq(optional(seq($.xmlnamespaces_clause, ',')), $._xmltable_from_xpath),
+
+    _xmltable_from_xpath: ($) => seq(field('xpath', $._expression), optional($._xmltable_after_xpath)),
+
+    _xmltable_after_xpath: ($) =>
+      choice(seq($._xml_passing_clause, optional($._xmltable_after_passing)), $._xmltable_after_passing),
+
+    _xmltable_after_passing: ($) =>
+      choice(
+        seq(keywords('RETURNING SEQUENCE BY REF'), optional(seq(keyword('COLUMNS'), commaSep1($.xmltable_column)))),
+        seq(keyword('COLUMNS'), commaSep1($.xmltable_column))
       ),
 
     xmlnamespaces_clause: ($) =>
@@ -2569,9 +2603,11 @@ export default grammar({
         optional($.where_clause),
         keyword('COLUMNS'),
         '(',
-        commaSep1(choice(seq($._expr_identifier, '.', '*'), seq($._expression, optional($._column_alias)))),
+        commaSep1(choice(seq($._expr_identifier, '.', '*'), $._aliased_expr_item)),
         ')'
       ),
+
+    _aliased_expr_item: ($) => seq($._expression, optional($._column_alias)),
 
     graph_path_pattern: ($) =>
       prec.right(
@@ -2665,16 +2701,12 @@ export default grammar({
 
     _pivot_body: ($) =>
       seq(
-        commaSep1(seq($._expression, optional($._column_alias))),
+        commaSep1($._aliased_expr_item),
         keyword('FOR'),
         choice($._name, $.column_list),
         keyword('IN'),
         '(',
-        choice(
-          alias($._subquery_statement, $.select_statement),
-          keyword('ANY'),
-          commaSep1(seq($._expression, optional($._column_alias)))
-        ),
+        choice(alias($._subquery_statement, $.select_statement), keyword('ANY'), commaSep1($._aliased_expr_item)),
         ')'
       ),
 
@@ -2898,16 +2930,14 @@ export default grammar({
 
     model_column_clauses: ($) =>
       seq(
-        optional(seq(keywords('PARTITION BY'), '(', commaSep1(seq($._expression, optional($._column_alias))), ')')),
+        optional(seq(keywords('PARTITION BY'), $._model_aliased_expr_list)),
         keywords('DIMENSION BY'),
-        '(',
-        commaSep1(seq($._expression, optional($._column_alias))),
-        ')',
+        $._model_aliased_expr_list,
         keyword('MEASURES'),
-        '(',
-        commaSep1(seq($._expression, optional($._column_alias))),
-        ')'
+        $._model_aliased_expr_list
       ),
+
+    _model_aliased_expr_list: ($) => seq('(', commaSep1($._aliased_expr_item), ')'),
 
     model_rules_clause: ($) =>
       seq(
@@ -2940,12 +2970,7 @@ export default grammar({
     _model_rule_order_by_clause: ($) =>
       seq(keyword('ORDER'), keyword('BY'), commaSep1(alias($._model_ordering_term, $.ordering_term))),
 
-    _model_ordering_term: ($) =>
-      seq(
-        field('value', $._scalar_expression),
-        optional(choice(keyword('ASC'), keyword('DESC'))),
-        optional(choice(keywords('NULLS FIRST'), keywords('NULLS LAST')))
-      ),
+    _model_ordering_term: ($) => seq(field('value', $._scalar_expression), optional($._ordering_tail)),
 
     model_cell_reference: ($) =>
       prec.left(
@@ -3048,11 +3073,12 @@ export default grammar({
     order_by_clause: ($) =>
       seq(keyword('ORDER'), optional(keyword('SIBLINGS')), keyword('BY'), commaSep1($.ordering_term)),
 
-    ordering_term: ($) =>
-      seq(
-        field('value', $._expression),
-        optional(choice(keyword('ASC'), keyword('DESC'))),
-        optional(choice(keywords('NULLS FIRST'), keywords('NULLS LAST')))
+    ordering_term: ($) => seq(field('value', $._expression), optional($._ordering_tail)),
+
+    _ordering_tail: () =>
+      choice(
+        seq(choice(keyword('ASC'), keyword('DESC')), optional(choice(keywords('NULLS FIRST'), keywords('NULLS LAST')))),
+        choice(keywords('NULLS FIRST'), keywords('NULLS LAST'))
       ),
 
     row_limiting_clause: ($) => prec.right(choice(seq($.offset_clause, optional($.fetch_clause)), $.fetch_clause)),
@@ -3502,9 +3528,9 @@ export default grammar({
           )
         ),
         alias($._ret_expression, $.function_argument),
-        optional($.order_by_clause),
+        optional(alias($._ret_order_by_clause, $.order_by_clause)),
         ')',
-        optional($.filter_clause)
+        optional(alias($._ret_filter_clause, $.filter_clause))
       ),
 
     _ret_new_expression: ($) =>
@@ -3517,7 +3543,7 @@ export default grammar({
       ),
 
     _ret_function_call: ($) =>
-      seq(field('name', $._ret_callable), '(', optional($._ret_func_args), ')', optional($._analytic_tail)),
+      seq(field('name', $._ret_callable), '(', optional($._ret_func_args), ')', optional($._ret_analytic_tail)),
 
     _ret_func_args: ($) =>
       choice(
@@ -3540,7 +3566,7 @@ export default grammar({
         alias($._ret_conv_first_arg, $.function_argument),
         optional(seq(',', commaSep1(alias($._ret_func_arg, $.function_argument)))),
         ')',
-        optional($._analytic_tail)
+        optional($._ret_analytic_tail)
       ),
 
     _ret_conv_first_arg: ($) =>
@@ -3683,14 +3709,67 @@ export default grammar({
         '(',
         optional(choice(keyword('ALL'), keyword('DISTINCT'))),
         field('value', $._ret_expression),
-        optional(
-          choice(
-            seq(',', field('delimiter', $._ret_expression), optional($.listagg_overflow_clause)),
-            $.listagg_overflow_clause
-          )
-        ),
+        optional($._ret_listagg_args_tail),
         ')',
-        optional($.within_group_clause)
+        optional(alias($._ret_within_group_clause, $.within_group_clause))
+      ),
+
+    _ret_listagg_args_tail: ($) =>
+      choice(
+        seq(',', field('delimiter', $._ret_expression), optional($.listagg_overflow_clause)),
+        $.listagg_overflow_clause
+      ),
+
+    _ret_analytic_tail: ($) =>
+      prec.right(
+        choice(
+          seq(choice(keyword('RESPECT'), keyword('IGNORE')), keyword('NULLS'), optional($._ret_analytic_group_tail)),
+          $._ret_analytic_group_tail
+        )
+      ),
+
+    _ret_analytic_group_tail: ($) =>
+      prec.right(
+        choice(
+          seq(
+            choice(alias($._ret_keep_clause, $.keep_clause), alias($._ret_within_group_clause, $.within_group_clause)),
+            optional(alias($._ret_filter_clause, $.filter_clause))
+          ),
+          alias($._ret_filter_clause, $.filter_clause)
+        )
+      ),
+
+    _ret_keep_clause: ($) =>
+      seq(
+        keyword('KEEP'),
+        '(',
+        keywords('DENSE_RANK'),
+        choice(keyword('FIRST'), keyword('LAST')),
+        alias($._ret_order_by_clause, $.order_by_clause),
+        ')'
+      ),
+
+    _ret_within_group_clause: ($) =>
+      seq(keywords('WITHIN GROUP'), '(', alias($._ret_order_by_clause, $.order_by_clause), ')'),
+
+    _ret_filter_clause: ($) => seq(keyword('FILTER'), '(', alias($._ret_where_clause, $.where_clause), ')'),
+
+    _ret_where_clause: ($) => seq(keyword('WHERE'), field('condition', $._ret_expression)),
+
+    _ret_order_by_clause: ($) => seq(keywords('ORDER BY'), commaSep1(alias($._ret_ordering_term, $.ordering_term))),
+
+    _ret_ordering_term: ($) => seq(field('value', $._ret_expression), optional($._ordering_tail)),
+
+    _ret_json_arrayagg_tail: ($) =>
+      choice(
+        seq(keywords('FORMAT JSON'), optional($._ret_json_arrayagg_order_and_opts)),
+        $._ret_json_arrayagg_order_and_opts
+      ),
+
+    _ret_json_arrayagg_order_and_opts: ($) =>
+      choice(
+        seq(alias($._ret_order_by_clause, $.order_by_clause), repeat($._json_agg_option)),
+        repeat1($._json_agg_option)
       ),
 
     _ret_scalar_unary: ($) =>
@@ -3787,47 +3866,62 @@ export default grammar({
 
     create_table_statement: ($) =>
       choice(
+        seq($._create_table_head, optionalIfNotExists($), field('name', $.object_name), $._create_table_after_name),
+        seq($._create_json_collection_table_head, field('name', $.object_name), optional($._json_collection_after_name))
+      ),
+
+    _create_table_after_name: ($) => choice(seq($._table_sharing_clause, $._create_table_body), $._create_table_body),
+
+    _create_table_body: ($) =>
+      choice(
         seq(
-          $._create_table_head,
-          optionalIfNotExists($),
-          field('name', $.object_name),
-          optional($._table_sharing_clause),
+          '(',
+          $._rel_table_open,
           choice(
+            seq($._typed_rel_element_list, ')', $._rel_table_close_resolved, repeat($._table_property)),
             seq(
-              '(',
-              $._rel_table_open,
+              $._typeless_rel_element_list,
+              ')',
               choice(
-                seq($._typed_rel_element_list, ')', $._rel_table_close_resolved, repeat($._table_property)),
-                seq(
-                  $._typeless_rel_element_list,
-                  ')',
-                  choice(
-                    seq($._rel_table_close_resolved, optional($._table_props_opt_as)),
-                    seq($._rel_table_close_unresolved, $._table_props_req_as)
-                  )
-                )
+                seq($._rel_table_close_resolved, optional($._table_props_opt_as)),
+                seq($._rel_table_close_unresolved, $._table_props_req_as)
               )
-            ),
-            seq(
-              keyword('OF'),
-              field('object_type', $.type_name),
-              optional(
-                seq(keywords('OBJECT IDENTIFIER IS'), choice(keywords('SYSTEM GENERATED'), keywords('PRIMARY KEY')))
-              ),
-              optional(seq('(', commaSep1($._object_table_element), ')')),
-              optional($._table_props_opt_as)
-            ),
-            $._table_props_opt_as
+            )
           )
         ),
+        seq(keyword('OF'), field('object_type', $.type_name), optional($._object_table_after_type)),
+        $._table_props_opt_as
+      ),
+
+    _object_table_after_type: ($) =>
+      choice(
         seq(
-          $._create_json_collection_table_head,
-          field('name', $.object_name),
-          optional($._table_sharing_clause),
-          optional(seq('(', commaSep1($._json_collection_element), ')')),
-          optional(seq(choice(keyword('WITH'), keyword('WITHOUT')), keyword('ETAG'))),
-          optional($._table_props_opt_as)
-        )
+          keywords('OBJECT IDENTIFIER IS'),
+          choice(keywords('SYSTEM GENERATED'), keywords('PRIMARY KEY')),
+          optional($._object_table_after_oid)
+        ),
+        $._object_table_after_oid
+      ),
+
+    _object_table_after_oid: ($) =>
+      choice(seq('(', commaSep1($._object_table_element), ')', optional($._table_props_opt_as)), $._table_props_opt_as),
+
+    _json_collection_after_name: ($) =>
+      choice(
+        seq($._table_sharing_clause, optional($._json_collection_after_sharing)),
+        $._json_collection_after_sharing
+      ),
+
+    _json_collection_after_sharing: ($) =>
+      choice(
+        seq(choice(keyword('WITH'), keyword('WITHOUT')), keyword('ETAG'), optional($._json_collection_after_etag)),
+        $._json_collection_after_etag
+      ),
+
+    _json_collection_after_etag: ($) =>
+      choice(
+        seq('(', commaSep1($._json_collection_element), ')', optional($._table_props_opt_as)),
+        $._table_props_opt_as
       ),
 
     _create_json_collection_table_head: ($) =>

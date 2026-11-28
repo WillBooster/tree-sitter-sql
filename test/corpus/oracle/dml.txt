@@ -807,3 +807,63 @@ END;
             (function_argument
               (identifier)))
           (identifier))))))
+
+================================================================================
+Oracle static DML RETURNING ordered aggregates with OLD and NEW sort keys
+:language(oracle)
+================================================================================
+
+BEGIN
+  DELETE FROM items WHERE batch_id = :id
+    RETURNING LISTAGG(OLD description, ',') WITHIN GROUP (ORDER BY OLD price),
+              JSON_ARRAYAGG(OLD description ORDER BY NEW price),
+              XMLAGG(XMLELEMENT(NAME p, OLD description) ORDER BY OLD price),
+              MAX(OLD price) KEEP (DENSE_RANK FIRST ORDER BY NEW price)
+    INTO :out_list, :out_json, :out_xml, :out_max;
+END;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (anonymous_block
+    (delete_statement
+      (object_name
+        (identifier))
+      (where_clause
+        (binary_expression
+          (identifier)
+          (bind_variable)))
+      (returning_into_clause
+        (listagg_expression
+          (identifier)
+          (string_literal)
+          (within_group_clause
+            (order_by_clause
+              (ordering_term
+                (identifier)))))
+        (json_function_expression
+          (identifier)
+          (order_by_clause
+            (ordering_term
+              (identifier))))
+        (function_call
+          (identifier)
+          (function_argument
+            (xml_function_expression
+              (identifier)
+              (identifier)))
+          (order_by_clause
+            (ordering_term
+              (identifier))))
+        (function_call
+          (identifier)
+          (function_argument
+            (identifier))
+          (keep_clause
+            (order_by_clause
+              (ordering_term
+                (identifier)))))
+        (bind_variable)
+        (bind_variable)
+        (bind_variable)
+        (bind_variable)))))

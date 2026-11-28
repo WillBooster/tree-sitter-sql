@@ -533,8 +533,7 @@ static void enter_child_construct(Scanner *s, bool is_loop, bool is_case) {
 }
 
 typedef struct {
-  const PairNode *pairs;
-  uint32_t *first_child, *next_sib, *reg_def, *def_next, *reg_goto, *goto_next, *active, *stk;
+  uint32_t *first_child, *next_sib, *reg_def, *def_lbl, *def_next, *reg_goto, *goto_lbl, *goto_next, *active, *stk;
 } GotoGraph;
 
 static bool run_goto_dfs(const GotoGraph *g) {
@@ -544,12 +543,12 @@ static bool run_goto_dfs(const GotoGraph *g) {
     uint32_t entry = g->stk[--sp];
     uint32_t r = entry & 0x7FFFFFFFu;
     if ((entry & 0x80000000u) != 0) {
-      for (uint32_t d = g->reg_def[r]; d != 0; d = g->def_next[d]) g->active[g->pairs[d].a]--;
+      for (uint32_t d = g->reg_def[r]; d != 0; d = g->def_next[d]) g->active[g->def_lbl[d]]--;
       continue;
     }
-    for (uint32_t d = g->reg_def[r]; d != 0; d = g->def_next[d]) g->active[g->pairs[d].a]++;
+    for (uint32_t d = g->reg_def[r]; d != 0; d = g->def_next[d]) g->active[g->def_lbl[d]]++;
     for (uint32_t x = g->reg_goto[r]; x != 0; x = g->goto_next[x]) {
-      if (g->active[g->pairs[x].a] == 0) return false;
+      if (g->active[g->goto_lbl[x]] == 0) return false;
     }
     g->stk[sp++] = r | 0x80000000u;
     for (uint32_t c = g->first_child[r]; c != 0; c = g->next_sib[c]) g->stk[sp++] = c;
@@ -557,34 +556,49 @@ static bool run_goto_dfs(const GotoGraph *g) {
   return true;
 }
 
+static void populate_goto_graph(const Scanner *s, const PlsqlState *u, GotoGraph *g) {
+  for (uint32_t e = u->region_list_head; e != 0; e = s->pairs[e].next) {
+    PairNode re = s->pairs[e];
+    g->next_sib[re.a] = g->first_child[re.b];
+    g->first_child[re.b] = re.a;
+  }
+  for (uint32_t d = u->label_def_head, di = 1; d != 0; d = s->pairs[d].next, di++) {
+    PairNode pd = s->pairs[d];
+    g->def_lbl[di] = pd.a;
+    g->def_next[di] = g->reg_def[pd.b];
+    g->reg_def[pd.b] = di;
+  }
+  for (uint32_t x = u->goto_head, xi = 1; x != 0; x = s->pairs[x].next, xi++) {
+    PairNode px = s->pairs[x];
+    g->goto_lbl[xi] = px.a;
+    g->goto_next[xi] = g->reg_goto[px.b];
+    g->reg_goto[px.b] = xi;
+  }
+}
+
 static bool validate_unit_gotos(const Scanner *s, const PlsqlState *u) {
   if (u->goto_head == 0) return true;
   if (u->label_def_head == 0) return false;
-  uint32_t r_len = u->region_count + 1;
-  uint32_t p_len = s->pair_len;
-  uint32_t l_len = u->unit_label_count + 1;
-  uint32_t *buf = (uint32_t *)ts_calloc(6 * r_len + 2 * p_len + l_len, sizeof(uint32_t));
+  uint32_t r_len = u->region_count + 1, d_len = 1, x_len = 1, l_len = u->unit_label_count + 1;
+  for (uint32_t d = u->label_def_head; d != 0; d = s->pairs[d].next) d_len++;
+  for (uint32_t x = u->goto_head; x != 0; x = s->pairs[x].next) x_len++;
+  uint32_t total = 6 * r_len + 2 * d_len + 2 * x_len + l_len, stack_buf[64] = {0};
+  uint32_t *buf = total <= 64 ? stack_buf : (uint32_t *)ts_calloc(total, sizeof(uint32_t));
   GotoGraph g = {
-      s->pairs,          buf,               buf + r_len,       buf + 2 * r_len,           buf + 3 * r_len,
-      buf + 3 * r_len + p_len, buf + 4 * r_len + p_len, buf + 4 * r_len + 2 * p_len, buf + 4 * r_len + 2 * p_len + l_len,
+      buf,
+      buf + r_len,
+      buf + 2 * r_len,
+      buf + 3 * r_len,
+      buf + 3 * r_len + d_len,
+      buf + 3 * r_len + 2 * d_len,
+      buf + 4 * r_len + 2 * d_len,
+      buf + 4 * r_len + 2 * d_len + x_len,
+      buf + 4 * r_len + 2 * d_len + 2 * x_len,
+      buf + 4 * r_len + 2 * d_len + 2 * x_len + l_len,
   };
-  for (uint32_t e = u->region_list_head; e != 0; e = s->pairs[e].next) {
-    PairNode re = s->pairs[e];
-    g.next_sib[re.a] = g.first_child[re.b];
-    g.first_child[re.b] = re.a;
-  }
-  for (uint32_t d = u->label_def_head; d != 0; d = s->pairs[d].next) {
-    uint32_t reg = s->pairs[d].b;
-    g.def_next[d] = g.reg_def[reg];
-    g.reg_def[reg] = d;
-  }
-  for (uint32_t x = u->goto_head; x != 0; x = s->pairs[x].next) {
-    uint32_t reg = s->pairs[x].b;
-    g.goto_next[x] = g.reg_goto[reg];
-    g.reg_goto[reg] = x;
-  }
+  populate_goto_graph(s, u, &g);
   bool ok = run_goto_dfs(&g);
-  ts_free(buf);
+  if (buf != stack_buf) ts_free(buf);
   return ok;
 }
 
