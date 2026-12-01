@@ -3142,20 +3142,20 @@ export default grammar({
       ),
 
     subpartition_definition: ($) =>
-      seq(
-        keyword('SUBPARTITION'),
-        field('name', $._identifier_or_string),
-        repeat(alias($._partition_option, $.table_option))
-      ),
+      seq(keyword('SUBPARTITION'), field('name', $._alias_name), repeat(alias($._partition_option, $.table_option))),
 
     _partition_option: ($) =>
       choice(
         seq(keyword('TABLESPACE'), optionalEq($._identifier)),
-        seq(optional(keyword('STORAGE')), keyword('ENGINE'), optionalEq($._identifier_or_string)),
+        seq(optional(keyword('STORAGE')), keyword('ENGINE'), optionalEq($._alias_name)),
         seq(keyword('NODEGROUP'), optionalEq($._real_ulong_num)),
         seq(choice(keyword('MAX_ROWS'), keyword('MIN_ROWS')), optionalEq($._real_ulong_num)),
-        seq(choice(keyword('DATA'), keyword('INDEX')), keyword('DIRECTORY'), optionalEq($.string_literal)),
-        seq(keyword('COMMENT'), optionalEq($.string_literal))
+        seq(
+          choice(keyword('DATA'), keyword('INDEX')),
+          keyword('DIRECTORY'),
+          optionalEq(alias($._string_segment, $.string_literal))
+        ),
+        seq(keyword('COMMENT'), optionalEq(alias($._string_segment, $.string_literal)))
       ),
 
     _real_ulong_num: ($) =>
