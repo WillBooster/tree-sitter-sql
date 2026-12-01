@@ -12,8 +12,8 @@ enum TokenType {
   USER_VARIABLE, SYS_VAR_READ_SCOPE, SYS_VAR_PERSIST_SCOPE, SYS_VAR_RVALUE_HEAD, SYS_VAR_LVALUE_HEAD,
   SYS_VAR_PREFIX_SEGMENT, SYS_VAR_RVALUE_SEGMENT, SYS_VAR_IDENT_SEGMENT, SYS_VAR_LVALUE_SEGMENT,
   SYS_VAR_DOT_PREFIX, SYS_VAR_DOT_SEG,
-  BIT_WIDTH_LITERAL, YEAR_WIDTH_LITERAL, FSP_LITERAL, ZERO_ONLY_LITERAL, ONE_ONLY_LITERAL, UINT16_LITERAL,
-  NONZERO_UINT16_LITERAL, UINT32_LITERAL, NOW_FUNC_NAME, CURTIME_FUNC_NAME,
+  BIT_WIDTH_LITERAL, YEAR_WIDTH_LITERAL, FSP_LITERAL, ZERO_ONLY_LITERAL, ONE_ONLY_LITERAL, REAL_ZERO_OR_ONE_LITERAL,
+  UINT16_LITERAL, NONZERO_UINT16_LITERAL, UINT32_LITERAL, NOW_FUNC_NAME, CURTIME_FUNC_NAME,
   SYSDATE_FUNC_NAME, DATE_ADD_SUB_FUNC_NAME, ADDDATE_SUBDATE_FUNC_NAME, ROLLUP_FUNC_HEAD, EXPLAIN_FORMAT_JSON, EXPLAIN_FORMAT_OTHER,
   QUOTED_IDENTIFIER, CONST_QUOTED_IDENTIFIER, DIGIT_IDENTIFIER, HOST_NAME, STATEMENT_TERMINATOR, END_OF_INPUT,
   SQLSTATE_LITERAL, SOURCE_PASSWORD_LITERAL, UUID_STRING_LITERAL, SIGNAL_FIRST_ITEM_NAME, SIGNAL_NEXT_ITEM_NAME,
@@ -763,36 +763,6 @@ static bool scan_backtick_body(
   return true;
 }
 
-static enum TokenType quoted_hex_or_bit_symbol(bool is_hex, const bool *valid_symbols, bool *require_nonzero) {
-  *require_nonzero = false;
-  if (!is_hex) return QUOTED_BIT_LITERAL;
-  if (valid_symbols[NONZERO_QUOTED_HEX_LITERAL] && !valid_symbols[QUOTED_HEX_LITERAL]) {
-    *require_nonzero = true;
-    return NONZERO_QUOTED_HEX_LITERAL;
-  }
-  return QUOTED_HEX_LITERAL;
-}
-
-static bool scan_quoted_hex_or_bit(TSLexer *lexer, bool is_hex, const bool *valid_symbols) {
-  advance(lexer);
-  unsigned digits = 0;
-  bool valid_chars = true;
-  bool has_nonzero = false;
-  while (!at_eof(lexer) && lexer->lookahead != '\'') {
-    int32_t c = lexer->lookahead;
-    if (is_hex ? !is_hex_digit(c) : (c != '0' && c != '1')) valid_chars = false;
-    if (c != '0') has_nonzero = true;
-    advance(lexer);
-    digits++;
-  }
-  if (lexer->lookahead != '\'') return emit(lexer, ILLEGAL_TOKEN);
-  advance(lexer);
-  bool require_nonzero = false;
-  enum TokenType sym = quoted_hex_or_bit_symbol(is_hex, valid_symbols, &require_nonzero);
-  bool valid = valid_chars && (!is_hex || digits % 2 == 0) && (!require_nonzero || has_nonzero) && valid_symbols[sym];
-  return emit(lexer, valid ? sym : ILLEGAL_TOKEN);
-}
-
 static bool emit_sp_local_with_next(const Scanner *scanner, TSLexer *lexer, const FoldedIdent *folded, int32_t next) {
   if (!sp_trie_contains(scanner, scanner->sp_decl_root, folded->bytes, folded->byte_len)) return false;
   if (next == '(' || next == '.') return false;
@@ -1149,32 +1119,35 @@ static bool has_bounded_num_slot(const bool *valid_symbols) {
   return false;
 }
 
+enum { BNUM_INT = 1, BNUM_DEC = 2, BNUM_EXP = 4, BNUM_HEX = 8 };
+
 static void consume_malformed_num_tail(TSLexer *lexer) {
-  if (lexer->lookahead == 'e' || lexer->lookahead == 'E') {
-    advance(lexer);
-    if (lexer->lookahead == '+' || lexer->lookahead == '-') advance(lexer);
-  }
   while (is_identifier_char(lexer->lookahead) || lexer->lookahead == '.') advance(lexer);
 }
 
-static enum TokenType resolve_bounded_num_slot(const bool *valid_symbols, uint64_t val, bool has_dot, bool is_hex) {
-  static const struct { enum TokenType sym; uint64_t min, max; bool allow_dot, allow_hex; } rules[] = {
-    {ZERO_ONLY_LITERAL, 0, 0, false, true},
-    {ONE_ONLY_LITERAL, 1, 1, false, true},
-    {NONZERO_UINT16_LITERAL, 1, UINT16_MAX, true, true},
-    {UINT16_LITERAL, 0, UINT16_MAX, true, false},
-    {UINT32_LITERAL, 0, UINT32_MAX, true, false},
-    {FSP_LITERAL, 0, 6, false, false},
-    {YEAR_WIDTH_LITERAL, 4, 4, true, false},
-    {BIT_WIDTH_LITERAL, 1, 64, true, false},
+static enum TokenType resolve_bounded_num_slot(const bool *valid_symbols, uint64_t val, unsigned kind) {
+  static const struct { enum TokenType sym; uint64_t min, max; unsigned mask; } rules[] = {
+    {ZERO_ONLY_LITERAL, 0, 0, BNUM_INT | BNUM_DEC | BNUM_EXP | BNUM_HEX},
+    {ONE_ONLY_LITERAL, 1, 1, BNUM_INT | BNUM_DEC | BNUM_EXP | BNUM_HEX},
+    {REAL_ZERO_OR_ONE_LITERAL, 0, 1, BNUM_INT | BNUM_HEX},
+    {NONZERO_UINT16_LITERAL, 1, UINT16_MAX, BNUM_INT | BNUM_DEC | BNUM_EXP | BNUM_HEX},
+    {UINT16_LITERAL, 0, UINT16_MAX, BNUM_INT | BNUM_DEC | BNUM_EXP},
+    {UINT32_LITERAL, 0, UINT32_MAX, BNUM_INT | BNUM_DEC | BNUM_EXP},
+    {FSP_LITERAL, 0, 6, BNUM_INT},
+    {YEAR_WIDTH_LITERAL, 4, 4, BNUM_INT | BNUM_DEC},
+    {BIT_WIDTH_LITERAL, 1, 64, BNUM_INT | BNUM_DEC},
   };
   for (unsigned i = 0; i < sizeof rules / sizeof *rules; i++) {
-    if (!valid_symbols[rules[i].sym]) continue;
-    bool ok = val >= rules[i].min && val <= rules[i].max && (!has_dot || rules[i].allow_dot) &&
-              (!is_hex || rules[i].allow_hex);
-    if (ok) return rules[i].sym;
+    if (valid_symbols[rules[i].sym] && (rules[i].mask & kind) != 0 && val >= rules[i].min && val <= rules[i].max) {
+      return rules[i].sym;
+    }
   }
   return ILLEGAL_TOKEN;
+}
+
+static uint64_t push_bounded_hex_digit(uint64_t val, int32_t c) {
+  uint64_t d = is_digit(c) ? (uint64_t)(c - '0') : (uint64_t)((c | 32) - 'a' + 10);
+  return val <= UINT32_MAX ? (val << 4) + d : (uint64_t)UINT32_MAX + 1;
 }
 
 static bool scan_bounded_hex_slot(TSLexer *lexer, const bool *valid_symbols) {
@@ -1182,9 +1155,7 @@ static bool scan_bounded_hex_slot(TSLexer *lexer, const bool *valid_symbols) {
   uint64_t val = 0;
   unsigned digits = 0;
   while (is_hex_digit(lexer->lookahead)) {
-    int32_t c = lexer->lookahead;
-    uint64_t d = is_digit(c) ? (uint64_t)(c - '0') : (uint64_t)((c | 32) - 'a' + 10);
-    val = val <= UINT32_MAX ? (val << 4) + d : (uint64_t)UINT32_MAX + 1;
+    val = push_bounded_hex_digit(val, lexer->lookahead);
     digits++;
     advance(lexer);
   }
@@ -1192,16 +1163,34 @@ static bool scan_bounded_hex_slot(TSLexer *lexer, const bool *valid_symbols) {
     consume_malformed_num_tail(lexer);
     return emit(lexer, ILLEGAL_TOKEN);
   }
-  return emit(lexer, resolve_bounded_num_slot(valid_symbols, val, false, true));
+  return emit(lexer, resolve_bounded_num_slot(valid_symbols, val, BNUM_HEX));
+}
+
+static bool scan_bounded_exponent(TSLexer *lexer) {
+  advance(lexer);
+  if (lexer->lookahead == '+' || lexer->lookahead == '-') advance(lexer);
+  if (!is_digit(lexer->lookahead)) {
+    consume_malformed_num_tail(lexer);
+    return false;
+  }
+  while (is_digit(lexer->lookahead)) advance(lexer);
+  return true;
+}
+
+static bool scan_bounded_real_tail(TSLexer *lexer, const bool *valid_symbols, uint64_t val) {
+  while (is_digit(lexer->lookahead)) advance(lexer);
+  unsigned kind = BNUM_DEC;
+  if (lexer->lookahead == 'e' || lexer->lookahead == 'E') {
+    if (!scan_bounded_exponent(lexer)) return emit(lexer, ILLEGAL_TOKEN);
+    kind = BNUM_EXP;
+  }
+  return emit(lexer, resolve_bounded_num_slot(valid_symbols, val, kind));
 }
 
 static bool scan_bounded_numeric_slot(TSLexer *lexer, const bool *valid_symbols) {
   if (lexer->lookahead == '.') {
     advance(lexer);
-    if (!is_digit(lexer->lookahead)) return false;
-    while (is_digit(lexer->lookahead)) advance(lexer);
-    consume_malformed_num_tail(lexer);
-    return emit(lexer, ILLEGAL_TOKEN);
+    return is_digit(lexer->lookahead) && scan_bounded_real_tail(lexer, valid_symbols, 0);
   }
   int32_t first = lexer->lookahead;
   advance(lexer);
@@ -1211,16 +1200,48 @@ static bool scan_bounded_numeric_slot(TSLexer *lexer, const bool *valid_symbols)
     val = val <= UINT32_MAX ? val * 10 + (uint64_t)(lexer->lookahead - '0') : (uint64_t)UINT32_MAX + 1;
     advance(lexer);
   }
-  bool has_dot = lexer->lookahead == '.';
-  if (has_dot) {
+  if (lexer->lookahead == '.') {
     advance(lexer);
-    while (is_digit(lexer->lookahead)) advance(lexer);
+    return scan_bounded_real_tail(lexer, valid_symbols, val);
+  }
+  if (lexer->lookahead == 'e' || lexer->lookahead == 'E') {
+    return emit(
+      lexer, scan_bounded_exponent(lexer) ? resolve_bounded_num_slot(valid_symbols, val, BNUM_EXP) : ILLEGAL_TOKEN
+    );
   }
   if (is_identifier_char(lexer->lookahead)) {
     consume_malformed_num_tail(lexer);
     return emit(lexer, ILLEGAL_TOKEN);
   }
-  return emit(lexer, resolve_bounded_num_slot(valid_symbols, val, has_dot, false));
+  return emit(lexer, resolve_bounded_num_slot(valid_symbols, val, BNUM_INT));
+}
+
+static enum TokenType resolve_quoted_hex_or_bit(
+  bool is_hex, const bool *valid_symbols, bool valid_chars, unsigned digits, uint64_t val
+) {
+  if (!valid_chars || (is_hex && digits % 2 != 0)) return ILLEGAL_TOKEN;
+  if (!is_hex) return valid_symbols[QUOTED_BIT_LITERAL] ? QUOTED_BIT_LITERAL : ILLEGAL_TOKEN;
+  if (valid_symbols[QUOTED_HEX_LITERAL]) return QUOTED_HEX_LITERAL;
+  if (valid_symbols[NONZERO_QUOTED_HEX_LITERAL]) return val != 0 ? NONZERO_QUOTED_HEX_LITERAL : ILLEGAL_TOKEN;
+  return has_bounded_num_slot(valid_symbols) ? resolve_bounded_num_slot(valid_symbols, val, BNUM_HEX) : ILLEGAL_TOKEN;
+}
+
+static bool scan_quoted_hex_or_bit(TSLexer *lexer, bool is_hex, const bool *valid_symbols) {
+  advance(lexer);
+  unsigned digits = 0;
+  bool valid_chars = true;
+  uint64_t val = 0;
+  while (!at_eof(lexer) && lexer->lookahead != '\'') {
+    int32_t c = lexer->lookahead;
+    bool ok = is_hex ? is_hex_digit(c) : (c == '0' || c == '1');
+    if (!ok) valid_chars = false;
+    else if (is_hex) val = push_bounded_hex_digit(val, c);
+    advance(lexer);
+    digits++;
+  }
+  if (lexer->lookahead != '\'') return emit(lexer, ILLEGAL_TOKEN);
+  advance(lexer);
+  return emit(lexer, resolve_quoted_hex_or_bit(is_hex, valid_symbols, valid_chars, digits, val));
 }
 
 // Distinguishes valid numbers (`123`, `1e10`, `0x1F`, `0b01`), digit-leading identifiers (`123abc`, `1e_col`,

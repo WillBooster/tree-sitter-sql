@@ -2384,6 +2384,7 @@ export default grammar({
     $._fsp_int_literal,
     $._zero_only_tok,
     $._one_only_tok,
+    $._real_zero_or_one_tok,
     $._uint16_tok,
     $._nonzero_uint16_tok,
     $._uint32_tok,
@@ -4320,10 +4321,11 @@ export default grammar({
           $._ulong_num
         ),
         seq(choice(keyword('SOURCE_LOG_POS'), keyword('SOURCE_HEARTBEAT_PERIOD')), '=', $.numeric_literal),
+        seq(keyword('REQUIRE_ROW_FORMAT'), '=', $._zero_or_one_literal),
         seq(
-          token(choice(...['REQUIRE_ROW_FORMAT', 'SOURCE_CONNECTION_AUTO_FAILOVER', 'GTID_ONLY'].map(keywordPattern))),
+          token(choice(...['SOURCE_CONNECTION_AUTO_FAILOVER', 'GTID_ONLY'].map(keywordPattern))),
           '=',
-          $._zero_or_one_literal
+          alias($._real_zero_or_one_tok, $.numeric_literal)
         ),
         seq(keyword('SOURCE_TLS_CIPHERSUITES'), '=', choice(alias($._string_segment, $.string_literal), $.null)),
         seq(keyword('PRIVILEGE_CHECKS_USER'), '=', choice($.null, alias($._privilege_check_account, $.account_name))),

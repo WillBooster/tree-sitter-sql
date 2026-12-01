@@ -52554,14 +52554,32 @@
           "type": "SEQ",
           "members": [
             {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Rr][Ee][Qq][Uu][Ii][Rr][Ee]_[Rr][Oo][Ww]_[Ff][Oo][Rr][Mm][Aa][Tt]"
+              },
+              "named": false,
+              "value": "REQUIRE_ROW_FORMAT"
+            },
+            {
+              "type": "STRING",
+              "value": "="
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_zero_or_one_literal"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
               "type": "TOKEN",
               "content": {
                 "type": "CHOICE",
                 "members": [
-                  {
-                    "type": "PATTERN",
-                    "value": "[Rr][Ee][Qq][Uu][Ii][Rr][Ee]_[Rr][Oo][Ww]_[Ff][Oo][Rr][Mm][Aa][Tt]"
-                  },
                   {
                     "type": "PATTERN",
                     "value": "[Ss][Oo][Uu][Rr][Cc][Ee]_[Cc][Oo][Nn][Nn][Ee][Cc][Tt][Ii][Oo][Nn]_[Aa][Uu][Tt][Oo]_[Ff][Aa][Ii][Ll][Oo][Vv][Ee][Rr]"
@@ -52578,8 +52596,13 @@
               "value": "="
             },
             {
-              "type": "SYMBOL",
-              "name": "_zero_or_one_literal"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_real_zero_or_one_tok"
+              },
+              "named": true,
+              "value": "numeric_literal"
             }
           ]
         },
@@ -69426,6 +69449,10 @@
     {
       "type": "SYMBOL",
       "name": "_one_only_tok"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_real_zero_or_one_tok"
     },
     {
       "type": "SYMBOL",

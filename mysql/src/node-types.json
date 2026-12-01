@@ -22594,6 +22594,10 @@
     "named": false
   },
   {
+    "type": "REQUIRE_ROW_FORMAT",
+    "named": false
+  },
+  {
     "type": "REQUIRE_TABLE_PRIMARY_KEY_CHECK",
     "named": false
   },
