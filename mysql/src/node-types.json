@@ -7640,6 +7640,14 @@
       "required": false,
       "types": [
         {
+          "type": "bit_literal",
+          "named": true
+        },
+        {
+          "type": "hex_literal",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },

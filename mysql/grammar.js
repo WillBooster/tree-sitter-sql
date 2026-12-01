@@ -1621,16 +1621,7 @@ function buildScopedExpressionRules(sp) {
           optional($._distinct_keyword),
           commaSep1(scopedHid($, sp, '_expression')),
           optional(scopedVis($, sp, 'order_by_clause')),
-          optional(
-            seq(
-              keyword('SEPARATOR'),
-              choice(
-                alias($._string_segment, $.string_literal),
-                alias($._bare_hex_literal, $.hex_literal),
-                alias($._bare_bit_literal, $.bit_literal)
-              )
-            )
-          ),
+          optional(seq(keyword('SEPARATOR'), $._text_string)),
           ')'
         )
       ),
@@ -3182,7 +3173,7 @@ export default grammar({
           seq(
             choice(keyword('ENUM'), keyword('SET')),
             '(',
-            commaSep1($.string_literal),
+            commaSep1($._text_string),
             ')',
             repeat($._string_type_modifier)
           ),
@@ -5466,6 +5457,13 @@ export default grammar({
 
     string_literal: ($) =>
       prec.right(choice(seq($._any_charset_introducer, repeat1($._string_segment)), $._plain_string_literal)),
+
+    _text_string: ($) =>
+      choice(
+        alias($._string_segment, $.string_literal),
+        alias($._bare_hex_literal, $.hex_literal),
+        alias($._bare_bit_literal, $.bit_literal)
+      ),
 
     _text_string_literal: ($) =>
       prec.right(choice(seq($.charset_introducer, repeat1($._string_segment)), $._plain_string_literal)),
