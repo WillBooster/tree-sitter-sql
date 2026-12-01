@@ -572,6 +572,10 @@
       "required": false,
       "types": [
         {
+          "type": "boolean_literal",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },
@@ -589,6 +593,10 @@
         },
         {
           "type": "set_statement",
+          "named": true
+        },
+        {
+          "type": "string_literal",
           "named": true
         },
         {
@@ -6620,6 +6628,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "boolean_literal",
+          "named": true
+        },
         {
           "type": "identifier",
           "named": true

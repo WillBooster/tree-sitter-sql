@@ -3404,49 +3404,41 @@ export default grammar({
         )
       ),
 
+    _createdb_opt_name: ($) =>
+      choice(
+        $._ident_only,
+        keywords('CONNECTION LIMIT'),
+        keyword('ENCODING'),
+        keyword('LOCATION'),
+        keyword('OWNER'),
+        keyword('TABLESPACE'),
+        keyword('TEMPLATE')
+      ),
+
+    _createdb_opt_item: ($) => seq($._createdb_opt_name, optional('='), choice(keyword('DEFAULT'), $._var_value)),
+
     create_database_statement: ($) =>
       seq(
         keywords('CREATE DATABASE'),
         field('name', $._identifier),
         optional(keyword('WITH')),
-        repeat(
-          choice(
-            seq(keywords('CONNECTION LIMIT'), optional('='), $._signed_integer),
-            seq(
-              $._identifier,
-              optional('='),
-              choice(
-                $._role_spec,
-                $.string_literal,
-                $._signed_integer,
-                keyword('TRUE'),
-                keyword('FALSE'),
-                keyword('DEFAULT')
-              )
-            )
-          )
-        )
+        repeat($._createdb_opt_item)
       ),
 
     alter_database_statement: ($) =>
       seq(
         keywords('ALTER DATABASE'),
         $._identifier,
-        choice(
-          seq(keywords('RENAME TO'), $._identifier),
-          seq(keywords('OWNER TO'), $._role_spec),
-          seq(keywords('SET TABLESPACE'), $._identifier),
-          keywords('REFRESH COLLATION VERSION'),
-          $.set_statement,
-          seq(keyword('RESET'), $._reset_target),
-          seq(
-            optional(keyword('WITH')),
-            repeat1(
-              choice(
-                seq(keywords('CONNECTION LIMIT'), optional('='), $._signed_integer),
-                seq($._identifier, optional(choice(keyword('TRUE'), keyword('FALSE'), $.numeric_literal)))
-              )
-            )
+        optional(
+          choice(
+            seq(keywords('RENAME TO'), $._identifier),
+            seq(keywords('OWNER TO'), $._role_spec),
+            seq(keywords('SET TABLESPACE'), $._identifier),
+            keywords('REFRESH COLLATION VERSION'),
+            $.set_statement,
+            seq(keyword('RESET'), $._reset_target),
+            seq(keyword('WITH'), repeat($._createdb_opt_item)),
+            repeat1($._createdb_opt_item)
           )
         )
       ),
@@ -4438,9 +4430,7 @@ export default grammar({
     _zone_value: ($) =>
       choice(
         $.string_literal,
-        reserved('ident', $.identifier),
-        ...BUILTIN_TYPE_STARTER_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier))),
-        ...anyQuotedIdentifiers($),
+        $._ident_only,
         $._signed_integer,
         seq(
           keyword('INTERVAL'),
@@ -4449,11 +4439,7 @@ export default grammar({
         ),
         seq(keyword('INTERVAL'), parens($._iconst_literal), $.string_literal),
         keyword('DEFAULT'),
-        keyword('LOCAL'),
-        seq(
-          token(choice(...['ASSERTION', 'CATALOG', 'PLAN', 'UESCAPE', 'UNENCRYPTED', 'VIEWS'].map(keywordPattern))),
-          $._unreachable
-        )
+        keyword('LOCAL')
       ),
 
     _reset_target: ($) =>
@@ -5963,6 +5949,17 @@ export default grammar({
           field('schema', $._col_label),
           '.',
           field('name', $._col_label)
+        )
+      ),
+
+    _ident_only: ($) =>
+      choice(
+        reserved('ident', $.identifier),
+        ...BUILTIN_TYPE_STARTER_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier))),
+        ...anyQuotedIdentifiers($),
+        seq(
+          token(choice(...['ASSERTION', 'CATALOG', 'PLAN', 'UESCAPE', 'UNENCRYPTED', 'VIEWS'].map(keywordPattern))),
+          $._unreachable
         )
       ),
 
