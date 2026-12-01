@@ -31131,26 +31131,34 @@
                     "type": "CHOICE",
                     "members": [
                       {
-                        "type": "SYMBOL",
-                        "name": "_subquery_preparable_statement"
-                      },
-                      {
-                        "type": "SEQ",
+                        "type": "CHOICE",
                         "members": [
                           {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "PATTERN",
-                              "value": "[Rr][Ee][Tt][Uu][Rr][Nn]"
-                            },
-                            "named": false,
-                            "value": "RETURN"
+                            "type": "SYMBOL",
+                            "name": "_subquery_preparable_statement"
                           },
                           {
-                            "type": "SYMBOL",
-                            "name": "_expression"
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "PATTERN",
+                                  "value": "[Rr][Ee][Tt][Uu][Rr][Nn]"
+                                },
+                                "named": false,
+                                "value": "RETURN"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "_expression"
+                              }
+                            ]
                           }
                         ]
+                      },
+                      {
+                        "type": "BLANK"
                       }
                     ]
                   },

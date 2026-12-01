@@ -511,7 +511,7 @@ CREATE FUNCTION and PROCEDURE with dollar-quoted and SQL-standard bodies
 :language(postgresql)
 ================================================================================
 
-CREATE OR REPLACE FUNCTION add_tax(amount NUMERIC, rate NUMERIC DEFAULT 0.1) RETURNS NUMERIC LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE SECURITY DEFINER SET search_path = pg_catalog, public AS $$ BEGIN RETURN amount * (1 + rate); END; $$; CREATE FUNCTION double_it(x INT) RETURNS INT LANGUAGE sql RETURN x * 2; CREATE PROCEDURE log_event(IN msg TEXT) LANGUAGE sql BEGIN ATOMIC INSERT INTO logs (message) VALUES (msg); END; ALTER FUNCTION add_tax(NUMERIC, NUMERIC) OWNER TO CURRENT_USER;
+CREATE OR REPLACE FUNCTION add_tax(amount NUMERIC, rate NUMERIC DEFAULT 0.1) RETURNS NUMERIC LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE SECURITY DEFINER SET search_path = pg_catalog, public AS $$ BEGIN RETURN amount * (1 + rate); END; $$; CREATE FUNCTION double_it(x INT) RETURNS INT LANGUAGE sql RETURN x * 2; CREATE PROCEDURE log_event(IN msg TEXT) LANGUAGE sql BEGIN ATOMIC ; INSERT INTO logs (message) VALUES (msg);; END; ALTER FUNCTION add_tax(NUMERIC, NUMERIC) OWNER TO CURRENT_USER;
 
 --------------------------------------------------------------------------------
 

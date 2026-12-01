@@ -2988,7 +2988,7 @@ export default grammar({
         seq(
           keywords('BEGIN ATOMIC'),
           optGate($, $._routine_opt_body),
-          repeat(seq(choice($._subquery_preparable_statement, seq(keyword('RETURN'), $._expression)), ';')),
+          repeat(seq(optional(choice($._subquery_preparable_statement, seq(keyword('RETURN'), $._expression))), ';')),
           keyword('END')
         )
       ),
