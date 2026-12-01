@@ -5777,8 +5777,9 @@ export default grammar({
             seq(keyword('LABEL'), $._name),
             seq(
               keyword('PROPERTIES'),
+              optional(keyword('ARE')),
               choice(
-                seq(optional(keyword('ARE')), keywords('ALL COLUMNS')),
+                seq(keywords('ALL COLUMNS'), optional(seq(keyword('EXCEPT'), $.column_list))),
                 seq('(', commaSep1(seq($._expression, optional($._column_alias))), ')')
               )
             ),

@@ -42002,25 +42002,25 @@
                     "type": "CHOICE",
                     "members": [
                       {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "PATTERN",
+                          "value": "[Aa][Rr][Ee]"
+                        },
+                        "named": false,
+                        "value": "ARE"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
                         "type": "SEQ",
                         "members": [
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "ALIAS",
-                                "content": {
-                                  "type": "PATTERN",
-                                  "value": "[Aa][Rr][Ee]"
-                                },
-                                "named": false,
-                                "value": "ARE"
-                              },
-                              {
-                                "type": "BLANK"
-                              }
-                            ]
-                          },
                           {
                             "type": "SEQ",
                             "members": [
@@ -42041,6 +42041,32 @@
                                 },
                                 "named": false,
                                 "value": "COLUMNS"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "ALIAS",
+                                    "content": {
+                                      "type": "PATTERN",
+                                      "value": "[Ee][Xx][Cc][Ee][Pp][Tt]"
+                                    },
+                                    "named": false,
+                                    "value": "EXCEPT"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "column_list"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "BLANK"
                               }
                             ]
                           }
