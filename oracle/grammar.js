@@ -2358,7 +2358,7 @@ export default grammar({
     _context_table_alias_id: ($) =>
       choice(...TABLE_ALIAS_CONTEXT_KEYWORDS.map((word) => alias(keyword(word), $.identifier))),
 
-    into_clause: ($) => seq(optional(keywords('BULK COLLECT')), keyword('INTO'), commaSep1($._plsql_expression)),
+    into_clause: ($) => choice($._scalar_into_clause, $._bulk_into_clause),
 
     from_clause: ($) => seq(keyword('FROM'), $._from_item, repeat(choice(seq(',', $._from_item), $.join_clause))),
 
@@ -7312,7 +7312,7 @@ export default grammar({
         ';'
       ),
 
-    raise_statement: ($) => seq(keyword('RAISE'), optional($._plsql_primary_expression), ';'),
+    raise_statement: ($) => seq(keyword('RAISE'), optional($._plsql_remote_qualified_name), ';'),
 
     null_statement: () => seq(keyword('NULL'), ';'),
 
@@ -7338,15 +7338,10 @@ export default grammar({
     open_statement: ($) =>
       seq(
         keyword('OPEN'),
-        field('cursor', $._plsql_primary_expression),
-        optional(
-          seq(
-            keyword('FOR'),
-            choice(
-              $.select_statement,
-              seq($._plsql_expression, optional(seq(keyword('USING'), commaSep1($._plsql_expression))))
-            )
-          )
+        choice(
+          seq(field('cursor', $._plsql_qualified_name), choice(optional($._open_cursor_args), $._open_for_tail)),
+          seq(field('cursor', alias($._plsql_qualified_dblink, $.dblink_expression)), optional($._open_cursor_args)),
+          seq(field('cursor', $.bind_variable), $._open_for_tail)
         ),
         ';'
       ),
@@ -7354,13 +7349,43 @@ export default grammar({
     fetch_statement: ($) =>
       seq(
         keyword('FETCH'),
-        field('cursor', $._plsql_primary_expression),
-        $.into_clause,
-        optional(seq(keyword('LIMIT'), $._plsql_expression)),
+        field('cursor', $._plsql_cursor_ref),
+        choice(
+          alias($._scalar_into_clause, $.into_clause),
+          seq(alias($._bulk_into_clause, $.into_clause), optional(seq(keyword('LIMIT'), $._plsql_expression)))
+        ),
         ';'
       ),
 
-    close_statement: ($) => seq(keyword('CLOSE'), field('cursor', $._plsql_primary_expression), ';'),
+    close_statement: ($) => seq(keyword('CLOSE'), field('cursor', $._plsql_cursor_ref), ';'),
+
+    _open_cursor_args: ($) => seq('(', optional($._plsql_func_args), ')'),
+
+    _open_for_tail: ($) =>
+      seq(
+        keyword('FOR'),
+        choice(
+          $.select_statement,
+          seq($._plsql_expression, optional(seq(keyword('USING'), commaSep1($._plsql_expression))))
+        )
+      ),
+
+    _scalar_into_clause: ($) => seq(keyword('INTO'), commaSep1($._plsql_expression)),
+
+    _bulk_into_clause: ($) => seq(keywords('BULK COLLECT'), keyword('INTO'), commaSep1($._plsql_expression)),
+
+    _plsql_cursor_ref: ($) => choice($._plsql_remote_qualified_name, $.bind_variable),
+
+    _plsql_remote_qualified_name: ($) =>
+      choice($._plsql_qualified_name, alias($._plsql_qualified_dblink, $.dblink_expression)),
+
+    _plsql_qualified_dblink: ($) => seq(field('object', $._plsql_qualified_name), '@', field('dblink', $.dblink_name)),
+
+    _plsql_qualified_name: ($) =>
+      choice($._plsql_expr_identifier, alias($._plsql_qualified_member, $.member_expression)),
+
+    _plsql_qualified_member: ($) =>
+      prec.left(PREC.POSTFIX, seq(field('object', $._plsql_qualified_name), '.', field('member', $._member_name))),
 
     pipe_row_statement: ($) => seq(keywords('PIPE ROW'), '(', $._plsql_expression, ')', ';'),
 

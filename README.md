@@ -31,21 +31,23 @@ helpers in `common/common.mjs`:
   `SELECT (1) OVER WINDOW w AS ()`), a NUL character (which ends input for SQLite's C parser but is an error here), and
   invalid UTF-8/UTF-16. Semantic or parser-action checks beyond `parse.y` are enforced only where they shape a single
   clause.
-- `postgresql` covers PostgreSQL 18 SQL statements, expressions, operator precedence, keyword categories, nested block
-  comments, dollar-quoted strings (`$$...$$` and `$tag$...$tag$`), C-escape and Unicode-escape strings and identifiers,
-  numeric radix and underscore-separated literals, and user-defined operators. Client `psql` meta-commands (`\c`, `\i`)
-  are rejected as syntax errors.
-- `mysql` covers MySQL 8.4 SQL in its default SQL mode, including DDL, DML, queries, stored programs (`CREATE PROCEDURE`,
-  `CREATE FUNCTION`, `CREATE TRIGGER`, `CREATE EVENT`), backslash-escaped and charset-prefixed strings, whitespace-bound
-  `-- ` and `#` comments, executable versioned comments (`/*! ... */` and `/*!50700 ... */`), `@` user and `@@` system
-  variables, and MySQL's 17-level operator precedence (`||` as logical `OR`, `&&` as logical `AND`, `^` as bitwise XOR).
-  Client `mysql` directives (`DELIMITER`, `SOURCE`) are rejected as syntax errors.
-- `oracle` covers Oracle Database 23ai SQL and embedded PL/SQL units (`CREATE TRIGGER`, `CREATE FUNCTION`,
+- `postgresql` follows PostgreSQL 18's lexer, parser (`gram.y` / `scan.l`), and documented SQL syntax, including
+  operator precedence, keyword categories, nested block comments, dollar-quoted strings (`$$...$$` and `$tag$...$tag$`),
+  C-escape and Unicode-escape strings and identifiers, numeric radix and underscore-separated literals, and user-defined
+  operators. Client `psql` meta-commands (`\c`, `\i`) yield syntax errors, while database-dependent catalog, type, and
+  execution errors are out of scope.
+- `mysql` follows MySQL 8.4's lexer, parser (`sql_yacc.yy` / `sql_lex.cc`), and documented SQL syntax in its default SQL
+  mode, including DDL, DML, queries, stored programs (`CREATE PROCEDURE`, `CREATE FUNCTION`, `CREATE TRIGGER`,
+  `CREATE EVENT`), backslash-escaped and charset-prefixed strings, whitespace-bound `-- ` and `#` comments, executable
+  versioned comments (`/*! ... */` and `/*!50700 ... */`), `@` user and `@@` system variables, and 17-level operator
+  precedence. Client `mysql` directives (`DELIMITER`, `SOURCE`) yield syntax errors, while database-dependent catalog,
+  compilation, and execution errors are out of scope.
+- `oracle` follows Oracle Database 23ai's documented SQL and embedded PL/SQL syntax (`CREATE TRIGGER`, `CREATE FUNCTION`,
   `CREATE PROCEDURE`, `CREATE PACKAGE`, `CREATE TYPE`, anonymous `DECLARE`/`BEGIN` blocks, and inline `WITH` functions
   and procedures), hierarchical queries (`START WITH` / `CONNECT BY`), `(+)` outer joins, `PIVOT` / `UNPIVOT`,
   `MATCH_RECOGNIZE`, `MODEL`, multi-table `INSERT ALL`/`FIRST`, `MERGE`, and alternative-quoted literals (`q'[...]'`,
-  `nq'<...>'`). Client SQL*Plus directives (`REM`, `SET`, `CONNECT`, `PROMPT`, `SPOOL`, `@`, standalone `/`) are rejected
-  as syntax errors.
+  `nq'<...>'`). Client SQL*Plus directives (`REM`, `SET`, `CONNECT`, `PROMPT`, `SPOOL`, `@`, standalone `/`) yield syntax
+  errors, while database-dependent catalog, compilation, and execution errors are out of scope.
 
 ## Support Scope
 
@@ -136,18 +138,15 @@ bun run test
 cargo test
 ```
 
-- Run tree-sitter CLI subcommands through `script/tree-sitter` (for example,
-  `script/tree-sitter parse --grammar-path postgresql file.sql`), not upstream's `tree-sitter` CLI, whose generator and
-  runtime ABI differ from `Cargo.lock`.
-- `script/generate [--build-wasm]` regenerates all dialects. After changing `<dialect>/grammar.js`,
-  `<dialect>/src/scanner.c`, `common/common.mjs`, `tree-sitter.json`, or `test/corpus/<dialect>/`, run `bun run build/ci`
-  and commit `<dialect>/src/`. Do not commit `.tmp/`.
-- Every corpus case in `test/corpus/<dialect>/*.txt` must include `:language(<dialect>)` in its header, and each dialect
-  must keep raw NUL byte cases in `test/corpus/<dialect>/null-characters.txt` for the fuzzer seed check in
-  `.github/workflows/robustness.yml`.
-- `script/parse-examples [--check]` clones pinned real-world SQL repositories into `examples/` and compares
-  the files that fail to parse against `script/known-failures/<dialect>.txt`. Run it without `--check` after a grammar
-  change or a moved commit pin alters a list, and confirm every listed file is also rejected by that dialect's SQL
-  parser.
-- When changing a dialect's grammar, check accepted and rejected statements against the target database parser (such as
-  `sqlite3` or `postgres`) so valid SQL parses without errors and syntax errors yield `ERROR` or `MISSING` nodes.
+- Run tree-sitter CLI subcommands through `script/tree-sitter`. Upstream's `tree-sitter` CLI uses a generator and
+  runtime ABI incompatible with `Cargo.lock`.
+- After changing `<dialect>/grammar.js`, `<dialect>/src/scanner.c`, `common/common.mjs`, `tree-sitter.json`, or
+  `test/corpus/<dialect>/`, run `bun run build/ci` (`script/generate --build-wasm`) and commit `<dialect>/src/`. Do not
+  commit `.tmp/`.
+- Every corpus case in `test/corpus/<dialect>/*.txt` requires `:language(<dialect>)` in its header. Each dialect keeps
+  raw NUL byte cases in `test/corpus/<dialect>/null-characters.txt` for `.github/workflows/robustness.yml`.
+- Run `script/parse-examples` without `--check` to refresh `script/known-failures/<dialect>.txt` after a grammar change
+  or moved commit pin alters a list. Confirm every listed file is also rejected by that dialect's SQL parser.
+- Check accepted and rejected statements against each dialect's target lexer, parser, and documented syntax so valid SQL
+  parses without errors and syntax errors yield `ERROR` or `MISSING` nodes. Database-dependent compilation, catalog, and
+  execution errors are out of scope.

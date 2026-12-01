@@ -5046,8 +5046,14 @@ export default grammar({
             optional(seq(keyword('TO'), alias($._binlog_ext_tok, $.numeric_literal)))
           ),
           seq(keyword('REPLICA'), optional(keyword('ALL')), optional(seq(keywords('FOR CHANNEL'), $.string_literal))),
-          seq(keyword('PERSIST'), optional(seq(optional($.if_exists), $._identifier)))
+          seq(keyword('PERSIST'), optional(seq(optional($.if_exists), $._persisted_variable_ident)))
         )
+      ),
+
+    _persisted_variable_ident: ($) =>
+      choice(
+        $._identifier,
+        seq(choice($._identifier, alias(keyword('DEFAULT'), $.identifier)), '.', $._dot_identifier)
       ),
 
     shutdown_statement: () => keyword('SHUTDOWN'),

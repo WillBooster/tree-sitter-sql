@@ -6771,39 +6771,7 @@
             "named": true
           },
           {
-            "type": "case_expression",
-            "named": true
-          },
-          {
-            "type": "cast_expression",
-            "named": true
-          },
-          {
-            "type": "chr_expression",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation_directive",
-            "named": true
-          },
-          {
-            "type": "cursor_attribute",
-            "named": true
-          },
-          {
-            "type": "cursor_expression",
-            "named": true
-          },
-          {
             "type": "dblink_expression",
-            "named": true
-          },
-          {
-            "type": "extract_expression",
-            "named": true
-          },
-          {
-            "type": "function_call",
             "named": true
           },
           {
@@ -6811,67 +6779,11 @@
             "named": true
           },
           {
-            "type": "inquiry_directive",
-            "named": true
-          },
-          {
-            "type": "json_constructor_expression",
-            "named": true
-          },
-          {
-            "type": "json_function_expression",
-            "named": true
-          },
-          {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
           {
-            "type": "multiset_expression",
-            "named": true
-          },
-          {
-            "type": "new_expression",
-            "named": true
-          },
-          {
-            "type": "parenthesized_expression",
-            "named": true
-          },
-          {
-            "type": "pseudocolumn",
-            "named": true
-          },
-          {
             "type": "quoted_identifier",
-            "named": true
-          },
-          {
-            "type": "subquery",
-            "named": true
-          },
-          {
-            "type": "translate_expression",
-            "named": true
-          },
-          {
-            "type": "treat_expression",
-            "named": true
-          },
-          {
-            "type": "trim_expression",
-            "named": true
-          },
-          {
-            "type": "validate_conversion_expression",
-            "named": true
-          },
-          {
-            "type": "xml_function_expression",
             "named": true
           }
         ]
@@ -15992,39 +15904,7 @@
             "named": true
           },
           {
-            "type": "case_expression",
-            "named": true
-          },
-          {
-            "type": "cast_expression",
-            "named": true
-          },
-          {
-            "type": "chr_expression",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation_directive",
-            "named": true
-          },
-          {
-            "type": "cursor_attribute",
-            "named": true
-          },
-          {
-            "type": "cursor_expression",
-            "named": true
-          },
-          {
             "type": "dblink_expression",
-            "named": true
-          },
-          {
-            "type": "extract_expression",
-            "named": true
-          },
-          {
-            "type": "function_call",
             "named": true
           },
           {
@@ -16032,67 +15912,11 @@
             "named": true
           },
           {
-            "type": "inquiry_directive",
-            "named": true
-          },
-          {
-            "type": "json_constructor_expression",
-            "named": true
-          },
-          {
-            "type": "json_function_expression",
-            "named": true
-          },
-          {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
           {
-            "type": "multiset_expression",
-            "named": true
-          },
-          {
-            "type": "new_expression",
-            "named": true
-          },
-          {
-            "type": "parenthesized_expression",
-            "named": true
-          },
-          {
-            "type": "pseudocolumn",
-            "named": true
-          },
-          {
             "type": "quoted_identifier",
-            "named": true
-          },
-          {
-            "type": "subquery",
-            "named": true
-          },
-          {
-            "type": "translate_expression",
-            "named": true
-          },
-          {
-            "type": "treat_expression",
-            "named": true
-          },
-          {
-            "type": "trim_expression",
-            "named": true
-          },
-          {
-            "type": "validate_conversion_expression",
-            "named": true
-          },
-          {
-            "type": "xml_function_expression",
             "named": true
           }
         ]
@@ -28891,39 +28715,7 @@
             "named": true
           },
           {
-            "type": "case_expression",
-            "named": true
-          },
-          {
-            "type": "cast_expression",
-            "named": true
-          },
-          {
-            "type": "chr_expression",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation_directive",
-            "named": true
-          },
-          {
-            "type": "cursor_attribute",
-            "named": true
-          },
-          {
-            "type": "cursor_expression",
-            "named": true
-          },
-          {
             "type": "dblink_expression",
-            "named": true
-          },
-          {
-            "type": "extract_expression",
-            "named": true
-          },
-          {
-            "type": "function_call",
             "named": true
           },
           {
@@ -28931,67 +28723,11 @@
             "named": true
           },
           {
-            "type": "inquiry_directive",
-            "named": true
-          },
-          {
-            "type": "json_constructor_expression",
-            "named": true
-          },
-          {
-            "type": "json_function_expression",
-            "named": true
-          },
-          {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
           {
-            "type": "multiset_expression",
-            "named": true
-          },
-          {
-            "type": "new_expression",
-            "named": true
-          },
-          {
-            "type": "parenthesized_expression",
-            "named": true
-          },
-          {
-            "type": "pseudocolumn",
-            "named": true
-          },
-          {
             "type": "quoted_identifier",
-            "named": true
-          },
-          {
-            "type": "subquery",
-            "named": true
-          },
-          {
-            "type": "translate_expression",
-            "named": true
-          },
-          {
-            "type": "treat_expression",
-            "named": true
-          },
-          {
-            "type": "trim_expression",
-            "named": true
-          },
-          {
-            "type": "validate_conversion_expression",
-            "named": true
-          },
-          {
-            "type": "xml_function_expression",
             "named": true
           }
         ]
@@ -29067,6 +28803,10 @@
         },
         {
           "type": "extract_expression",
+          "named": true
+        },
+        {
+          "type": "function_argument",
           "named": true
         },
         {
@@ -34746,43 +34486,7 @@
       "required": false,
       "types": [
         {
-          "type": "bind_variable",
-          "named": true
-        },
-        {
-          "type": "case_expression",
-          "named": true
-        },
-        {
-          "type": "cast_expression",
-          "named": true
-        },
-        {
-          "type": "chr_expression",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation_directive",
-          "named": true
-        },
-        {
-          "type": "cursor_attribute",
-          "named": true
-        },
-        {
-          "type": "cursor_expression",
-          "named": true
-        },
-        {
           "type": "dblink_expression",
-          "named": true
-        },
-        {
-          "type": "extract_expression",
-          "named": true
-        },
-        {
-          "type": "function_call",
           "named": true
         },
         {
@@ -34790,67 +34494,11 @@
           "named": true
         },
         {
-          "type": "inquiry_directive",
-          "named": true
-        },
-        {
-          "type": "json_constructor_expression",
-          "named": true
-        },
-        {
-          "type": "json_function_expression",
-          "named": true
-        },
-        {
-          "type": "listagg_expression",
-          "named": true
-        },
-        {
           "type": "member_expression",
           "named": true
         },
         {
-          "type": "multiset_expression",
-          "named": true
-        },
-        {
-          "type": "new_expression",
-          "named": true
-        },
-        {
-          "type": "parenthesized_expression",
-          "named": true
-        },
-        {
-          "type": "pseudocolumn",
-          "named": true
-        },
-        {
           "type": "quoted_identifier",
-          "named": true
-        },
-        {
-          "type": "subquery",
-          "named": true
-        },
-        {
-          "type": "translate_expression",
-          "named": true
-        },
-        {
-          "type": "treat_expression",
-          "named": true
-        },
-        {
-          "type": "trim_expression",
-          "named": true
-        },
-        {
-          "type": "validate_conversion_expression",
-          "named": true
-        },
-        {
-          "type": "xml_function_expression",
           "named": true
         }
       ]
