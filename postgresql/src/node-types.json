@@ -16908,6 +16908,10 @@
           "named": true
         },
         {
+          "type": "quoted_identifier",
+          "named": true
+        },
+        {
           "type": "row_expression",
           "named": true
         },

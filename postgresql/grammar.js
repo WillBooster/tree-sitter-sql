@@ -1122,6 +1122,8 @@ export default grammar({
     $._quoted_priv_execute,
     $._quoted_priv_param,
     $._quoted_part_strategy,
+    $._quoted_hash_modulus,
+    $._quoted_hash_remainder,
     $._ddl_opt_open,
     $._ddl_opt_close_paren,
     $._ddl_opt_close,
@@ -2127,11 +2129,23 @@ export default grammar({
             ),
             seq(
               keyword('WITH'),
-              parens(seq(keyword('MODULUS'), $._iconst_literal, ',', keyword('REMAINDER'), $._iconst_literal))
+              parens(
+                choice(
+                  seq($._hash_bound_modulus, ',', choice($._hash_bound_remainder, prec(1, $._illegal))),
+                  seq($._hash_bound_remainder, ',', choice($._hash_bound_modulus, prec(1, $._illegal))),
+                  prec(1, $._illegal)
+                )
+              )
             )
           )
         )
       ),
+
+    _hash_bound_modulus: ($) =>
+      seq(choice(keyword('MODULUS'), alias($._quoted_hash_modulus, $.quoted_identifier)), $._iconst_literal),
+
+    _hash_bound_remainder: ($) =>
+      seq(choice(keyword('REMAINDER'), alias($._quoted_hash_remainder, $.quoted_identifier)), $._iconst_literal),
 
     _partition_range_datum: ($) => choice(keyword('MINVALUE'), keyword('MAXVALUE'), $._expression),
 
