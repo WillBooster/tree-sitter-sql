@@ -1316,27 +1316,13 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Aa][Ll][Ll]"
-                  },
-                  "named": false,
-                  "value": "ALL"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Dd][Ii][Ss][Tt][Ii][Nn][Cc][Tt]"
-                  },
-                  "named": false,
-                  "value": "DISTINCT"
-                }
-              ]
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Ll][Ll]"
+              },
+              "named": false,
+              "value": "ALL"
             },
             {
               "type": "BLANK"

@@ -2427,7 +2427,7 @@ export default grammar({
     compound_operator: () =>
       seq(
         choice(keyword('UNION'), keyword('INTERSECT'), keyword('MINUS'), keyword('EXCEPT')),
-        optional(choice(keyword('ALL'), keyword('DISTINCT')))
+        optional(keyword('ALL'))
       ),
 
     values_clause: ($) => seq(keyword('VALUES'), commaSep1($.values_row)),
