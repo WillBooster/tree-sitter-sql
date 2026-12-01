@@ -1619,7 +1619,7 @@ export default grammar({
       seq(
         keyword('TABLESAMPLE'),
         field('method', $._func_name),
-        parens(commaSep($._expression)),
+        parens(commaSep1($._expression)),
         optional(seq(keyword('REPEATABLE'), parens($._expression)))
       ),
 
