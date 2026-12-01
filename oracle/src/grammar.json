@@ -12112,7 +12112,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_primary_expression"
+                  "name": "_for_update_column"
                 },
                 {
                   "type": "REPEAT",
@@ -12125,7 +12125,7 @@
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "_primary_expression"
+                        "name": "_for_update_column"
                       }
                     ]
                   }
@@ -12149,6 +12149,88 @@
         {
           "type": "SYMBOL",
           "name": "_for_update_wait"
+        }
+      ]
+    },
+    "_for_update_column": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_expr_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_for_update_member_col"
+          },
+          "named": true,
+          "value": "member_expression"
+        }
+      ]
+    },
+    "_for_update_member_col": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "object",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_expr_identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_for_update_table_ref"
+                },
+                "named": true,
+                "value": "member_expression"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "."
+        },
+        {
+          "type": "FIELD",
+          "name": "member",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_member_name"
+          }
+        }
+      ]
+    },
+    "_for_update_table_ref": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "object",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_expr_identifier"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "."
+        },
+        {
+          "type": "FIELD",
+          "name": "member",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_member_name"
+          }
         }
       ]
     },

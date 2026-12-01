@@ -3358,7 +3358,18 @@ export default grammar({
     for_update_clause: ($) => seq(keywords('FOR UPDATE'), optional($._for_update_tail)),
 
     _for_update_tail: ($) =>
-      choice(seq(keyword('OF'), commaSep1($._primary_expression), optional($._for_update_wait)), $._for_update_wait),
+      choice(seq(keyword('OF'), commaSep1($._for_update_column), optional($._for_update_wait)), $._for_update_wait),
+
+    _for_update_column: ($) => choice($._expr_identifier, alias($._for_update_member_col, $.member_expression)),
+
+    _for_update_member_col: ($) =>
+      seq(
+        field('object', choice($._expr_identifier, alias($._for_update_table_ref, $.member_expression))),
+        '.',
+        field('member', $._member_name)
+      ),
+
+    _for_update_table_ref: ($) => seq(field('object', $._expr_identifier), '.', field('member', $._member_name)),
 
     _for_update_wait: ($) => choice(keyword('NOWAIT'), seq(keyword('WAIT'), $._expression), keywords('SKIP LOCKED')),
 
