@@ -1483,22 +1483,8 @@ function buildScopedExpressionRules(sp) {
       ),
     [k('_not_expression')]: ($) =>
       prec.right(PREC.NOT, seq(field('operator', keyword('NOT')), field('operand', scopedHid($, sp, '_expression')))),
-    [k('binary_expression')]: ($) =>
-      choice(
-        leftBinaryOp(PREC.OR, scopedHid($, sp, '_expression'), choice(keyword('OR'), '||')),
-        leftBinaryOp(PREC.XOR, scopedHid($, sp, '_expression'), keyword('XOR')),
-        leftBinaryOp(PREC.AND, scopedHid($, sp, '_expression'), choice(keyword('AND'), '&&'))
-      ),
-    [k('is_expression')]: ($) =>
-      prec.left(
-        PREC.IS_BOOL,
-        seq(
-          field('left', boolPri($)),
-          keyword('IS'),
-          optional(keyword('NOT')),
-          field('right', choice($.boolean_literal, keyword('UNKNOWN')))
-        )
-      ),
+    [k('binary_expression')]: ($) => logicalBinaryRule(scopedHid($, sp, '_expression')),
+    [k('is_expression')]: ($) => isBoolRule($, boolPri($)),
     [k('_non_subquery_bool_pri')]: ($) =>
       choice(
         scopedHid($, sp, '_non_subquery_predicate'),
@@ -1506,20 +1492,8 @@ function buildScopedExpressionRules(sp) {
         alias(scopedHid($, sp, '_compare_binary_expression'), $.binary_expression),
         scopedVis($, sp, 'quantified_comparison_expression')
       ),
-    [k('_is_null_expression')]: ($) =>
-      prec.left(
-        PREC.COMPARE,
-        seq(field('left', boolPri($)), keyword('IS'), optional(keyword('NOT')), field('right', $.null))
-      ),
-    [k('_compare_binary_expression')]: ($) =>
-      prec.left(
-        PREC.COMPARE,
-        seq(
-          field('left', boolPri($)),
-          field('operator', choice('=', '<=>', '>=', '>', '<=', '<', '<>', '!=')),
-          field('right', predicate($))
-        )
-      ),
+    [k('_is_null_expression')]: ($) => isNullRule($, boolPri($)),
+    [k('_compare_binary_expression')]: ($) => compareBinaryRule(boolPri($), predicate($)),
     [k('quantified_comparison_expression')]: ($) =>
       prec.left(
         PREC.COMPARE,
@@ -1541,41 +1515,9 @@ function buildScopedExpressionRules(sp) {
         scopedVis($, sp, 'like_expression'),
         alias(scopedHid($, sp, '_predicate_binary_expression'), $.binary_expression)
       ),
-    [k('_predicate_binary_expression')]: ($) =>
-      prec.left(
-        PREC.PREDICATE,
-        choice(
-          seq(
-            field('left', bitExpr($)),
-            field('operator', seq(optional(keyword('NOT')), choice(keyword('REGEXP'), keyword('RLIKE')))),
-            field('right', bitExpr($))
-          ),
-          seq(field('left', bitExpr($)), field('operator', keywords('SOUNDS LIKE')), field('right', bitExpr($)))
-        )
-      ),
-    [k('like_expression')]: ($) =>
-      prec.right(
-        PREC.PREDICATE,
-        seq(
-          field('left', bitExpr($)),
-          optional(keyword('NOT')),
-          keyword('LIKE'),
-          field('right', simpleExpr($)),
-          optional(seq(keyword('ESCAPE'), field('escape', simpleExpr($))))
-        )
-      ),
-    [k('between_expression')]: ($) =>
-      prec.right(
-        PREC.PREDICATE,
-        seq(
-          field('value', bitExpr($)),
-          optional(keyword('NOT')),
-          keyword('BETWEEN'),
-          field('low', bitExpr($)),
-          keyword('AND'),
-          field('high', predicate($))
-        )
-      ),
+    [k('_predicate_binary_expression')]: ($) => predicateBinaryRule(bitExpr($)),
+    [k('like_expression')]: ($) => likeRule(bitExpr($), simpleExpr($)),
+    [k('between_expression')]: ($) => betweenRule(bitExpr($), predicate($)),
     [k('in_expression')]: ($) =>
       prec.left(
         PREC.PREDICATE,
@@ -1593,18 +1535,7 @@ function buildScopedExpressionRules(sp) {
           ')'
         )
       ),
-    [k('member_of_expression')]: ($) =>
-      prec.left(
-        PREC.PREDICATE,
-        seq(
-          field('value', bitExpr($)),
-          keyword('MEMBER'),
-          optional(keyword('OF')),
-          '(',
-          field('array', simpleExpr($)),
-          ')'
-        )
-      ),
+    [k('member_of_expression')]: ($) => memberOfRule(bitExpr($), simpleExpr($)),
     [k('_non_subquery_bit_expr')]: ($) =>
       choice(
         scopedHid($, sp, '_non_subquery_simple_expr'),
@@ -1866,12 +1797,55 @@ function buildScopedExpressionRules(sp) {
 function buildConstFrameExpressionRules(sp) {
   const k = (/** @type {string} */ n) => scopedKey(sp, n);
   const expr = (/** @type {GrammarSymbols<string>} */ $) => scopedHid($, sp, '_const_expr');
+  const boolPri = (/** @type {GrammarSymbols<string>} */ $) => scopedHid($, sp, '_const_bool_pri');
+  const predicate = (/** @type {GrammarSymbols<string>} */ $) => scopedHid($, sp, '_const_predicate');
+  const bitExpr = (/** @type {GrammarSymbols<string>} */ $) => scopedHid($, sp, '_const_bit_expr');
+  const simpleExpr = (/** @type {GrammarSymbols<string>} */ $) => scopedHid($, sp, '_const_simple_expr');
   const interval = (/** @type {GrammarSymbols<string>} */ $) =>
     alias(scopedHid($, sp, '_frame_interval_expression'), $.interval_expression);
   return {
     [k('_frame_interval_expression')]: ($) =>
       seq(keyword('INTERVAL'), field('value', prec(PREC.INTERVAL, expr($))), field('unit', $.interval_unit)),
     [k('_const_expr')]: ($) =>
+      choice(
+        boolPri($),
+        alias(scopedHid($, sp, '_const_is_bool'), $.is_expression),
+        alias(scopedHid($, sp, '_const_not'), $.unary_expression),
+        alias(scopedHid($, sp, '_const_logic_bin'), $.binary_expression)
+      ),
+    [k('_const_not')]: ($) => prec.right(PREC.NOT, seq(field('operator', keyword('NOT')), field('operand', expr($)))),
+    [k('_const_logic_bin')]: ($) => logicalBinaryRule(expr($)),
+    [k('_const_is_bool')]: ($) => isBoolRule($, boolPri($)),
+    [k('_const_bool_pri')]: ($) =>
+      choice(
+        predicate($),
+        alias(scopedHid($, sp, '_const_is_null'), $.is_expression),
+        alias(scopedHid($, sp, '_const_cmp_bin'), $.binary_expression)
+      ),
+    [k('_const_is_null')]: ($) => isNullRule($, boolPri($)),
+    [k('_const_cmp_bin')]: ($) => compareBinaryRule(boolPri($), predicate($)),
+    [k('_const_predicate')]: ($) =>
+      choice(
+        bitExpr($),
+        alias(scopedHid($, sp, '_const_in'), $.in_expression),
+        alias(scopedHid($, sp, '_const_member_of'), $.member_of_expression),
+        alias(scopedHid($, sp, '_const_between'), $.between_expression),
+        alias(scopedHid($, sp, '_const_like'), $.like_expression),
+        alias(scopedHid($, sp, '_const_pred_bin'), $.binary_expression)
+      ),
+    [k('_const_pred_bin')]: ($) => predicateBinaryRule(bitExpr($)),
+    [k('_const_in')]: ($) =>
+      prec.left(
+        PREC.PREDICATE,
+        seq(field('value', bitExpr($)), optional(keyword('NOT')), keyword('IN'), '(', commaSep1(expr($)), ')')
+      ),
+    [k('_const_member_of')]: ($) => memberOfRule(bitExpr($), simpleExpr($)),
+    [k('_const_between')]: ($) => betweenRule(bitExpr($), predicate($)),
+    [k('_const_like')]: ($) => likeRule(bitExpr($), simpleExpr($)),
+    [k('_const_bit_expr')]: ($) =>
+      choice(simpleExpr($), alias(scopedHid($, sp, '_const_bit_bin'), $.binary_expression)),
+    [k('_const_bit_bin')]: ($) => bitBinaryRule(bitExpr($), interval($)),
+    [k('_const_simple_expr')]: ($) =>
       choice(
         $._literal,
         ...(sp ? [alias($._sp_declared_ident_ref, $.column_reference)] : []),
@@ -1888,20 +1862,14 @@ function buildConstFrameExpressionRules(sp) {
         alias(scopedHid($, sp, '_const_case'), $.case_expression),
         alias(scopedHid($, sp, '_const_odbc'), $.odbc_escape_expression),
         alias(scopedHid($, sp, '_const_unary'), $.unary_expression),
-        alias(scopedHid($, sp, '_const_collate'), $.collate_expression),
-        alias(scopedHid($, sp, '_const_bin'), $.binary_expression),
-        alias(scopedHid($, sp, '_const_is'), $.is_expression),
-        alias(scopedHid($, sp, '_const_in'), $.in_expression),
-        alias(scopedHid($, sp, '_const_member_of'), $.member_of_expression),
-        alias(scopedHid($, sp, '_const_between'), $.between_expression),
-        alias(scopedHid($, sp, '_const_like'), $.like_expression)
+        alias(scopedHid($, sp, '_const_collate'), $.collate_expression)
       ),
     [k('_const_parens')]: ($) => seq('(', expr($), ')'),
     [k('_const_row_value')]: ($) => prec(-1, seq('(', expr($), ',', commaSep1(expr($)), ')')),
     [k('_const_row_constructor')]: ($) => seq(keyword('ROW'), '(', expr($), ',', commaSep1(expr($)), ')'),
     [k('_const_func_call')]: ($) =>
       choice(
-        ...pureScalarFunctionAlternatives($, $._const_function_name, expr($), expr($)),
+        ...pureScalarFunctionAlternatives($, $._const_function_name, expr($), bitExpr($)),
         ...dateIntervalFunctionAlternatives($, expr($), interval($))
       ),
     [k('_const_cast')]: ($) => castExpressionRule($, expr($)),
@@ -1911,79 +1879,132 @@ function buildConstFrameExpressionRules(sp) {
     [k('_const_odbc')]: ($) => seq('{', field('type', $._identifier), field('value', expr($)), '}'),
     [k('_const_unary')]: ($) =>
       choice(
-        prec.right(PREC.NOT, seq(field('operator', keyword('NOT')), field('operand', expr($)))),
-        prec.right(PREC.UNARY, seq(field('operator', choice('-', '+', '~')), field('operand', expr($)))),
-        prec.right(PREC.BANG, seq(field('operator', '!'), field('operand', expr($)))),
-        prec.right(PREC.BINARY, seq(field('operator', keyword('BINARY')), field('operand', expr($))))
+        prec.right(PREC.UNARY, seq(field('operator', choice('-', '+', '~')), field('operand', simpleExpr($)))),
+        prec.right(PREC.BANG, seq(field('operator', '!'), field('operand', simpleExpr($)))),
+        prec.right(PREC.BINARY, seq(field('operator', keyword('BINARY')), field('operand', simpleExpr($))))
       ),
     [k('_const_collate')]: ($) =>
       prec.left(
         PREC.COLLATE,
-        seq(field('value', expr($)), keyword('COLLATE'), field('collation', $._identifier_or_string))
-      ),
-    [k('_const_bin')]: ($) =>
-      choice(
-        leftBinaryOp(PREC.OR, expr($), choice(keyword('OR'), '||')),
-        leftBinaryOp(PREC.XOR, expr($), keyword('XOR')),
-        leftBinaryOp(PREC.AND, expr($), choice(keyword('AND'), '&&')),
-        leftBinaryOp(PREC.COMPARE, expr($), choice('=', '<=>', '>=', '>', '<=', '<', '<>', '!=')),
-        prec.left(
-          PREC.PREDICATE,
-          choice(
-            seq(
-              field('left', expr($)),
-              field('operator', seq(optional(keyword('NOT')), choice(keyword('REGEXP'), keyword('RLIKE')))),
-              field('right', expr($))
-            ),
-            seq(field('left', expr($)), field('operator', keywords('SOUNDS LIKE')), field('right', expr($)))
-          )
-        ),
-        bitBinaryRule(expr($), interval($))
-      ),
-    [k('_const_is')]: ($) =>
-      prec.left(
-        PREC.IS_BOOL,
-        seq(
-          field('left', expr($)),
-          keyword('IS'),
-          optional(keyword('NOT')),
-          field('right', choice($.null, $.boolean_literal, keyword('UNKNOWN')))
-        )
-      ),
-    [k('_const_in')]: ($) =>
-      prec.left(
-        PREC.PREDICATE,
-        seq(field('value', expr($)), optional(keyword('NOT')), keyword('IN'), '(', commaSep1(expr($)), ')')
-      ),
-    [k('_const_member_of')]: ($) =>
-      prec.left(
-        PREC.PREDICATE,
-        seq(field('value', expr($)), keyword('MEMBER'), optional(keyword('OF')), '(', field('array', expr($)), ')')
-      ),
-    [k('_const_between')]: ($) =>
-      prec.right(
-        PREC.PREDICATE,
-        seq(
-          field('value', expr($)),
-          optional(keyword('NOT')),
-          keyword('BETWEEN'),
-          field('low', expr($)),
-          keyword('AND'),
-          field('high', expr($))
-        )
-      ),
-    [k('_const_like')]: ($) =>
-      prec.right(
-        PREC.PREDICATE,
-        seq(
-          field('left', expr($)),
-          optional(keyword('NOT')),
-          keyword('LIKE'),
-          field('right', expr($)),
-          optional(seq(keyword('ESCAPE'), field('escape', expr($))))
-        )
+        seq(field('value', simpleExpr($)), keyword('COLLATE'), field('collation', $._identifier_or_string))
       ),
   };
+}
+
+/**
+ * @param {RuleOrLiteral} expr
+ */
+function logicalBinaryRule(expr) {
+  return choice(
+    leftBinaryOp(PREC.OR, expr, choice(keyword('OR'), '||')),
+    leftBinaryOp(PREC.XOR, expr, keyword('XOR')),
+    leftBinaryOp(PREC.AND, expr, choice(keyword('AND'), '&&'))
+  );
+}
+
+/**
+ * @param {GrammarSymbols<string>} $
+ * @param {RuleOrLiteral} boolPri
+ */
+function isBoolRule($, boolPri) {
+  return prec.left(
+    PREC.IS_BOOL,
+    seq(
+      field('left', boolPri),
+      keyword('IS'),
+      optional(keyword('NOT')),
+      field('right', choice($.boolean_literal, keyword('UNKNOWN')))
+    )
+  );
+}
+
+/**
+ * @param {GrammarSymbols<string>} $
+ * @param {RuleOrLiteral} boolPri
+ */
+function isNullRule($, boolPri) {
+  return prec.left(
+    PREC.COMPARE,
+    seq(field('left', boolPri), keyword('IS'), optional(keyword('NOT')), field('right', $.null))
+  );
+}
+
+/**
+ * @param {RuleOrLiteral} boolPri
+ * @param {RuleOrLiteral} predicate
+ */
+function compareBinaryRule(boolPri, predicate) {
+  return prec.left(
+    PREC.COMPARE,
+    seq(
+      field('left', boolPri),
+      field('operator', choice('=', '<=>', '>=', '>', '<=', '<', '<>', '!=')),
+      field('right', predicate)
+    )
+  );
+}
+
+/**
+ * @param {RuleOrLiteral} bitExpr
+ */
+function predicateBinaryRule(bitExpr) {
+  return prec.left(
+    PREC.PREDICATE,
+    choice(
+      seq(
+        field('left', bitExpr),
+        field('operator', seq(optional(keyword('NOT')), choice(keyword('REGEXP'), keyword('RLIKE')))),
+        field('right', bitExpr)
+      ),
+      seq(field('left', bitExpr), field('operator', keywords('SOUNDS LIKE')), field('right', bitExpr))
+    )
+  );
+}
+
+/**
+ * @param {RuleOrLiteral} bitExpr
+ * @param {RuleOrLiteral} simpleExpr
+ */
+function memberOfRule(bitExpr, simpleExpr) {
+  return prec.left(
+    PREC.PREDICATE,
+    seq(field('value', bitExpr), keyword('MEMBER'), optional(keyword('OF')), '(', field('array', simpleExpr), ')')
+  );
+}
+
+/**
+ * @param {RuleOrLiteral} bitExpr
+ * @param {RuleOrLiteral} predicate
+ */
+function betweenRule(bitExpr, predicate) {
+  return prec.right(
+    PREC.PREDICATE,
+    seq(
+      field('value', bitExpr),
+      optional(keyword('NOT')),
+      keyword('BETWEEN'),
+      field('low', bitExpr),
+      keyword('AND'),
+      field('high', predicate)
+    )
+  );
+}
+
+/**
+ * @param {RuleOrLiteral} bitExpr
+ * @param {RuleOrLiteral} simpleExpr
+ */
+function likeRule(bitExpr, simpleExpr) {
+  return prec.right(
+    PREC.PREDICATE,
+    seq(
+      field('left', bitExpr),
+      optional(keyword('NOT')),
+      keyword('LIKE'),
+      field('right', simpleExpr),
+      optional(seq(keyword('ESCAPE'), field('escape', simpleExpr)))
+    )
+  );
 }
 
 /**
