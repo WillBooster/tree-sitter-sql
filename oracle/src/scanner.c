@@ -97,7 +97,6 @@ static bool emit_illegal(TSLexer *lexer, const bool *valid_symbols) {
 }
 
 static bool emit_zero_width(TSLexer *lexer, enum TokenType symbol) {
-  lexer->mark_end(lexer);
   lexer->result_symbol = symbol;
   return true;
 }
@@ -1302,7 +1301,7 @@ void tree_sitter_oracle_external_scanner_deserialize(void *payload, const char *
   if (h.mr_depth > 0) memcpy(s->mr_modes, buffer + sizeof(ScanHeader), h.mr_depth);
 }
 
-static bool scan_nul_or_comment(TSLexer *lexer, const bool *valid_symbols, bool *result) {
+static bool scan_nul_or_comment(TSLexer *lexer, const bool *valid_symbols, bool *peeked_op, bool *result) {
   int32_t c = lexer->lookahead;
   if (c == 0) {
     if (lexer->eof(lexer)) return false;
@@ -1312,26 +1311,54 @@ static bool scan_nul_or_comment(TSLexer *lexer, const bool *valid_symbols, bool 
   }
   if (c == '-') {
     advance(lexer);
-    *result = lexer->lookahead == '-' && scan_line_comment(lexer, valid_symbols);
-    return true;
+    if (lexer->lookahead == '-') return (*result = scan_line_comment(lexer, valid_symbols)), true;
+    *peeked_op = true;
+    return false;
   }
   if (c == '/') {
     advance(lexer);
-    *result = lexer->lookahead == '*' && scan_block_comment(lexer, valid_symbols);
-    return true;
+    if (lexer->lookahead == '*') return (*result = scan_block_comment(lexer, valid_symbols)), true;
+    *peeked_op = true;
+    return false;
   }
   return false;
 }
 
+static bool scan_zero_width_after_op_peek(Scanner *s, TSLexer *lexer, const bool *valid_symbols) {
+  if (valid_symbols[ERROR_SENTINEL] || s == NULL) return false;
+  if (valid_symbols[REL_TABLE_OPEN]) {
+    s->hdr.root = s->hdr.unresolved = 0;
+    return emit_zero_width(lexer, REL_TABLE_OPEN);
+  }
+  enum TokenType close_sym = s->hdr.unresolved == 0 ? REL_TABLE_CLOSE_RESOLVED : REL_TABLE_CLOSE_UNRESOLVED;
+  if (valid_symbols[close_sym]) {
+    s->hdr.root = s->hdr.unresolved = s->hdr.seq_opt_mask = 0;
+    return emit_zero_width(lexer, close_sym);
+  }
+  if (scan_seq_step(s, lexer, valid_symbols) || scan_plsql_frame_enter(s, lexer, valid_symbols) ||
+      scan_plsql_region_enter(s, lexer, valid_symbols)) {
+    return true;
+  }
+  if (valid_symbols[PLSQL_AFTER_LABEL]) return clear_plsql_pending(s, true), emit_zero_width(lexer, PLSQL_AFTER_LABEL);
+  if (valid_symbols[PLSQL_CHECK_RETURN_EXPR]) {
+    return current_plsql(s).routine_kind == ROUTINE_EXPR_REQUIRED && emit_zero_width(lexer, PLSQL_CHECK_RETURN_EXPR);
+  }
+  if (!valid_symbols[PLSQL_CLEAR_TRIGGER]) return false;
+  return clear_plsql_pending(s, false), emit_zero_width(lexer, PLSQL_CLEAR_TRIGGER);
+}
+
 bool tree_sitter_oracle_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   skip_spaces(lexer);
+  lexer->mark_end(lexer);
   Scanner *s = (Scanner *)payload;
   if ((lexer->lookahead != 0 || lexer->eof(lexer)) &&
       (scan_filter_subquery_step(s, lexer, valid_symbols) || scan_mr_step(s, lexer, valid_symbols))) {
     return true;
   }
+  bool peeked_op = false;
   bool result = false;
-  if (scan_nul_or_comment(lexer, valid_symbols, &result)) return result;
+  if (scan_nul_or_comment(lexer, valid_symbols, &peeked_op, &result)) return result;
+  if (peeked_op) return scan_zero_width_after_op_peek(s, lexer, valid_symbols);
   if (scan_rel_table_step(s, lexer, valid_symbols)) return true;
   if (scan_seq_step(s, lexer, valid_symbols)) return true;
   if (scan_plsql_step(s, lexer, valid_symbols, &result)) return result;
