@@ -23717,10 +23717,6 @@
           ]
         },
         {
-          "type": "SYMBOL",
-          "name": "storage_parameters"
-        },
-        {
           "type": "SEQ",
           "members": [
             {

@@ -2462,7 +2462,6 @@ export default grammar({
         seq(keywords('SET TABLESPACE'), $._identifier),
         seq(keyword('SET'), choice(keyword('LOGGED'), keyword('UNLOGGED'))),
         seq(keyword('SET'), parens(commaSep1($._reloption_elem))),
-        $.storage_parameters,
         seq(keyword('RESET'), parens(commaSep1($._col_label))),
         seq(optional(keyword('NO')), keyword('INHERIT'), $.qualified_name),
         seq(keyword('OF'), $.qualified_name),

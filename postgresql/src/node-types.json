@@ -1123,10 +1123,6 @@
           "named": true
         },
         {
-          "type": "storage_parameters",
-          "named": true
-        },
-        {
           "type": "string_literal",
           "named": true
         },
@@ -2231,10 +2227,6 @@
           "named": true
         },
         {
-          "type": "storage_parameters",
-          "named": true
-        },
-        {
           "type": "string_literal",
           "named": true
         },
@@ -2722,10 +2714,6 @@
         },
         {
           "type": "row_expression",
-          "named": true
-        },
-        {
-          "type": "storage_parameters",
           "named": true
         },
         {
