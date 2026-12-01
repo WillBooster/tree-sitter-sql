@@ -331,42 +331,7 @@ const NONCONSTANT_FUNCTION_PATTERN = () => keywordPattern(NONCONSTANT_FUNCTION_N
 
 const ZERO_ARG_WINDOW_NAMES = ['CUME_DIST', 'DENSE_RANK', 'PERCENT_RANK', 'RANK', 'ROW_NUMBER'];
 
-const WINDOW_DISTINCT_AGGREGATE_NAMES = ['MAX', 'MIN', 'ST_COLLECT'];
-const NON_WINDOW_DISTINCT_AGGREGATE_NAMES = ['AVG', 'SUM'];
-const DISTINCT_AGGREGATE_NAMES = [...WINDOW_DISTINCT_AGGREGATE_NAMES, ...NON_WINDOW_DISTINCT_AGGREGATE_NAMES];
-
-const ALL_ONLY_AGGREGATE_NAMES = [
-  'BIT_AND',
-  'BIT_OR',
-  'BIT_XOR',
-  'JSON_ARRAYAGG',
-  'STD',
-  'STDDEV',
-  'STDDEV_POP',
-  'STDDEV_SAMP',
-  'VARIANCE',
-  'VAR_POP',
-  'VAR_SAMP',
-];
-const ALL_ONLY_AGGREGATE_PATTERN = () => keywordPattern(ALL_ONLY_AGGREGATE_NAMES.join('|'));
-
-const SPECIAL_FUNCTION_NAMES = [
-  ...DISTINCT_AGGREGATE_NAMES,
-  'COUNT',
-  'EXTRACT',
-  'GET_FORMAT',
-  'GROUP_CONCAT',
-  'JSON_OBJECTAGG',
-  'JSON_VALUE',
-  'MID',
-  'POSITION',
-  'SUBSTR',
-  'SUBSTRING',
-  'TIMESTAMPADD',
-  'TIMESTAMPDIFF',
-  'TRIM',
-  'WEIGHT_STRING',
-];
+const SPECIAL_FUNCTION_NAMES = ['AVG', 'GET_FORMAT', 'JSON_VALUE', 'TIMESTAMPADD', 'TIMESTAMPDIFF', 'WEIGHT_STRING'];
 
 const SIGNAL_CONDITION_ITEMS = [
   'CLASS_ORIGIN',
@@ -1661,7 +1626,7 @@ function buildScopedExpressionRules(sp) {
         ),
         seq(field('name', alias($._sysdate_func_name, $.identifier)), '(', optional($._fsp_literal), ')'),
         seq(
-          field('name', alias(keyword('GROUP_CONCAT'), $.identifier)),
+          field('name', alias($._group_concat_func_name, $.identifier)),
           '(',
           optional($._distinct_keyword),
           commaSep1(scopedHid($, sp, '_expression')),
@@ -1673,17 +1638,14 @@ function buildScopedExpressionRules(sp) {
     [k('_non_window_distinct_aggregate_call')]: ($) =>
       choice(
         seq(
-          field('name', alias(keyword('COUNT'), $.identifier)),
+          field('name', alias($._count_func_name, $.identifier)),
           '(',
           $._distinct_keyword,
           commaSep1(scopedHid($, sp, '_expression')),
           ')'
         ),
         seq(
-          field(
-            'name',
-            choice(...NON_WINDOW_DISTINCT_AGGREGATE_NAMES.map((word) => alias(keyword(word), $.identifier)))
-          ),
+          field('name', choice(alias(keyword('AVG'), $.identifier), alias($._sum_func_name, $.identifier))),
           '(',
           $._distinct_keyword,
           scopedHid($, sp, '_expression'),
@@ -1693,7 +1655,7 @@ function buildScopedExpressionRules(sp) {
     [k('_aggregate_function_call')]: ($) =>
       choice(
         seq(
-          field('name', alias(keyword('COUNT'), $.identifier)),
+          field('name', alias($._count_func_name, $.identifier)),
           '(',
           choice(
             seq(optional(keyword('ALL')), alias('*', $.all_columns)),
@@ -1702,7 +1664,7 @@ function buildScopedExpressionRules(sp) {
           ')'
         ),
         seq(
-          field('name', choice(...WINDOW_DISTINCT_AGGREGATE_NAMES.map((word) => alias(keyword(word), $.identifier)))),
+          field('name', alias($._window_distinct_agg_func_name, $.identifier)),
           '(',
           optional(choice($._distinct_keyword, keyword('ALL'))),
           scopedHid($, sp, '_expression'),
@@ -1712,8 +1674,9 @@ function buildScopedExpressionRules(sp) {
           field(
             'name',
             choice(
-              ...NON_WINDOW_DISTINCT_AGGREGATE_NAMES.map((word) => alias(keyword(word), $.identifier)),
-              alias(ALL_ONLY_AGGREGATE_PATTERN(), $.identifier)
+              alias(keyword('AVG'), $.identifier),
+              alias($._sum_func_name, $.identifier),
+              alias($._all_only_agg_func_name, $.identifier)
             )
           ),
           '(',
@@ -1722,7 +1685,7 @@ function buildScopedExpressionRules(sp) {
           ')'
         ),
         seq(
-          field('name', alias(keyword('JSON_OBJECTAGG'), $.identifier)),
+          field('name', alias($._json_objectagg_func_name, $.identifier)),
           '(',
           optional(keyword('ALL')),
           scopedHid($, sp, '_expression'),
@@ -2100,6 +2063,7 @@ function dateIntervalFunctionAlternatives($, expr, intervalExpr) {
 function pureScalarFunctionAlternatives($, funcName, expr, bitExpr) {
   return [
     seq(field('name', funcName), '(', commaSep(expr), ')'),
+    seq(field('name', alias($._zero_arg_func_name, $.identifier)), '(', ')'),
     seq(
       field('name', choice(alias($._now_func_name, $.identifier), alias($._curtime_func_name, $.identifier))),
       '(',
@@ -2126,7 +2090,7 @@ function pureScalarFunctionAlternatives($, funcName, expr, bitExpr) {
       ')'
     ),
     seq(
-      field('name', alias(keyword('TRIM'), $.identifier)),
+      field('name', alias($._trim_func_name, $.identifier)),
       '(',
       choice(
         seq(choice(keyword('BOTH'), keyword('LEADING'), keyword('TRAILING')), optional(expr), keyword('FROM'), expr),
@@ -2135,20 +2099,13 @@ function pureScalarFunctionAlternatives($, funcName, expr, bitExpr) {
       ')'
     ),
     seq(
-      field(
-        'name',
-        choice(
-          alias(keyword('SUBSTRING'), $.identifier),
-          alias(keyword('SUBSTR'), $.identifier),
-          alias(keyword('MID'), $.identifier)
-        )
-      ),
+      field('name', alias($._substring_func_name, $.identifier)),
       '(',
       expr,
       choice(seq(',', expr, optional(seq(',', expr))), seq(keyword('FROM'), expr, optional(seq(keyword('FOR'), expr)))),
       ')'
     ),
-    seq(field('name', alias(keyword('EXTRACT'), $.identifier)), '(', $.interval_unit, keyword('FROM'), expr, ')'),
+    seq(field('name', alias($._extract_func_name, $.identifier)), '(', $.interval_unit, keyword('FROM'), expr, ')'),
     seq(
       field(
         'name',
@@ -2170,7 +2127,7 @@ function pureScalarFunctionAlternatives($, funcName, expr, bitExpr) {
       expr,
       ')'
     ),
-    seq(field('name', alias(keyword('POSITION'), $.identifier)), '(', bitExpr, keyword('IN'), expr, ')'),
+    seq(field('name', alias($._position_func_name, $.identifier)), '(', bitExpr, keyword('IN'), expr, ')'),
     seq(
       field('name', alias(keyword('WEIGHT_STRING'), $.identifier)),
       '(',
@@ -2192,7 +2149,7 @@ function pureScalarFunctionAlternatives($, funcName, expr, bitExpr) {
  */
 function castExpressionRule($, expr) {
   return seq(
-    keyword('CAST'),
+    $._cast_func_name,
     '(',
     field('value', expr),
     choice(
@@ -2406,8 +2363,20 @@ export default grammar({
     $._now_func_name,
     $._curtime_func_name,
     $._sysdate_func_name,
+    $._zero_arg_func_name,
     $._date_add_sub_func_name,
     $._adddate_subdate_func_name,
+    $._cast_func_name,
+    $._count_func_name,
+    $._group_concat_func_name,
+    $._json_objectagg_func_name,
+    $._window_distinct_agg_func_name,
+    $._sum_func_name,
+    $._all_only_agg_func_name,
+    $._trim_func_name,
+    $._substring_func_name,
+    $._extract_func_name,
+    $._position_func_name,
     $._rollup_func_head,
     $._explain_format_json,
     $._explain_format_other,
@@ -2452,7 +2421,6 @@ export default grammar({
     global: () => reservedPatterns(),
     function_name: () => [
       ...reservedPatterns([...SPECIAL_FUNCTION_NAMES, ...TEMPORAL_LITERAL_KEYWORDS]),
-      ALL_ONLY_AGGREGATE_PATTERN(),
       NONCONSTANT_FUNCTION_PATTERN(),
     ],
     role: () => reservedPatterns(RESTRICTED_ROLE_KEYWORDS),
@@ -5362,7 +5330,7 @@ export default grammar({
           )
         ),
         seq(optional(keyword('FULL')), keyword('PROCESSLIST')),
-        seq(keyword('COUNT'), '(', '*', ')', choice(keyword('WARNINGS'), keyword('ERRORS'))),
+        seq($._count_func_name, '(', '*', ')', choice(keyword('WARNINGS'), keyword('ERRORS'))),
         seq(choice(keyword('PROCEDURE'), keyword('FUNCTION')), keyword('CODE'), $.qualified_name),
         seq(optional(keyword('STORAGE')), keyword('ENGINES')),
         seq(
@@ -5489,8 +5457,7 @@ export default grammar({
         $.identifier,
         alias($._digit_identifier, $.identifier),
         $.quoted_identifier,
-        ...[...SPECIAL_FUNCTION_NAMES, 'CAST'].map((word) => alias(keyword(word), $.identifier)),
-        alias(ALL_ONLY_AGGREGATE_PATTERN(), $.identifier),
+        ...SPECIAL_FUNCTION_NAMES.map((word) => alias(keyword(word), $.identifier)),
         alias(NONCONSTANT_FUNCTION_PATTERN(), $.identifier),
         ...TEMPORAL_LITERAL_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier)))
       ),
@@ -5500,8 +5467,7 @@ export default grammar({
         reserved('role', $.identifier),
         alias($._digit_identifier, $.identifier),
         $.quoted_identifier,
-        ...[...SPECIAL_FUNCTION_NAMES, 'CAST'].map((word) => alias(keyword(word), $.identifier)),
-        alias(ALL_ONLY_AGGREGATE_PATTERN(), $.identifier),
+        ...SPECIAL_FUNCTION_NAMES.map((word) => alias(keyword(word), $.identifier)),
         alias(NONCONSTANT_FUNCTION_PATTERN(), $.identifier),
         ...TEMPORAL_LITERAL_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier)))
       ),
@@ -5511,8 +5477,7 @@ export default grammar({
         reserved('label', $.identifier),
         alias($._digit_identifier, $.identifier),
         $.quoted_identifier,
-        ...[...SPECIAL_FUNCTION_NAMES, 'CAST'].map((word) => alias(keyword(word), $.identifier)),
-        alias(ALL_ONLY_AGGREGATE_PATTERN(), $.identifier),
+        ...SPECIAL_FUNCTION_NAMES.map((word) => alias(keyword(word), $.identifier)),
         alias(NONCONSTANT_FUNCTION_PATTERN(), $.identifier),
         ...TEMPORAL_LITERAL_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier)))
       ),
@@ -5522,8 +5487,7 @@ export default grammar({
         reserved('lvalue', $.identifier),
         alias($._digit_identifier, $.identifier),
         $.quoted_identifier,
-        ...[...SPECIAL_FUNCTION_NAMES, 'CAST'].map((word) => alias(keyword(word), $.identifier)),
-        alias(ALL_ONLY_AGGREGATE_PATTERN(), $.identifier),
+        ...SPECIAL_FUNCTION_NAMES.map((word) => alias(keyword(word), $.identifier)),
         alias(NONCONSTANT_FUNCTION_PATTERN(), $.identifier),
         ...TEMPORAL_LITERAL_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier)))
       ),

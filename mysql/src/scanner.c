@@ -14,7 +14,10 @@ enum TokenType {
   SYS_VAR_DOT_PREFIX, SYS_VAR_DOT_SEG,
   BIT_WIDTH_LITERAL, YEAR_WIDTH_LITERAL, FSP_LITERAL, ZERO_ONLY_LITERAL, ONE_ONLY_LITERAL, REAL_ZERO_OR_ONE_LITERAL,
   BINLOG_EXT_LITERAL, UINT16_LITERAL, NONZERO_UINT16_LITERAL, UINT32_LITERAL, NOW_FUNC_NAME, CURTIME_FUNC_NAME,
-  SYSDATE_FUNC_NAME, DATE_ADD_SUB_FUNC_NAME, ADDDATE_SUBDATE_FUNC_NAME, ROLLUP_FUNC_HEAD, EXPLAIN_FORMAT_JSON, EXPLAIN_FORMAT_OTHER,
+  SYSDATE_FUNC_NAME, ZERO_ARG_FUNC_NAME, DATE_ADD_SUB_FUNC_NAME, ADDDATE_SUBDATE_FUNC_NAME, CAST_FUNC_NAME,
+  COUNT_FUNC_NAME, GROUP_CONCAT_FUNC_NAME, JSON_OBJECTAGG_FUNC_NAME, WINDOW_DISTINCT_AGG_FUNC_NAME, SUM_FUNC_NAME,
+  ALL_ONLY_AGG_FUNC_NAME, TRIM_FUNC_NAME, SUBSTRING_FUNC_NAME, EXTRACT_FUNC_NAME, POSITION_FUNC_NAME,
+  ROLLUP_FUNC_HEAD, EXPLAIN_FORMAT_JSON, EXPLAIN_FORMAT_OTHER,
   QUOTED_IDENTIFIER, CONST_QUOTED_IDENTIFIER, DIGIT_IDENTIFIER, HOST_NAME, STATEMENT_TERMINATOR, END_OF_INPUT,
   SQLSTATE_LITERAL, SOURCE_PASSWORD_LITERAL, UUID_STRING_LITERAL, SIGNAL_FIRST_ITEM_NAME, SIGNAL_NEXT_ITEM_NAME,
   SP_ROUTINE_RESET, SP_SCOPE_PUSH, SP_SCOPE_POP,
@@ -1275,36 +1278,45 @@ static bool scan_digit_or_float(const Scanner *scanner, TSLexer *lexer, const bo
   return is_identifier_char(lexer->lookahead) && finish_digit_ident_tail(scanner, lexer, valid_symbols, &folded);
 }
 
+typedef struct { const char *name; enum TokenType sym; } ParenFuncEntry;
+
+static const ParenFuncEntry MYSQL_PAREN_FUNCS[] = {
+  {"ADDDATE", ADDDATE_SUBDATE_FUNC_NAME}, {"BIT_AND", ALL_ONLY_AGG_FUNC_NAME}, {"BIT_OR", ALL_ONLY_AGG_FUNC_NAME},
+  {"BIT_XOR", ALL_ONLY_AGG_FUNC_NAME}, {"CAST", CAST_FUNC_NAME}, {"COUNT", COUNT_FUNC_NAME},
+  {"CURDATE", ZERO_ARG_FUNC_NAME}, {"CURTIME", CURTIME_FUNC_NAME}, {"DATE_ADD", DATE_ADD_SUB_FUNC_NAME},
+  {"DATE_SUB", DATE_ADD_SUB_FUNC_NAME}, {"EXTRACT", EXTRACT_FUNC_NAME}, {"GROUP_CONCAT", GROUP_CONCAT_FUNC_NAME},
+  {"JSON_ARRAYAGG", ALL_ONLY_AGG_FUNC_NAME}, {"JSON_OBJECTAGG", JSON_OBJECTAGG_FUNC_NAME},
+  {"MAX", WINDOW_DISTINCT_AGG_FUNC_NAME}, {"MID", SUBSTRING_FUNC_NAME}, {"MIN", WINDOW_DISTINCT_AGG_FUNC_NAME},
+  {"NOW", NOW_FUNC_NAME}, {"POSITION", POSITION_FUNC_NAME}, {"ROLLUP", ROLLUP_FUNC_HEAD},
+  {"SESSION_USER", ZERO_ARG_FUNC_NAME}, {"STD", ALL_ONLY_AGG_FUNC_NAME}, {"STDDEV", ALL_ONLY_AGG_FUNC_NAME},
+  {"STDDEV_POP", ALL_ONLY_AGG_FUNC_NAME}, {"STDDEV_SAMP", ALL_ONLY_AGG_FUNC_NAME},
+  {"ST_COLLECT", WINDOW_DISTINCT_AGG_FUNC_NAME}, {"SUBDATE", ADDDATE_SUBDATE_FUNC_NAME},
+  {"SUBSTR", SUBSTRING_FUNC_NAME}, {"SUBSTRING", SUBSTRING_FUNC_NAME}, {"SUM", SUM_FUNC_NAME},
+  {"SYSDATE", SYSDATE_FUNC_NAME}, {"SYSTEM_USER", ZERO_ARG_FUNC_NAME}, {"TRIM", TRIM_FUNC_NAME},
+  {"VARIANCE", ALL_ONLY_AGG_FUNC_NAME}, {"VAR_POP", ALL_ONLY_AGG_FUNC_NAME}, {"VAR_SAMP", ALL_ONLY_AGG_FUNC_NAME},
+};
+
 static enum TokenType match_paren_func_keyword(const char *upper, const bool *valid_symbols) {
-  static const struct { const char *name; enum TokenType sym; } table[] = {
-      {"NOW", NOW_FUNC_NAME},
-      {"CURTIME", CURTIME_FUNC_NAME},
-      {"DATE_ADD", DATE_ADD_SUB_FUNC_NAME},
-      {"DATE_SUB", DATE_ADD_SUB_FUNC_NAME},
-      {"ADDDATE", ADDDATE_SUBDATE_FUNC_NAME},
-      {"SUBDATE", ADDDATE_SUBDATE_FUNC_NAME},
-      {"ROLLUP", ROLLUP_FUNC_HEAD},
-  };
-  if (strcmp(upper, "SYSDATE") == 0) {
-    return valid_symbols[SYSDATE_FUNC_NAME] ? SYSDATE_FUNC_NAME
-                                            : (valid_symbols[NOW_FUNC_NAME] ? ILLEGAL_TOKEN : UNREACHABLE);
-  }
-  for (size_t i = 0; i < sizeof(table) / sizeof(table[0]); i++) {
-    if (valid_symbols[table[i].sym] && strcmp(upper, table[i].name) == 0) return table[i].sym;
+  for (size_t i = 0; i < sizeof(MYSQL_PAREN_FUNCS) / sizeof(MYSQL_PAREN_FUNCS[0]); i++) {
+    if (strcmp(upper, MYSQL_PAREN_FUNCS[i].name) != 0) continue;
+    enum TokenType sym = MYSQL_PAREN_FUNCS[i].sym;
+    if (valid_symbols[sym]) return sym;
+    return sym != ROLLUP_FUNC_HEAD && valid_symbols[NOW_FUNC_NAME] ? ILLEGAL_TOKEN : UNREACHABLE;
   }
   return UNREACHABLE;
 }
 
 static bool has_paren_func_slot(const bool *valid_symbols) {
-  return valid_symbols[NOW_FUNC_NAME] || valid_symbols[CURTIME_FUNC_NAME] || valid_symbols[SYSDATE_FUNC_NAME] ||
-         valid_symbols[DATE_ADD_SUB_FUNC_NAME] || valid_symbols[ADDDATE_SUBDATE_FUNC_NAME] ||
-         valid_symbols[ROLLUP_FUNC_HEAD];
+  for (unsigned sym = NOW_FUNC_NAME; sym <= ROLLUP_FUNC_HEAD; sym++) {
+    if (valid_symbols[sym]) return true;
+  }
+  return false;
 }
 
 static bool try_emit_paren_func(
   const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool check_sp, const FoldedIdent *folded, bool *res
 ) {
-  if (!folded->all_ascii || folded->char_len > 8) return false;
+  if (!folded->all_ascii || folded->char_len > 14) return false;
   enum TokenType fn_sym = match_paren_func_keyword(folded->ascii_upper, valid_symbols);
   if (fn_sym == UNREACHABLE || (fn_sym != ROLLUP_FUNC_HEAD && lexer->lookahead != '(')) return false;
   lexer->mark_end(lexer);

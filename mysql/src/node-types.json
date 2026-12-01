@@ -20526,10 +20526,6 @@
     "named": false
   },
   {
-    "type": "CAST",
-    "named": false
-  },
-  {
     "type": "CHAIN",
     "named": false
   },
@@ -20679,10 +20675,6 @@
   },
   {
     "type": "COPY",
-    "named": false
-  },
-  {
-    "type": "COUNT",
     "named": false
   },
   {

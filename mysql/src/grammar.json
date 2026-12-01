@@ -9122,6 +9122,32 @@
               "type": "FIELD",
               "name": "name",
               "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_zero_arg_func_name"
+                },
+                "named": true,
+                "value": "identifier"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
                 "type": "CHOICE",
                 "members": [
                   {
@@ -9415,13 +9441,8 @@
               "content": {
                 "type": "ALIAS",
                 "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Tt][Rr][Ii][Mm]"
-                  },
-                  "named": false,
-                  "value": "TRIM"
+                  "type": "SYMBOL",
+                  "name": "_trim_func_name"
                 },
                 "named": true,
                 "value": "identifier"
@@ -9546,51 +9567,13 @@
               "type": "FIELD",
               "name": "name",
               "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ss][Uu][Bb][Ss][Tt][Rr][Ii][Nn][Gg]"
-                      },
-                      "named": false,
-                      "value": "SUBSTRING"
-                    },
-                    "named": true,
-                    "value": "identifier"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ss][Uu][Bb][Ss][Tt][Rr]"
-                      },
-                      "named": false,
-                      "value": "SUBSTR"
-                    },
-                    "named": true,
-                    "value": "identifier"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Mm][Ii][Dd]"
-                      },
-                      "named": false,
-                      "value": "MID"
-                    },
-                    "named": true,
-                    "value": "identifier"
-                  }
-                ]
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_substring_func_name"
+                },
+                "named": true,
+                "value": "identifier"
               }
             },
             {
@@ -9699,13 +9682,8 @@
               "content": {
                 "type": "ALIAS",
                 "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Ee][Xx][Tt][Rr][Aa][Cc][Tt]"
-                  },
-                  "named": false,
-                  "value": "EXTRACT"
+                  "type": "SYMBOL",
+                  "name": "_extract_func_name"
                 },
                 "named": true,
                 "value": "identifier"
@@ -9870,13 +9848,8 @@
               "content": {
                 "type": "ALIAS",
                 "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Pp][Oo][Ss][Ii][Tt][Ii][Oo][Nn]"
-                  },
-                  "named": false,
-                  "value": "POSITION"
+                  "type": "SYMBOL",
+                  "name": "_position_func_name"
                 },
                 "named": true,
                 "value": "identifier"
@@ -10176,13 +10149,8 @@
               "content": {
                 "type": "ALIAS",
                 "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Gg][Rr][Oo][Uu][Pp]_[Cc][Oo][Nn][Cc][Aa][Tt]"
-                  },
-                  "named": false,
-                  "value": "GROUP_CONCAT"
+                  "type": "SYMBOL",
+                  "name": "_group_concat_func_name"
                 },
                 "named": true,
                 "value": "identifier"
@@ -10287,13 +10255,8 @@
               "content": {
                 "type": "ALIAS",
                 "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Cc][Oo][Uu][Nn][Tt]"
-                  },
-                  "named": false,
-                  "value": "COUNT"
+                  "type": "SYMBOL",
+                  "name": "_count_func_name"
                 },
                 "named": true,
                 "value": "identifier"
@@ -10364,13 +10327,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ss][Uu][Mm]"
-                      },
-                      "named": false,
-                      "value": "SUM"
+                      "type": "SYMBOL",
+                      "name": "_sum_func_name"
                     },
                     "named": true,
                     "value": "identifier"
@@ -10410,13 +10368,8 @@
               "content": {
                 "type": "ALIAS",
                 "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Cc][Oo][Uu][Nn][Tt]"
-                  },
-                  "named": false,
-                  "value": "COUNT"
+                  "type": "SYMBOL",
+                  "name": "_count_func_name"
                 },
                 "named": true,
                 "value": "identifier"
@@ -10501,51 +10454,13 @@
               "type": "FIELD",
               "name": "name",
               "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Mm][Aa][Xx]"
-                      },
-                      "named": false,
-                      "value": "MAX"
-                    },
-                    "named": true,
-                    "value": "identifier"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Mm][Ii][Nn]"
-                      },
-                      "named": false,
-                      "value": "MIN"
-                    },
-                    "named": true,
-                    "value": "identifier"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ss][Tt]_[Cc][Oo][Ll][Ll][Ee][Cc][Tt]"
-                      },
-                      "named": false,
-                      "value": "ST_COLLECT"
-                    },
-                    "named": true,
-                    "value": "identifier"
-                  }
-                ]
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_window_distinct_agg_func_name"
+                },
+                "named": true,
+                "value": "identifier"
               }
             },
             {
@@ -10614,13 +10529,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ss][Uu][Mm]"
-                      },
-                      "named": false,
-                      "value": "SUM"
+                      "type": "SYMBOL",
+                      "name": "_sum_func_name"
                     },
                     "named": true,
                     "value": "identifier"
@@ -10628,8 +10538,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "[Bb][Ii][Tt]_[Aa][Nn][Dd]|[Bb][Ii][Tt]_[Oo][Rr]|[Bb][Ii][Tt]_[Xx][Oo][Rr]|[Jj][Ss][Oo][Nn]_[Aa][Rr][Rr][Aa][Yy][Aa][Gg][Gg]|[Ss][Tt][Dd]|[Ss][Tt][Dd][Dd][Ee][Vv]|[Ss][Tt][Dd][Dd][Ee][Vv]_[Pp][Oo][Pp]|[Ss][Tt][Dd][Dd][Ee][Vv]_[Ss][Aa][Mm][Pp]|[Vv][Aa][Rr][Ii][Aa][Nn][Cc][Ee]|[Vv][Aa][Rr]_[Pp][Oo][Pp]|[Vv][Aa][Rr]_[Ss][Aa][Mm][Pp]"
+                      "type": "SYMBOL",
+                      "name": "_all_only_agg_func_name"
                     },
                     "named": true,
                     "value": "identifier"
@@ -10677,13 +10587,8 @@
               "content": {
                 "type": "ALIAS",
                 "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Jj][Ss][Oo][Nn]_[Oo][Bb][Jj][Ee][Cc][Tt][Aa][Gg][Gg]"
-                  },
-                  "named": false,
-                  "value": "JSON_OBJECTAGG"
+                  "type": "SYMBOL",
+                  "name": "_json_objectagg_func_name"
                 },
                 "named": true,
                 "value": "identifier"
@@ -11333,13 +11238,8 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "[Cc][Aa][Ss][Tt]"
-          },
-          "named": false,
-          "value": "CAST"
+          "type": "SYMBOL",
+          "name": "_cast_func_name"
         },
         {
           "type": "STRING",
@@ -13536,6 +13436,32 @@
               "type": "FIELD",
               "name": "name",
               "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_zero_arg_func_name"
+                },
+                "named": true,
+                "value": "identifier"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
                 "type": "CHOICE",
                 "members": [
                   {
@@ -13829,13 +13755,8 @@
               "content": {
                 "type": "ALIAS",
                 "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Tt][Rr][Ii][Mm]"
-                  },
-                  "named": false,
-                  "value": "TRIM"
+                  "type": "SYMBOL",
+                  "name": "_trim_func_name"
                 },
                 "named": true,
                 "value": "identifier"
@@ -13960,51 +13881,13 @@
               "type": "FIELD",
               "name": "name",
               "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ss][Uu][Bb][Ss][Tt][Rr][Ii][Nn][Gg]"
-                      },
-                      "named": false,
-                      "value": "SUBSTRING"
-                    },
-                    "named": true,
-                    "value": "identifier"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ss][Uu][Bb][Ss][Tt][Rr]"
-                      },
-                      "named": false,
-                      "value": "SUBSTR"
-                    },
-                    "named": true,
-                    "value": "identifier"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Mm][Ii][Dd]"
-                      },
-                      "named": false,
-                      "value": "MID"
-                    },
-                    "named": true,
-                    "value": "identifier"
-                  }
-                ]
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_substring_func_name"
+                },
+                "named": true,
+                "value": "identifier"
               }
             },
             {
@@ -14113,13 +13996,8 @@
               "content": {
                 "type": "ALIAS",
                 "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Ee][Xx][Tt][Rr][Aa][Cc][Tt]"
-                  },
-                  "named": false,
-                  "value": "EXTRACT"
+                  "type": "SYMBOL",
+                  "name": "_extract_func_name"
                 },
                 "named": true,
                 "value": "identifier"
@@ -14284,13 +14162,8 @@
               "content": {
                 "type": "ALIAS",
                 "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Pp][Oo][Ss][Ii][Tt][Ii][Oo][Nn]"
-                  },
-                  "named": false,
-                  "value": "POSITION"
+                  "type": "SYMBOL",
+                  "name": "_position_func_name"
                 },
                 "named": true,
                 "value": "identifier"
@@ -14550,13 +14423,8 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "[Cc][Aa][Ss][Tt]"
-          },
-          "named": false,
-          "value": "CAST"
+          "type": "SYMBOL",
+          "name": "_cast_func_name"
         },
         {
           "type": "STRING",
@@ -50585,13 +50453,8 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Cc][Oo][Uu][Nn][Tt]"
-              },
-              "named": false,
-              "value": "COUNT"
+              "type": "SYMBOL",
+              "name": "_count_func_name"
             },
             {
               "type": "STRING",
@@ -52322,94 +52185,10 @@
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",
-              "value": "[Mm][Aa][Xx]"
-            },
-            "named": false,
-            "value": "MAX"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Mm][Ii][Nn]"
-            },
-            "named": false,
-            "value": "MIN"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Tt]_[Cc][Oo][Ll][Ll][Ee][Cc][Tt]"
-            },
-            "named": false,
-            "value": "ST_COLLECT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
               "value": "[Aa][Vv][Gg]"
             },
             "named": false,
             "value": "AVG"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Uu][Mm]"
-            },
-            "named": false,
-            "value": "SUM"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Cc][Oo][Uu][Nn][Tt]"
-            },
-            "named": false,
-            "value": "COUNT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ee][Xx][Tt][Rr][Aa][Cc][Tt]"
-            },
-            "named": false,
-            "value": "EXTRACT"
           },
           "named": true,
           "value": "identifier"
@@ -52434,94 +52213,10 @@
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",
-              "value": "[Gg][Rr][Oo][Uu][Pp]_[Cc][Oo][Nn][Cc][Aa][Tt]"
-            },
-            "named": false,
-            "value": "GROUP_CONCAT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Jj][Ss][Oo][Nn]_[Oo][Bb][Jj][Ee][Cc][Tt][Aa][Gg][Gg]"
-            },
-            "named": false,
-            "value": "JSON_OBJECTAGG"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
               "value": "[Jj][Ss][Oo][Nn]_[Vv][Aa][Ll][Uu][Ee]"
             },
             "named": false,
             "value": "JSON_VALUE"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Mm][Ii][Dd]"
-            },
-            "named": false,
-            "value": "MID"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Pp][Oo][Ss][Ii][Tt][Ii][Oo][Nn]"
-            },
-            "named": false,
-            "value": "POSITION"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Uu][Bb][Ss][Tt][Rr]"
-            },
-            "named": false,
-            "value": "SUBSTR"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Uu][Bb][Ss][Tt][Rr][Ii][Nn][Gg]"
-            },
-            "named": false,
-            "value": "SUBSTRING"
           },
           "named": true,
           "value": "identifier"
@@ -52560,47 +52255,10 @@
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",
-              "value": "[Tt][Rr][Ii][Mm]"
-            },
-            "named": false,
-            "value": "TRIM"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
               "value": "[Ww][Ee][Ii][Gg][Hh][Tt]_[Ss][Tt][Rr][Ii][Nn][Gg]"
             },
             "named": false,
             "value": "WEIGHT_STRING"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Cc][Aa][Ss][Tt]"
-            },
-            "named": false,
-            "value": "CAST"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "[Bb][Ii][Tt]_[Aa][Nn][Dd]|[Bb][Ii][Tt]_[Oo][Rr]|[Bb][Ii][Tt]_[Xx][Oo][Rr]|[Jj][Ss][Oo][Nn]_[Aa][Rr][Rr][Aa][Yy][Aa][Gg][Gg]|[Ss][Tt][Dd]|[Ss][Tt][Dd][Dd][Ee][Vv]|[Ss][Tt][Dd][Dd][Ee][Vv]_[Pp][Oo][Pp]|[Ss][Tt][Dd][Dd][Ee][Vv]_[Ss][Aa][Mm][Pp]|[Vv][Aa][Rr][Ii][Aa][Nn][Cc][Ee]|[Vv][Aa][Rr]_[Pp][Oo][Pp]|[Vv][Aa][Rr]_[Ss][Aa][Mm][Pp]"
           },
           "named": true,
           "value": "identifier"
@@ -52700,94 +52358,10 @@
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",
-              "value": "[Mm][Aa][Xx]"
-            },
-            "named": false,
-            "value": "MAX"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Mm][Ii][Nn]"
-            },
-            "named": false,
-            "value": "MIN"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Tt]_[Cc][Oo][Ll][Ll][Ee][Cc][Tt]"
-            },
-            "named": false,
-            "value": "ST_COLLECT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
               "value": "[Aa][Vv][Gg]"
             },
             "named": false,
             "value": "AVG"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Uu][Mm]"
-            },
-            "named": false,
-            "value": "SUM"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Cc][Oo][Uu][Nn][Tt]"
-            },
-            "named": false,
-            "value": "COUNT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ee][Xx][Tt][Rr][Aa][Cc][Tt]"
-            },
-            "named": false,
-            "value": "EXTRACT"
           },
           "named": true,
           "value": "identifier"
@@ -52812,94 +52386,10 @@
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",
-              "value": "[Gg][Rr][Oo][Uu][Pp]_[Cc][Oo][Nn][Cc][Aa][Tt]"
-            },
-            "named": false,
-            "value": "GROUP_CONCAT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Jj][Ss][Oo][Nn]_[Oo][Bb][Jj][Ee][Cc][Tt][Aa][Gg][Gg]"
-            },
-            "named": false,
-            "value": "JSON_OBJECTAGG"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
               "value": "[Jj][Ss][Oo][Nn]_[Vv][Aa][Ll][Uu][Ee]"
             },
             "named": false,
             "value": "JSON_VALUE"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Mm][Ii][Dd]"
-            },
-            "named": false,
-            "value": "MID"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Pp][Oo][Ss][Ii][Tt][Ii][Oo][Nn]"
-            },
-            "named": false,
-            "value": "POSITION"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Uu][Bb][Ss][Tt][Rr]"
-            },
-            "named": false,
-            "value": "SUBSTR"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Uu][Bb][Ss][Tt][Rr][Ii][Nn][Gg]"
-            },
-            "named": false,
-            "value": "SUBSTRING"
           },
           "named": true,
           "value": "identifier"
@@ -52938,47 +52428,10 @@
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",
-              "value": "[Tt][Rr][Ii][Mm]"
-            },
-            "named": false,
-            "value": "TRIM"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
               "value": "[Ww][Ee][Ii][Gg][Hh][Tt]_[Ss][Tt][Rr][Ii][Nn][Gg]"
             },
             "named": false,
             "value": "WEIGHT_STRING"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Cc][Aa][Ss][Tt]"
-            },
-            "named": false,
-            "value": "CAST"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "[Bb][Ii][Tt]_[Aa][Nn][Dd]|[Bb][Ii][Tt]_[Oo][Rr]|[Bb][Ii][Tt]_[Xx][Oo][Rr]|[Jj][Ss][Oo][Nn]_[Aa][Rr][Rr][Aa][Yy][Aa][Gg][Gg]|[Ss][Tt][Dd]|[Ss][Tt][Dd][Dd][Ee][Vv]|[Ss][Tt][Dd][Dd][Ee][Vv]_[Pp][Oo][Pp]|[Ss][Tt][Dd][Dd][Ee][Vv]_[Ss][Aa][Mm][Pp]|[Vv][Aa][Rr][Ii][Aa][Nn][Cc][Ee]|[Vv][Aa][Rr]_[Pp][Oo][Pp]|[Vv][Aa][Rr]_[Ss][Aa][Mm][Pp]"
           },
           "named": true,
           "value": "identifier"
@@ -53078,94 +52531,10 @@
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",
-              "value": "[Mm][Aa][Xx]"
-            },
-            "named": false,
-            "value": "MAX"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Mm][Ii][Nn]"
-            },
-            "named": false,
-            "value": "MIN"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Tt]_[Cc][Oo][Ll][Ll][Ee][Cc][Tt]"
-            },
-            "named": false,
-            "value": "ST_COLLECT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
               "value": "[Aa][Vv][Gg]"
             },
             "named": false,
             "value": "AVG"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Uu][Mm]"
-            },
-            "named": false,
-            "value": "SUM"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Cc][Oo][Uu][Nn][Tt]"
-            },
-            "named": false,
-            "value": "COUNT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ee][Xx][Tt][Rr][Aa][Cc][Tt]"
-            },
-            "named": false,
-            "value": "EXTRACT"
           },
           "named": true,
           "value": "identifier"
@@ -53190,94 +52559,10 @@
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",
-              "value": "[Gg][Rr][Oo][Uu][Pp]_[Cc][Oo][Nn][Cc][Aa][Tt]"
-            },
-            "named": false,
-            "value": "GROUP_CONCAT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Jj][Ss][Oo][Nn]_[Oo][Bb][Jj][Ee][Cc][Tt][Aa][Gg][Gg]"
-            },
-            "named": false,
-            "value": "JSON_OBJECTAGG"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
               "value": "[Jj][Ss][Oo][Nn]_[Vv][Aa][Ll][Uu][Ee]"
             },
             "named": false,
             "value": "JSON_VALUE"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Mm][Ii][Dd]"
-            },
-            "named": false,
-            "value": "MID"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Pp][Oo][Ss][Ii][Tt][Ii][Oo][Nn]"
-            },
-            "named": false,
-            "value": "POSITION"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Uu][Bb][Ss][Tt][Rr]"
-            },
-            "named": false,
-            "value": "SUBSTR"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Uu][Bb][Ss][Tt][Rr][Ii][Nn][Gg]"
-            },
-            "named": false,
-            "value": "SUBSTRING"
           },
           "named": true,
           "value": "identifier"
@@ -53316,47 +52601,10 @@
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",
-              "value": "[Tt][Rr][Ii][Mm]"
-            },
-            "named": false,
-            "value": "TRIM"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
               "value": "[Ww][Ee][Ii][Gg][Hh][Tt]_[Ss][Tt][Rr][Ii][Nn][Gg]"
             },
             "named": false,
             "value": "WEIGHT_STRING"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Cc][Aa][Ss][Tt]"
-            },
-            "named": false,
-            "value": "CAST"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "[Bb][Ii][Tt]_[Aa][Nn][Dd]|[Bb][Ii][Tt]_[Oo][Rr]|[Bb][Ii][Tt]_[Xx][Oo][Rr]|[Jj][Ss][Oo][Nn]_[Aa][Rr][Rr][Aa][Yy][Aa][Gg][Gg]|[Ss][Tt][Dd]|[Ss][Tt][Dd][Dd][Ee][Vv]|[Ss][Tt][Dd][Dd][Ee][Vv]_[Pp][Oo][Pp]|[Ss][Tt][Dd][Dd][Ee][Vv]_[Ss][Aa][Mm][Pp]|[Vv][Aa][Rr][Ii][Aa][Nn][Cc][Ee]|[Vv][Aa][Rr]_[Pp][Oo][Pp]|[Vv][Aa][Rr]_[Ss][Aa][Mm][Pp]"
           },
           "named": true,
           "value": "identifier"
@@ -53456,94 +52704,10 @@
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",
-              "value": "[Mm][Aa][Xx]"
-            },
-            "named": false,
-            "value": "MAX"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Mm][Ii][Nn]"
-            },
-            "named": false,
-            "value": "MIN"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Tt]_[Cc][Oo][Ll][Ll][Ee][Cc][Tt]"
-            },
-            "named": false,
-            "value": "ST_COLLECT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
               "value": "[Aa][Vv][Gg]"
             },
             "named": false,
             "value": "AVG"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Uu][Mm]"
-            },
-            "named": false,
-            "value": "SUM"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Cc][Oo][Uu][Nn][Tt]"
-            },
-            "named": false,
-            "value": "COUNT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ee][Xx][Tt][Rr][Aa][Cc][Tt]"
-            },
-            "named": false,
-            "value": "EXTRACT"
           },
           "named": true,
           "value": "identifier"
@@ -53568,94 +52732,10 @@
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",
-              "value": "[Gg][Rr][Oo][Uu][Pp]_[Cc][Oo][Nn][Cc][Aa][Tt]"
-            },
-            "named": false,
-            "value": "GROUP_CONCAT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Jj][Ss][Oo][Nn]_[Oo][Bb][Jj][Ee][Cc][Tt][Aa][Gg][Gg]"
-            },
-            "named": false,
-            "value": "JSON_OBJECTAGG"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
               "value": "[Jj][Ss][Oo][Nn]_[Vv][Aa][Ll][Uu][Ee]"
             },
             "named": false,
             "value": "JSON_VALUE"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Mm][Ii][Dd]"
-            },
-            "named": false,
-            "value": "MID"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Pp][Oo][Ss][Ii][Tt][Ii][Oo][Nn]"
-            },
-            "named": false,
-            "value": "POSITION"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Uu][Bb][Ss][Tt][Rr]"
-            },
-            "named": false,
-            "value": "SUBSTR"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Uu][Bb][Ss][Tt][Rr][Ii][Nn][Gg]"
-            },
-            "named": false,
-            "value": "SUBSTRING"
           },
           "named": true,
           "value": "identifier"
@@ -53694,47 +52774,10 @@
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",
-              "value": "[Tt][Rr][Ii][Mm]"
-            },
-            "named": false,
-            "value": "TRIM"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
               "value": "[Ww][Ee][Ii][Gg][Hh][Tt]_[Ss][Tt][Rr][Ii][Nn][Gg]"
             },
             "named": false,
             "value": "WEIGHT_STRING"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Cc][Aa][Ss][Tt]"
-            },
-            "named": false,
-            "value": "CAST"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "[Bb][Ii][Tt]_[Aa][Nn][Dd]|[Bb][Ii][Tt]_[Oo][Rr]|[Bb][Ii][Tt]_[Xx][Oo][Rr]|[Jj][Ss][Oo][Nn]_[Aa][Rr][Rr][Aa][Yy][Aa][Gg][Gg]|[Ss][Tt][Dd]|[Ss][Tt][Dd][Dd][Ee][Vv]|[Ss][Tt][Dd][Dd][Ee][Vv]_[Pp][Oo][Pp]|[Ss][Tt][Dd][Dd][Ee][Vv]_[Ss][Aa][Mm][Pp]|[Vv][Aa][Rr][Ii][Aa][Nn][Cc][Ee]|[Vv][Aa][Rr]_[Pp][Oo][Pp]|[Vv][Aa][Rr]_[Ss][Aa][Mm][Pp]"
           },
           "named": true,
           "value": "identifier"
@@ -54589,11 +53632,59 @@
     },
     {
       "type": "SYMBOL",
+      "name": "_zero_arg_func_name"
+    },
+    {
+      "type": "SYMBOL",
       "name": "_date_add_sub_func_name"
     },
     {
       "type": "SYMBOL",
       "name": "_adddate_subdate_func_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_cast_func_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_count_func_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_group_concat_func_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_json_objectagg_func_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_window_distinct_agg_func_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_sum_func_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_all_only_agg_func_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_trim_func_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_substring_func_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_extract_func_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_position_func_name"
     },
     {
       "type": "SYMBOL",
@@ -56762,31 +55853,7 @@
       },
       {
         "type": "PATTERN",
-        "value": "[Mm][Aa][Xx]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Mm][Ii][Nn]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Ss][Tt]_[Cc][Oo][Ll][Ll][Ee][Cc][Tt]"
-      },
-      {
-        "type": "PATTERN",
         "value": "[Aa][Vv][Gg]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Ss][Uu][Mm]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Cc][Oo][Uu][Nn][Tt]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Ee][Xx][Tt][Rr][Aa][Cc][Tt]"
       },
       {
         "type": "PATTERN",
@@ -56794,31 +55861,7 @@
       },
       {
         "type": "PATTERN",
-        "value": "[Gg][Rr][Oo][Uu][Pp]_[Cc][Oo][Nn][Cc][Aa][Tt]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Jj][Ss][Oo][Nn]_[Oo][Bb][Jj][Ee][Cc][Tt][Aa][Gg][Gg]"
-      },
-      {
-        "type": "PATTERN",
         "value": "[Jj][Ss][Oo][Nn]_[Vv][Aa][Ll][Uu][Ee]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Mm][Ii][Dd]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Pp][Oo][Ss][Ii][Tt][Ii][Oo][Nn]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Ss][Uu][Bb][Ss][Tt][Rr]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Ss][Uu][Bb][Ss][Tt][Rr][Ii][Nn][Gg]"
       },
       {
         "type": "PATTERN",
@@ -56827,10 +55870,6 @@
       {
         "type": "PATTERN",
         "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Dd][Ii][Ff][Ff]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Tt][Rr][Ii][Mm]"
       },
       {
         "type": "PATTERN",
@@ -56851,10 +55890,6 @@
       {
         "type": "PATTERN",
         "value": "[Ss][Ee][Cc][Oo][Nn][Dd]_[Mm][Ii][Cc][Rr][Oo][Ss][Ee][Cc][Oo][Nn][Dd]|[Mm][Ii][Nn][Uu][Tt][Ee]_[Mm][Ii][Cc][Rr][Oo][Ss][Ee][Cc][Oo][Nn][Dd]|[Mm][Ii][Nn][Uu][Tt][Ee]_[Ss][Ee][Cc][Oo][Nn][Dd]|[Hh][Oo][Uu][Rr]_[Mm][Ii][Cc][Rr][Oo][Ss][Ee][Cc][Oo][Nn][Dd]|[Hh][Oo][Uu][Rr]_[Ss][Ee][Cc][Oo][Nn][Dd]|[Hh][Oo][Uu][Rr]_[Mm][Ii][Nn][Uu][Tt][Ee]|[Dd][Aa][Yy]_[Mm][Ii][Cc][Rr][Oo][Ss][Ee][Cc][Oo][Nn][Dd]|[Dd][Aa][Yy]_[Ss][Ee][Cc][Oo][Nn][Dd]|[Dd][Aa][Yy]_[Mm][Ii][Nn][Uu][Tt][Ee]|[Dd][Aa][Yy]_[Hh][Oo][Uu][Rr]|[Yy][Ee][Aa][Rr]_[Mm][Oo][Nn][Tt][Hh]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Bb][Ii][Tt]_[Aa][Nn][Dd]|[Bb][Ii][Tt]_[Oo][Rr]|[Bb][Ii][Tt]_[Xx][Oo][Rr]|[Jj][Ss][Oo][Nn]_[Aa][Rr][Rr][Aa][Yy][Aa][Gg][Gg]|[Ss][Tt][Dd]|[Ss][Tt][Dd][Dd][Ee][Vv]|[Ss][Tt][Dd][Dd][Ee][Vv]_[Pp][Oo][Pp]|[Ss][Tt][Dd][Dd][Ee][Vv]_[Ss][Aa][Mm][Pp]|[Vv][Aa][Rr][Ii][Aa][Nn][Cc][Ee]|[Vv][Aa][Rr]_[Pp][Oo][Pp]|[Vv][Aa][Rr]_[Ss][Aa][Mm][Pp]"
       },
       {
         "type": "PATTERN",
