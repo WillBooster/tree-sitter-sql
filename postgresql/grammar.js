@@ -3186,9 +3186,7 @@ export default grammar({
             choice(keyword('ALL'), keyword('SELECT'), keyword('INSERT'), keyword('UPDATE'), keyword('DELETE'))
           )
         ),
-        optional(seq(keyword('TO'), commaSep1($._role_spec))),
-        optional(seq(keyword('USING'), parens($._expression))),
-        optional(seq(keywords('WITH CHECK'), parens($._expression)))
+        optional($._policy_options)
       ),
 
     alter_policy_statement: ($) =>
@@ -3197,17 +3195,16 @@ export default grammar({
         $._identifier,
         keyword('ON'),
         $.qualified_name,
-        choice(
-          seq(keywords('RENAME TO'), $._identifier),
-          repeat1(
-            choice(
-              seq(keyword('TO'), commaSep1($._role_spec)),
-              seq(keyword('USING'), parens($._expression)),
-              seq(keywords('WITH CHECK'), parens($._expression))
-            )
-          )
-        )
+        optional(choice(seq(keywords('RENAME TO'), $._identifier), $._policy_options))
       ),
+
+    _policy_options: ($) =>
+      choice(seq(keyword('TO'), commaSep1($._role_spec), optional($._policy_exprs)), $._policy_exprs),
+
+    _policy_exprs: ($) =>
+      choice(seq(keyword('USING'), parens($._expression), optional($._policy_with_check)), $._policy_with_check),
+
+    _policy_with_check: ($) => seq(keywords('WITH CHECK'), parens($._expression)),
 
     // PUBLICATION & SUBSCRIPTION
 
