@@ -5013,8 +5013,10 @@ export default grammar({
         choice(
           seq(
             $._table_or_tables,
-            optional(commaSep1($.qualified_name)),
-            optional(choice(keywords('WITH READ LOCK'), keywords('FOR EXPORT')))
+            choice(
+              seq(commaSep1($.qualified_name), optional(choice(keywords('WITH READ LOCK'), keywords('FOR EXPORT')))),
+              optional(keywords('WITH READ LOCK'))
+            )
           ),
           commaSep1(
             choice(
