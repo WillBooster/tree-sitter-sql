@@ -10165,6 +10165,23 @@
               },
               "named": false,
               "value": "HASH"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_quoted_part_strategy"
+              },
+              "named": true,
+              "value": "quoted_identifier"
+            },
+            {
+              "type": "PREC",
+              "value": 1,
+              "content": {
+                "type": "SYMBOL",
+                "name": "_illegal"
+              }
             }
           ]
         },
@@ -88652,6 +88669,10 @@
     {
       "type": "SYMBOL",
       "name": "_quoted_priv_param"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_quoted_part_strategy"
     },
     {
       "type": "SYMBOL",

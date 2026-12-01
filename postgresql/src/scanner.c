@@ -49,6 +49,7 @@ enum TokenType {
   QUOTED_PRIV_DB,
   QUOTED_PRIV_EXECUTE,
   QUOTED_PRIV_PARAM,
+  QUOTED_PART_STRATEGY,
   DDL_OPT_OPEN,
   DDL_OPT_CLOSE_PAREN,
   DDL_OPT_CLOSE,
@@ -131,6 +132,7 @@ static const char *const PRIV_CREATE_IDENTS[] = {"create"};
 static const char *const PRIV_DB_IDENTS[] = {"connect", "temporary", "temp"};
 static const char *const PRIV_EXECUTE_IDENTS[] = {"execute"};
 static const char *const PRIV_PARAM_IDENTS[] = {"set", "alter system"};
+static const char *const PART_STRATEGY_IDENTS[] = {"range", "list", "hash"};
 
 typedef struct {
   enum TokenType sym;
@@ -163,6 +165,7 @@ static const QuotedIdentClass QUOTED_IDENT_CLASSES[] = {
     IDENT_CLASS(QUOTED_PRIV_DB, PRIV_DB_IDENTS, false),
     IDENT_CLASS(QUOTED_PRIV_EXECUTE, PRIV_EXECUTE_IDENTS, false),
     IDENT_CLASS(QUOTED_PRIV_PARAM, PRIV_PARAM_IDENTS, false),
+    IDENT_CLASS(QUOTED_PART_STRATEGY, PART_STRATEGY_IDENTS, true),
 };
 
 typedef struct {

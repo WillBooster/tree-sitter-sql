@@ -1121,6 +1121,7 @@ export default grammar({
     $._quoted_priv_db,
     $._quoted_priv_execute,
     $._quoted_priv_param,
+    $._quoted_part_strategy,
     $._ddl_opt_open,
     $._ddl_opt_close_paren,
     $._ddl_opt_close,
@@ -2099,7 +2100,13 @@ export default grammar({
     partition_by_spec: ($) =>
       seq(
         keywords('PARTITION BY'),
-        choice(keyword('RANGE'), keyword('LIST'), keyword('HASH')),
+        choice(
+          keyword('RANGE'),
+          keyword('LIST'),
+          keyword('HASH'),
+          alias($._quoted_part_strategy, $.quoted_identifier),
+          prec(1, $._illegal)
+        ),
         parens(commaSep1($.index_element))
       ),
 

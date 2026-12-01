@@ -17140,6 +17140,10 @@
         {
           "type": "index_element",
           "named": true
+        },
+        {
+          "type": "quoted_identifier",
+          "named": true
         }
       ]
     }
