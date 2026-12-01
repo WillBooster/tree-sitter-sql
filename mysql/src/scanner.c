@@ -1260,9 +1260,9 @@ static bool try_emit_paren_func(
 ) {
   if (!folded->all_ascii || folded->char_len > 8) return false;
   enum TokenType fn_sym = match_paren_func_keyword(folded->ascii_upper, valid_symbols);
-  if (fn_sym == UNREACHABLE) return false;
+  if (fn_sym == UNREACHABLE || (fn_sym != ROLLUP_FUNC_HEAD && lexer->lookahead != '(')) return false;
   lexer->mark_end(lexer);
-  int32_t next = peek_next_non_comment_char(scanner, lexer);
+  int32_t next = fn_sym == ROLLUP_FUNC_HEAD ? peek_next_non_comment_char(scanner, lexer) : '(';
   *res = next == '(' ? ((lexer->result_symbol = fn_sym), true)
                      : (check_sp && emit_sp_local_with_next(scanner, lexer, folded, next));
   return true;
