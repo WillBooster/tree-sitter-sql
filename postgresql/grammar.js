@@ -2338,7 +2338,7 @@ export default grammar({
         seq(
           keyword('UNIQUE'),
           optional(seq(keyword('NULLS'), optional(keyword('NOT')), keyword('DISTINCT'))),
-          parens(commaSep1($._key_column_elem)),
+          $._temporal_key_columns,
           optional($._table_index_parameters)
         ),
         seq(keyword('UNIQUE'), keywords('USING INDEX'), $._identifier)
@@ -2346,11 +2346,14 @@ export default grammar({
 
     _table_primary_key_constraint: ($) =>
       choice(
-        seq(keywords('PRIMARY KEY'), parens(commaSep1($._key_column_elem)), optional($._table_index_parameters)),
+        seq(keywords('PRIMARY KEY'), $._temporal_key_columns, optional($._table_index_parameters)),
         seq(keywords('PRIMARY KEY'), keywords('USING INDEX'), $._identifier)
       ),
 
-    _key_column_elem: ($) => seq($._identifier, optional(keywords('WITHOUT OVERLAPS'))),
+    _temporal_key_columns: ($) =>
+      parens(
+        seq($._identifier, optional(seq(repeat1(seq(',', $._identifier)), optional(keywords('WITHOUT OVERLAPS')))))
+      ),
 
     exclude_constraint: ($) =>
       seq(
