@@ -58271,57 +58271,8 @@
                   ]
                 },
                 {
-                  "type": "REPEAT1",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "PATTERN",
-                          "value": "[Ff][Uu][Ll][Ll]"
-                        },
-                        "named": false,
-                        "value": "FULL"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "PATTERN",
-                          "value": "[Ff][Rr][Ee][Ee][Zz][Ee]"
-                        },
-                        "named": false,
-                        "value": "FREEZE"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "PATTERN",
-                          "value": "[Vv][Ee][Rr][Bb][Oo][Ss][Ee]"
-                        },
-                        "named": false,
-                        "value": "VERBOSE"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "PATTERN",
-                          "value": "[Aa][Nn][Aa][Ll][Yy][Zz][Ee]"
-                        },
-                        "named": false,
-                        "value": "ANALYZE"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "PATTERN",
-                          "value": "[Aa][Nn][Aa][Ll][Yy][Ss][Ee]"
-                        },
-                        "named": false,
-                        "value": "ANALYSE"
-                      }
-                    ]
-                  }
+                  "type": "SYMBOL",
+                  "name": "_vacuum_legacy_options"
                 }
               ]
             },
@@ -58365,6 +58316,134 @@
         }
       ]
     },
+    "_vacuum_legacy_options": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ff][Uu][Ll][Ll]"
+              },
+              "named": false,
+              "value": "FULL"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_vacuum_after_full"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_vacuum_after_full"
+        }
+      ]
+    },
+    "_vacuum_after_full": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ff][Rr][Ee][Ee][Zz][Ee]"
+              },
+              "named": false,
+              "value": "FREEZE"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_vacuum_after_freeze"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_vacuum_after_freeze"
+        }
+      ]
+    },
+    "_vacuum_after_freeze": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Vv][Ee][Rr][Bb][Oo][Ss][Ee]"
+              },
+              "named": false,
+              "value": "VERBOSE"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_analyze_keyword"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_analyze_keyword"
+        }
+      ]
+    },
+    "_analyze_keyword": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Aa][Nn][Aa][Ll][Yy][Zz][Ee]"
+          },
+          "named": false,
+          "value": "ANALYZE"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Aa][Nn][Aa][Ll][Yy][Ss][Ee]"
+          },
+          "named": false,
+          "value": "ANALYSE"
+        }
+      ]
+    },
     "_vacuum_relation": {
       "type": "SEQ",
       "members": [
@@ -58390,27 +58469,8 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Aa][Nn][Aa][Ll][Yy][Zz][Ee]"
-              },
-              "named": false,
-              "value": "ANALYZE"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Aa][Nn][Aa][Ll][Yy][Ss][Ee]"
-              },
-              "named": false,
-              "value": "ANALYSE"
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "_analyze_keyword"
         },
         {
           "type": "CHOICE",

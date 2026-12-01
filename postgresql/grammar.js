@@ -4520,22 +4520,23 @@ export default grammar({
     vacuum_statement: ($) =>
       seq(
         keyword('VACUUM'),
-        optional(
-          choice(
-            parens(commaSep1($._utility_option)),
-            repeat1(
-              choice(keyword('FULL'), keyword('FREEZE'), keyword('VERBOSE'), keyword('ANALYZE'), keyword('ANALYSE'))
-            )
-          )
-        ),
+        optional(choice(parens(commaSep1($._utility_option)), $._vacuum_legacy_options)),
         commaSep($._vacuum_relation)
       ),
+
+    _vacuum_legacy_options: ($) => choice(seq(keyword('FULL'), optional($._vacuum_after_full)), $._vacuum_after_full),
+
+    _vacuum_after_full: ($) => choice(seq(keyword('FREEZE'), optional($._vacuum_after_freeze)), $._vacuum_after_freeze),
+
+    _vacuum_after_freeze: ($) => choice(seq(keyword('VERBOSE'), optional($._analyze_keyword)), $._analyze_keyword),
+
+    _analyze_keyword: () => choice(keyword('ANALYZE'), keyword('ANALYSE')),
 
     _vacuum_relation: ($) => seq($._relation_expr, optional($.column_list)),
 
     analyze_statement: ($) =>
       seq(
-        choice(keyword('ANALYZE'), keyword('ANALYSE')),
+        $._analyze_keyword,
         optional(choice(parens(commaSep1($._utility_option)), keyword('VERBOSE'))),
         commaSep($._vacuum_relation)
       ),
