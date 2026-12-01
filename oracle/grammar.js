@@ -565,34 +565,7 @@ const buildExpressionFamily = (prefix) => {
           pub($, 'interval_expression')
         ),
     ],
-    ...(isPlsql
-      ? [
-          [
-            '_plsql_non_sql_primary',
-            /** @param {GrammarSymbols<string>} $ */ ($) =>
-              choice(ref($, '_expr_identifier'), pub($, 'member_expression'), ref($, '_non_id_primary')),
-          ],
-          [
-            '_plsql_postfix_receiver',
-            /** @param {GrammarSymbols<string>} $ */ ($) => choice($._plsql_non_sql_primary, $._plsql_sql_id),
-          ],
-          [
-            k('_primary_expression'),
-            /** @param {GrammarSymbols<string>} $ */ ($) => choice($._plsql_postfix_receiver, $._plsql_cursor_value),
-          ],
-        ]
-      : [
-          [
-            k('_primary_expression'),
-            /** @param {GrammarSymbols<string>} $ */ ($) =>
-              choice(
-                ref($, '_expr_identifier'),
-                pub($, 'member_expression'),
-                pub($, 'json_array_access'),
-                ref($, '_non_id_primary')
-              ),
-          ],
-        ]),
+    ...buildPrimaryExpressionEntries(k, ref, pub, isPlsql),
     [
       k('_non_id_primary'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
@@ -669,6 +642,45 @@ const buildExpressionFamily = (prefix) => {
     ...modeTailEntries({ k, ref, pub, def, baseIdentifier }, prefix),
   ]);
 };
+
+/**
+ * @param {(base: string) => string} k
+ * @param {($: GrammarSymbols<string>, base: string) => RuleOrLiteral} ref
+ * @param {($: GrammarSymbols<string>, publicName: string) => RuleOrLiteral} pub
+ * @param {boolean} isPlsql
+ * @returns {[string, ($: GrammarSymbols<string>) => RuleOrLiteral][]}
+ */
+function buildPrimaryExpressionEntries(k, ref, pub, isPlsql) {
+  if (isPlsql) {
+    return [
+      [
+        '_plsql_non_sql_primary',
+        /** @param {GrammarSymbols<string>} $ */ ($) =>
+          choice(ref($, '_expr_identifier'), pub($, 'member_expression'), ref($, '_non_id_primary')),
+      ],
+      [
+        '_plsql_postfix_receiver',
+        /** @param {GrammarSymbols<string>} $ */ ($) => choice($._plsql_non_sql_primary, $._plsql_sql_id),
+      ],
+      [
+        k('_primary_expression'),
+        /** @param {GrammarSymbols<string>} $ */ ($) => choice($._plsql_postfix_receiver, $._plsql_cursor_value),
+      ],
+    ];
+  }
+  return [
+    [
+      k('_primary_expression'),
+      /** @param {GrammarSymbols<string>} $ */ ($) =>
+        choice(
+          ref($, '_expr_identifier'),
+          pub($, 'member_expression'),
+          pub($, 'json_array_access'),
+          ref($, '_non_id_primary')
+        ),
+    ],
+  ];
+}
 
 /**
  * @param {(base: string) => string} k
@@ -1312,7 +1324,16 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
       k('_json_transform_op'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
         choice(
-          seq(optional($._json_transform_assign_verb), $.string_literal, '=', ref($, '_json_transform_assign_tail')),
+          seq($._json_transform_assign_verb, $.string_literal, '=', ref($, '_json_transform_assign_tail')),
+          prec.right(
+            seq(
+              keyword('RENAME'),
+              $.string_literal,
+              '=',
+              ref($, '_expression'),
+              repeat(ref($, '_json_transform_handler'))
+            )
+          ),
           prec.right(seq($._json_remove_or_keep_head, repeat(ref($, '_json_transform_handler')))),
           prec.right(
             seq(
@@ -1336,7 +1357,13 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
       k('_json_transform_assign_tail'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
         prec.right(
-          seq(ref($, '_expression'), optional(keywords('FORMAT JSON')), repeat(ref($, '_json_transform_handler')))
+          seq(
+            choice(
+              seq(keyword('PATH'), $.string_literal),
+              seq(ref($, '_expression'), optional(keywords('FORMAT JSON')))
+            ),
+            repeat(ref($, '_json_transform_handler'))
+          )
         ),
     ],
     [
@@ -8611,9 +8638,9 @@ export default grammar({
         keyword('MERGE'),
         keyword('MINUS'),
         keyword('INTERSECT'),
+        keyword('UNION'),
         keyword('ADD_SET'),
-        keyword('REMOVE_SET'),
-        keyword('RENAME')
+        keyword('REMOVE_SET')
       ),
 
     _json_transform_handler_action: () =>
