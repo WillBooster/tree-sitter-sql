@@ -2974,7 +2974,10 @@ export default grammar({
         seq(keyword('KEY_BLOCK_SIZE'), optionalEq($.numeric_literal)),
         seq(keyword('MAX_ROWS'), optionalEq($.numeric_literal)),
         seq(keyword('MIN_ROWS'), optionalEq($.numeric_literal)),
-        seq(keyword('PACK_KEYS'), optionalEq(choice($.numeric_literal, keyword('DEFAULT')))),
+        seq(
+          choice(keyword('PACK_KEYS'), keyword('STATS_AUTO_RECALC'), keyword('STATS_PERSISTENT')),
+          optionalEq($._ternary_option)
+        ),
         seq(keyword('PASSWORD'), optionalEq($.string_literal)),
         seq(
           keyword('ROW_FORMAT'),
@@ -2989,14 +2992,14 @@ export default grammar({
             )
           )
         ),
-        seq(keyword('STATS_AUTO_RECALC'), optionalEq(choice(keyword('DEFAULT'), $.numeric_literal))),
-        seq(keyword('STATS_PERSISTENT'), optionalEq(choice(keyword('DEFAULT'), $.numeric_literal))),
         seq(keyword('STATS_SAMPLE_PAGES'), optionalEq(choice(keyword('DEFAULT'), $.numeric_literal))),
         seq(keyword('TABLESPACE'), optionalEq($._identifier)),
         seq(keyword('STORAGE'), choice(keyword('DISK'), keyword('MEMORY'))),
         seq(keyword('UNION'), optionalEq(seq('(', commaSep($.qualified_name), ')'))),
         keywords('START TRANSACTION')
       ),
+
+    _ternary_option: ($) => choice(keyword('DEFAULT'), $._zero_or_one_literal),
 
     _charset_clause: ($) =>
       seq(
