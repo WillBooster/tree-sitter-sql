@@ -2718,18 +2718,22 @@ export default grammar({
         seq('{', optional($.numeric_literal), optional(seq(',', optional($.numeric_literal))), '}')
       ),
 
-    pivot_clause: ($) => seq(keyword('PIVOT'), optional(keyword('XML')), '(', $._pivot_body, ')'),
-
-    _pivot_body: ($) =>
-      seq(
-        commaSep1($._aliased_expr_item),
-        keyword('FOR'),
-        choice($._name, $.column_list),
-        keyword('IN'),
-        '(',
-        choice(alias($._subquery_statement, $.select_statement), keyword('ANY'), commaSep1($._aliased_expr_item)),
-        ')'
+    pivot_clause: ($) =>
+      choice(
+        seq(keyword('PIVOT'), '(', $._pivot_head, '(', commaSep1($._aliased_expr_item), ')', ')'),
+        seq(
+          keywords('PIVOT XML'),
+          '(',
+          $._pivot_head,
+          '(',
+          choice(alias($._subquery_statement, $.select_statement), commaSep1(keyword('ANY'))),
+          ')',
+          ')'
+        )
       ),
+
+    _pivot_head: ($) =>
+      seq(commaSep1($._aliased_expr_item), keyword('FOR'), choice($._name, $.column_list), keyword('IN')),
 
     unpivot_clause: ($) =>
       seq(
