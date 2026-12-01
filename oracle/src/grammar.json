@@ -55149,16 +55149,8 @@
               }
             },
             {
-              "type": "STRING",
-              "value": "("
-            },
-            {
               "type": "SYMBOL",
-              "name": "_plsql_func_args"
-            },
-            {
-              "type": "STRING",
-              "value": ")"
+              "name": "_sql_bulk_index"
             }
           ]
         }
@@ -83929,6 +83921,28 @@
         }
       ]
     },
+    "_sql_bulk_index": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plsql_expression"
+          },
+          "named": true,
+          "value": "function_argument"
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
     "_sql_bulk_exceptions_call": {
       "type": "SEQ",
       "members": [
@@ -83946,16 +83960,8 @@
           }
         },
         {
-          "type": "STRING",
-          "value": "("
-        },
-        {
           "type": "SYMBOL",
-          "name": "_plsql_func_args"
-        },
-        {
-          "type": "STRING",
-          "value": ")"
+          "name": "_sql_bulk_index"
         }
       ]
     },
@@ -84150,16 +84156,8 @@
               }
             },
             {
-              "type": "STRING",
-              "value": "("
-            },
-            {
               "type": "SYMBOL",
-              "name": "_plsql_func_args"
-            },
-            {
-              "type": "STRING",
-              "value": ")"
+              "name": "_sql_bulk_index"
             }
           ]
         }

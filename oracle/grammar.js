@@ -1566,8 +1566,9 @@ function plsqlOnlyExpressionRules() {
       seq(field('cursor', $._plsql_sql_id), '%', field('attribute', alias(keyword('BULK_ROWCOUNT'), $.identifier))),
     _sql_bulk_exceptions_attr: ($) =>
       seq(field('cursor', $._plsql_sql_id), '%', field('attribute', alias(keyword('BULK_EXCEPTIONS'), $.identifier))),
+    _sql_bulk_index: ($) => seq('(', alias($._plsql_expression, $.function_argument), ')'),
     _sql_bulk_exceptions_call: ($) =>
-      seq(field('name', alias($._sql_bulk_exceptions_attr, $.cursor_attribute)), '(', $._plsql_func_args, ')'),
+      seq(field('name', alias($._sql_bulk_exceptions_attr, $.cursor_attribute)), $._sql_bulk_index),
     cursor_attribute: ($) =>
       choice(
         prec.left(
@@ -1589,7 +1590,7 @@ function plsqlOnlyExpressionRules() {
     _plsql_function_call: ($) =>
       choice(
         seq(field('name', $._plsql_callable_expression), '(', optional($._plsql_func_args), ')'),
-        seq(field('name', alias($._sql_bulk_rowcount_attr, $.cursor_attribute)), '(', $._plsql_func_args, ')')
+        seq(field('name', alias($._sql_bulk_rowcount_attr, $.cursor_attribute)), $._sql_bulk_index)
       ),
     _plsql_func_args: ($) => commaSep1(alias($._plsql_function_argument, $.function_argument)),
     _plsql_function_argument: ($) =>
@@ -7113,7 +7114,7 @@ export default grammar({
           commaSep(alias($._plsql_function_argument, $.function_argument)),
           ')'
         ),
-        seq(field('name', alias($._sql_bulk_rowcount_attr, $.cursor_attribute)), '(', $._plsql_func_args, ')')
+        seq(field('name', alias($._sql_bulk_rowcount_attr, $.cursor_attribute)), $._sql_bulk_index)
       ),
 
     _plsql_target_cursor_attribute: ($) =>
