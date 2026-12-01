@@ -517,10 +517,6 @@
           "named": true
         },
         {
-          "type": "alter_routine_statement",
-          "named": true
-        },
-        {
           "type": "alter_server_statement",
           "named": true
         },
@@ -534,10 +530,6 @@
         },
         {
           "type": "alter_user_statement",
-          "named": true
-        },
-        {
-          "type": "alter_view_statement",
           "named": true
         },
         {
@@ -585,10 +577,6 @@
           "named": true
         },
         {
-          "type": "create_event_statement",
-          "named": true
-        },
-        {
           "type": "create_function_statement",
           "named": true
         },
@@ -598,10 +586,6 @@
         },
         {
           "type": "create_logfile_group_statement",
-          "named": true
-        },
-        {
-          "type": "create_procedure_statement",
           "named": true
         },
         {
@@ -626,10 +610,6 @@
         },
         {
           "type": "create_tablespace_statement",
-          "named": true
-        },
-        {
-          "type": "create_trigger_statement",
           "named": true
         },
         {
@@ -682,10 +662,6 @@
         },
         {
           "type": "drop_role_statement",
-          "named": true
-        },
-        {
-          "type": "drop_routine_statement",
           "named": true
         },
         {
@@ -753,10 +729,6 @@
           "named": true
         },
         {
-          "type": "help_statement",
-          "named": true
-        },
-        {
           "type": "if_statement",
           "named": true
         },
@@ -794,10 +766,6 @@
         },
         {
           "type": "lock_instance_statement",
-          "named": true
-        },
-        {
-          "type": "lock_tables_statement",
           "named": true
         },
         {
@@ -933,15 +901,7 @@
           "named": true
         },
         {
-          "type": "unlock_tables_statement",
-          "named": true
-        },
-        {
           "type": "update_statement",
-          "named": true
-        },
-        {
-          "type": "use_statement",
           "named": true
         },
         {
@@ -3186,10 +3146,6 @@
           "named": true
         },
         {
-          "type": "alter_routine_statement",
-          "named": true
-        },
-        {
           "type": "alter_server_statement",
           "named": true
         },
@@ -3203,10 +3159,6 @@
         },
         {
           "type": "alter_user_statement",
-          "named": true
-        },
-        {
-          "type": "alter_view_statement",
           "named": true
         },
         {
@@ -3294,10 +3246,6 @@
           "named": true
         },
         {
-          "type": "create_event_statement",
-          "named": true
-        },
-        {
           "type": "create_function_statement",
           "named": true
         },
@@ -3307,10 +3255,6 @@
         },
         {
           "type": "create_logfile_group_statement",
-          "named": true
-        },
-        {
-          "type": "create_procedure_statement",
           "named": true
         },
         {
@@ -3335,10 +3279,6 @@
         },
         {
           "type": "create_tablespace_statement",
-          "named": true
-        },
-        {
-          "type": "create_trigger_statement",
           "named": true
         },
         {
@@ -3391,10 +3331,6 @@
         },
         {
           "type": "drop_role_statement",
-          "named": true
-        },
-        {
-          "type": "drop_routine_statement",
           "named": true
         },
         {
@@ -3466,10 +3402,6 @@
           "named": true
         },
         {
-          "type": "help_statement",
-          "named": true
-        },
-        {
           "type": "hex_literal",
           "named": true
         },
@@ -3523,10 +3455,6 @@
         },
         {
           "type": "lock_instance_statement",
-          "named": true
-        },
-        {
-          "type": "lock_tables_statement",
           "named": true
         },
         {
@@ -3718,15 +3646,7 @@
           "named": true
         },
         {
-          "type": "unlock_tables_statement",
-          "named": true
-        },
-        {
           "type": "update_statement",
-          "named": true
-        },
-        {
-          "type": "use_statement",
           "named": true
         },
         {
@@ -4620,10 +4540,6 @@
           "named": true
         },
         {
-          "type": "alter_routine_statement",
-          "named": true
-        },
-        {
           "type": "alter_server_statement",
           "named": true
         },
@@ -4637,10 +4553,6 @@
         },
         {
           "type": "alter_user_statement",
-          "named": true
-        },
-        {
-          "type": "alter_view_statement",
           "named": true
         },
         {
@@ -4688,10 +4600,6 @@
           "named": true
         },
         {
-          "type": "create_event_statement",
-          "named": true
-        },
-        {
           "type": "create_function_statement",
           "named": true
         },
@@ -4701,10 +4609,6 @@
         },
         {
           "type": "create_logfile_group_statement",
-          "named": true
-        },
-        {
-          "type": "create_procedure_statement",
           "named": true
         },
         {
@@ -4729,10 +4633,6 @@
         },
         {
           "type": "create_tablespace_statement",
-          "named": true
-        },
-        {
-          "type": "create_trigger_statement",
           "named": true
         },
         {
@@ -4785,10 +4685,6 @@
         },
         {
           "type": "drop_role_statement",
-          "named": true
-        },
-        {
-          "type": "drop_routine_statement",
           "named": true
         },
         {
@@ -4852,10 +4748,6 @@
           "named": true
         },
         {
-          "type": "help_statement",
-          "named": true
-        },
-        {
           "type": "if_statement",
           "named": true
         },
@@ -4893,10 +4785,6 @@
         },
         {
           "type": "lock_instance_statement",
-          "named": true
-        },
-        {
-          "type": "lock_tables_statement",
           "named": true
         },
         {
@@ -5028,15 +4916,7 @@
           "named": true
         },
         {
-          "type": "unlock_tables_statement",
-          "named": true
-        },
-        {
           "type": "update_statement",
-          "named": true
-        },
-        {
-          "type": "use_statement",
           "named": true
         },
         {
@@ -5320,10 +5200,6 @@
           "named": true
         },
         {
-          "type": "alter_routine_statement",
-          "named": true
-        },
-        {
           "type": "alter_server_statement",
           "named": true
         },
@@ -5337,10 +5213,6 @@
         },
         {
           "type": "alter_user_statement",
-          "named": true
-        },
-        {
-          "type": "alter_view_statement",
           "named": true
         },
         {
@@ -5388,10 +5260,6 @@
           "named": true
         },
         {
-          "type": "create_event_statement",
-          "named": true
-        },
-        {
           "type": "create_function_statement",
           "named": true
         },
@@ -5401,10 +5269,6 @@
         },
         {
           "type": "create_logfile_group_statement",
-          "named": true
-        },
-        {
-          "type": "create_procedure_statement",
           "named": true
         },
         {
@@ -5429,10 +5293,6 @@
         },
         {
           "type": "create_tablespace_statement",
-          "named": true
-        },
-        {
-          "type": "create_trigger_statement",
           "named": true
         },
         {
@@ -5485,10 +5345,6 @@
         },
         {
           "type": "drop_role_statement",
-          "named": true
-        },
-        {
-          "type": "drop_routine_statement",
           "named": true
         },
         {
@@ -5556,10 +5412,6 @@
           "named": true
         },
         {
-          "type": "help_statement",
-          "named": true
-        },
-        {
           "type": "if_not_exists",
           "named": true
         },
@@ -5601,10 +5453,6 @@
         },
         {
           "type": "lock_instance_statement",
-          "named": true
-        },
-        {
-          "type": "lock_tables_statement",
           "named": true
         },
         {
@@ -5736,15 +5584,7 @@
           "named": true
         },
         {
-          "type": "unlock_tables_statement",
-          "named": true
-        },
-        {
           "type": "update_statement",
-          "named": true
-        },
-        {
-          "type": "use_statement",
           "named": true
         },
         {
@@ -5816,10 +5656,6 @@
           "named": true
         },
         {
-          "type": "alter_routine_statement",
-          "named": true
-        },
-        {
           "type": "alter_server_statement",
           "named": true
         },
@@ -5833,10 +5669,6 @@
         },
         {
           "type": "alter_user_statement",
-          "named": true
-        },
-        {
-          "type": "alter_view_statement",
           "named": true
         },
         {
@@ -5884,10 +5716,6 @@
           "named": true
         },
         {
-          "type": "create_event_statement",
-          "named": true
-        },
-        {
           "type": "create_function_statement",
           "named": true
         },
@@ -5897,10 +5725,6 @@
         },
         {
           "type": "create_logfile_group_statement",
-          "named": true
-        },
-        {
-          "type": "create_procedure_statement",
           "named": true
         },
         {
@@ -5925,10 +5749,6 @@
         },
         {
           "type": "create_tablespace_statement",
-          "named": true
-        },
-        {
-          "type": "create_trigger_statement",
           "named": true
         },
         {
@@ -5985,10 +5805,6 @@
         },
         {
           "type": "drop_role_statement",
-          "named": true
-        },
-        {
-          "type": "drop_routine_statement",
           "named": true
         },
         {
@@ -6056,10 +5872,6 @@
           "named": true
         },
         {
-          "type": "help_statement",
-          "named": true
-        },
-        {
           "type": "if_not_exists",
           "named": true
         },
@@ -6101,10 +5913,6 @@
         },
         {
           "type": "lock_instance_statement",
-          "named": true
-        },
-        {
-          "type": "lock_tables_statement",
           "named": true
         },
         {
@@ -6240,15 +6048,7 @@
           "named": true
         },
         {
-          "type": "unlock_tables_statement",
-          "named": true
-        },
-        {
           "type": "update_statement",
-          "named": true
-        },
-        {
-          "type": "use_statement",
           "named": true
         },
         {
@@ -6392,10 +6192,6 @@
           "named": true
         },
         {
-          "type": "alter_routine_statement",
-          "named": true
-        },
-        {
           "type": "alter_server_statement",
           "named": true
         },
@@ -6409,10 +6205,6 @@
         },
         {
           "type": "alter_user_statement",
-          "named": true
-        },
-        {
-          "type": "alter_view_statement",
           "named": true
         },
         {
@@ -6460,10 +6252,6 @@
           "named": true
         },
         {
-          "type": "create_event_statement",
-          "named": true
-        },
-        {
           "type": "create_function_statement",
           "named": true
         },
@@ -6473,10 +6261,6 @@
         },
         {
           "type": "create_logfile_group_statement",
-          "named": true
-        },
-        {
-          "type": "create_procedure_statement",
           "named": true
         },
         {
@@ -6501,10 +6285,6 @@
         },
         {
           "type": "create_tablespace_statement",
-          "named": true
-        },
-        {
-          "type": "create_trigger_statement",
           "named": true
         },
         {
@@ -6557,10 +6337,6 @@
         },
         {
           "type": "drop_role_statement",
-          "named": true
-        },
-        {
-          "type": "drop_routine_statement",
           "named": true
         },
         {
@@ -6624,10 +6400,6 @@
           "named": true
         },
         {
-          "type": "help_statement",
-          "named": true
-        },
-        {
           "type": "if_not_exists",
           "named": true
         },
@@ -6669,10 +6441,6 @@
         },
         {
           "type": "lock_instance_statement",
-          "named": true
-        },
-        {
-          "type": "lock_tables_statement",
           "named": true
         },
         {
@@ -6808,15 +6576,7 @@
           "named": true
         },
         {
-          "type": "unlock_tables_statement",
-          "named": true
-        },
-        {
           "type": "update_statement",
-          "named": true
-        },
-        {
-          "type": "use_statement",
           "named": true
         },
         {
@@ -7117,10 +6877,6 @@
           "named": true
         },
         {
-          "type": "alter_routine_statement",
-          "named": true
-        },
-        {
           "type": "alter_server_statement",
           "named": true
         },
@@ -7134,10 +6890,6 @@
         },
         {
           "type": "alter_user_statement",
-          "named": true
-        },
-        {
-          "type": "alter_view_statement",
           "named": true
         },
         {
@@ -7185,10 +6937,6 @@
           "named": true
         },
         {
-          "type": "create_event_statement",
-          "named": true
-        },
-        {
           "type": "create_function_statement",
           "named": true
         },
@@ -7198,10 +6946,6 @@
         },
         {
           "type": "create_logfile_group_statement",
-          "named": true
-        },
-        {
-          "type": "create_procedure_statement",
           "named": true
         },
         {
@@ -7226,10 +6970,6 @@
         },
         {
           "type": "create_tablespace_statement",
-          "named": true
-        },
-        {
-          "type": "create_trigger_statement",
           "named": true
         },
         {
@@ -7282,10 +7022,6 @@
         },
         {
           "type": "drop_role_statement",
-          "named": true
-        },
-        {
-          "type": "drop_routine_statement",
           "named": true
         },
         {
@@ -7349,10 +7085,6 @@
           "named": true
         },
         {
-          "type": "help_statement",
-          "named": true
-        },
-        {
           "type": "if_not_exists",
           "named": true
         },
@@ -7394,10 +7126,6 @@
         },
         {
           "type": "lock_instance_statement",
-          "named": true
-        },
-        {
-          "type": "lock_tables_statement",
           "named": true
         },
         {
@@ -7529,15 +7257,7 @@
           "named": true
         },
         {
-          "type": "unlock_tables_statement",
-          "named": true
-        },
-        {
           "type": "update_statement",
-          "named": true
-        },
-        {
-          "type": "use_statement",
           "named": true
         },
         {
@@ -7909,10 +7629,6 @@
           "named": true
         },
         {
-          "type": "alter_routine_statement",
-          "named": true
-        },
-        {
           "type": "alter_server_statement",
           "named": true
         },
@@ -7926,10 +7642,6 @@
         },
         {
           "type": "alter_user_statement",
-          "named": true
-        },
-        {
-          "type": "alter_view_statement",
           "named": true
         },
         {
@@ -7977,10 +7689,6 @@
           "named": true
         },
         {
-          "type": "create_event_statement",
-          "named": true
-        },
-        {
           "type": "create_function_statement",
           "named": true
         },
@@ -7990,10 +7698,6 @@
         },
         {
           "type": "create_logfile_group_statement",
-          "named": true
-        },
-        {
-          "type": "create_procedure_statement",
           "named": true
         },
         {
@@ -8018,10 +7722,6 @@
         },
         {
           "type": "create_tablespace_statement",
-          "named": true
-        },
-        {
-          "type": "create_trigger_statement",
           "named": true
         },
         {
@@ -8074,10 +7774,6 @@
         },
         {
           "type": "drop_role_statement",
-          "named": true
-        },
-        {
-          "type": "drop_routine_statement",
           "named": true
         },
         {
@@ -8141,10 +7837,6 @@
           "named": true
         },
         {
-          "type": "help_statement",
-          "named": true
-        },
-        {
           "type": "identifier",
           "named": true
         },
@@ -8186,10 +7878,6 @@
         },
         {
           "type": "lock_instance_statement",
-          "named": true
-        },
-        {
-          "type": "lock_tables_statement",
           "named": true
         },
         {
@@ -8333,15 +8021,7 @@
           "named": true
         },
         {
-          "type": "unlock_tables_statement",
-          "named": true
-        },
-        {
           "type": "update_statement",
-          "named": true
-        },
-        {
-          "type": "use_statement",
           "named": true
         },
         {
@@ -11044,10 +10724,6 @@
           "named": true
         },
         {
-          "type": "alter_routine_statement",
-          "named": true
-        },
-        {
           "type": "alter_server_statement",
           "named": true
         },
@@ -11061,10 +10737,6 @@
         },
         {
           "type": "alter_user_statement",
-          "named": true
-        },
-        {
-          "type": "alter_view_statement",
           "named": true
         },
         {
@@ -11152,10 +10824,6 @@
           "named": true
         },
         {
-          "type": "create_event_statement",
-          "named": true
-        },
-        {
           "type": "create_function_statement",
           "named": true
         },
@@ -11165,10 +10833,6 @@
         },
         {
           "type": "create_logfile_group_statement",
-          "named": true
-        },
-        {
-          "type": "create_procedure_statement",
           "named": true
         },
         {
@@ -11193,10 +10857,6 @@
         },
         {
           "type": "create_tablespace_statement",
-          "named": true
-        },
-        {
-          "type": "create_trigger_statement",
           "named": true
         },
         {
@@ -11249,10 +10909,6 @@
         },
         {
           "type": "drop_role_statement",
-          "named": true
-        },
-        {
-          "type": "drop_routine_statement",
           "named": true
         },
         {
@@ -11324,10 +10980,6 @@
           "named": true
         },
         {
-          "type": "help_statement",
-          "named": true
-        },
-        {
           "type": "hex_literal",
           "named": true
         },
@@ -11381,10 +11033,6 @@
         },
         {
           "type": "lock_instance_statement",
-          "named": true
-        },
-        {
-          "type": "lock_tables_statement",
           "named": true
         },
         {
@@ -11576,15 +11224,7 @@
           "named": true
         },
         {
-          "type": "unlock_tables_statement",
-          "named": true
-        },
-        {
           "type": "update_statement",
-          "named": true
-        },
-        {
-          "type": "use_statement",
           "named": true
         },
         {
@@ -14040,10 +13680,6 @@
           "named": true
         },
         {
-          "type": "alter_routine_statement",
-          "named": true
-        },
-        {
           "type": "alter_server_statement",
           "named": true
         },
@@ -14057,10 +13693,6 @@
         },
         {
           "type": "alter_user_statement",
-          "named": true
-        },
-        {
-          "type": "alter_view_statement",
           "named": true
         },
         {
@@ -14108,10 +13740,6 @@
           "named": true
         },
         {
-          "type": "create_event_statement",
-          "named": true
-        },
-        {
           "type": "create_function_statement",
           "named": true
         },
@@ -14121,10 +13749,6 @@
         },
         {
           "type": "create_logfile_group_statement",
-          "named": true
-        },
-        {
-          "type": "create_procedure_statement",
           "named": true
         },
         {
@@ -14149,10 +13773,6 @@
         },
         {
           "type": "create_tablespace_statement",
-          "named": true
-        },
-        {
-          "type": "create_trigger_statement",
           "named": true
         },
         {
@@ -14201,10 +13821,6 @@
         },
         {
           "type": "drop_role_statement",
-          "named": true
-        },
-        {
-          "type": "drop_routine_statement",
           "named": true
         },
         {
@@ -14268,10 +13884,6 @@
           "named": true
         },
         {
-          "type": "help_statement",
-          "named": true
-        },
-        {
           "type": "if_statement",
           "named": true
         },
@@ -14309,10 +13921,6 @@
         },
         {
           "type": "lock_instance_statement",
-          "named": true
-        },
-        {
-          "type": "lock_tables_statement",
           "named": true
         },
         {
@@ -14444,15 +14052,7 @@
           "named": true
         },
         {
-          "type": "unlock_tables_statement",
-          "named": true
-        },
-        {
           "type": "update_statement",
-          "named": true
-        },
-        {
-          "type": "use_statement",
           "named": true
         },
         {
@@ -16853,10 +16453,6 @@
           "named": true
         },
         {
-          "type": "alter_routine_statement",
-          "named": true
-        },
-        {
           "type": "alter_server_statement",
           "named": true
         },
@@ -16870,10 +16466,6 @@
         },
         {
           "type": "alter_user_statement",
-          "named": true
-        },
-        {
-          "type": "alter_view_statement",
           "named": true
         },
         {
@@ -16921,10 +16513,6 @@
           "named": true
         },
         {
-          "type": "create_event_statement",
-          "named": true
-        },
-        {
           "type": "create_function_statement",
           "named": true
         },
@@ -16934,10 +16522,6 @@
         },
         {
           "type": "create_logfile_group_statement",
-          "named": true
-        },
-        {
-          "type": "create_procedure_statement",
           "named": true
         },
         {
@@ -16962,10 +16546,6 @@
         },
         {
           "type": "create_tablespace_statement",
-          "named": true
-        },
-        {
-          "type": "create_trigger_statement",
           "named": true
         },
         {
@@ -17014,10 +16594,6 @@
         },
         {
           "type": "drop_role_statement",
-          "named": true
-        },
-        {
-          "type": "drop_routine_statement",
           "named": true
         },
         {
@@ -17081,10 +16657,6 @@
           "named": true
         },
         {
-          "type": "help_statement",
-          "named": true
-        },
-        {
           "type": "if_statement",
           "named": true
         },
@@ -17122,10 +16694,6 @@
         },
         {
           "type": "lock_instance_statement",
-          "named": true
-        },
-        {
-          "type": "lock_tables_statement",
           "named": true
         },
         {
@@ -17257,15 +16825,7 @@
           "named": true
         },
         {
-          "type": "unlock_tables_statement",
-          "named": true
-        },
-        {
           "type": "update_statement",
-          "named": true
-        },
-        {
-          "type": "use_statement",
           "named": true
         },
         {
@@ -20164,10 +19724,6 @@
           "named": true
         },
         {
-          "type": "alter_routine_statement",
-          "named": true
-        },
-        {
           "type": "alter_server_statement",
           "named": true
         },
@@ -20181,10 +19737,6 @@
         },
         {
           "type": "alter_user_statement",
-          "named": true
-        },
-        {
-          "type": "alter_view_statement",
           "named": true
         },
         {
@@ -20232,10 +19784,6 @@
           "named": true
         },
         {
-          "type": "create_event_statement",
-          "named": true
-        },
-        {
           "type": "create_function_statement",
           "named": true
         },
@@ -20245,10 +19793,6 @@
         },
         {
           "type": "create_logfile_group_statement",
-          "named": true
-        },
-        {
-          "type": "create_procedure_statement",
           "named": true
         },
         {
@@ -20273,10 +19817,6 @@
         },
         {
           "type": "create_tablespace_statement",
-          "named": true
-        },
-        {
-          "type": "create_trigger_statement",
           "named": true
         },
         {
@@ -20325,10 +19865,6 @@
         },
         {
           "type": "drop_role_statement",
-          "named": true
-        },
-        {
-          "type": "drop_routine_statement",
           "named": true
         },
         {
@@ -20392,10 +19928,6 @@
           "named": true
         },
         {
-          "type": "help_statement",
-          "named": true
-        },
-        {
           "type": "if_statement",
           "named": true
         },
@@ -20433,10 +19965,6 @@
         },
         {
           "type": "lock_instance_statement",
-          "named": true
-        },
-        {
-          "type": "lock_tables_statement",
           "named": true
         },
         {
@@ -20568,15 +20096,7 @@
           "named": true
         },
         {
-          "type": "unlock_tables_statement",
-          "named": true
-        },
-        {
           "type": "update_statement",
-          "named": true
-        },
-        {
-          "type": "use_statement",
           "named": true
         },
         {

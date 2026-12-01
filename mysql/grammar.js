@@ -517,7 +517,7 @@ const commonStatements = ($, sp = false) => [
   $.create_database_statement,
   $.alter_database_statement,
   $.drop_database_statement,
-  $.use_statement,
+  ...(sp ? [] : [$.use_statement]),
   $.create_table_statement,
   $.alter_table_statement,
   $.drop_table_statement,
@@ -526,16 +526,22 @@ const commonStatements = ($, sp = false) => [
   $.create_index_statement,
   $.drop_index_statement,
   $.create_view_statement,
-  $.alter_view_statement,
   $.drop_view_statement,
-  $.create_trigger_statement,
+  ...(sp ? [] : [$.alter_view_statement, $.create_trigger_statement]),
   $.drop_trigger_statement,
-  $.create_procedure_statement,
-  $.create_function_statement,
-  $.alter_routine_statement,
-  $.drop_routine_statement,
-  $.create_event_statement,
-  $.alter_event_statement,
+  ...(sp
+    ? [
+        alias($._create_udf_statement, $.create_function_statement),
+        alias($._sp_alter_event_statement, $.alter_event_statement),
+      ]
+    : [
+        $.create_procedure_statement,
+        $.create_function_statement,
+        $.alter_routine_statement,
+        $.drop_routine_statement,
+        $.create_event_statement,
+        $.alter_event_statement,
+      ]),
   $.drop_event_statement,
   $.create_tablespace_statement,
   $.alter_tablespace_statement,
@@ -560,8 +566,7 @@ const commonStatements = ($, sp = false) => [
   $.savepoint_statement,
   $.release_savepoint_statement,
   $.xa_statement,
-  $.lock_tables_statement,
-  $.unlock_tables_statement,
+  ...(sp ? [] : [$.lock_tables_statement, $.unlock_tables_statement]),
   $.lock_instance_statement,
   $.unlock_instance_statement,
   $.change_replication_source_statement,
@@ -596,7 +601,7 @@ const commonStatements = ($, sp = false) => [
   $.shutdown_statement,
   $.restart_statement,
   $.binlog_statement,
-  $.help_statement,
+  ...(sp ? [] : [$.help_statement]),
   $.prepare_statement,
   $.execute_statement,
   $.deallocate_statement,
@@ -3669,34 +3674,36 @@ export default grammar({
       ),
 
     create_function_statement: ($) =>
+      choice(
+        seq(
+          keyword('CREATE'),
+          optional($.definer_clause),
+          keyword('FUNCTION'),
+          optional($.if_not_exists),
+          field('name', $.qualified_name),
+          '(',
+          $._sp_routine_reset,
+          commaSep($.function_parameter),
+          ')',
+          keyword('RETURNS'),
+          $.data_type,
+          repeat($.routine_characteristic),
+          $._fn_routine_statement
+        ),
+        $._create_udf_statement
+      ),
+
+    _create_udf_statement: ($) =>
       seq(
         keyword('CREATE'),
-        choice(
-          seq(
-            optional($.definer_clause),
-            keyword('FUNCTION'),
-            optional($.if_not_exists),
-            field('name', $.qualified_name),
-            '(',
-            $._sp_routine_reset,
-            commaSep($.function_parameter),
-            ')',
-            keyword('RETURNS'),
-            $.data_type,
-            repeat($.routine_characteristic),
-            $._fn_routine_statement
-          ),
-          seq(
-            optional(keyword('AGGREGATE')),
-            keyword('FUNCTION'),
-            optional($.if_not_exists),
-            field('name', $._identifier),
-            keyword('RETURNS'),
-            choice(keyword('STRING'), keyword('INTEGER'), keyword('REAL'), keyword('DECIMAL')),
-            keyword('SONAME'),
-            field('soname', $.string_literal)
-          )
-        )
+        optional(keyword('AGGREGATE')),
+        keyword('FUNCTION'),
+        optional($.if_not_exists),
+        field('name', $._identifier),
+        keyword('RETURNS'),
+        choice(keyword('STRING'), keyword('INTEGER'), keyword('REAL'), keyword('DECIMAL')),
+        keyword('SONAME'),
+        field('soname', $.string_literal)
       ),
 
     function_parameter: ($) =>
@@ -3748,17 +3755,44 @@ export default grammar({
 
     alter_event_statement: ($) =>
       seq(
-        keyword('ALTER'),
-        optional($.definer_clause),
-        keyword('EVENT'),
-        field('name', $.qualified_name),
-        optional($.event_schedule),
-        optional(seq(keywords('ON COMPLETION'), optional(keyword('NOT')), keyword('PRESERVE'))),
-        optional(seq(keywords('RENAME TO'), $.qualified_name)),
-        optional($._event_status),
-        optional(seq(keyword('COMMENT'), $.string_literal)),
-        optional(seq(keyword('DO'), $._sp_routine_reset, $._routine_statement))
+        $._alter_event_head,
+        choice(
+          seq($._alter_event_options_no_do, optional(seq(keyword('DO'), $._sp_routine_reset, $._routine_statement))),
+          seq(keyword('DO'), $._sp_routine_reset, $._routine_statement)
+        )
       ),
+
+    _sp_alter_event_statement: ($) => seq($._alter_event_head, $._alter_event_options_no_do),
+
+    _alter_event_head: ($) =>
+      seq(keyword('ALTER'), optional($.definer_clause), keyword('EVENT'), field('name', $.qualified_name)),
+
+    _alter_event_options_no_do: ($) =>
+      choice(
+        seq(
+          $.event_schedule,
+          optional($._event_on_completion),
+          optional(seq(keywords('RENAME TO'), $.qualified_name)),
+          optional($._event_status),
+          optional(seq(keyword('COMMENT'), $.string_literal))
+        ),
+        seq(
+          $._event_on_completion,
+          optional(seq(keywords('RENAME TO'), $.qualified_name)),
+          optional($._event_status),
+          optional(seq(keyword('COMMENT'), $.string_literal))
+        ),
+        seq(
+          keywords('RENAME TO'),
+          $.qualified_name,
+          optional($._event_status),
+          optional(seq(keyword('COMMENT'), $.string_literal))
+        ),
+        seq($._event_status, optional(seq(keyword('COMMENT'), $.string_literal))),
+        seq(keyword('COMMENT'), $.string_literal)
+      ),
+
+    _event_on_completion: () => seq(keywords('ON COMPLETION'), optional(keyword('NOT')), keyword('PRESERVE')),
 
     event_schedule: ($) =>
       seq(

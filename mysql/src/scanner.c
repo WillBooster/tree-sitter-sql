@@ -1703,16 +1703,17 @@ static bool scan_explain_format_value(TSLexer *lexer, const bool *valid_symbols)
   return emit(lexer, (other && valid_symbols[EXPLAIN_FORMAT_OTHER]) ? EXPLAIN_FORMAT_OTHER : ILLEGAL_TOKEN);
 }
 
+static bool enter_sp_scope(Scanner *scanner, TSLexer *lexer) {
+  scanner->sp_scope_top = push_sp_scope(scanner, scanner->sp_scope_top, scanner->sp_decl_root, scanner->sp_scope_root);
+  scanner->sp_scope_root = 0;
+  scanner->sp_pending_scope_root = 0;
+  return emit(lexer, SP_SCOPE_PUSH);
+}
+
 static bool scan_sp_zero_width_step(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
   if (valid_symbols[UNREACHABLE]) return false;
   if (valid_symbols[SP_ROUTINE_RESET]) return reset_sp_state(scanner), emit(lexer, SP_ROUTINE_RESET);
-  if (valid_symbols[SP_SCOPE_PUSH]) {
-    scanner->sp_scope_top =
-        push_sp_scope(scanner, scanner->sp_scope_top, scanner->sp_decl_root, scanner->sp_scope_root);
-    scanner->sp_scope_root = 0;
-    scanner->sp_pending_scope_root = 0;
-    return emit(lexer, SP_SCOPE_PUSH);
-  }
+  if (valid_symbols[SP_SCOPE_PUSH]) return enter_sp_scope(scanner, lexer);
   if (valid_symbols[SP_SCOPE_POP]) return pop_sp_scope(scanner), emit(lexer, SP_SCOPE_POP);
   if (valid_symbols[SP_COMMIT_VARS]) {
     scanner->sp_decl_root = scanner->sp_pending_root;
