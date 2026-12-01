@@ -3363,7 +3363,7 @@ export default grammar({
         seq(keywords('CONVERT TO'), $._charset_clause, optional(seq(keyword('COLLATE'), $._identifier_or_string))),
         keyword('FORCE'),
         seq(choice(keyword('DISABLE'), keyword('ENABLE')), keyword('KEYS')),
-        seq(keywords('ORDER BY'), commaSep1($.ordering_term)),
+        seq(keywords('ORDER BY'), commaSep1(alias($._alter_ordering_term, $.ordering_term))),
         seq(
           choice(
             keyword('TRUNCATE'),
@@ -3394,6 +3394,9 @@ export default grammar({
         ),
         seq(choice(keyword('SECONDARY_LOAD'), keyword('SECONDARY_UNLOAD')), optional($.partition_names_clause))
       ),
+
+    _alter_ordering_term: ($) =>
+      seq(field('value', $.column_reference), optional(choice(keyword('ASC'), keyword('DESC')))),
 
     _column_position: ($) => choice(keyword('FIRST'), seq(keyword('AFTER'), field('after', $._identifier))),
 
