@@ -54981,60 +54981,51 @@
       ]
     },
     "_plsql_target_member": {
-      "type": "PREC_LEFT",
-      "value": 13,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "FIELD",
-            "name": "object",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_plsql_stmt_target"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "bind_variable"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_sql_bulk_exceptions_attr"
-                  },
-                  "named": true,
-                  "value": "cursor_attribute"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_sql_bulk_exceptions_call"
-                  },
-                  "named": true,
-                  "value": "function_call"
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PREC_LEFT",
+          "value": 13,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "object",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_plsql_stmt_target"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "bind_variable"
+                    }
+                  ]
                 }
-              ]
-            }
-          },
-          {
-            "type": "STRING",
-            "value": "."
-          },
-          {
-            "type": "FIELD",
-            "name": "member",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_member_name"
-            }
+              },
+              {
+                "type": "STRING",
+                "value": "."
+              },
+              {
+                "type": "FIELD",
+                "name": "member",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_member_name"
+                }
+              }
+            ]
           }
-        ]
-      }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_sql_bulk_exceptions_member"
+        }
+      ]
     },
     "_plsql_target_dblink": {
       "type": "PREC_LEFT",
@@ -79079,56 +79070,42 @@
       ]
     },
     "_plsql_member_expression": {
-      "type": "PREC_LEFT",
-      "value": 13,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "FIELD",
-            "name": "object",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PREC_LEFT",
+          "value": 13,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "object",
+                "content": {
                   "type": "SYMBOL",
                   "name": "_plsql_primary_expression"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_sql_bulk_exceptions_attr"
-                  },
-                  "named": true,
-                  "value": "cursor_attribute"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_sql_bulk_exceptions_call"
-                  },
-                  "named": true,
-                  "value": "function_call"
                 }
-              ]
-            }
-          },
-          {
-            "type": "STRING",
-            "value": "."
-          },
-          {
-            "type": "FIELD",
-            "name": "member",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_member_name"
-            }
+              },
+              {
+                "type": "STRING",
+                "value": "."
+              },
+              {
+                "type": "FIELD",
+                "name": "member",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_member_name"
+                }
+              }
+            ]
           }
-        ]
-      }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_sql_bulk_exceptions_member"
+        }
+      ]
     },
     "_plsql_dblink_expression": {
       "type": "PREC_LEFT",
@@ -83962,6 +83939,110 @@
         {
           "type": "SYMBOL",
           "name": "_sql_bulk_index"
+        }
+      ]
+    },
+    "_sql_bulk_exceptions_member": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "object",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_sql_bulk_exceptions_attr"
+                },
+                "named": true,
+                "value": "cursor_attribute"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "."
+            },
+            {
+              "type": "FIELD",
+              "name": "member",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Cc][Oo][Uu][Nn][Tt]"
+                  },
+                  "named": false,
+                  "value": "COUNT"
+                },
+                "named": true,
+                "value": "identifier"
+              }
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "object",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_sql_bulk_exceptions_call"
+                },
+                "named": true,
+                "value": "function_call"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "."
+            },
+            {
+              "type": "FIELD",
+              "name": "member",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ee][Rr][Rr][Oo][Rr]_[Ii][Nn][Dd][Ee][Xx]"
+                      },
+                      "named": false,
+                      "value": "ERROR_INDEX"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ee][Rr][Rr][Oo][Rr]_[Cc][Oo][Dd][Ee]"
+                      },
+                      "named": false,
+                      "value": "ERROR_CODE"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  }
+                ]
+              }
+            }
+          ]
         }
       ]
     },

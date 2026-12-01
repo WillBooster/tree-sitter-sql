@@ -674,20 +674,12 @@ function buildMemberExpressionRules(k, ref, pub, def, isPlsql, isRowPattern) {
   if (isPlsql) {
     return [
       def('member_expression', ($) =>
-        prec.left(
-          PREC.POSTFIX,
-          seq(
-            field(
-              'object',
-              choice(
-                ref($, '_primary_expression'),
-                alias($._sql_bulk_exceptions_attr, $.cursor_attribute),
-                alias($._sql_bulk_exceptions_call, $.function_call)
-              )
-            ),
-            '.',
-            field('member', $._member_name)
-          )
+        choice(
+          prec.left(
+            PREC.POSTFIX,
+            seq(field('object', ref($, '_primary_expression')), '.', field('member', $._member_name))
+          ),
+          $._sql_bulk_exceptions_member
         )
       ),
     ];
@@ -1569,6 +1561,22 @@ function plsqlOnlyExpressionRules() {
     _sql_bulk_index: ($) => seq('(', alias($._plsql_expression, $.function_argument), ')'),
     _sql_bulk_exceptions_call: ($) =>
       seq(field('name', alias($._sql_bulk_exceptions_attr, $.cursor_attribute)), $._sql_bulk_index),
+    _sql_bulk_exceptions_member: ($) =>
+      choice(
+        seq(
+          field('object', alias($._sql_bulk_exceptions_attr, $.cursor_attribute)),
+          '.',
+          field('member', alias(keyword('COUNT'), $.identifier))
+        ),
+        seq(
+          field('object', alias($._sql_bulk_exceptions_call, $.function_call)),
+          '.',
+          field(
+            'member',
+            choice(alias(keyword('ERROR_INDEX'), $.identifier), alias(keyword('ERROR_CODE'), $.identifier))
+          )
+        )
+      ),
     cursor_attribute: ($) =>
       choice(
         prec.left(
@@ -7086,21 +7094,12 @@ export default grammar({
       ),
 
     _plsql_target_member: ($) =>
-      prec.left(
-        PREC.POSTFIX,
-        seq(
-          field(
-            'object',
-            choice(
-              $._plsql_stmt_target,
-              $.bind_variable,
-              alias($._sql_bulk_exceptions_attr, $.cursor_attribute),
-              alias($._sql_bulk_exceptions_call, $.function_call)
-            )
-          ),
-          '.',
-          field('member', $._member_name)
-        )
+      choice(
+        prec.left(
+          PREC.POSTFIX,
+          seq(field('object', choice($._plsql_stmt_target, $.bind_variable)), '.', field('member', $._member_name))
+        ),
+        $._sql_bulk_exceptions_member
       ),
 
     _plsql_target_dblink: ($) =>
