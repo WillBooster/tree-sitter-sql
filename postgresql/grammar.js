@@ -4510,24 +4510,27 @@ export default grammar({
         seq(optional(keyword('NOT')), keyword('DEFERRABLE'))
       ),
 
-    commit_statement: () =>
-      seq(
-        choice(keyword('COMMIT'), keyword('END')),
-        optional(choice(keyword('WORK'), keyword('TRANSACTION'))),
-        optional(seq(keyword('AND'), optional(keyword('NO')), keyword('CHAIN')))
-      ),
+    commit_statement: ($) =>
+      seq(choice(keyword('COMMIT'), keyword('END')), optional($._opt_transaction), optional($._transaction_chain)),
 
     rollback_statement: ($) =>
-      seq(
-        choice(keyword('ROLLBACK'), keyword('ABORT')),
-        optional(choice(keyword('WORK'), keyword('TRANSACTION'))),
-        optional(
-          choice(
-            seq(keyword('AND'), optional(keyword('NO')), keyword('CHAIN')),
-            seq(keyword('TO'), optional(keyword('SAVEPOINT')), field('savepoint', $._identifier))
+      choice(
+        seq(
+          keyword('ROLLBACK'),
+          optional($._opt_transaction),
+          optional(
+            choice(
+              $._transaction_chain,
+              seq(keyword('TO'), optional(keyword('SAVEPOINT')), field('savepoint', $._identifier))
+            )
           )
-        )
+        ),
+        seq(keyword('ABORT'), optional($._opt_transaction), optional($._transaction_chain))
       ),
+
+    _opt_transaction: () => choice(keyword('WORK'), keyword('TRANSACTION')),
+
+    _transaction_chain: () => seq(keyword('AND'), optional(keyword('NO')), keyword('CHAIN')),
 
     savepoint_statement: ($) => seq(keyword('SAVEPOINT'), field('name', $._identifier)),
 
