@@ -5483,8 +5483,20 @@ export default grammar({
         '(',
         commaSep1($._graph_element_table),
         ')',
-        optional(seq(keywords('EDGE TABLES'), '(', commaSep1($._graph_element_table), ')'))
+        optional(seq(keywords('EDGE TABLES'), '(', commaSep1($._graph_element_table), ')')),
+        optional(seq(keyword('OPTIONS'), '(', $._graph_options, ')'))
       ),
+
+    _graph_options: ($) =>
+      choice(
+        seq($._graph_mode_option, optional(seq(',', $._graph_mixed_types_option))),
+        seq($._graph_mixed_types_option, optional(seq(',', $._graph_mode_option)))
+      ),
+
+    _graph_mode_option: () => seq(choice(keyword('ENFORCED'), keyword('TRUSTED')), keyword('MODE')),
+
+    _graph_mixed_types_option: () =>
+      seq(choice(keyword('ALLOW'), keyword('DISALLOW')), keywords('MIXED PROPERTY TYPES')),
 
     _create_property_graph_head: ($) => createReplaceableHead($, [], keywords('PROPERTY GRAPH')),
 
@@ -5504,6 +5516,7 @@ export default grammar({
               optional($.column_list)
             ),
             seq(keyword('LABEL'), $._name),
+            keywords('DEFAULT LABEL'),
             seq(
               keyword('PROPERTIES'),
               optional(keyword('ARE')),
