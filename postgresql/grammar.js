@@ -2221,19 +2221,10 @@ export default grammar({
       seq(
         keyword('UNIQUE'),
         optional(seq(keyword('NULLS'), optional(keyword('NOT')), keyword('DISTINCT'))),
-        optional($._index_parameters)
+        optional($._col_index_parameters)
       ),
 
-    primary_key_constraint: ($) => seq(keywords('PRIMARY KEY'), optional($._index_parameters)),
-
-    _index_parameters: ($) =>
-      repeat1(
-        choice(
-          seq(keyword('INCLUDE'), $.column_list),
-          $.storage_parameters,
-          seq(keywords('USING INDEX TABLESPACE'), $._identifier)
-        )
-      ),
+    primary_key_constraint: ($) => seq(keywords('PRIMARY KEY'), optional($._col_index_parameters)),
 
     foreign_key_clause: ($) =>
       seq(
@@ -2325,14 +2316,14 @@ export default grammar({
           keyword('UNIQUE'),
           optional(seq(keyword('NULLS'), optional(keyword('NOT')), keyword('DISTINCT'))),
           parens(commaSep1($._key_column_elem)),
-          optional($._index_parameters)
+          optional($._table_index_parameters)
         ),
         seq(keyword('UNIQUE'), keywords('USING INDEX'), $._identifier)
       ),
 
     _table_primary_key_constraint: ($) =>
       choice(
-        seq(keywords('PRIMARY KEY'), parens(commaSep1($._key_column_elem)), optional($._index_parameters)),
+        seq(keywords('PRIMARY KEY'), parens(commaSep1($._key_column_elem)), optional($._table_index_parameters)),
         seq(keywords('PRIMARY KEY'), keywords('USING INDEX'), $._identifier)
       ),
 
@@ -2343,8 +2334,17 @@ export default grammar({
         keyword('EXCLUDE'),
         optional(seq(keyword('USING'), $._identifier)),
         parens(commaSep1(seq($.index_element, keyword('WITH'), $._any_operator))),
-        optional($._index_parameters),
+        optional($._table_index_parameters),
         optional(seq(keyword('WHERE'), parens($._expression)))
+      ),
+
+    _table_index_parameters: ($) =>
+      choice(seq(keyword('INCLUDE'), $.column_list, optional($._col_index_parameters)), $._col_index_parameters),
+
+    _col_index_parameters: ($) =>
+      choice(
+        seq($.storage_parameters, optional(seq(keywords('USING INDEX TABLESPACE'), $._identifier))),
+        seq(keywords('USING INDEX TABLESPACE'), $._identifier)
       ),
 
     foreign_key_constraint: ($) => seq(keywords('FOREIGN KEY'), parens(commaSep1($._fk_column)), $.foreign_key_clause),
