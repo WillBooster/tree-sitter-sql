@@ -23624,23 +23624,6 @@
             {
               "type": "SYMBOL",
               "name": "_identifier"
-            },
-            {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Nn][Oo][Ww][Aa][Ii][Tt]"
-                  },
-                  "named": false,
-                  "value": "NOWAIT"
-                },
-                {
-                  "type": "BLANK"
-                }
-              ]
             }
           ]
         },

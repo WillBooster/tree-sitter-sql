@@ -2459,7 +2459,7 @@ export default grammar({
         keywords('SET WITHOUT CLUSTER'),
         keywords('SET WITHOUT OIDS'),
         seq(keywords('SET ACCESS METHOD'), choice($._identifier, keyword('DEFAULT'))),
-        seq(keywords('SET TABLESPACE'), $._identifier, optional(keyword('NOWAIT'))),
+        seq(keywords('SET TABLESPACE'), $._identifier),
         seq(keyword('SET'), choice(keyword('LOGGED'), keyword('UNLOGGED'))),
         seq(keyword('SET'), parens(commaSep1($._reloption_elem))),
         $.storage_parameters,
