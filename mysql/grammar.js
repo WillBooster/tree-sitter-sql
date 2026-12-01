@@ -1410,7 +1410,7 @@ function buildScopedClauseRules(sp) {
     [k('assignment')]: ($) =>
       seq(
         field('left', $.column_reference),
-        '=',
+        choice('=', ':='),
         field('right', choice(scopedHid($, sp, '_expression'), keyword('DEFAULT')))
       ),
   };

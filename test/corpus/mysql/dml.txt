@@ -5,7 +5,7 @@ INSERT VALUES with row alias and ON DUPLICATE KEY UPDATE
 
 INSERT HIGH_PRIORITY IGNORE INTO users PARTITION (p0) (id, name, visits)
 VALUES (1, 'Alice', DEFAULT), (2, 'Bob', 1) AS incoming (id, name, visits)
-ON DUPLICATE KEY UPDATE name = incoming.name, visits = visits + VALUES(visits);
+ON DUPLICATE KEY UPDATE name = incoming.name, visits := visits + VALUES(visits);
 INSERT INTO users VALUES ROW(1, 'Alice', DEFAULT), ROW(2, 'Bob', 1);
 
 --------------------------------------------------------------------------------
