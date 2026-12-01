@@ -644,39 +644,39 @@
                   ]
                 },
                 {
-                  "type": "REPEAT1",
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_analyze_keyword"
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Vv][Ee][Rr][Bb][Oo][Ss][Ee]"
+                          },
+                          "named": false,
+                          "value": "VERBOSE"
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "ALIAS",
                   "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "PATTERN",
-                          "value": "[Aa][Nn][Aa][Ll][Yy][Zz][Ee]"
-                        },
-                        "named": false,
-                        "value": "ANALYZE"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "PATTERN",
-                          "value": "[Aa][Nn][Aa][Ll][Yy][Ss][Ee]"
-                        },
-                        "named": false,
-                        "value": "ANALYSE"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "PATTERN",
-                          "value": "[Vv][Ee][Rr][Bb][Oo][Ss][Ee]"
-                        },
-                        "named": false,
-                        "value": "VERBOSE"
-                      }
-                    ]
-                  }
+                    "type": "PATTERN",
+                    "value": "[Vv][Ee][Rr][Bb][Oo][Ss][Ee]"
+                  },
+                  "named": false,
+                  "value": "VERBOSE"
                 }
               ]
             },
@@ -702,22 +702,8 @@
               "name": "_non_reserved_word"
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Aa][Nn][Aa][Ll][Yy][Zz][Ee]"
-              },
-              "named": false,
-              "value": "ANALYZE"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Aa][Nn][Aa][Ll][Yy][Ss][Ee]"
-              },
-              "named": false,
-              "value": "ANALYSE"
+              "type": "SYMBOL",
+              "name": "_analyze_keyword"
             }
           ]
         },

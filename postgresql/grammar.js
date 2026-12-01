@@ -1341,14 +1341,14 @@ export default grammar({
         optional(
           choice(
             parens(commaSep1($._utility_option)),
-            repeat1(choice(keyword('ANALYZE'), keyword('ANALYSE'), keyword('VERBOSE')))
+            seq($._analyze_keyword, optional(keyword('VERBOSE'))),
+            keyword('VERBOSE')
           )
         ),
         $._explainable_statement
       ),
 
-    _utility_option: ($) =>
-      seq(choice($._non_reserved_word, keyword('ANALYZE'), keyword('ANALYSE')), optional($._utility_option_arg)),
+    _utility_option: ($) => seq(choice($._non_reserved_word, $._analyze_keyword), optional($._utility_option_arg)),
 
     _utility_option_arg: ($) => choice($._boolean_or_string, $._signed_integer),
 
