@@ -2992,11 +2992,8 @@ export default grammar({
         seq(keyword('STATS_AUTO_RECALC'), optionalEq(choice(keyword('DEFAULT'), $.numeric_literal))),
         seq(keyword('STATS_PERSISTENT'), optionalEq(choice(keyword('DEFAULT'), $.numeric_literal))),
         seq(keyword('STATS_SAMPLE_PAGES'), optionalEq(choice(keyword('DEFAULT'), $.numeric_literal))),
-        seq(
-          keyword('TABLESPACE'),
-          optionalEq($._identifier),
-          optional(seq(keyword('STORAGE'), choice(keyword('DISK'), keyword('MEMORY'))))
-        ),
+        seq(keyword('TABLESPACE'), optionalEq($._identifier)),
+        seq(keyword('STORAGE'), choice(keyword('DISK'), keyword('MEMORY'))),
         seq(keyword('UNION'), optionalEq(seq('(', commaSep($.qualified_name), ')'))),
         keywords('START TRANSACTION')
       ),
