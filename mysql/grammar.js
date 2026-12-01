@@ -1423,7 +1423,8 @@ function buildScopedExpressionRules(sp) {
   const simpleExpr = (/** @type {GrammarSymbols<string>} */ $) =>
     choice(scopedHid($, sp, '_non_subquery_simple_expr'), scopedHid($, sp, '_wrapped_subquery_expression'));
   return {
-    [k('row_constructor')]: ($) => seq(keyword('ROW'), '(', commaSep(scopedHid($, sp, '_expression')), ')'),
+    [k('row_constructor')]: ($) =>
+      seq(keyword('ROW'), '(', scopedHid($, sp, '_expression'), ',', commaSep1(scopedHid($, sp, '_expression')), ')'),
     [k('_expression')]: ($) =>
       choice(scopedHid($, sp, '_non_subquery_expression'), scopedHid($, sp, '_wrapped_subquery_expression')),
     [k('_wrapped_subquery_expression')]: ($) =>
@@ -1877,7 +1878,7 @@ function buildConstFrameExpressionRules(sp) {
       ),
     [k('_const_parens')]: ($) => seq('(', expr($), ')'),
     [k('_const_row_value')]: ($) => prec(-1, seq('(', expr($), ',', commaSep1(expr($)), ')')),
-    [k('_const_row_constructor')]: ($) => seq(keyword('ROW'), '(', commaSep(expr($)), ')'),
+    [k('_const_row_constructor')]: ($) => seq(keyword('ROW'), '(', expr($), ',', commaSep1(expr($)), ')'),
     [k('_const_func_call')]: ($) =>
       choice(...pureScalarFunctionAlternatives($, $._const_function_name, expr($), expr($))),
     [k('_const_cast')]: ($) => castExpressionRule($, expr($)),

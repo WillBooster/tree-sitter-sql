@@ -1442,3 +1442,13 @@ Non-separator suffix after UUID in MySQL ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS 
 CHANGE REPLICATION SOURCE TO ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS = '3E11FA47-71CA-11E1-9E33-C80AA9429562x';
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Singleton or empty MySQL ROW expression constructor is invalid
+:error
+:language(mysql)
+================================================================================
+
+SELECT 1 = ROW(1);
+
+--------------------------------------------------------------------------------
