@@ -31472,8 +31472,13 @@
           ]
         },
         {
-          "type": "SYMBOL",
-          "name": "numeric_literal"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_whole_number_literal"
+          },
+          "named": true,
+          "value": "numeric_literal"
         }
       ]
     },
@@ -39009,8 +39014,13 @@
                 "name": "_seq_chk_cache"
               },
               {
-                "type": "SYMBOL",
-                "name": "numeric_literal"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_whole_number_literal"
+                },
+                "named": true,
+                "value": "numeric_literal"
               }
             ]
           },

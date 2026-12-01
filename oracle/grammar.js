@@ -4929,7 +4929,7 @@ export default grammar({
 
     _vector_storage: () => choice('*', keyword('DENSE'), keyword('SPARSE')),
 
-    _signed_integer: ($) => seq(optional(choice('+', '-')), $.numeric_literal),
+    _signed_integer: ($) => seq(optional(choice('+', '-')), alias($._whole_number_literal, $.numeric_literal)),
 
     alter_table_statement: ($) =>
       seq(
@@ -5538,7 +5538,7 @@ export default grammar({
           seq(keyword('NOMINVALUE'), $._seq_chk_minvalue),
           seq(keyword('CYCLE'), $._seq_chk_cycle),
           seq(keyword('NOCYCLE'), $._seq_chk_cycle),
-          seq(keyword('CACHE'), $._seq_chk_cache, $.numeric_literal),
+          seq(keyword('CACHE'), $._seq_chk_cache, alias($._whole_number_literal, $.numeric_literal)),
           seq(keyword('NOCACHE'), $._seq_chk_cache),
           seq(keyword('ORDER'), $._seq_chk_order),
           seq(keyword('NOORDER'), $._seq_chk_order),
