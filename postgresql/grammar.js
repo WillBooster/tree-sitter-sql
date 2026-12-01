@@ -1974,7 +1974,7 @@ export default grammar({
       seq(
         $._create_table_head,
         optional($.column_list),
-        repeat($._table_tail_option),
+        optional($._table_tail_options),
         keyword('AS'),
         choice($.select_statement, $.execute_statement),
         optional($._with_data_clause)
@@ -1989,14 +1989,14 @@ export default grammar({
               parens(commaSep($._table_element)),
               optional(seq(keyword('INHERITS'), parens(commaSep1($.qualified_name)))),
               optional($.partition_by_spec),
-              repeat($._table_tail_option)
+              optional($._table_tail_options)
             ),
             seq(
               keyword('OF'),
               $.qualified_name,
               optional(parens(commaSep($._typed_table_element))),
               optional($.partition_by_spec),
-              repeat($._table_tail_option)
+              optional($._table_tail_options)
             ),
             seq(
               keywords('PARTITION OF'),
@@ -2004,21 +2004,33 @@ export default grammar({
               optional(parens(commaSep($._typed_table_element))),
               $.partition_bound_spec,
               optional($.partition_by_spec),
-              repeat($._table_tail_option)
+              optional($._table_tail_options)
             )
           )
         ),
         $._create_table_as_statement
       ),
 
-    _table_tail_option: ($) =>
+    _table_tail_options: ($) =>
+      choice(seq(keyword('USING'), $._identifier, optional($._table_with_tail)), $._table_with_tail),
+
+    _table_with_tail: ($) =>
       choice(
-        seq(keyword('USING'), $._identifier),
-        $.storage_parameters,
-        keywords('WITHOUT OIDS'),
-        seq(keywords('ON COMMIT'), choice(keywords('PRESERVE ROWS'), keywords('DELETE ROWS'), keyword('DROP'))),
-        seq(keyword('TABLESPACE'), $._identifier)
+        seq(choice($.storage_parameters, keywords('WITHOUT OIDS')), optional($._table_commit_tail)),
+        $._table_commit_tail
       ),
+
+    _table_commit_tail: ($) =>
+      choice(
+        seq(
+          keywords('ON COMMIT'),
+          choice(keywords('PRESERVE ROWS'), keywords('DELETE ROWS'), keyword('DROP')),
+          optional($._table_tablespace_tail)
+        ),
+        $._table_tablespace_tail
+      ),
+
+    _table_tablespace_tail: ($) => seq(keyword('TABLESPACE'), $._identifier),
 
     storage_parameters: ($) => seq(keyword('WITH'), parens(commaSep1($._reloption_elem))),
 
