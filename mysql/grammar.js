@@ -3139,8 +3139,9 @@ export default grammar({
 
     _real_ulong_num: ($) =>
       choice(
-        alias(choice($._uint64_literal, $._overflow_int_literal), $.numeric_literal),
-        alias($._bare_hex_literal, $.hex_literal)
+        alias($._uint64_literal, $.numeric_literal),
+        alias($._bare_hex_literal, $.hex_literal),
+        seq(choice($._overflow_int_literal, $._decimal_literal, $._float_literal), $._unreachable)
       ),
 
     // =========================================================================

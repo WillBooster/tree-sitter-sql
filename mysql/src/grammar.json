@@ -38222,17 +38222,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_uint64_literal"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_overflow_int_literal"
-              }
-            ]
+            "type": "SYMBOL",
+            "name": "_uint64_literal"
           },
           "named": true,
           "value": "numeric_literal"
@@ -38245,6 +38236,32 @@
           },
           "named": true,
           "value": "hex_literal"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_overflow_int_literal"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_decimal_literal"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_float_literal"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_unreachable"
+            }
+          ]
         }
       ]
     },
