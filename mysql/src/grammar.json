@@ -25247,27 +25247,8 @@
                       "type": "CHOICE",
                       "members": [
                         {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "PATTERN",
-                                "value": "[Nn][Oo]_[Ww][Rr][Ii][Tt][Ee]_[Tt][Oo]_[Bb][Ii][Nn][Ll][Oo][Gg]"
-                              },
-                              "named": false,
-                              "value": "NO_WRITE_TO_BINLOG"
-                            },
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "PATTERN",
-                                "value": "[Ll][Oo][Cc][Aa][Ll]"
-                              },
-                              "named": false,
-                              "value": "LOCAL"
-                            }
-                          ]
+                          "type": "SYMBOL",
+                          "name": "_binlog_modifier"
                         },
                         {
                           "type": "BLANK"
@@ -26280,7 +26261,7 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "CHOICE",
+              "type": "SEQ",
               "members": [
                 {
                   "type": "ALIAS",
@@ -26295,19 +26276,68 @@
                   "type": "ALIAS",
                   "content": {
                     "type": "PATTERN",
-                    "value": "[Aa][Nn][Aa][Ll][Yy][Zz][Ee]"
+                    "value": "[Pp][Aa][Rr][Tt][Ii][Tt][Ii][Oo][Nn]"
                   },
                   "named": false,
-                  "value": "ANALYZE"
-                },
+                  "value": "PARTITION"
+                }
+              ]
+            },
+            {
+              "type": "CHOICE",
+              "members": [
                 {
                   "type": "ALIAS",
                   "content": {
                     "type": "PATTERN",
-                    "value": "[Cc][Hh][Ee][Cc][Kk]"
+                    "value": "[Aa][Ll][Ll]"
                   },
                   "named": false,
-                  "value": "CHECK"
+                  "value": "ALL"
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_identifier"
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": ","
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_identifier"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Aa][Nn][Aa][Ll][Yy][Zz][Ee]"
+                  },
+                  "named": false,
+                  "value": "ANALYZE"
                 },
                 {
                   "type": "ALIAS",
@@ -26326,15 +26356,6 @@
                   },
                   "named": false,
                   "value": "REBUILD"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Rr][Ee][Pp][Aa][Ii][Rr]"
-                  },
-                  "named": false,
-                  "value": "REPAIR"
                 }
               ]
             },
@@ -26346,6 +26367,18 @@
               },
               "named": false,
               "value": "PARTITION"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_binlog_modifier"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
             },
             {
               "type": "CHOICE",
@@ -26398,6 +26431,166 @@
                   "type": "ALIAS",
                   "content": {
                     "type": "PATTERN",
+                    "value": "[Cc][Hh][Ee][Cc][Kk]"
+                  },
+                  "named": false,
+                  "value": "CHECK"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Pp][Aa][Rr][Tt][Ii][Tt][Ii][Oo][Nn]"
+                  },
+                  "named": false,
+                  "value": "PARTITION"
+                }
+              ]
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Aa][Ll][Ll]"
+                  },
+                  "named": false,
+                  "value": "ALL"
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_identifier"
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": ","
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_identifier"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_check_option"
+              }
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Rr][Ee][Pp][Aa][Ii][Rr]"
+                  },
+                  "named": false,
+                  "value": "REPAIR"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Pp][Aa][Rr][Tt][Ii][Tt][Ii][Oo][Nn]"
+                  },
+                  "named": false,
+                  "value": "PARTITION"
+                }
+              ]
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_binlog_modifier"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Aa][Ll][Ll]"
+                  },
+                  "named": false,
+                  "value": "ALL"
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_identifier"
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": ","
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_identifier"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_repair_option"
+              }
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
                     "value": "[Cc][Oo][Aa][Ll][Ee][Ss][Cc][Ee]"
                   },
                   "named": false,
@@ -26415,8 +26608,20 @@
               ]
             },
             {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_binlog_modifier"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
               "type": "SYMBOL",
-              "name": "numeric_literal"
+              "name": "_real_ulong_num"
             }
           ]
         },
@@ -26447,71 +26652,96 @@
               ]
             },
             {
-              "type": "SEQ",
+              "type": "CHOICE",
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_identifier"
+                  "name": "_binlog_modifier"
                 },
                 {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": ","
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "_identifier"
-                      }
-                    ]
-                  }
+                  "type": "BLANK"
                 }
               ]
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Ii][Nn][Tt][Oo]"
-              },
-              "named": false,
-              "value": "INTO"
-            },
-            {
-              "type": "STRING",
-              "value": "("
-            },
-            {
-              "type": "SEQ",
+              "type": "CHOICE",
               "members": [
                 {
-                  "type": "SYMBOL",
-                  "name": "partition_definition"
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_identifier"
+                        },
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": ","
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "_identifier"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ii][Nn][Tt][Oo]"
+                      },
+                      "named": false,
+                      "value": "INTO"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "("
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "partition_definition"
+                        },
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": ","
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "partition_definition"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "STRING",
+                      "value": ")"
+                    }
+                  ]
                 },
                 {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": ","
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "partition_definition"
-                      }
-                    ]
-                  }
+                  "type": "BLANK"
                 }
               ]
-            },
-            {
-              "type": "STRING",
-              "value": ")"
             }
           ]
         },
@@ -26658,6 +26888,134 @@
               ]
             }
           ]
+        }
+      ]
+    },
+    "_binlog_modifier": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Nn][Oo]_[Ww][Rr][Ii][Tt][Ee]_[Tt][Oo]_[Bb][Ii][Nn][Ll][Oo][Gg]"
+          },
+          "named": false,
+          "value": "NO_WRITE_TO_BINLOG"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ll][Oo][Cc][Aa][Ll]"
+          },
+          "named": false,
+          "value": "LOCAL"
+        }
+      ]
+    },
+    "_check_option": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ff][Oo][Rr]"
+              },
+              "named": false,
+              "value": "FOR"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Uu][Pp][Gg][Rr][Aa][Dd][Ee]"
+              },
+              "named": false,
+              "value": "UPGRADE"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Qq][Uu][Ii][Cc][Kk]"
+          },
+          "named": false,
+          "value": "QUICK"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ff][Aa][Ss][Tt]"
+          },
+          "named": false,
+          "value": "FAST"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Mm][Ee][Dd][Ii][Uu][Mm]"
+          },
+          "named": false,
+          "value": "MEDIUM"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ee][Xx][Tt][Ee][Nn][Dd][Ee][Dd]"
+          },
+          "named": false,
+          "value": "EXTENDED"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Cc][Hh][Aa][Nn][Gg][Ee][Dd]"
+          },
+          "named": false,
+          "value": "CHANGED"
+        }
+      ]
+    },
+    "_repair_option": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Qq][Uu][Ii][Cc][Kk]"
+          },
+          "named": false,
+          "value": "QUICK"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ee][Xx][Tt][Ee][Nn][Dd][Ee][Dd]"
+          },
+          "named": false,
+          "value": "EXTENDED"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Uu][Ss][Ee]_[Ff][Rr][Mm]"
+          },
+          "named": false,
+          "value": "USE_FRM"
         }
       ]
     },
@@ -46295,27 +46653,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Nn][Oo]_[Ww][Rr][Ii][Tt][Ee]_[Tt][Oo]_[Bb][Ii][Nn][Ll][Oo][Gg]"
-                      },
-                      "named": false,
-                      "value": "NO_WRITE_TO_BINLOG"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ll][Oo][Cc][Aa][Ll]"
-                      },
-                      "named": false,
-                      "value": "LOCAL"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binlog_modifier"
                 },
                 {
                   "type": "BLANK"
@@ -46665,77 +47004,8 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "PATTERN",
-                          "value": "[Ff][Oo][Rr]"
-                        },
-                        "named": false,
-                        "value": "FOR"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "PATTERN",
-                          "value": "[Uu][Pp][Gg][Rr][Aa][Dd][Ee]"
-                        },
-                        "named": false,
-                        "value": "UPGRADE"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[Qq][Uu][Ii][Cc][Kk]"
-                    },
-                    "named": false,
-                    "value": "QUICK"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[Ff][Aa][Ss][Tt]"
-                    },
-                    "named": false,
-                    "value": "FAST"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[Mm][Ee][Dd][Ii][Uu][Mm]"
-                    },
-                    "named": false,
-                    "value": "MEDIUM"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[Ee][Xx][Tt][Ee][Nn][Dd][Ee][Dd]"
-                    },
-                    "named": false,
-                    "value": "EXTENDED"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[Cc][Hh][Aa][Nn][Gg][Ee][Dd]"
-                    },
-                    "named": false,
-                    "value": "CHANGED"
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "_check_option"
               }
             }
           ]
@@ -46830,27 +47100,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Nn][Oo]_[Ww][Rr][Ii][Tt][Ee]_[Tt][Oo]_[Bb][Ii][Nn][Ll][Oo][Gg]"
-                      },
-                      "named": false,
-                      "value": "NO_WRITE_TO_BINLOG"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ll][Oo][Cc][Aa][Ll]"
-                      },
-                      "named": false,
-                      "value": "LOCAL"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binlog_modifier"
                 },
                 {
                   "type": "BLANK"
@@ -46904,27 +47155,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Nn][Oo]_[Ww][Rr][Ii][Tt][Ee]_[Tt][Oo]_[Bb][Ii][Nn][Ll][Oo][Gg]"
-                      },
-                      "named": false,
-                      "value": "NO_WRITE_TO_BINLOG"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ll][Oo][Cc][Aa][Ll]"
-                      },
-                      "named": false,
-                      "value": "LOCAL"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binlog_modifier"
                 },
                 {
                   "type": "BLANK"
@@ -46963,36 +47195,8 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[Qq][Uu][Ii][Cc][Kk]"
-                    },
-                    "named": false,
-                    "value": "QUICK"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[Ee][Xx][Tt][Ee][Nn][Dd][Ee][Dd]"
-                    },
-                    "named": false,
-                    "value": "EXTENDED"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[Uu][Ss][Ee]_[Ff][Rr][Mm]"
-                    },
-                    "named": false,
-                    "value": "USE_FRM"
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "_repair_option"
               }
             }
           ]
@@ -47015,27 +47219,8 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Nn][Oo]_[Ww][Rr][Ii][Tt][Ee]_[Tt][Oo]_[Bb][Ii][Nn][Ll][Oo][Gg]"
-                  },
-                  "named": false,
-                  "value": "NO_WRITE_TO_BINLOG"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Ll][Oo][Cc][Aa][Ll]"
-                  },
-                  "named": false,
-                  "value": "LOCAL"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_binlog_modifier"
             },
             {
               "type": "BLANK"

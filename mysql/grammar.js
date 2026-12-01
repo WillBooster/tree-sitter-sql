@@ -3356,7 +3356,7 @@ export default grammar({
             $.table_constraint,
             seq(
               keyword('PARTITION'),
-              optional(choice(keyword('NO_WRITE_TO_BINLOG'), keyword('LOCAL'))),
+              optional($._binlog_modifier),
               optional(
                 choice(
                   seq('(', commaSep1($.partition_definition), ')'),
@@ -3431,26 +3431,25 @@ export default grammar({
         keyword('FORCE'),
         seq(choice(keyword('DISABLE'), keyword('ENABLE')), keyword('KEYS')),
         seq(keywords('ORDER BY'), commaSep1(alias($._alter_ordering_term, $.ordering_term))),
+        seq(keywords('TRUNCATE PARTITION'), choice(keyword('ALL'), commaSep1($._identifier))),
         seq(
-          choice(
-            keyword('TRUNCATE'),
-            keyword('ANALYZE'),
-            keyword('CHECK'),
-            keyword('OPTIMIZE'),
-            keyword('REBUILD'),
-            keyword('REPAIR')
-          ),
+          choice(keyword('ANALYZE'), keyword('OPTIMIZE'), keyword('REBUILD')),
           keyword('PARTITION'),
+          optional($._binlog_modifier),
           choice(keyword('ALL'), commaSep1($._identifier))
         ),
-        seq(keywords('COALESCE PARTITION'), $.numeric_literal),
+        seq(keywords('CHECK PARTITION'), choice(keyword('ALL'), commaSep1($._identifier)), repeat($._check_option)),
+        seq(
+          keywords('REPAIR PARTITION'),
+          optional($._binlog_modifier),
+          choice(keyword('ALL'), commaSep1($._identifier)),
+          repeat($._repair_option)
+        ),
+        seq(keywords('COALESCE PARTITION'), optional($._binlog_modifier), $._real_ulong_num),
         seq(
           keywords('REORGANIZE PARTITION'),
-          commaSep1($._identifier),
-          keyword('INTO'),
-          '(',
-          commaSep1($.partition_definition),
-          ')'
+          optional($._binlog_modifier),
+          optional(seq(commaSep1($._identifier), keyword('INTO'), '(', commaSep1($.partition_definition), ')'))
         ),
         seq(
           keywords('EXCHANGE PARTITION'),
@@ -3461,6 +3460,20 @@ export default grammar({
         ),
         seq(choice(keyword('SECONDARY_LOAD'), keyword('SECONDARY_UNLOAD')), optional($.partition_names_clause))
       ),
+
+    _binlog_modifier: () => choice(keyword('NO_WRITE_TO_BINLOG'), keyword('LOCAL')),
+
+    _check_option: () =>
+      choice(
+        keywords('FOR UPGRADE'),
+        keyword('QUICK'),
+        keyword('FAST'),
+        keyword('MEDIUM'),
+        keyword('EXTENDED'),
+        keyword('CHANGED')
+      ),
+
+    _repair_option: () => choice(keyword('QUICK'), keyword('EXTENDED'), keyword('USE_FRM')),
 
     _alter_ordering_term: ($) =>
       seq(field('value', $.column_reference), optional(choice(keyword('ASC'), keyword('DESC')))),
@@ -4977,7 +4990,7 @@ export default grammar({
       choice(
         seq(
           keyword('ANALYZE'),
-          optional(choice(keyword('NO_WRITE_TO_BINLOG'), keyword('LOCAL'))),
+          optional($._binlog_modifier),
           $._table_or_tables,
           commaSep1($.qualified_name),
           optional(
@@ -4997,46 +5010,27 @@ export default grammar({
             )
           )
         ),
-        seq(
-          keyword('CHECK'),
-          $._table_or_tables,
-          commaSep1($.qualified_name),
-          repeat(
-            choice(
-              keywords('FOR UPGRADE'),
-              keyword('QUICK'),
-              keyword('FAST'),
-              keyword('MEDIUM'),
-              keyword('EXTENDED'),
-              keyword('CHANGED')
-            )
-          )
-        ),
+        seq(keyword('CHECK'), $._table_or_tables, commaSep1($.qualified_name), repeat($._check_option)),
         seq(
           keyword('CHECKSUM'),
           $._table_or_tables,
           commaSep1($.qualified_name),
           optional(choice(keyword('QUICK'), keyword('EXTENDED')))
         ),
-        seq(
-          keyword('OPTIMIZE'),
-          optional(choice(keyword('NO_WRITE_TO_BINLOG'), keyword('LOCAL'))),
-          $._table_or_tables,
-          commaSep1($.qualified_name)
-        ),
+        seq(keyword('OPTIMIZE'), optional($._binlog_modifier), $._table_or_tables, commaSep1($.qualified_name)),
         seq(
           keyword('REPAIR'),
-          optional(choice(keyword('NO_WRITE_TO_BINLOG'), keyword('LOCAL'))),
+          optional($._binlog_modifier),
           $._table_or_tables,
           commaSep1($.qualified_name),
-          repeat(choice(keyword('QUICK'), keyword('EXTENDED'), keyword('USE_FRM')))
+          repeat($._repair_option)
         )
       ),
 
     flush_statement: ($) =>
       seq(
         keyword('FLUSH'),
-        optional(choice(keyword('NO_WRITE_TO_BINLOG'), keyword('LOCAL'))),
+        optional($._binlog_modifier),
         choice(
           seq(
             $._table_or_tables,
