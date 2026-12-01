@@ -65260,134 +65260,196 @@
             ]
           },
           {
-            "type": "REPEAT",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Cc][Oo][Mm][Mm][Ee][Nn][Tt]"
-                      },
-                      "named": false,
-                      "value": "COMMENT"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "string_literal"
-                    }
-                  ]
-                },
-                {
-                  "type": "PREC_RIGHT",
-                  "value": 0,
-                  "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
                     "type": "SEQ",
                     "members": [
                       {
                         "type": "ALIAS",
                         "content": {
                           "type": "PATTERN",
-                          "value": "[Ww][Rr][Ii][Tt][Ee]"
+                          "value": "[Cc][Oo][Mm][Mm][Ee][Nn][Tt]"
                         },
                         "named": false,
-                        "value": "WRITE"
+                        "value": "COMMENT"
                       },
                       {
-                        "type": "REPEAT",
-                        "content": {
+                        "type": "SYMBOL",
+                        "name": "string_literal"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "PREC_RIGHT",
+                    "value": 0,
+                    "content": {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Ww][Rr][Ii][Tt][Ee]"
+                          },
+                          "named": false,
+                          "value": "WRITE"
+                        },
+                        {
                           "type": "CHOICE",
                           "members": [
                             {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "PATTERN",
-                                "value": "[Ww][Aa][Ii][Tt]"
-                              },
-                              "named": false,
-                              "value": "WAIT"
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SEQ",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "_commit_wait_policy"
+                                    },
+                                    {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "_commit_batch_policy"
+                                        },
+                                        {
+                                          "type": "BLANK"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "SEQ",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "_commit_batch_policy"
+                                    },
+                                    {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "_commit_wait_policy"
+                                        },
+                                        {
+                                          "type": "BLANK"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "PATTERN",
-                                "value": "[Nn][Oo][Ww][Aa][Ii][Tt]"
-                              },
-                              "named": false,
-                              "value": "NOWAIT"
-                            },
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "PATTERN",
-                                "value": "[Ii][Mm][Mm][Ee][Dd][Ii][Aa][Tt][Ee]"
-                              },
-                              "named": false,
-                              "value": "IMMEDIATE"
-                            },
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "PATTERN",
-                                "value": "[Bb][Aa][Tt][Cc][Hh]"
-                              },
-                              "named": false,
-                              "value": "BATCH"
+                              "type": "BLANK"
                             }
                           ]
-                        }
-                      }
-                    ]
-                  }
-                },
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ff][Oo][Rr][Cc][Ee]"
-                      },
-                      "named": false,
-                      "value": "FORCE"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "string_literal"
-                    },
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SEQ",
-                          "members": [
-                            {
-                              "type": "STRING",
-                              "value": ","
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "numeric_literal"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "BLANK"
                         }
                       ]
                     }
-                  ]
-                }
-              ]
-            }
+                  },
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "PATTERN",
+                          "value": "[Ff][Oo][Rr][Cc][Ee]"
+                        },
+                        "named": false,
+                        "value": "FORCE"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "string_literal"
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": ","
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "numeric_literal"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "BLANK"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
+    },
+    "_commit_wait_policy": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ww][Aa][Ii][Tt]"
+          },
+          "named": false,
+          "value": "WAIT"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Nn][Oo][Ww][Aa][Ii][Tt]"
+          },
+          "named": false,
+          "value": "NOWAIT"
+        }
+      ]
+    },
+    "_commit_batch_policy": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ii][Mm][Mm][Ee][Dd][Ii][Aa][Tt][Ee]"
+          },
+          "named": false,
+          "value": "IMMEDIATE"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Bb][Aa][Tt][Cc][Hh]"
+          },
+          "named": false,
+          "value": "BATCH"
+        }
+      ]
     },
     "rollback_statement": {
       "type": "PREC_RIGHT",

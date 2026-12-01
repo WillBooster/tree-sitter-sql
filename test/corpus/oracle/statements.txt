@@ -74,7 +74,8 @@ SET CONSTRAINTS ALL DEFERRED;
 SAVEPOINT sp_before_lock;
 LOCK TABLE orders IN ROW EXCLUSIVE MODE WAIT 5;
 ROLLBACK TO SAVEPOINT sp_before_lock;
-COMMIT COMMENT 'completed' WRITE IMMEDIATE NOWAIT;
+COMMIT COMMENT 'completed';
+COMMIT WRITE IMMEDIATE NOWAIT;
 
 --------------------------------------------------------------------------------
 
@@ -91,7 +92,8 @@ COMMIT COMMENT 'completed' WRITE IMMEDIATE NOWAIT;
   (rollback_statement
     (identifier))
   (commit_statement
-    (string_literal)))
+    (string_literal))
+  (commit_statement))
 
 ================================================================================
 COMMENT, GRANT, REVOKE, TRUNCATE, RENAME, FLASHBACK, and PURGE

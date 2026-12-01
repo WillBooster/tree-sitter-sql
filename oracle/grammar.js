@@ -8011,13 +8011,18 @@ export default grammar({
         seq(
           keyword('COMMIT'),
           optional(keyword('WORK')),
-          repeat(
+          optional(
             choice(
               seq(keyword('COMMENT'), $.string_literal),
               prec.right(
                 seq(
                   keyword('WRITE'),
-                  repeat(choice(keyword('WAIT'), keyword('NOWAIT'), keyword('IMMEDIATE'), keyword('BATCH')))
+                  optional(
+                    choice(
+                      seq($._commit_wait_policy, optional($._commit_batch_policy)),
+                      seq($._commit_batch_policy, optional($._commit_wait_policy))
+                    )
+                  )
                 )
               ),
               seq(keyword('FORCE'), $.string_literal, optional(seq(',', $.numeric_literal)))
@@ -8025,6 +8030,10 @@ export default grammar({
           )
         )
       ),
+
+    _commit_wait_policy: () => choice(keyword('WAIT'), keyword('NOWAIT')),
+
+    _commit_batch_policy: () => choice(keyword('IMMEDIATE'), keyword('BATCH')),
 
     rollback_statement: ($) =>
       prec.right(
