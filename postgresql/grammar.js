@@ -1070,7 +1070,7 @@ function objectTargetAlts(mask, $) {
       )
     );
   }
-  if (mask & PRIV_TARGET.PRM) alts.push(seq(keyword('PARAMETER'), commaSep1($.qualified_name)));
+  if (mask & PRIV_TARGET.PRM) alts.push(seq(keyword('PARAMETER'), commaSep1($._var_name)));
   return alts;
 }
 
@@ -3474,10 +3474,7 @@ export default grammar({
     alter_system_statement: ($) =>
       seq(
         keywords('ALTER SYSTEM'),
-        choice(
-          alias($._alter_system_set, $.set_statement),
-          seq(keyword('RESET'), choice($.qualified_name, keyword('ALL')))
-        )
+        choice(alias($._alter_system_set, $.set_statement), seq(keyword('RESET'), choice($._var_name, keyword('ALL'))))
       ),
 
     // FOREIGN DATA WRAPPER / SERVER / FOREIGN TABLE / USER MAPPING / IMPORT FOREIGN SCHEMA
@@ -4406,13 +4403,25 @@ export default grammar({
         $._non_reserved_word
       ),
 
+    _var_name_first: ($) =>
+      choice(
+        $._identifier,
+        ...['CONSTRAINTS', 'LOCAL', 'NAMES', 'ROLE', 'SCHEMA', 'SESSION', 'TRANSACTION', 'XML'].map((word) =>
+          prec(-1, alias(keyword(word), $.identifier))
+        )
+      ),
+
+    _var_name_raw: ($) => seq($._var_name_first, repeat(seq('.', $._identifier))),
+
+    _var_name: ($) => alias($._var_name_raw, $.qualified_name),
+
     _generic_set: ($) =>
-      seq($.qualified_name, choice('=', keyword('TO')), choice(keyword('DEFAULT'), commaSep1($._var_value))),
+      seq($._var_name, choice('=', keyword('TO')), choice(keyword('DEFAULT'), commaSep1($._var_value))),
 
     _set_rest_more: ($) =>
       choice(
         $._generic_set,
-        seq($.qualified_name, keywords('FROM CURRENT')),
+        seq($._var_name, keywords('FROM CURRENT')),
         seq(keywords('TIME ZONE'), $._zone_value),
         seq(keywords('TRANSACTION SNAPSHOT'), $.string_literal),
         seq(keywords('SESSION AUTHORIZATION'), choice($._role_spec, $.string_literal, keyword('DEFAULT'))),
@@ -4435,7 +4444,8 @@ export default grammar({
       seq(
         keyword('SET'),
         choice(
-          seq(optional(choice(keyword('SESSION'), keyword('LOCAL'))), $._set_rest),
+          $._set_rest,
+          seq(choice(keyword('SESSION'), keyword('LOCAL')), $._set_rest),
           seq(
             keywords('CONSTRAINTS'),
             choice(keyword('ALL'), commaSep1($.qualified_name)),
@@ -4464,9 +4474,8 @@ export default grammar({
         keywords('TIME ZONE'),
         keywords('TRANSACTION ISOLATION LEVEL'),
         keywords('SESSION AUTHORIZATION'),
-        keyword('ROLE'),
         keyword('ALL'),
-        $.qualified_name
+        $._var_name
       ),
 
     reset_statement: ($) => seq(keyword('RESET'), $._reset_target),
@@ -4479,7 +4488,7 @@ export default grammar({
           keywords('TRANSACTION ISOLATION LEVEL'),
           keywords('SESSION AUTHORIZATION'),
           keyword('ALL'),
-          $.qualified_name
+          $._var_name
         )
       ),
 
