@@ -1009,12 +1009,7 @@ function buildCaseAndBuiltinRules(k, ref, pub, def, isPlsql) {
     [
       k('_cast_body'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
-        seq(
-          field('value', ref($, '_expression')),
-          keyword('AS'),
-          field('type', $._any_type_name),
-          optional(ref($, '_cast_tail'))
-        ),
+        seq(field('value', ref($, '_expression')), keyword('AS'), $._cast_target, optional(ref($, '_cast_tail'))),
     ],
     [
       k('_cast_tail'),
@@ -3649,9 +3644,18 @@ export default grammar({
         '(',
         field('value', $._ret_expression),
         keyword('AS'),
-        field('type', $._any_type_name),
+        $._cast_target,
         optional($._ret_cast_tail),
         ')'
+      ),
+
+    _cast_target: ($) =>
+      seq(
+        choice(
+          seq(keyword('DOMAIN'), field('type', alias($._domain_object_name, $.type_name))),
+          field('type', $._any_type_name)
+        ),
+        optional(choice(keyword('VALIDATE'), keyword('NOVALIDATE')))
       ),
 
     _ret_cast_tail: ($) =>

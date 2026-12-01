@@ -39312,7 +39312,46 @@
   {
     "type": "type_name",
     "named": true,
-    "fields": {},
+    "fields": {
+      "dblink": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "dblink_name",
+            "named": true
+          }
+        ]
+      },
+      "member": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "quoted_identifier",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "quoted_identifier",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": false,
