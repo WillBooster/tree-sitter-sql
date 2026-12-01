@@ -3955,11 +3955,17 @@ export default grammar({
               seq(
                 choice(keywords('ADD MAPPING FOR'), keywords('ALTER MAPPING FOR')),
                 commaSep1($._identifier),
-                optional(seq(keyword('REPLACE'), $.qualified_name)),
                 keyword('WITH'),
                 commaSep1($.qualified_name)
               ),
-              seq(keywords('ALTER MAPPING REPLACE'), $.qualified_name, keyword('WITH'), $.qualified_name),
+              seq(
+                keywords('ALTER MAPPING'),
+                optional(seq(keyword('FOR'), commaSep1($._identifier))),
+                keyword('REPLACE'),
+                $.qualified_name,
+                keyword('WITH'),
+                $.qualified_name
+              ),
               seq(keywords('DROP MAPPING'), optional($.if_exists), keyword('FOR'), commaSep1($._identifier)),
               seq(keywords('RENAME TO'), $._identifier),
               seq(keywords('OWNER TO'), $._role_spec),

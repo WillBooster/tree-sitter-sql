@@ -44497,32 +44497,6 @@
                           ]
                         },
                         {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "SEQ",
-                              "members": [
-                                {
-                                  "type": "ALIAS",
-                                  "content": {
-                                    "type": "PATTERN",
-                                    "value": "[Rr][Ee][Pp][Ll][Aa][Cc][Ee]"
-                                  },
-                                  "named": false,
-                                  "value": "REPLACE"
-                                },
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "qualified_name"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "BLANK"
-                            }
-                          ]
-                        },
-                        {
                           "type": "ALIAS",
                           "content": {
                             "type": "PATTERN",
@@ -44581,17 +44555,64 @@
                               },
                               "named": false,
                               "value": "MAPPING"
-                            },
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "PATTERN",
-                                "value": "[Rr][Ee][Pp][Ll][Aa][Cc][Ee]"
-                              },
-                              "named": false,
-                              "value": "REPLACE"
                             }
                           ]
+                        },
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SEQ",
+                              "members": [
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "PATTERN",
+                                    "value": "[Ff][Oo][Rr]"
+                                  },
+                                  "named": false,
+                                  "value": "FOR"
+                                },
+                                {
+                                  "type": "SEQ",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "_identifier"
+                                    },
+                                    {
+                                      "type": "REPEAT",
+                                      "content": {
+                                        "type": "SEQ",
+                                        "members": [
+                                          {
+                                            "type": "STRING",
+                                            "value": ","
+                                          },
+                                          {
+                                            "type": "SYMBOL",
+                                            "name": "_identifier"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Rr][Ee][Pp][Ll][Aa][Cc][Ee]"
+                          },
+                          "named": false,
+                          "value": "REPLACE"
                         },
                         {
                           "type": "SYMBOL",
