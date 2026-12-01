@@ -46,7 +46,7 @@ typedef struct {
   uint8_t *keys; uint32_t key_len, key_cap;
   PlsqlState *plsql_states; uint32_t plsql_state_len, plsql_state_cap;
   PairNode *pairs; uint32_t pair_len, pair_cap;
-  ScanHeader hdr; uint8_t mr_modes[255];
+  ScanHeader hdr; uint8_t mr_modes[255]; bool lex_advanced;
 } Scanner;
 
 #define GROW_ARENA(arr, len, cap, T, init_cap)           \
@@ -390,6 +390,7 @@ static bool scan_norm_key(Scanner *s, TSLexer *lexer, uint32_t *out_off, bool *o
   *out_quoted = false;
   if (lexer->lookahead == '"') {
     *out_quoted = true;
+    s->lex_advanced = true;
     advance(lexer);
     while (!at_eof(lexer) && lexer->lookahead != '"' && lexer->lookahead != 0) {
       append_key_utf8(s, lexer->lookahead);
@@ -402,6 +403,7 @@ static bool scan_norm_key(Scanner *s, TSLexer *lexer, uint32_t *out_off, bool *o
     return true;
   }
   if (!is_identifier_start(lexer->lookahead)) return false;
+  s->lex_advanced = true;
   while (is_identifier_char(lexer->lookahead)) {
     append_key_utf8(s, oracle_simple_upper(lexer->lookahead));
     advance(lexer);
@@ -854,6 +856,7 @@ static bool scan_plsql_transfer_check(Scanner *s, TSLexer *lexer, const bool *va
   PlsqlState cur = current_plsql(s);
   if (valid_symbols[PLSQL_CHECK_LOOP_LABEL] || valid_symbols[PLSQL_CHECK_IN_LOOP]) {
     if (scan_loop_exit_check(s, lexer, valid_symbols, cur)) return true;
+    if (s->lex_advanced) return false;
   }
   if (valid_symbols[PLSQL_CHECK_RETURN_BARE] && lexer->lookahead == ';') {
     return cur.routine_kind == ROUTINE_BARE_ONLY && emit_zero_width(lexer, PLSQL_CHECK_RETURN_BARE);
@@ -894,11 +897,20 @@ static bool scan_plsql_close_step(Scanner *s, TSLexer *lexer, const bool *valid_
   return emit_zero_width(lexer, PLSQL_CLEAR_TRIGGER);
 }
 
-static bool scan_plsql_step(Scanner *s, TSLexer *lexer, const bool *valid_symbols) {
+static bool scan_plsql_step(Scanner *s, TSLexer *lexer, const bool *valid_symbols, bool *result) {
   if (valid_symbols[ERROR_SENTINEL] || s == NULL) return false;
-  return scan_plsql_unit_or_label(s, lexer, valid_symbols) || scan_plsql_frame_enter(s, lexer, valid_symbols) ||
-         scan_plsql_region_enter(s, lexer, valid_symbols) || scan_plsql_transfer_check(s, lexer, valid_symbols) ||
-         scan_plsql_close_step(s, lexer, valid_symbols);
+  s->lex_advanced = false;
+  if (scan_plsql_unit_or_label(s, lexer, valid_symbols) ||
+      (!s->lex_advanced && scan_plsql_frame_enter(s, lexer, valid_symbols)) ||
+      (!s->lex_advanced && scan_plsql_region_enter(s, lexer, valid_symbols)) ||
+      (!s->lex_advanced && scan_plsql_transfer_check(s, lexer, valid_symbols)) ||
+      (!s->lex_advanced && scan_plsql_close_step(s, lexer, valid_symbols))) {
+    *result = true;
+    return true;
+  }
+  if (!s->lex_advanced) return false;
+  *result = false;
+  return true;
 }
 
 static bool scan_seq_step(Scanner *s, TSLexer *lexer, const bool *valid_symbols) {
@@ -1322,7 +1334,7 @@ bool tree_sitter_oracle_external_scanner_scan(void *payload, TSLexer *lexer, con
   if (scan_nul_or_comment(lexer, valid_symbols, &result)) return result;
   if (scan_rel_table_step(s, lexer, valid_symbols)) return true;
   if (scan_seq_step(s, lexer, valid_symbols)) return true;
-  if (scan_plsql_step(s, lexer, valid_symbols)) return true;
+  if (scan_plsql_step(s, lexer, valid_symbols, &result)) return result;
   int32_t c = lexer->lookahead;
   if (c == '\'') return scan_standard_string(lexer, valid_symbols);
   if (s != NULL && !valid_symbols[ERROR_SENTINEL] && mr_top(s) == MR_OFFSET && valid_symbols[MR_OFFSET_BAD_IDENT] &&

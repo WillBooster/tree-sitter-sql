@@ -667,6 +667,8 @@ CREATE PACKAGE BODY body IS
   END body;
 END body;
 
+CREATE PACKAGE BODY "body" IS BEGIN NULL; END "body";
+
 --------------------------------------------------------------------------------
 
 (source_file
@@ -696,4 +698,9 @@ END body;
       (identifier)
       (null_statement)
       (identifier))
-    (identifier)))
+    (identifier))
+  (create_package_body_statement
+    (object_name
+      (quoted_identifier))
+    (null_statement)
+    (quoted_identifier)))
