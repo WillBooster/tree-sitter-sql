@@ -2253,17 +2253,32 @@ export default grammar({
       seq(
         keyword('REFERENCES'),
         field('table', $.qualified_name),
-        optional(parens(commaSep1($._fk_column))),
+        optional(parens(commaSep1($._identifier))),
         optional($.foreign_key_match),
-        optional(
-          choice(
-            seq(alias($._fk_on_delete, $.foreign_key_action), optional(alias($._fk_on_update, $.foreign_key_action))),
-            seq(alias($._fk_on_update, $.foreign_key_action), optional(alias($._fk_on_delete, $.foreign_key_action)))
-          )
-        )
+        optional($._fk_actions)
       ),
 
-    _fk_column: ($) => seq(optional(keyword('PERIOD')), $._identifier),
+    _table_foreign_key_clause: ($) =>
+      seq(
+        keyword('REFERENCES'),
+        field('table', $.qualified_name),
+        optional($._fk_column_list),
+        optional($.foreign_key_match),
+        optional($._fk_actions)
+      ),
+
+    _period_kw: () => keywordPattern('PERIOD'),
+
+    _fk_col_ident: ($) => choice($._identifier, alias($._period_kw, $.identifier)),
+
+    _fk_column_list: ($) =>
+      parens(seq(commaSep1($._fk_col_ident), optional(seq(',', alias($._period_kw, 'PERIOD'), $._fk_col_ident)))),
+
+    _fk_actions: ($) =>
+      choice(
+        seq(alias($._fk_on_delete, $.foreign_key_action), optional(alias($._fk_on_update, $.foreign_key_action))),
+        seq(alias($._fk_on_update, $.foreign_key_action), optional(alias($._fk_on_delete, $.foreign_key_action)))
+      ),
 
     foreign_key_match: () => seq(keyword('MATCH'), choice(keyword('FULL'), keyword('PARTIAL'), keyword('SIMPLE'))),
 
@@ -2373,7 +2388,8 @@ export default grammar({
         seq(keywords('USING INDEX TABLESPACE'), $._identifier)
       ),
 
-    foreign_key_constraint: ($) => seq(keywords('FOREIGN KEY'), parens(commaSep1($._fk_column)), $.foreign_key_clause),
+    foreign_key_constraint: ($) =>
+      seq(keywords('FOREIGN KEY'), $._fk_column_list, alias($._table_foreign_key_clause, $.foreign_key_clause)),
 
     // ALTER TABLE / ALTER FOREIGN TABLE
 
