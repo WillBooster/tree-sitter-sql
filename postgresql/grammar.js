@@ -2107,8 +2107,10 @@ export default grammar({
           alias($._quoted_part_strategy, $.quoted_identifier),
           prec(1, $._illegal)
         ),
-        parens(commaSep1($.index_element))
+        parens(commaSep1(alias($._partition_element, $.index_element)))
       ),
+
+    _partition_element: ($) => seq($._index_or_part_head, optional($.qualified_name)),
 
     partition_bound_spec: ($) =>
       choice(
@@ -2508,11 +2510,16 @@ export default grammar({
 
     index_element: ($) =>
       seq(
-        choice(field('column', $._identifier), $._func_expr_windowless, parens($._expression)),
-        optional($.collate_clause),
+        $._index_or_part_head,
         optional(seq($.qualified_name, optional(parens(commaSep1($._def_elem))))),
         optional(choice(keyword('ASC'), keyword('DESC'))),
         optional(choice(keywords('NULLS FIRST'), keywords('NULLS LAST')))
+      ),
+
+    _index_or_part_head: ($) =>
+      seq(
+        choice(field('column', $._identifier), $._func_expr_windowless, parens($._expression)),
+        optional($.collate_clause)
       ),
 
     alter_index_statement: ($) =>
