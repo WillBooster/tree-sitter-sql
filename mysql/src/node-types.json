@@ -1492,10 +1492,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -1650,10 +1646,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -1803,10 +1795,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -1941,10 +1929,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -2076,10 +2060,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -2716,10 +2696,6 @@
           "named": true
         },
         {
-          "type": "interval_expression",
-          "named": true
-        },
-        {
           "type": "is_expression",
           "named": true
         },
@@ -2863,10 +2839,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -3002,10 +2974,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -3160,10 +3128,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -3574,10 +3538,6 @@
           "named": true
         },
         {
-          "type": "interval_expression",
-          "named": true
-        },
-        {
           "type": "is_expression",
           "named": true
         },
@@ -3917,10 +3877,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -4150,10 +4106,6 @@
           "named": true
         },
         {
-          "type": "interval_expression",
-          "named": true
-        },
-        {
           "type": "is_expression",
           "named": true
         },
@@ -4355,10 +4307,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -5284,10 +5232,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -7922,10 +7866,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -8568,10 +8508,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -8742,10 +8678,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -9018,10 +8950,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "interval_expression",
           "named": true
         },
         {
@@ -9538,10 +9466,6 @@
           "named": true
         },
         {
-          "type": "interval_expression",
-          "named": true
-        },
-        {
           "type": "interval_unit",
           "named": true
         },
@@ -9890,10 +9814,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -10319,10 +10239,6 @@
           "named": true
         },
         {
-          "type": "interval_expression",
-          "named": true
-        },
-        {
           "type": "is_expression",
           "named": true
         },
@@ -10548,10 +10464,6 @@
           "named": true
         },
         {
-          "type": "interval_expression",
-          "named": true
-        },
-        {
           "type": "is_expression",
           "named": true
         },
@@ -10749,10 +10661,6 @@
           "named": true
         },
         {
-          "type": "interval_expression",
-          "named": true
-        },
-        {
           "type": "is_expression",
           "named": true
         },
@@ -10901,10 +10809,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -11094,10 +10998,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -11508,10 +11408,6 @@
           "named": true
         },
         {
-          "type": "interval_expression",
-          "named": true
-        },
-        {
           "type": "is_expression",
           "named": true
         },
@@ -11846,10 +11742,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -11982,10 +11874,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "interval_expression",
           "named": true
         },
         {
@@ -12255,10 +12143,6 @@
           "named": true
         },
         {
-          "type": "interval_expression",
-          "named": true
-        },
-        {
           "type": "is_expression",
           "named": true
         },
@@ -12456,10 +12340,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -12647,10 +12527,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -12833,10 +12709,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -12988,10 +12860,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -13186,10 +13054,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -13418,10 +13282,6 @@
           "named": true
         },
         {
-          "type": "interval_expression",
-          "named": true
-        },
-        {
           "type": "is_expression",
           "named": true
         },
@@ -13562,10 +13422,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "interval_expression",
           "named": true
         },
         {
@@ -13732,10 +13588,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -13870,10 +13722,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -14005,10 +13853,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -14815,10 +14659,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "match_expression",
             "named": true
           },
@@ -14957,10 +14797,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -15092,10 +14928,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -15293,10 +15125,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -15491,10 +15319,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -15666,10 +15490,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "interval_expression",
           "named": true
         },
         {
@@ -15867,10 +15687,6 @@
           "named": true
         },
         {
-          "type": "interval_expression",
-          "named": true
-        },
-        {
           "type": "is_expression",
           "named": true
         },
@@ -16015,10 +15831,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "interval_expression",
           "named": true
         },
         {
@@ -16185,10 +15997,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "interval_expression",
           "named": true
         },
         {
@@ -16476,10 +16284,6 @@
           "named": true
         },
         {
-          "type": "interval_expression",
-          "named": true
-        },
-        {
           "type": "is_expression",
           "named": true
         },
@@ -16657,10 +16461,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -16802,10 +16602,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -17099,10 +16895,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -17851,10 +17643,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -17996,10 +17784,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -18209,10 +17993,6 @@
           "named": true
         },
         {
-          "type": "interval_expression",
-          "named": true
-        },
-        {
           "type": "is_expression",
           "named": true
         },
@@ -18353,10 +18133,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "interval_expression",
           "named": true
         },
         {
@@ -19324,10 +19100,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -19539,10 +19311,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -19845,10 +19613,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -20011,10 +19775,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -20150,10 +19910,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -20301,10 +20057,6 @@
             "named": true
           },
           {
-            "type": "interval_expression",
-            "named": true
-          },
-          {
             "type": "is_expression",
             "named": true
           },
@@ -20446,10 +20198,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "interval_expression",
             "named": true
           },
           {
@@ -21650,22 +21398,6 @@
     "named": false
   },
   {
-    "type": "DAY_HOUR",
-    "named": false
-  },
-  {
-    "type": "DAY_MICROSECOND",
-    "named": false
-  },
-  {
-    "type": "DAY_MINUTE",
-    "named": false
-  },
-  {
-    "type": "DAY_SECOND",
-    "named": false
-  },
-  {
     "type": "DEALLOCATE",
     "named": false
   },
@@ -22110,22 +21842,6 @@
     "named": false
   },
   {
-    "type": "HOUR",
-    "named": false
-  },
-  {
-    "type": "HOUR_MICROSECOND",
-    "named": false
-  },
-  {
-    "type": "HOUR_MINUTE",
-    "named": false
-  },
-  {
-    "type": "HOUR_SECOND",
-    "named": false
-  },
-  {
     "type": "IDENTIFIED",
     "named": false
   },
@@ -22514,27 +22230,11 @@
     "named": false
   },
   {
-    "type": "MICROSECOND",
-    "named": false
-  },
-  {
     "type": "MIDDLEINT",
     "named": false
   },
   {
     "type": "MIGRATE",
-    "named": false
-  },
-  {
-    "type": "MINUTE",
-    "named": false
-  },
-  {
-    "type": "MINUTE_MICROSECOND",
-    "named": false
-  },
-  {
-    "type": "MINUTE_SECOND",
     "named": false
   },
   {
@@ -22555,10 +22255,6 @@
   },
   {
     "type": "MODIFY",
-    "named": false
-  },
-  {
-    "type": "MONTH",
     "named": false
   },
   {
@@ -22898,10 +22594,6 @@
     "named": false
   },
   {
-    "type": "QUARTER",
-    "named": false
-  },
-  {
     "type": "QUERY",
     "named": false
   },
@@ -23182,10 +22874,6 @@
     "named": false
   },
   {
-    "type": "SECOND",
-    "named": false
-  },
-  {
     "type": "SECONDARY",
     "named": false
   },
@@ -23203,10 +22891,6 @@
   },
   {
     "type": "SECONDARY_UNLOAD",
-    "named": false
-  },
-  {
-    "type": "SECOND_MICROSECOND",
     "named": false
   },
   {
@@ -23742,10 +23426,6 @@
     "named": false
   },
   {
-    "type": "WEEK",
-    "named": false
-  },
-  {
     "type": "WHEN",
     "named": false
   },
@@ -23803,10 +23483,6 @@
   },
   {
     "type": "YEAR",
-    "named": false
-  },
-  {
-    "type": "YEAR_MONTH",
     "named": false
   },
   {

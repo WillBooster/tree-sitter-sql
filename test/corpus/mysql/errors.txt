@@ -1452,3 +1452,13 @@ Singleton or empty MySQL ROW expression constructor is invalid
 SELECT 1 = ROW(1);
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Standalone or non-additive MySQL INTERVAL amount expression is invalid
+:error
+:language(mysql)
+================================================================================
+
+SELECT INTERVAL '1' DAY;
+
+--------------------------------------------------------------------------------

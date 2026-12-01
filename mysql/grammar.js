@@ -408,6 +408,14 @@ const RESERVED_INTERVAL_UNITS = [
   'YEAR_MONTH',
 ];
 
+const NON_INTERVAL_RESERVED = RESERVED.filter((word) => !RESERVED_INTERVAL_UNITS.includes(word));
+const RESERVED_INTERVAL_PATTERN = () => keywordPattern(RESERVED_INTERVAL_UNITS.join('|'));
+/** @param {string[]} [extra] */
+const reservedPatterns = (extra = []) => [
+  ...[...NON_INTERVAL_RESERVED, ...extra].map(keywordPattern),
+  RESERVED_INTERVAL_PATTERN(),
+];
+
 const TEMPORAL_LITERAL_KEYWORDS = ['DATE', 'TIME', 'TIMESTAMP'];
 
 const AMBIGUOUS_ROLES_AND_LABELS = ['EXECUTE', 'RESTART', 'SHUTDOWN'];
@@ -1602,7 +1610,7 @@ function buildScopedExpressionRules(sp) {
         scopedHid($, sp, '_non_subquery_simple_expr'),
         alias(scopedHid($, sp, '_bit_binary_expression'), $.binary_expression)
       ),
-    [k('_bit_binary_expression')]: ($) => bitBinaryRule(bitExpr($)),
+    [k('_bit_binary_expression')]: ($) => bitBinaryRule(bitExpr($), scopedVis($, sp, 'interval_expression')),
     [k('_non_subquery_parens')]: ($) => seq('(', scopedHid($, sp, '_non_subquery_expression'), ')'),
     [k('_non_subquery_simple_expr')]: ($) =>
       choice(
@@ -1616,7 +1624,6 @@ function buildScopedExpressionRules(sp) {
         scopedVis($, sp, 'row_value'),
         scopedVis($, sp, 'row_constructor'),
         scopedVis($, sp, 'exists_expression'),
-        scopedVis($, sp, 'interval_expression'),
         scopedVis($, sp, 'function_call'),
         scopedVis($, sp, 'cast_expression'),
         scopedVis($, sp, 'convert_expression'),
@@ -1671,6 +1678,11 @@ function buildScopedExpressionRules(sp) {
     [k('_scalar_function_call')]: ($) =>
       choice(
         ...pureScalarFunctionAlternatives($, $._function_name, scopedHid($, sp, '_expression'), bitExpr($)),
+        ...dateIntervalFunctionAlternatives(
+          $,
+          scopedHid($, sp, '_expression'),
+          scopedVis($, sp, 'interval_expression')
+        ),
         seq(field('name', alias($._sysdate_func_name, $.identifier)), '(', optional($._fsp_literal), ')'),
         seq(
           field('name', alias(keyword('GROUP_CONCAT'), $.identifier)),
@@ -1854,6 +1866,8 @@ function buildScopedExpressionRules(sp) {
 function buildConstFrameExpressionRules(sp) {
   const k = (/** @type {string} */ n) => scopedKey(sp, n);
   const expr = (/** @type {GrammarSymbols<string>} */ $) => scopedHid($, sp, '_const_expr');
+  const interval = (/** @type {GrammarSymbols<string>} */ $) =>
+    alias(scopedHid($, sp, '_frame_interval_expression'), $.interval_expression);
   return {
     [k('_frame_interval_expression')]: ($) =>
       seq(keyword('INTERVAL'), field('value', prec(PREC.INTERVAL, expr($))), field('unit', $.interval_unit)),
@@ -1868,7 +1882,6 @@ function buildConstFrameExpressionRules(sp) {
         alias(scopedHid($, sp, '_const_parens'), $.parenthesized_expression),
         alias(scopedHid($, sp, '_const_row_value'), $.row_value),
         alias(scopedHid($, sp, '_const_row_constructor'), $.row_constructor),
-        alias(scopedHid($, sp, '_frame_interval_expression'), $.interval_expression),
         alias(scopedHid($, sp, '_const_func_call'), $.function_call),
         alias(scopedHid($, sp, '_const_cast'), $.cast_expression),
         alias(scopedHid($, sp, '_const_convert'), $.convert_expression),
@@ -1887,7 +1900,10 @@ function buildConstFrameExpressionRules(sp) {
     [k('_const_row_value')]: ($) => prec(-1, seq('(', expr($), ',', commaSep1(expr($)), ')')),
     [k('_const_row_constructor')]: ($) => seq(keyword('ROW'), '(', expr($), ',', commaSep1(expr($)), ')'),
     [k('_const_func_call')]: ($) =>
-      choice(...pureScalarFunctionAlternatives($, $._const_function_name, expr($), expr($))),
+      choice(
+        ...pureScalarFunctionAlternatives($, $._const_function_name, expr($), expr($)),
+        ...dateIntervalFunctionAlternatives($, expr($), interval($))
+      ),
     [k('_const_cast')]: ($) => castExpressionRule($, expr($)),
     [k('_const_convert')]: ($) => convertExpressionRule($, expr($)),
     [k('_const_case')]: ($) => caseExpressionRule(expr($), alias(scopedHid($, sp, '_const_when'), $.when_clause)),
@@ -1922,7 +1938,7 @@ function buildConstFrameExpressionRules(sp) {
             seq(field('left', expr($)), field('operator', keywords('SOUNDS LIKE')), field('right', expr($)))
           )
         ),
-        bitBinaryRule(expr($))
+        bitBinaryRule(expr($), interval($))
       ),
     [k('_const_is')]: ($) =>
       prec.left(
@@ -1970,16 +1986,45 @@ function buildConstFrameExpressionRules(sp) {
   };
 }
 
-/** @param {RuleOrLiteral} bitExpr */
-function bitBinaryRule(bitExpr) {
+/**
+ * @param {RuleOrLiteral} bitExpr
+ * @param {RuleOrLiteral} intervalExpr
+ */
+function bitBinaryRule(bitExpr, intervalExpr) {
   return choice(
     leftBinaryOp(PREC.BIT_OR, bitExpr, '|'),
     leftBinaryOp(PREC.BIT_AND, bitExpr, '&'),
     leftBinaryOp(PREC.BIT_SHIFT, bitExpr, choice('<<', '>>')),
-    leftBinaryOp(PREC.ADD, bitExpr, choice('+', '-')),
+    prec.left(
+      PREC.ADD,
+      choice(
+        seq(field('left', bitExpr), field('operator', choice('+', '-')), field('right', choice(bitExpr, intervalExpr))),
+        seq(field('left', intervalExpr), field('operator', '+'), field('right', bitExpr))
+      )
+    ),
     leftBinaryOp(PREC.MUL, bitExpr, choice('*', '/', keyword('DIV'), '%', keyword('MOD'))),
     leftBinaryOp(PREC.BIT_XOR, bitExpr, '^')
   );
+}
+
+/**
+ * @param {GrammarSymbols<string>} $
+ * @param {RuleOrLiteral} expr
+ * @param {RuleOrLiteral} intervalExpr
+ * @returns {RuleOrLiteral[]}
+ */
+function dateIntervalFunctionAlternatives($, expr, intervalExpr) {
+  return [
+    seq(field('name', alias($._date_add_sub_func_name, $.identifier)), '(', expr, ',', intervalExpr, ')'),
+    seq(
+      field('name', alias($._adddate_subdate_func_name, $.identifier)),
+      '(',
+      expr,
+      ',',
+      choice(expr, intervalExpr),
+      ')'
+    ),
+  ];
 }
 
 /**
@@ -2292,6 +2337,8 @@ export default grammar({
     $._now_func_name,
     $._curtime_func_name,
     $._sysdate_func_name,
+    $._date_add_sub_func_name,
+    $._adddate_subdate_func_name,
     $._rollup_func_head,
     $._explain_format_json,
     $._explain_format_other,
@@ -2332,14 +2379,12 @@ export default grammar({
   word: ($) => $.identifier,
 
   reserved: {
-    global: () => RESERVED.map(keywordPattern),
+    global: () => reservedPatterns(),
     function_name: () =>
-      [...RESERVED, ...SPECIAL_FUNCTION_NAMES, ...TEMPORAL_LITERAL_KEYWORDS, ...NONCONSTANT_FUNCTION_NAMES].map(
-        keywordPattern
-      ),
-    role: () => [...RESERVED, ...RESTRICTED_ROLE_KEYWORDS].map(keywordPattern),
-    label: () => [...RESERVED, ...RESTRICTED_LABEL_KEYWORDS].map(keywordPattern),
-    lvalue: () => [...RESERVED, ...RESTRICTED_LVALUE_KEYWORDS].map(keywordPattern),
+      reservedPatterns([...SPECIAL_FUNCTION_NAMES, ...TEMPORAL_LITERAL_KEYWORDS, ...NONCONSTANT_FUNCTION_NAMES]),
+    role: () => reservedPatterns(RESTRICTED_ROLE_KEYWORDS),
+    label: () => reservedPatterns(RESTRICTED_LABEL_KEYWORDS),
+    lvalue: () => reservedPatterns(RESTRICTED_LVALUE_KEYWORDS),
     // After `.` in a qualified name (`tbl.select`), MySQL permits reserved words without backticks.
     none: () => [],
   },
@@ -4929,13 +4974,19 @@ export default grammar({
 
     _timestamp_unit: () =>
       choice(
-        ...NON_RESERVED_INTERVAL_UNITS.map(keyword),
-        token(choice(...NON_RESERVED_INTERVAL_UNITS.map((unit) => keywordPattern(`SQL_TSI_${unit}`))))
+        keyword('DAY'),
+        keyword('YEAR'),
+        token(
+          choice(
+            ...NON_RESERVED_INTERVAL_UNITS.filter((unit) => unit !== 'DAY' && unit !== 'YEAR').map(keywordPattern),
+            ...NON_RESERVED_INTERVAL_UNITS.map((unit) => keywordPattern(`SQL_TSI_${unit}`))
+          )
+        )
       ),
 
     _date_time_type: () => choice(keyword('DATE'), keyword('TIME'), keyword('TIMESTAMP'), keyword('DATETIME')),
 
-    _reserved_interval_unit: () => choice(...RESERVED_INTERVAL_UNITS.map(keyword)),
+    _reserved_interval_unit: () => RESERVED_INTERVAL_PATTERN(),
 
     current_time_expression: ($) =>
       choice(

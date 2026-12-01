@@ -13,7 +13,7 @@ enum TokenType {
   SYS_VAR_PREFIX_SEGMENT, SYS_VAR_RVALUE_SEGMENT, SYS_VAR_IDENT_SEGMENT, SYS_VAR_LVALUE_SEGMENT,
   SYS_VAR_DOT_PREFIX, SYS_VAR_DOT_SEG,
   BIT_WIDTH_LITERAL, YEAR_WIDTH_LITERAL, FSP_LITERAL, ZERO_OR_ONE_LITERAL, NOW_FUNC_NAME, CURTIME_FUNC_NAME,
-  SYSDATE_FUNC_NAME, ROLLUP_FUNC_HEAD, EXPLAIN_FORMAT_JSON, EXPLAIN_FORMAT_OTHER,
+  SYSDATE_FUNC_NAME, DATE_ADD_SUB_FUNC_NAME, ADDDATE_SUBDATE_FUNC_NAME, ROLLUP_FUNC_HEAD, EXPLAIN_FORMAT_JSON, EXPLAIN_FORMAT_OTHER,
   QUOTED_IDENTIFIER, CONST_QUOTED_IDENTIFIER, DIGIT_IDENTIFIER, HOST_NAME, STATEMENT_TERMINATOR, END_OF_INPUT,
   SQLSTATE_LITERAL, SOURCE_PASSWORD_LITERAL, UUID_STRING_LITERAL, SIGNAL_FIRST_ITEM_NAME, SIGNAL_NEXT_ITEM_NAME,
   SP_ROUTINE_RESET, SP_SCOPE_PUSH, SP_SCOPE_POP,
@@ -1207,25 +1207,35 @@ static bool scan_digit_or_float(const Scanner *scanner, TSLexer *lexer, const bo
 }
 
 static enum TokenType match_paren_func_keyword(const char *upper, const bool *valid_symbols) {
-  if (valid_symbols[NOW_FUNC_NAME] && strcmp(upper, "NOW") == 0) return NOW_FUNC_NAME;
-  if (valid_symbols[CURTIME_FUNC_NAME] && strcmp(upper, "CURTIME") == 0) return CURTIME_FUNC_NAME;
+  static const struct { const char *name; enum TokenType sym; } table[] = {
+      {"NOW", NOW_FUNC_NAME},
+      {"CURTIME", CURTIME_FUNC_NAME},
+      {"DATE_ADD", DATE_ADD_SUB_FUNC_NAME},
+      {"DATE_SUB", DATE_ADD_SUB_FUNC_NAME},
+      {"ADDDATE", ADDDATE_SUBDATE_FUNC_NAME},
+      {"SUBDATE", ADDDATE_SUBDATE_FUNC_NAME},
+      {"ROLLUP", ROLLUP_FUNC_HEAD},
+  };
   if (strcmp(upper, "SYSDATE") == 0) {
-    if (valid_symbols[SYSDATE_FUNC_NAME]) return SYSDATE_FUNC_NAME;
-    if (valid_symbols[NOW_FUNC_NAME]) return ILLEGAL_TOKEN;
+    return valid_symbols[SYSDATE_FUNC_NAME] ? SYSDATE_FUNC_NAME
+                                            : (valid_symbols[NOW_FUNC_NAME] ? ILLEGAL_TOKEN : UNREACHABLE);
   }
-  if (valid_symbols[ROLLUP_FUNC_HEAD] && strcmp(upper, "ROLLUP") == 0) return ROLLUP_FUNC_HEAD;
+  for (size_t i = 0; i < sizeof(table) / sizeof(table[0]); i++) {
+    if (valid_symbols[table[i].sym] && strcmp(upper, table[i].name) == 0) return table[i].sym;
+  }
   return UNREACHABLE;
 }
 
 static bool has_paren_func_slot(const bool *valid_symbols) {
   return valid_symbols[NOW_FUNC_NAME] || valid_symbols[CURTIME_FUNC_NAME] || valid_symbols[SYSDATE_FUNC_NAME] ||
+         valid_symbols[DATE_ADD_SUB_FUNC_NAME] || valid_symbols[ADDDATE_SUBDATE_FUNC_NAME] ||
          valid_symbols[ROLLUP_FUNC_HEAD];
 }
 
 static bool try_emit_paren_func(
   const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool check_sp, const FoldedIdent *folded, bool *res
 ) {
-  if (!folded->all_ascii || folded->char_len > 7) return false;
+  if (!folded->all_ascii || folded->char_len > 8) return false;
   enum TokenType fn_sym = match_paren_func_keyword(folded->ascii_upper, valid_symbols);
   if (fn_sym == UNREACHABLE) return false;
   lexer->mark_end(lexer);
