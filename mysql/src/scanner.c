@@ -12,8 +12,8 @@ enum TokenType {
   USER_VARIABLE, SYS_VAR_READ_SCOPE, SYS_VAR_PERSIST_SCOPE, SYS_VAR_RVALUE_HEAD, SYS_VAR_LVALUE_HEAD,
   SYS_VAR_PREFIX_SEGMENT, SYS_VAR_RVALUE_SEGMENT, SYS_VAR_IDENT_SEGMENT, SYS_VAR_LVALUE_SEGMENT,
   SYS_VAR_DOT_PREFIX, SYS_VAR_DOT_SEG,
-  BIT_WIDTH_LITERAL, YEAR_WIDTH_LITERAL, FSP_LITERAL, ZERO_OR_ONE_LITERAL, UINT16_LITERAL, NONZERO_UINT16_LITERAL,
-  UINT32_LITERAL, NOW_FUNC_NAME, CURTIME_FUNC_NAME,
+  BIT_WIDTH_LITERAL, YEAR_WIDTH_LITERAL, FSP_LITERAL, ZERO_ONLY_LITERAL, ONE_ONLY_LITERAL, UINT16_LITERAL,
+  NONZERO_UINT16_LITERAL, UINT32_LITERAL, NOW_FUNC_NAME, CURTIME_FUNC_NAME,
   SYSDATE_FUNC_NAME, DATE_ADD_SUB_FUNC_NAME, ADDDATE_SUBDATE_FUNC_NAME, ROLLUP_FUNC_HEAD, EXPLAIN_FORMAT_JSON, EXPLAIN_FORMAT_OTHER,
   QUOTED_IDENTIFIER, CONST_QUOTED_IDENTIFIER, DIGIT_IDENTIFIER, HOST_NAME, STATEMENT_TERMINATOR, END_OF_INPUT,
   SQLSTATE_LITERAL, SOURCE_PASSWORD_LITERAL, UUID_STRING_LITERAL, SIGNAL_FIRST_ITEM_NAME, SIGNAL_NEXT_ITEM_NAME,
@@ -1121,10 +1121,11 @@ static bool scan_fraction_and_exponent(TSLexer *lexer, bool require_digit) {
 }
 
 static bool has_bounded_num_slot(const bool *valid_symbols) {
-  return !valid_symbols[USER_VARIABLE] &&
-         (valid_symbols[BIT_WIDTH_LITERAL] || valid_symbols[YEAR_WIDTH_LITERAL] || valid_symbols[FSP_LITERAL] ||
-          valid_symbols[ZERO_OR_ONE_LITERAL] || valid_symbols[UINT16_LITERAL] ||
-          valid_symbols[NONZERO_UINT16_LITERAL] || valid_symbols[UINT32_LITERAL]);
+  if (valid_symbols[USER_VARIABLE]) return false;
+  for (unsigned sym = BIT_WIDTH_LITERAL; sym <= UINT32_LITERAL; sym++) {
+    if (valid_symbols[sym]) return true;
+  }
+  return false;
 }
 
 static void consume_malformed_num_tail(TSLexer *lexer) {
@@ -1137,7 +1138,8 @@ static void consume_malformed_num_tail(TSLexer *lexer) {
 
 static enum TokenType resolve_bounded_num_slot(const bool *valid_symbols, uint64_t val, bool has_dot, bool is_hex) {
   static const struct { enum TokenType sym; uint64_t min, max; bool allow_dot, allow_hex; } rules[] = {
-    {ZERO_OR_ONE_LITERAL, 0, 1, false, true},
+    {ZERO_ONLY_LITERAL, 0, 0, false, true},
+    {ONE_ONLY_LITERAL, 1, 1, false, true},
     {NONZERO_UINT16_LITERAL, 1, UINT16_MAX, true, true},
     {UINT16_LITERAL, 0, UINT16_MAX, true, false},
     {UINT32_LITERAL, 0, UINT32_MAX, true, false},
@@ -1149,7 +1151,7 @@ static enum TokenType resolve_bounded_num_slot(const bool *valid_symbols, uint64
     if (!valid_symbols[rules[i].sym]) continue;
     bool ok = val >= rules[i].min && val <= rules[i].max && (!has_dot || rules[i].allow_dot) &&
               (!is_hex || rules[i].allow_hex);
-    return ok ? rules[i].sym : ILLEGAL_TOKEN;
+    if (ok) return rules[i].sym;
   }
   return ILLEGAL_TOKEN;
 }

@@ -2382,7 +2382,8 @@ export default grammar({
     $._bit_width_literal,
     $._year_width_literal,
     $._fsp_int_literal,
-    $._zero_or_one_tok,
+    $._zero_only_tok,
+    $._one_only_tok,
     $._uint16_tok,
     $._nonzero_uint16_tok,
     $._uint32_tok,
@@ -2807,8 +2808,29 @@ export default grammar({
         keyword('ALTER'),
         choice(keyword('DATABASE'), keyword('SCHEMA')),
         optional(field('name', $._identifier)),
-        repeat1($.database_option)
+        choice(
+          seq(repeat1($.database_option), optional(choice($._db_read_only_on_tail, $._db_read_only_off_tail))),
+          $._db_read_only_on_tail,
+          $._db_read_only_off_tail
+        )
       ),
+
+    _db_read_only_on_tail: ($) =>
+      seq(
+        alias($._db_read_only_on, $.database_option),
+        repeat(choice($.database_option, alias($._db_read_only_on, $.database_option)))
+      ),
+
+    _db_read_only_off_tail: ($) =>
+      seq(
+        alias($._db_read_only_off, $.database_option),
+        repeat(choice($.database_option, alias($._db_read_only_off, $.database_option)))
+      ),
+
+    _db_read_only_on: ($) => seq(keywords('READ ONLY'), optionalEq(alias($._one_only_tok, $.numeric_literal))),
+
+    _db_read_only_off: ($) =>
+      seq(keywords('READ ONLY'), optionalEq(choice(keyword('DEFAULT'), alias($._zero_only_tok, $.numeric_literal)))),
 
     drop_database_statement: ($) =>
       seq(
@@ -2822,8 +2844,7 @@ export default grammar({
       choice(
         seq(optional(keyword('DEFAULT')), $._charset_clause),
         seq(optional(keyword('DEFAULT')), keyword('COLLATE'), optionalEq($._identifier_or_string)),
-        seq(optional(keyword('DEFAULT')), keyword('ENCRYPTION'), optionalEq($.string_literal)),
-        seq(keywords('READ ONLY'), optionalEq(choice(keyword('DEFAULT'), $.numeric_literal)))
+        seq(optional(keyword('DEFAULT')), keyword('ENCRYPTION'), optionalEq($.string_literal))
       ),
 
     use_statement: ($) => seq(keyword('USE'), field('database', $._identifier)),
@@ -4322,7 +4343,7 @@ export default grammar({
 
     _ulong_num: ($) => choice($.numeric_literal, alias($._bare_hex_literal, $.hex_literal)),
 
-    _zero_or_one_literal: ($) => alias($._zero_or_one_tok, $.numeric_literal),
+    _zero_or_one_literal: ($) => alias(choice($._zero_only_tok, $._one_only_tok), $.numeric_literal),
 
     _privilege_check_account: ($) =>
       seq(field('user', choice($._identifier, alias($._string_segment, $.string_literal))), optional($._account_host)),
