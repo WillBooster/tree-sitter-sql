@@ -909,15 +909,9 @@ static bool emit_pm_token(Scanner *scanner, TSLexer *lexer, const bool *valid_sy
 }
 
 static bool finish_operator_tail(
-    Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, int32_t single_op, bool builtin, bool too_long,
-    uint32_t pm_run_end) {
+    Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, int32_t single_op, bool builtin, uint32_t pm_run_end) {
   if (single_op == '+' || single_op == '-') {
     return emit_pm_token(scanner, lexer, valid_symbols, single_op, pm_run_end);
-  }
-  if (too_long) {
-    scanner->pure_pm_end = pm_run_end;
-    lexer->result_symbol = ILLEGAL_TOKEN;
-    return true;
   }
   if (builtin || !emit_result(lexer, valid_symbols, CUSTOM_OPERATOR, true)) return false;
   scanner->pure_pm_end = pm_run_end;
@@ -954,9 +948,14 @@ static bool scan_custom_operator_tail(Scanner *scanner, TSLexer *lexer, const bo
       pm_run_end = current_byte(lexer);
     }
   }
+  if (confirmed_len >= 64) {
+    scanner->pure_pm_end = pm_run_end;
+    lexer->result_symbol = ILLEGAL_TOKEN;
+    return true;
+  }
   return finish_operator_tail(
       scanner, lexer, valid_symbols, confirmed_len == 1 ? first : 0, is_builtin_operator(first, second, confirmed_len),
-      confirmed_len >= 64, pm_run_end);
+      pm_run_end);
 }
 
 static bool scan_comment_after_first(TSLexer *lexer, const bool *valid_symbols, int32_t first, bool *skipped_comment) {

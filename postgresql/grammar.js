@@ -1779,7 +1779,13 @@ export default grammar({
     limit_clause: ($) => seq(keyword('LIMIT'), field('limit', choice($._expression, keyword('ALL')))),
 
     offset_clause: ($) =>
-      seq(keyword('OFFSET'), field('offset', $._expression), optional(choice(keyword('ROW'), keyword('ROWS')))),
+      seq(
+        keyword('OFFSET'),
+        choice(
+          field('offset', $._expression),
+          seq(field('offset', $._fetch_first_value), choice(keyword('ROW'), keyword('ROWS')))
+        )
+      ),
 
     fetch_clause: ($) =>
       seq(
