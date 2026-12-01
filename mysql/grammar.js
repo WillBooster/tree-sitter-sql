@@ -507,18 +507,18 @@ const leftBinaryOp = (precedence, operand, operator) =>
  * @param {boolean} [sp]
  */
 const commonStatements = ($, sp = false) => [
-  scopedVis($, sp, 'select_statement'),
-  scopedVis($, sp, 'insert_statement'),
-  scopedVis($, sp, 'replace_statement'),
-  scopedVis($, sp, 'update_statement'),
-  scopedVis($, sp, 'delete_statement'),
-  scopedVis($, sp, 'load_statement'),
+  $.select_statement,
+  $.insert_statement,
+  $.replace_statement,
+  $.update_statement,
+  $.delete_statement,
+  $.load_statement,
   $.import_table_statement,
   $.create_database_statement,
   $.alter_database_statement,
   $.drop_database_statement,
   $.use_statement,
-  scopedVis($, sp, 'create_table_statement'),
+  $.create_table_statement,
   $.alter_table_statement,
   $.drop_table_statement,
   $.rename_table_statement,
@@ -553,7 +553,7 @@ const commonStatements = ($, sp = false) => [
   $.drop_resource_group_statement,
   $.set_resource_group_statement,
   $.alter_instance_statement,
-  scopedVis($, sp, 'set_statement'),
+  $.set_statement,
   $.start_transaction_statement,
   $.commit_statement,
   $.rollback_statement,
@@ -574,9 +574,9 @@ const commonStatements = ($, sp = false) => [
   $.clone_statement,
   $.cache_index_statement,
   $.load_index_statement,
-  scopedVis($, sp, 'show_statement'),
+  $.show_statement,
   $.describe_statement,
-  scopedVis($, sp, 'explain_statement'),
+  sp ? alias($._sp_explain_statement, $.explain_statement) : $.explain_statement,
   $.grant_statement,
   $.revoke_statement,
   $.create_user_statement,
@@ -591,8 +591,8 @@ const commonStatements = ($, sp = false) => [
   $.table_maintenance_statement,
   $.flush_statement,
   $.reset_statement,
-  scopedVis($, sp, 'purge_statement'),
-  scopedVis($, sp, 'kill_statement'),
+  $.purge_statement,
+  $.kill_statement,
   $.shutdown_statement,
   $.restart_statement,
   $.binlog_statement,
@@ -600,9 +600,9 @@ const commonStatements = ($, sp = false) => [
   $.prepare_statement,
   $.execute_statement,
   $.deallocate_statement,
-  scopedVis($, sp, 'call_statement'),
-  scopedVis($, sp, 'do_statement'),
-  scopedVis($, sp, 'handler_statement'),
+  $.call_statement,
+  $.do_statement,
+  $.handler_statement,
 ];
 
 /**
@@ -1238,6 +1238,13 @@ function buildScopedUtilityRules(sp) {
           )
         )
       ),
+    [k('_sp_explain_statement')]: ($) =>
+      seq(
+        $._explain_cmd,
+        optional(choice($._explain_query_only_option, $._explain_format)),
+        optional($._explain_for_schema),
+        scopedHid($, sp, '_explainable_dml')
+      ),
     [k('explain_statement')]: ($) =>
       seq(
         $._explain_cmd,
@@ -1247,7 +1254,7 @@ function buildScopedUtilityRules(sp) {
             optional($._explain_for_schema),
             scopedHid($, sp, '_explainable_dml')
           ),
-          ...(sp ? [] : [seq(optional($._explain_format), $._explain_for_connection)])
+          seq(optional($._explain_format), $._explain_for_connection)
         )
       ),
     [k('_explainable_dml')]: ($) =>
@@ -1770,7 +1777,7 @@ function buildScopedExpressionRules(sp) {
         alias($._uint64_literal, $.numeric_literal),
         $.placeholder,
         $.user_variable,
-        ...(sp ? [alias($._sp_declared_ident_ref, $.column_reference)] : []),
+        alias($._sp_declared_ident_ref, $.column_reference),
         seq(choice($._overflow_int_literal, $._decimal_literal, $._float_literal), $._unreachable)
       ),
     [k('_positive_stable_integer')]: ($) =>
@@ -1778,7 +1785,7 @@ function buildScopedExpressionRules(sp) {
         alias($._nonzero_uint64_literal, $.numeric_literal),
         $.placeholder,
         $.user_variable,
-        ...(sp ? [alias($._sp_declared_ident_ref, $.column_reference)] : []),
+        alias($._sp_declared_ident_ref, $.column_reference),
         seq(choice($._zero_int_literal, $._overflow_int_literal, $._decimal_literal, $._float_literal), $._unreachable)
       ),
     [k('over_clause')]: ($) =>
@@ -1869,7 +1876,7 @@ function buildConstFrameExpressionRules(sp) {
     [k('_const_simple_expr')]: ($) =>
       choice(
         $._literal,
-        ...(sp ? [alias($._sp_declared_ident_ref, $.column_reference)] : []),
+        alias($._sp_declared_ident_ref, $.column_reference),
         $.user_variable,
         $.system_variable,
         $.placeholder,
@@ -2427,6 +2434,7 @@ export default grammar({
     $._sp_local_ident,
     $._sp_local_quoted_ident,
     $._illegal_token,
+    '.',
     $._dot_context,
     $._unreachable,
   ],
@@ -2458,9 +2466,7 @@ export default grammar({
     [$.group_by_clause],
     [$.check_constraint_body],
     [$._no_limit_select_no_into, $._no_limit_parenthesized_query],
-    [$._sp_no_limit_select_no_into, $._sp_no_limit_parenthesized_query],
     [$._has_limit_select_no_into, $._has_limit_parenthesized_query],
-    [$._sp_has_limit_select_no_into, $._sp_has_limit_parenthesized_query],
   ],
 
   rules: {
@@ -2491,7 +2497,6 @@ export default grammar({
     // =========================================================================
 
     ...buildScopedRules(false),
-    ...buildScopedRules(true),
 
     _union_or_except_operator: ($) =>
       seq(choice(keyword('UNION'), keyword('EXCEPT')), optional(choice(keyword('ALL'), $._distinct_keyword))),
@@ -2733,15 +2738,13 @@ export default grammar({
 
     _signed_num_literal: ($) => seq(field('operator', choice('+', '-')), field('operand', $.numeric_literal)),
 
-    // Stored routines may also use local variables or parameters in LIMIT (`_sp_limit_value`), while standalone statements allow uint64 or `?`.
     _limit_value: ($) =>
       choice(
         alias($._uint64_literal, $.numeric_literal),
         $.placeholder,
+        $._sp_declared_ident,
         seq(choice($._overflow_int_literal, $._decimal_literal, $._float_literal), $._unreachable)
       ),
-
-    _sp_limit_value: ($) => choice($._limit_value, $._sp_declared_ident),
 
     locking_clause: ($) =>
       choice(
@@ -3994,20 +3997,20 @@ export default grammar({
         $._sp_handler_barrier_push
       ),
 
-    _if_head: ($) => seq(keyword('IF'), field('condition', $._sp_expression), keyword('THEN')),
+    _if_head: ($) => seq(keyword('IF'), field('condition', $._expression), keyword('THEN')),
 
-    _elseif_head: ($) => seq(keyword('ELSEIF'), $._sp_expression, keyword('THEN')),
+    _elseif_head: ($) => seq(keyword('ELSEIF'), $._expression, keyword('THEN')),
 
-    _case_head: ($) => seq(keyword('CASE'), optional(field('operand', $._sp_expression))),
+    _case_head: ($) => seq(keyword('CASE'), optional(field('operand', $._expression))),
 
-    _case_when_head: ($) => seq(keyword('WHEN'), $._sp_expression, keyword('THEN')),
+    _case_when_head: ($) => seq(keyword('WHEN'), $._expression, keyword('THEN')),
 
     _while_head: ($) =>
       seq(
         optional(lblHead($)),
         keyword('WHILE'),
         $._sp_activate_loop_label,
-        field('condition', $._sp_expression),
+        field('condition', $._expression),
         keyword('DO')
       ),
 
@@ -4015,7 +4018,7 @@ export default grammar({
 
     _repeat_head: ($) => seq(optional(lblHead($)), keyword('REPEAT'), $._sp_activate_loop_label),
 
-    _repeat_tail: ($) => seq(keyword('UNTIL'), field('condition', $._sp_expression), keywords('END REPEAT'), endLbl($)),
+    _repeat_tail: ($) => seq(keyword('UNTIL'), field('condition', $._expression), keywords('END REPEAT'), endLbl($)),
 
     _loop_head: ($) => seq(optional(lblHead($)), keyword('LOOP'), $._sp_activate_loop_label),
 
@@ -4028,7 +4031,7 @@ export default grammar({
         $.open_statement,
         $.fetch_statement,
         $.close_statement,
-        alias($._sp_get_diagnostics_statement, $.get_diagnostics_statement),
+        $.get_diagnostics_statement,
         alias($._sp_signal_statement, $.signal_statement),
         alias($._sp_resignal_statement, $.resignal_statement),
         ...commonStatements($, true)
@@ -4057,7 +4060,7 @@ export default grammar({
         $._sp_capture_first_ident,
         field('cursor', $._identifier),
         keywords('CURSOR FOR'),
-        alias($._sp_select_no_into, $.select_statement)
+        alias($._select_no_into, $.select_statement)
       ),
 
     _declare_var_statement: ($) =>
@@ -4067,7 +4070,7 @@ export default grammar({
         $._identifier,
         repeat(seq(',', $._sp_capture_next_ident, $._identifier)),
         $.data_type,
-        optional(seq(keyword('DEFAULT'), field('value', $._sp_expression)))
+        optional(seq(keyword('DEFAULT'), field('value', $._expression)))
       ),
 
     _handler_condition_value: ($) =>
@@ -4090,7 +4093,7 @@ export default grammar({
 
     iterate_statement: ($) => seq(keyword('ITERATE'), $._sp_check_iterate_label, field('label', $._label_identifier)),
 
-    return_statement: ($) => seq(keyword('RETURN'), field('value', $._sp_expression)),
+    return_statement: ($) => seq(keyword('RETURN'), field('value', $._expression)),
 
     open_statement: ($) => seq(keyword('OPEN'), field('cursor', $._identifier)),
 
@@ -4140,21 +4143,6 @@ export default grammar({
       ),
 
     get_diagnostics_statement: ($) =>
-      seq(
-        keyword('GET'),
-        optional(choice(keyword('CURRENT'), keyword('STACKED'))),
-        keyword('DIAGNOSTICS'),
-        choice(
-          commaSep1(seq($.user_variable, '=', choice(keyword('NUMBER'), keyword('ROW_COUNT')))),
-          seq(
-            keyword('CONDITION'),
-            $._signal_allowed_expr,
-            commaSep1(seq($.user_variable, '=', $._diagnostics_condition_item_name))
-          )
-        )
-      ),
-
-    _sp_get_diagnostics_statement: ($) =>
       seq(
         keyword('GET'),
         optional(choice(keyword('CURRENT'), keyword('STACKED'))),

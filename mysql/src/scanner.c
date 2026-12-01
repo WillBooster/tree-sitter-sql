@@ -21,7 +21,7 @@ enum TokenType {
   SP_CAPTURE_FIRST_IDENT, SP_CAPTURE_NEXT_IDENT, SP_COMMIT_VARS, SP_CAPTURE_LABEL, SP_ACTIVATE_BLOCK_LABEL,
   SP_ACTIVATE_LOOP_LABEL, SP_MATCH_END_LABEL, SP_LABEL_POP, SP_LABEL_POP_NO_END, SP_HANDLER_BARRIER_PUSH,
   SP_HANDLER_BARRIER_POP, SP_CHECK_LEAVE_LABEL, SP_CHECK_ITERATE_LABEL, SP_LOCAL_IDENT, SP_LOCAL_QUOTED_IDENT,
-  ILLEGAL_TOKEN, DOT_CONTEXT, UNREACHABLE,
+  ILLEGAL_TOKEN, QUALIFIER_DOT, DOT_CONTEXT, UNREACHABLE,
 };
 
 typedef struct { uint32_t lo, eq, hi; uint8_t ch, present; } SpTrieNode;
@@ -36,7 +36,7 @@ typedef struct {
   uint32_t node_len, node_cap, scope_len, scope_cap, label_frame_len, label_frame_cap, label_byte_len, label_byte_cap;
   uint32_t sp_decl_root, sp_pending_root, sp_scope_top, sp_label_frame_top, comment_end_byte;
   uint16_t signal_item_mask;
-  bool in_version_comment;
+  bool in_version_comment, in_ident_sep;
 } Scanner;
 
 static const char *const MYSQL_SIGNAL_ITEMS[] = {
@@ -731,7 +731,7 @@ static enum TokenType resolve_identifier_backtick(
   const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const char *lower, const FoldedIdent *folded
 ) {
   bool const_valid = valid_symbols[CONST_QUOTED_IDENTIFIER];
-  bool sp_valid = valid_symbols[SP_LOCAL_QUOTED_IDENT];
+  bool sp_valid = valid_symbols[SP_LOCAL_QUOTED_IDENT] && scanner->sp_decl_root != 0;
   if (!const_valid && !sp_valid) return valid_symbols[QUOTED_IDENTIFIER] ? QUOTED_IDENTIFIER : ILLEGAL_TOKEN;
   int32_t next = peek_next_non_comment_char(scanner, lexer);
   if (const_valid && next == '(') {
@@ -746,7 +746,7 @@ static enum TokenType resolve_identifier_backtick(
 }
 
 static bool scan_backtick_body(
-  const Scanner *scanner, TSLexer *lexer, bool allow_empty, bool is_user_var, const bool *valid_symbols
+  Scanner *scanner, TSLexer *lexer, bool allow_empty, bool is_user_var, const bool *valid_symbols
 ) {
   advance(lexer);
   bool has_nul = false;
@@ -754,6 +754,7 @@ static bool scan_backtick_body(
   FoldedIdent folded;
   if (!read_backtick_chars(lexer, lower, sizeof lower, &folded, &has_nul)) return emit(lexer, ILLEGAL_TOKEN);
   lexer->mark_end(lexer);
+  scanner->comment_end_byte = current_byte(lexer);
   if (has_nul || (!allow_empty && folded.char_len == 0) || (!is_user_var && folded.has_supplementary)) {
     lexer->result_symbol = ILLEGAL_TOKEN;
     return true;
@@ -981,7 +982,7 @@ static bool scan_system_variable_head(const Scanner *scanner, TSLexer *lexer, co
 
 static bool scan_sysvar_contiguous_dot(const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
   advance(lexer);
-  if (!is_identifier_char(lexer->lookahead)) return false;
+  if (!is_identifier_char(lexer->lookahead)) return valid_symbols[QUALIFIER_DOT] && emit(lexer, QUALIFIER_DOT);
   SysVarSeg seg = {{0}, 0, false, false, false, true};
   if (!read_sysvar_unquoted(lexer, false, &seg)) return reject_sysvar_tail(lexer);
   lexer->mark_end(lexer);
@@ -1020,7 +1021,7 @@ static bool scan_sysvar_dot_segment(const Scanner *scanner, TSLexer *lexer, cons
   return true;
 }
 
-static bool scan_at_variable(const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+static bool scan_at_variable(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
   advance(lexer);
   if (lexer->lookahead == '@') return scan_system_variable_head(scanner, lexer, valid_symbols);
   if (!valid_symbols[USER_VARIABLE]) return false;
@@ -1718,12 +1719,12 @@ void tree_sitter_mysql_external_scanner_destroy(void *payload) {
 
 unsigned tree_sitter_mysql_external_scanner_serialize(void *payload, char *buffer) {
   const Scanner *scanner = (const Scanner *)payload;
-  if (!scanner->in_version_comment && scanner->signal_item_mask == 0 && scanner->sp_decl_root == 0 &&
-      scanner->sp_pending_root == 0 && scanner->sp_scope_top == 0 && scanner->sp_label_frame_top == 0 &&
-      scanner->comment_end_byte == 0) {
+  if (!scanner->in_version_comment && !scanner->in_ident_sep && scanner->signal_item_mask == 0 &&
+      scanner->sp_decl_root == 0 && scanner->sp_pending_root == 0 && scanner->sp_scope_top == 0 &&
+      scanner->sp_label_frame_top == 0 && scanner->comment_end_byte == 0) {
     return 0;
   }
-  buffer[0] = scanner->in_version_comment ? 1 : 0;
+  buffer[0] = (char)((scanner->in_version_comment ? 1 : 0) | (scanner->in_ident_sep ? 2 : 0));
   buffer[1] = (char)(scanner->signal_item_mask & 0xFF);
   buffer[2] = (char)((scanner->signal_item_mask >> 8) & 0xFF);
   memcpy(buffer + 3, &scanner->sp_decl_root, sizeof(uint32_t));
@@ -1736,7 +1737,9 @@ unsigned tree_sitter_mysql_external_scanner_serialize(void *payload, char *buffe
 
 void tree_sitter_mysql_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
   Scanner *scanner = (Scanner *)payload;
-  scanner->in_version_comment = (length > 0 && buffer[0] != 0);
+  uint8_t flags = length > 0 ? (uint8_t)buffer[0] : 0;
+  scanner->in_version_comment = (flags & 1) != 0;
+  scanner->in_ident_sep = (flags & 2) != 0;
   scanner->signal_item_mask =
       length >= 3 ? (uint16_t)((uint8_t)buffer[1] | ((uint16_t)(uint8_t)buffer[2] << 8)) : 0;
   scanner->comment_end_byte = 0;
@@ -1764,6 +1767,7 @@ static bool scan_top_level_semicolon(Scanner *scanner, TSLexer *lexer) {
   advance(lexer);
   scanner->signal_item_mask = 0;
   scanner->comment_end_byte = 0;
+  scanner->in_ident_sep = false;
   reset_sp_state(scanner);
   if (scanner->in_version_comment) {
     scanner->in_version_comment = false;
@@ -1846,6 +1850,7 @@ static bool scan_eof_token(Scanner *scanner, TSLexer *lexer, const bool *valid_s
   }
   scanner->signal_item_mask = 0;
   scanner->comment_end_byte = 0;
+  scanner->in_ident_sep = false;
   reset_sp_state(scanner);
   if (scanner->in_version_comment && !valid_symbols[UNREACHABLE]) {
     scanner->in_version_comment = false;
@@ -1894,16 +1899,40 @@ static bool scan_sp_contextual_guard(Scanner *scanner, TSLexer *lexer, const boo
   return scan_contextual_sysvar_or_explain(scanner, lexer, valid_symbols, handled);
 }
 
+static bool scan_qualifier_dot(Scanner *scanner, TSLexer *lexer, bool eligible_before_dot) {
+  advance(lexer);
+  if (!eligible_before_dot && is_digit(lexer->lookahead)) {
+    consume_malformed_num_tail(lexer);
+    return emit(lexer, ILLEGAL_TOKEN);
+  }
+  scanner->in_ident_sep = eligible_before_dot && is_identifier_char(lexer->lookahead);
+  return emit(lexer, QUALIFIER_DOT);
+}
+
+static bool scan_post_guard_token(
+  Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool adjacent, bool was_sep
+) {
+  bool non_recovery = !valid_symbols[UNREACHABLE];
+  if (non_recovery && valid_symbols[QUALIFIER_DOT] && lexer->lookahead == '.') {
+    return scan_qualifier_dot(scanner, lexer, adjacent);
+  }
+  if (non_recovery && valid_symbols[HOST_NAME] && scan_host_name(lexer)) return true;
+  return scan_token_by_start(
+      scanner, lexer, valid_symbols, non_recovery && adjacent && was_sep && valid_symbols[DOT_CONTEXT]
+  );
+}
+
 bool tree_sitter_mysql_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   Scanner *scanner = (Scanner *)payload;
   if (scan_sp_zero_width_step(scanner, lexer, valid_symbols)) return true;
+  bool was_sep = scanner->in_ident_sep;
+  scanner->in_ident_sep = false;
   uint32_t raw_start = current_byte(lexer);
   bool had_space = skip_spaces(lexer);
   if (at_eof(lexer)) return scan_eof_token(scanner, lexer, valid_symbols);
   if (lexer->lookahead == 0) return scan_nul_run(lexer);
   if (scanner->in_version_comment && lexer->lookahead == '*') return scan_version_comment_end(scanner, lexer);
-  bool non_recovery = !valid_symbols[UNREACHABLE];
-  if (non_recovery && lexer->lookahead == ';' && valid_symbols[STATEMENT_TERMINATOR] &&
+  if (!valid_symbols[UNREACHABLE] && lexer->lookahead == ';' && valid_symbols[STATEMENT_TERMINATOR] &&
       !valid_symbols[SP_LABEL_POP_NO_END]) {
     return scan_top_level_semicolon(scanner, lexer);
   }
@@ -1912,7 +1941,6 @@ bool tree_sitter_mysql_external_scanner_scan(void *payload, TSLexer *lexer, cons
   bool guard_handled = false;
   bool guard_res = scan_sp_contextual_guard(scanner, lexer, valid_symbols, &guard_handled);
   if (guard_handled) return guard_res;
-  if (non_recovery && valid_symbols[HOST_NAME] && scan_host_name(lexer)) return true;
   bool adjacent = !had_space && (raw_start == 0 || raw_start != scanner->comment_end_byte);
-  return scan_token_by_start(scanner, lexer, valid_symbols, non_recovery && adjacent && valid_symbols[DOT_CONTEXT]);
+  return scan_post_guard_token(scanner, lexer, valid_symbols, adjacent, was_sep);
 }
