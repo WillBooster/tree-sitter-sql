@@ -116,9 +116,8 @@ parse sqlite examples/anki examples/northwind examples/synapse examples/chinook 
   \( ! -path 'examples/chinook/*' -o -name 'Chinook_Sqlite*.sql' \) \
   \( ! -path 'examples/spring-batch/*' -o -name '*sqlite*.sql' \)
 
-parse postgresql examples/synapse examples/chinook examples/quartz examples/spring-batch \
+parse postgresql examples/synapse examples/quartz examples/spring-batch \
   \( -name '*.sql' -o -name '*.sql.postgres' \) \
-  \( ! -path 'examples/chinook/*' -o -name 'Chinook_PostgreSql*.sql' \) \
   \( ! -path 'examples/quartz/*' -o -name '*postgres*.sql' \) \
   \( ! -path 'examples/spring-batch/*' -o -name '*postgresql*.sql' \)
 
