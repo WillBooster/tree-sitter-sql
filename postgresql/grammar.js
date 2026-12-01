@@ -1181,7 +1181,6 @@ export default grammar({
     [$._scalar_keyword_simple_type],
     [$.table_function],
     [$.rows_from_table],
-    [$._transaction_mode_list],
     [$._column_constraint],
     [$._cas_valid_8_0],
     [$._cas_valid_8_1],
@@ -3020,6 +3019,8 @@ export default grammar({
         seq(keyword('AS'), optGate($, $._routine_opt_body), $.string_literal, optional(seq(',', $.string_literal)))
       ),
 
+    _function_set: ($) => seq(keyword('SET'), $._set_rest_more),
+
     _shared_alter_routine_option: ($) =>
       choice(
         seq(
@@ -3028,7 +3029,7 @@ export default grammar({
           choice(keyword('INVOKER'), keyword('DEFINER')),
           optGate($, $._routine_opt_security)
         ),
-        $.set_statement,
+        alias($._function_set, $.set_statement),
         seq(keyword('RESET'), $._reset_target)
       ),
 
@@ -3375,7 +3376,10 @@ export default grammar({
         seq(keyword('IN'), choice(keyword('ROLE'), keyword('GROUP')), commaSep1($._role_spec))
       ),
 
-    _role_set_or_reset: ($) => choice($.set_statement, seq(keyword('RESET'), $._reset_target)),
+    _set_reset_clause_set: ($) => seq(keyword('SET'), $._set_rest),
+
+    _role_set_or_reset: ($) =>
+      choice(alias($._set_reset_clause_set, $.set_statement), seq(keyword('RESET'), $._reset_target)),
 
     alter_role_statement: ($) =>
       choice(
@@ -3435,7 +3439,7 @@ export default grammar({
             seq(keywords('OWNER TO'), $._role_spec),
             seq(keywords('SET TABLESPACE'), $._identifier),
             keywords('REFRESH COLLATION VERSION'),
-            $.set_statement,
+            alias($._set_reset_clause_set, $.set_statement),
             seq(keyword('RESET'), $._reset_target),
             seq(keyword('WITH'), repeat($._createdb_opt_item)),
             repeat1($._createdb_opt_item)
@@ -4403,33 +4407,40 @@ export default grammar({
       ),
 
     _generic_set: ($) =>
+      seq($.qualified_name, choice('=', keyword('TO')), choice(keyword('DEFAULT'), commaSep1($._var_value))),
+
+    _set_rest_more: ($) =>
       choice(
-        seq($.qualified_name, choice('=', keyword('TO')), choice(keyword('DEFAULT'), commaSep1($._var_value))),
-        seq($.qualified_name, keywords('FROM CURRENT'))
+        $._generic_set,
+        seq($.qualified_name, keywords('FROM CURRENT')),
+        seq(keywords('TIME ZONE'), $._zone_value),
+        seq(keywords('TRANSACTION SNAPSHOT'), $.string_literal),
+        seq(keywords('SESSION AUTHORIZATION'), choice($._role_spec, $.string_literal, keyword('DEFAULT'))),
+        seq(keyword('ROLE'), choice($._role_spec, $.string_literal, keyword('NONE'))),
+        seq(keyword('NAMES'), optional(choice($.string_literal, keyword('DEFAULT')))),
+        seq(keyword('SCHEMA'), $.string_literal),
+        seq(keywords('XML OPTION'), choice(keyword('DOCUMENT'), keyword('CONTENT')))
+      ),
+
+    _set_rest: ($) =>
+      choice(
+        $._set_rest_more,
+        seq(
+          choice(keyword('TRANSACTION'), keywords('SESSION CHARACTERISTICS AS TRANSACTION')),
+          $._transaction_mode_list
+        )
       ),
 
     set_statement: ($) =>
       seq(
         keyword('SET'),
-        optional(choice(keyword('SESSION'), keyword('LOCAL'))),
         choice(
-          seq(keywords('TIME ZONE'), $._zone_value),
-          seq(keywords('TRANSACTION SNAPSHOT'), $.string_literal),
-          seq(
-            choice(keyword('TRANSACTION'), keywords('SESSION CHARACTERISTICS AS TRANSACTION')),
-            $._transaction_mode_list
-          ),
+          seq(optional(choice(keyword('SESSION'), keyword('LOCAL'))), $._set_rest),
           seq(
             keywords('CONSTRAINTS'),
             choice(keyword('ALL'), commaSep1($.qualified_name)),
             choice(keyword('DEFERRED'), keyword('IMMEDIATE'))
-          ),
-          seq(keywords('SESSION AUTHORIZATION'), choice($._role_spec, $.string_literal, keyword('DEFAULT'))),
-          seq(keyword('ROLE'), choice($._role_spec, $.string_literal, keyword('NONE'))),
-          seq(keyword('NAMES'), optional(choice($.string_literal, keyword('DEFAULT')))),
-          seq(keyword('SCHEMA'), $.string_literal),
-          seq(keywords('XML OPTION'), choice(keyword('DOCUMENT'), keyword('CONTENT'))),
-          $._generic_set
+          )
         )
       ),
 
