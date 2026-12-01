@@ -62548,8 +62548,13 @@
                           "value": "TO"
                         },
                         {
-                          "type": "SYMBOL",
-                          "name": "numeric_literal"
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_binlog_ext_tok"
+                          },
+                          "named": true,
+                          "value": "numeric_literal"
                         }
                       ]
                     },
@@ -69533,6 +69538,10 @@
     {
       "type": "SYMBOL",
       "name": "_real_zero_or_one_tok"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binlog_ext_tok"
     },
     {
       "type": "SYMBOL",

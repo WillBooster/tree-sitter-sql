@@ -2385,6 +2385,7 @@ export default grammar({
     $._zero_only_tok,
     $._one_only_tok,
     $._real_zero_or_one_tok,
+    $._binlog_ext_tok,
     $._uint16_tok,
     $._nonzero_uint16_tok,
     $._uint32_tok,
@@ -5040,7 +5041,10 @@ export default grammar({
       seq(
         keyword('RESET'),
         choice(
-          seq(keywords('BINARY LOGS AND GTIDS'), optional(seq(keyword('TO'), $.numeric_literal))),
+          seq(
+            keywords('BINARY LOGS AND GTIDS'),
+            optional(seq(keyword('TO'), alias($._binlog_ext_tok, $.numeric_literal)))
+          ),
           seq(keyword('REPLICA'), optional(keyword('ALL')), optional(seq(keywords('FOR CHANNEL'), $.string_literal))),
           seq(keyword('PERSIST'), optional(seq(optional($.if_exists), $._identifier)))
         )
