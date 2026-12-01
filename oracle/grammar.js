@@ -2249,11 +2249,7 @@ export default grammar({
     values_row: ($) => seq('(', commaSep1(choice($._expression, keyword('DEFAULT'))), ')'),
 
     values_table_clause: ($) =>
-      seq(
-        choice(seq('(', $.values_clause, ')'), $.values_clause),
-        choice(seq(keyword('AS'), field('alias', $._name)), $._dml_alias),
-        $.column_list
-      ),
+      seq('(', $.values_clause, ')', choice(seq(keyword('AS'), field('alias', $._name)), $._dml_alias), $.column_list),
 
     select_core: ($) => selectCoreBody($, undefined),
 

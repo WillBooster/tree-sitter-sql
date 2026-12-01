@@ -747,9 +747,6 @@ Oracle 23ai VALUES table value constructors in FROM and WITH
 SELECT t.id, t.label
 FROM (VALUES (1, 'one'), (2, 'two')) AS t (id, label);
 
-SELECT t.id, t.label
-FROM VALUES (1, 'one'), (2, 'two') t (id, label);
-
 WITH items (id, label) AS (
   VALUES (1, 'one'), (2, 'two')
 )
@@ -758,30 +755,6 @@ SELECT id, label FROM items;
 --------------------------------------------------------------------------------
 
 (source_file
-  (select_statement
-    (select_core
-      (select_list
-        (select_item
-          (member_expression
-            (identifier)
-            (identifier)))
-        (select_item
-          (member_expression
-            (identifier)
-            (identifier))))
-      (from_clause
-        (values_table_clause
-          (values_clause
-            (values_row
-              (numeric_literal)
-              (string_literal))
-            (values_row
-              (numeric_literal)
-              (string_literal)))
-          (identifier)
-          (column_list
-            (identifier)
-            (identifier))))))
   (select_statement
     (select_core
       (select_list
