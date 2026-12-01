@@ -640,3 +640,60 @@ END pipe_nums;
       (numeric_literal))
     (return_statement)
     (identifier)))
+
+================================================================================
+PL/SQL routines and packages named BODY
+:language(oracle)
+================================================================================
+
+CREATE PROCEDURE body AS
+BEGIN
+  NULL;
+END body;
+
+CREATE FUNCTION body RETURN NUMBER AS
+BEGIN
+  RETURN 1;
+END body;
+
+CREATE PACKAGE body /* pkg */ AUTHID DEFINER IS
+  PROCEDURE body;
+END body;
+
+CREATE PACKAGE BODY body IS
+  PROCEDURE body IS
+  BEGIN
+    NULL;
+  END body;
+END body;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_procedure_statement
+    (object_name
+      (identifier))
+    (null_statement)
+    (identifier))
+  (create_function_statement
+    (object_name
+      (identifier))
+    (type_name)
+    (return_statement
+      (numeric_literal))
+    (identifier))
+  (create_package_statement
+    (object_name
+      (identifier))
+    (comment)
+    (plsql_procedure_definition
+      (identifier))
+    (identifier))
+  (create_package_body_statement
+    (object_name
+      (identifier))
+    (plsql_procedure_definition
+      (identifier)
+      (null_statement)
+      (identifier))
+    (identifier)))

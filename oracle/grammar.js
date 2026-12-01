@@ -1958,6 +1958,7 @@ export default grammar({
     $._seq_chk_session,
     $._seq_chk_restart,
     $._plsql_cap_unit_name,
+    $._plsql_cap_pkg_name,
     $._plsql_mark_trigger,
     $._plsql_mark_bare_return,
     $._plsql_push_proc_unit,
@@ -6381,6 +6382,15 @@ export default grammar({
         )
       ),
 
+    _plsql_pkg_object_name: ($) =>
+      prec.right(
+        seq(
+          $._plsql_cap_pkg_name,
+          field('name', $._name),
+          repeat(seq('.', $._plsql_cap_unit_name, field('member', $._member_name)))
+        )
+      ),
+
     _invoker_or_sharing_clause: ($) =>
       choice(
         seq(keyword('AUTHID'), choice(keyword('CURRENT_USER'), keyword('DEFINER'))),
@@ -6575,7 +6585,7 @@ export default grammar({
     create_package_statement: ($) =>
       seq(
         $._create_package_head,
-        field('name', alias($._plsql_unit_object_name, $.object_name)),
+        field('name', alias($._plsql_pkg_object_name, $.object_name)),
         repeat($._invoker_or_sharing_clause),
         choice(keyword('IS'), keyword('AS')),
         $._plsql_push_proc_unit,

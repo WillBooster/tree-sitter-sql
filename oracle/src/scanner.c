@@ -16,7 +16,7 @@ enum TokenType {
   FILTER_ENTER, FILTER_EXIT, ALLOW_SUBQUERY, ALLOW_OVER,
   SEQ_OPT_OPEN, SEQ_CHK_START, SEQ_CHK_INCREMENT, SEQ_CHK_MAXVALUE, SEQ_CHK_MINVALUE, SEQ_CHK_CYCLE,
   SEQ_CHK_CACHE, SEQ_CHK_ORDER, SEQ_CHK_KEEP, SEQ_CHK_SCALE, SEQ_CHK_SHARD, SEQ_CHK_SESSION, SEQ_CHK_RESTART,
-  PLSQL_CAP_UNIT_NAME, PLSQL_MARK_TRIGGER, PLSQL_MARK_BARE_RETURN,
+  PLSQL_CAP_UNIT_NAME, PLSQL_CAP_PKG_NAME, PLSQL_MARK_TRIGGER, PLSQL_MARK_BARE_RETURN,
   PLSQL_PUSH_PROC_UNIT, PLSQL_PUSH_FUNC_UNIT, PLSQL_PUSH_TIMING_UNIT, PLSQL_ON_LABEL, PLSQL_AFTER_LABEL,
   PLSQL_ENTER_BLOCK_DECL, PLSQL_ENTER_BEGIN, PLSQL_ENTER_IF_THEN, PLSQL_ENTER_CASE,
   PLSQL_ENTER_BRANCH_SIBLING, PLSQL_ENTER_LOOP, PLSQL_ENTER_HANDLER,
@@ -621,6 +621,40 @@ static bool pop_plsql_frame(Scanner *s) {
   return true;
 }
 
+static void skip_block_comment_tail(TSLexer *lexer) {
+  advance(lexer);
+  while (!at_eof(lexer)) {
+    int32_t ch = lexer->lookahead;
+    advance(lexer);
+    if (ch == '*' && lexer->lookahead == '/') {
+      advance(lexer);
+      return;
+    }
+  }
+}
+
+static bool skip_comment_step(TSLexer *lexer, int32_t *op_out) {
+  if (lexer->lookahead == '-') {
+    advance(lexer);
+    if (lexer->lookahead != '-') return (*op_out = '-'), false;
+    while (!at_eof(lexer) && lexer->lookahead != '\n') advance(lexer);
+    return true;
+  }
+  if (lexer->lookahead != '/') return (*op_out = lexer->lookahead), false;
+  advance(lexer);
+  if (lexer->lookahead != '*') return (*op_out = '/'), false;
+  skip_block_comment_tail(lexer);
+  return true;
+}
+
+static int32_t next_non_comment_char(TSLexer *lexer) {
+  int32_t out = 0;
+  do {
+    while (is_space(lexer->lookahead)) advance(lexer);
+  } while (skip_comment_step(lexer, &out));
+  return out;
+}
+
 static bool peek_keyword_in(Scanner *s, TSLexer *lexer, const char *const *words) {
   uint32_t off = 0;
   bool quoted = false;
@@ -643,10 +677,28 @@ static bool peek_labeled_construct_start(Scanner *s, TSLexer *lexer) {
   return lexer->lookahead == '<' || peek_keyword_in(s, lexer, words);
 }
 
+static bool is_pkg_clause_after_kw(Scanner *s, TSLexer *lexer, uint32_t off, uint32_t len) {
+  static const char *const authid_words[] = {"CURRENT_USER", "DEFINER", NULL};
+  static const char *const by_words[] = {"BY", NULL};
+  const uint8_t *k = s->keys + off;
+  if (kw_eq(k, len, false, "IS") || kw_eq(k, len, false, "AS") || kw_eq(k, len, false, "DEFAULT")) return true;
+  int32_t next = next_non_comment_char(lexer);
+  if (kw_eq(s->keys + off, len, false, "SHARING")) return next == '=';
+  if (kw_eq(s->keys + off, len, false, "AUTHID")) return peek_keyword_in(s, lexer, authid_words);
+  return kw_eq(s->keys + off, len, false, "ACCESSIBLE") && peek_keyword_in(s, lexer, by_words);
+}
+
 static bool is_pkg_header_follower(Scanner *s, TSLexer *lexer) {
-  static const char *const words[] = {"IS", "AS", "AUTHID", "SHARING", "DEFAULT", "ACCESSIBLE", NULL};
-  return lexer->lookahead == '.' || lexer->lookahead == '(' || lexer->lookahead == ';' ||
-         peek_keyword_in(s, lexer, words);
+  int32_t c = next_non_comment_char(lexer);
+  if (c == '.') return true;
+  if (!is_identifier_start(c)) return false;
+  uint32_t off = 0;
+  bool quoted = false;
+  if (!scan_norm_key(s, lexer, &off, &quoted)) return false;
+  uint32_t len = s->key_len - off;
+  bool ok = !quoted && is_pkg_clause_after_kw(s, lexer, off, len);
+  s->key_len = off;
+  return ok;
 }
 
 static bool mark_scan_key(Scanner *s, TSLexer *lexer, uint32_t *out_off, bool *out_quoted) {
@@ -673,18 +725,18 @@ static void record_pending_ident(Scanner *s, uint32_t off, uint32_t len, bool re
   s->hdr.plsql_state = push_plsql_state(s, next);
 }
 
-static bool scan_cap_unit_name(Scanner *s, TSLexer *lexer) {
+static bool scan_cap_unit_name(Scanner *s, TSLexer *lexer, bool check_pkg_body) {
   uint32_t off = 0;
   bool quoted = false;
   if (!mark_scan_key(s, lexer, &off, &quoted)) return false;
   uint32_t len = s->key_len - off;
   if (kw_eq(s->keys + off, len, quoted, "IF") ||
-      (kw_eq(s->keys + off, len, quoted, "BODY") && !is_pkg_header_follower(s, lexer))) {
+      (check_pkg_body && kw_eq(s->keys + off, len, quoted, "BODY") && !is_pkg_header_follower(s, lexer))) {
     s->key_len = off;
     return false;
   }
   record_pending_ident(s, off, len, true);
-  lexer->result_symbol = PLSQL_CAP_UNIT_NAME;
+  lexer->result_symbol = check_pkg_body ? PLSQL_CAP_PKG_NAME : PLSQL_CAP_UNIT_NAME;
   return true;
 }
 
@@ -707,7 +759,9 @@ static void clear_plsql_pending(Scanner *s, bool keep_bare_return) {
 }
 
 static bool scan_plsql_unit_or_label(Scanner *s, TSLexer *lexer, const bool *valid_symbols) {
-  if (valid_symbols[PLSQL_CAP_UNIT_NAME]) return scan_cap_unit_name(s, lexer);
+  if (valid_symbols[PLSQL_CAP_PKG_NAME] || valid_symbols[PLSQL_CAP_UNIT_NAME]) {
+    return scan_cap_unit_name(s, lexer, valid_symbols[PLSQL_CAP_PKG_NAME]);
+  }
   if (valid_symbols[PLSQL_ON_LABEL]) return scan_on_label(s, lexer);
   if (!valid_symbols[PLSQL_AFTER_LABEL]) return false;
   lexer->mark_end(lexer);
@@ -907,40 +961,6 @@ static bool scan_mr_clause_step(Scanner *s, TSLexer *lexer, const bool *valid_sy
   return false;
 }
 
-static void skip_mr_block_comment_tail(TSLexer *lexer) {
-  advance(lexer);
-  while (!at_eof(lexer)) {
-    int32_t ch = lexer->lookahead;
-    advance(lexer);
-    if (ch == '*' && lexer->lookahead == '/') {
-      advance(lexer);
-      return;
-    }
-  }
-}
-
-static bool skip_mr_comment_step(TSLexer *lexer, int32_t *op_out) {
-  if (lexer->lookahead == '-') {
-    advance(lexer);
-    if (lexer->lookahead != '-') return (*op_out = '-'), false;
-    while (!at_eof(lexer) && lexer->lookahead != '\n') advance(lexer);
-    return true;
-  }
-  if (lexer->lookahead != '/') return (*op_out = lexer->lookahead), false;
-  advance(lexer);
-  if (lexer->lookahead != '*') return (*op_out = '/'), false;
-  skip_mr_block_comment_tail(lexer);
-  return true;
-}
-
-static int32_t next_mr_non_comment_char(TSLexer *lexer) {
-  int32_t out = 0;
-  do {
-    while (is_space(lexer->lookahead)) advance(lexer);
-  } while (skip_mr_comment_step(lexer, &out));
-  return out;
-}
-
 static bool scan_mr_ident_segment(TSLexer *lexer) {
   if (lexer->lookahead == '"') {
     advance(lexer);
@@ -958,8 +978,8 @@ static bool is_mr_dotted_call(TSLexer *lexer) {
   int32_t c = '.';
   while (c == '.') {
     advance(lexer);
-    if (next_mr_non_comment_char(lexer) == 0 || !scan_mr_ident_segment(lexer)) return false;
-    c = next_mr_non_comment_char(lexer);
+    if (next_non_comment_char(lexer) == 0 || !scan_mr_ident_segment(lexer)) return false;
+    c = next_non_comment_char(lexer);
   }
   return c == '(';
 }
@@ -1005,14 +1025,14 @@ static bool is_mr_const_value_word_start(TSLexer *lexer) {
   size_t wlen = scan_mr_upper_word(lexer, w, sizeof(w));
   if (lexer->lookahead == '\'' && ((wlen == 1 && w[0] == 'N') || is_q_string_prefix(w, wlen))) return true;
   if (kw_in_list(w, wlen, val_kws, sizeof(val_kws) / sizeof(val_kws[0]))) return true;
-  int32_t next = next_mr_non_comment_char(lexer);
+  int32_t next = next_non_comment_char(lexer);
   return next == '(' || (next == '.' && is_mr_dotted_call(lexer));
 }
 
 static bool is_mr_const_expr_starter(TSLexer *lexer, int32_t c, bool allow_sign) {
   if (c == '\'' || c == ':' || c == '(' || is_digit(c) || c == '.') return true;
   if (allow_sign && (c == '+' || c == '-')) return true;
-  if (c == '"') return scan_mr_ident_segment(lexer) && next_mr_non_comment_char(lexer) == '.' && is_mr_dotted_call(lexer);
+  if (c == '"') return scan_mr_ident_segment(lexer) && next_non_comment_char(lexer) == '.' && is_mr_dotted_call(lexer);
   return is_identifier_start(c) && is_mr_const_value_word_start(lexer);
 }
 
@@ -1043,7 +1063,7 @@ static bool is_mr_offset_clause_starter_kw(TSLexer *lexer, const char *buf, size
 }
 
 static bool is_mr_offset_allowed_follow(TSLexer *lexer, const char *upper, size_t len, bool unquoted) {
-  int32_t c = next_mr_non_comment_char(lexer);
+  int32_t c = next_non_comment_char(lexer);
   if (c == '(') return true;
   if (c == '.') return is_mr_dotted_call(lexer);
   if (c == '=') {

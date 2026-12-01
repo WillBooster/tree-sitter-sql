@@ -48593,6 +48593,51 @@
         ]
       }
     },
+    "_plsql_pkg_object_name": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_plsql_cap_pkg_name"
+          },
+          {
+            "type": "FIELD",
+            "name": "name",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_name"
+            }
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "."
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_plsql_cap_unit_name"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "member",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_member_name"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
     "_invoker_or_sharing_clause": {
       "type": "CHOICE",
       "members": [
@@ -50571,7 +50616,7 @@
             "type": "ALIAS",
             "content": {
               "type": "SYMBOL",
-              "name": "_plsql_unit_object_name"
+              "name": "_plsql_pkg_object_name"
             },
             "named": true,
             "value": "object_name"
@@ -97155,6 +97200,10 @@
     {
       "type": "SYMBOL",
       "name": "_plsql_cap_unit_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_plsql_cap_pkg_name"
     },
     {
       "type": "SYMBOL",
