@@ -1329,3 +1329,13 @@ Window function inside Oracle aggregate FILTER condition is invalid
 SELECT JSON_ARRAYAGG(price) FILTER (WHERE ROW_NUMBER() OVER (ORDER BY price) = 1) FROM items;
 
 --------------------------------------------------------------------------------
+
+================================================================================
+CTE before Oracle INSERT, UPDATE, or DELETE keyword is invalid
+:error
+:language(oracle)
+================================================================================
+
+WITH c AS (SELECT 1 n FROM dual) INSERT INTO t (n) SELECT n FROM c;
+
+--------------------------------------------------------------------------------

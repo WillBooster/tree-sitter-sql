@@ -3157,11 +3157,9 @@ export default grammar({
 
     _for_update_wait: ($) => choice(keyword('NOWAIT'), seq(keyword('WAIT'), $._expression), keywords('SKIP LOCKED')),
 
-    insert_statement: ($) =>
-      seq(optional($.with_clause), keyword('INSERT'), choice($._single_table_insert, $._multi_table_insert)),
+    insert_statement: ($) => seq(keyword('INSERT'), choice($._single_table_insert, $._multi_table_insert)),
 
-    _plsql_insert_statement: ($) =>
-      seq(optional($.with_clause), keyword('INSERT'), choice($._plsql_single_table_insert, $._multi_table_insert)),
+    _plsql_insert_statement: ($) => seq(keyword('INSERT'), choice($._plsql_single_table_insert, $._multi_table_insert)),
 
     _single_table_insert: ($) =>
       seq(
@@ -3232,7 +3230,6 @@ export default grammar({
 
     update_statement: ($) =>
       seq(
-        optional($.with_clause),
         keyword('UPDATE'),
         field('table', $._dml_target),
         optional($._dml_alias),
@@ -3242,7 +3239,6 @@ export default grammar({
 
     _plsql_update_statement: ($) =>
       seq(
-        optional($.with_clause),
         keyword('UPDATE'),
         field('table', $._dml_target),
         optional($._dml_alias),
@@ -3288,7 +3284,6 @@ export default grammar({
 
     delete_statement: ($) =>
       seq(
-        optional($.with_clause),
         keyword('DELETE'),
         optional(keyword('FROM')),
         field('table', $._dml_target),
@@ -3298,7 +3293,6 @@ export default grammar({
 
     _plsql_delete_statement: ($) =>
       seq(
-        optional($.with_clause),
         keyword('DELETE'),
         optional(keyword('FROM')),
         field('table', $._dml_target),

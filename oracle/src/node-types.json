@@ -13450,10 +13450,6 @@
         {
           "type": "where_clause",
           "named": true
-        },
-        {
-          "type": "with_clause",
-          "named": true
         }
       ]
     }
@@ -21801,10 +21797,6 @@
         },
         {
           "type": "values_row",
-          "named": true
-        },
-        {
-          "type": "with_clause",
           "named": true
         }
       ]
@@ -40104,10 +40096,6 @@
         },
         {
           "type": "where_clause",
-          "named": true
-        },
-        {
-          "type": "with_clause",
           "named": true
         }
       ]
