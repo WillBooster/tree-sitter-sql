@@ -200,7 +200,7 @@ Backtick-quoted and digit-leading unquoted identifiers
 :language(mysql)
 ================================================================================
 
-SELECT `col`, `a``b`, `select`, `a\b`, 123abc, 1e_col, 0xZZ, 0X1F, 0b2, 0B01, $depr, _under, café FROM `my table`;
+SELECT `col`, `a``b`, `select`, `a\b`, 123abc, 1e_col, 1e+ 1e+10, 0xZZ, 0X1F, 0b2, 0B01, $depr, _under, café FROM `my table`;
 
 --------------------------------------------------------------------------------
 
@@ -225,6 +225,11 @@ SELECT `col`, `a``b`, `select`, `a\b`, 123abc, 1e_col, 0xZZ, 0X1F, 0b2, 0B01, $d
       (result_column
         (column_reference
           (identifier)))
+      (result_column
+        (binary_expression
+          (column_reference
+            (identifier))
+          (numeric_literal)))
       (result_column
         (column_reference
           (identifier)))

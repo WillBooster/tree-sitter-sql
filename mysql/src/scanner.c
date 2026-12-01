@@ -1054,21 +1054,26 @@ static bool finish_illegal_digit_tail(TSLexer *lexer) {
   return emit(lexer, ILLEGAL_TOKEN);
 }
 
+static enum TokenType digit_ident_symbol(
+  const Scanner *scanner, const bool *valid_symbols, const FoldedIdent *folded, int32_t next_non_comment
+) {
+  if (valid_symbols[SP_LOCAL_IDENT] && scanner->sp_decl_root != 0 && next_non_comment != '(' &&
+      next_non_comment != '.' && sp_trie_contains(scanner, scanner->sp_decl_root, folded->bytes, folded->byte_len)) {
+    return SP_LOCAL_IDENT;
+  }
+  return valid_symbols[DIGIT_IDENTIFIER] ? DIGIT_IDENTIFIER : ILLEGAL_TOKEN;
+}
+
 static bool finish_digit_ident_tail(
   const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, FoldedIdent *folded
 ) {
   while (is_identifier_char(lexer->lookahead)) advance_folded(lexer, folded);
   if (folded->has_supplementary) return emit(lexer, ILLEGAL_TOKEN);
   lexer->mark_end(lexer);
-  if (valid_symbols[SP_LOCAL_IDENT] && scanner->sp_decl_root != 0 &&
-      sp_trie_contains(scanner, scanner->sp_decl_root, folded->bytes, folded->byte_len)) {
-    int32_t next = peek_next_non_comment_char(scanner, lexer);
-    if (next != '(' && next != '.') {
-      lexer->result_symbol = SP_LOCAL_IDENT;
-      return true;
-    }
-  }
-  lexer->result_symbol = valid_symbols[DIGIT_IDENTIFIER] ? DIGIT_IDENTIFIER : ILLEGAL_TOKEN;
+  int32_t next = (valid_symbols[SP_LOCAL_IDENT] && scanner->sp_decl_root != 0)
+                   ? peek_next_non_comment_char(scanner, lexer)
+                   : 0;
+  lexer->result_symbol = digit_ident_symbol(scanner, valid_symbols, folded, next);
   return true;
 }
 
@@ -1098,8 +1103,13 @@ static bool scan_integer_exponent(
 ) {
   advance_folded(lexer, folded);
   if (lexer->lookahead == '+' || lexer->lookahead == '-') {
+    int32_t sign = lexer->lookahead;
+    lexer->mark_end(lexer);
     advance(lexer);
-    if (!is_digit(lexer->lookahead)) return finish_illegal_digit_tail(lexer);
+    if (!is_digit(lexer->lookahead)) {
+      lexer->result_symbol = digit_ident_symbol(scanner, valid_symbols, folded, sign);
+      return true;
+    }
     while (is_digit(lexer->lookahead)) advance(lexer);
     return is_identifier_char(lexer->lookahead) && finish_illegal_digit_tail(lexer);
   }
