@@ -5459,7 +5459,7 @@ export default grammar({
     _json_null_clause: () => seq(choice(keyword('NULL'), keyword('ABSENT')), keywords('ON NULL')),
 
     _json_unique_keys: () =>
-      seq(choice(keyword('WITH'), keyword('WITHOUT')), keywords('UNIQUE'), optional(keyword('KEYS'))),
+      prec.right(seq(choice(keyword('WITH'), keyword('WITHOUT')), keywords('UNIQUE'), optional(keyword('KEYS')))),
 
     _json_returning: ($) => seq(keyword('RETURNING'), $.type_name, optional($._json_format)),
 
@@ -5924,13 +5924,18 @@ export default grammar({
                 optional(choice(keyword('NFC'), keyword('NFD'), keyword('NFKC'), keyword('NFKD'))),
                 keyword('NORMALIZED')
               ),
-              seq(
-                keyword('JSON'),
-                optional(choice(keyword('VALUE'), keyword('ARRAY'), keyword('OBJECT'), keyword('SCALAR'))),
-                optional($._json_unique_keys)
-              )
+              $._is_json_tail
             )
           )
+        )
+      ),
+
+    _is_json_tail: ($) =>
+      prec.right(
+        seq(
+          keyword('JSON'),
+          optional(choice(keyword('VALUE'), keyword('ARRAY'), keyword('OBJECT'), keyword('SCALAR'))),
+          optional($._json_unique_keys)
         )
       ),
 

@@ -68526,63 +68526,67 @@
       ]
     },
     "_json_unique_keys": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Ww][Ii][Tt][Hh]"
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Ww][Ii][Tt][Hh]"
+                },
+                "named": false,
+                "value": "WITH"
               },
-              "named": false,
-              "value": "WITH"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Ww][Ii][Tt][Hh][Oo][Uu][Tt]"
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Ww][Ii][Tt][Hh][Oo][Uu][Tt]"
+                },
+                "named": false,
+                "value": "WITHOUT"
+              }
+            ]
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Uu][Nn][Ii][Qq][Uu][Ee]"
+                },
+                "named": false,
+                "value": "UNIQUE"
+              }
+            ]
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Kk][Ee][Yy][Ss]"
+                },
+                "named": false,
+                "value": "KEYS"
               },
-              "named": false,
-              "value": "WITHOUT"
-            }
-          ]
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Uu][Nn][Ii][Qq][Uu][Ee]"
-              },
-              "named": false,
-              "value": "UNIQUE"
-            }
-          ]
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Kk][Ee][Yy][Ss]"
-              },
-              "named": false,
-              "value": "KEYS"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        }
-      ]
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        ]
+      }
     },
     "_json_returning": {
       "type": "SEQ",
@@ -74510,81 +74514,89 @@
                     ]
                   },
                   {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "PATTERN",
-                          "value": "[Jj][Ss][Oo][Nn]"
-                        },
-                        "named": false,
-                        "value": "JSON"
-                      },
-                      {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "ALIAS",
-                                "content": {
-                                  "type": "PATTERN",
-                                  "value": "[Vv][Aa][Ll][Uu][Ee]"
-                                },
-                                "named": false,
-                                "value": "VALUE"
-                              },
-                              {
-                                "type": "ALIAS",
-                                "content": {
-                                  "type": "PATTERN",
-                                  "value": "[Aa][Rr][Rr][Aa][Yy]"
-                                },
-                                "named": false,
-                                "value": "ARRAY"
-                              },
-                              {
-                                "type": "ALIAS",
-                                "content": {
-                                  "type": "PATTERN",
-                                  "value": "[Oo][Bb][Jj][Ee][Cc][Tt]"
-                                },
-                                "named": false,
-                                "value": "OBJECT"
-                              },
-                              {
-                                "type": "ALIAS",
-                                "content": {
-                                  "type": "PATTERN",
-                                  "value": "[Ss][Cc][Aa][Ll][Aa][Rr]"
-                                },
-                                "named": false,
-                                "value": "SCALAR"
-                              }
-                            ]
-                          },
-                          {
-                            "type": "BLANK"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "_json_unique_keys"
-                          },
-                          {
-                            "type": "BLANK"
-                          }
-                        ]
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "_is_json_tail"
                   }
                 ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "_is_json_tail": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[Jj][Ss][Oo][Nn]"
+            },
+            "named": false,
+            "value": "JSON"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Vv][Aa][Ll][Uu][Ee]"
+                    },
+                    "named": false,
+                    "value": "VALUE"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Aa][Rr][Rr][Aa][Yy]"
+                    },
+                    "named": false,
+                    "value": "ARRAY"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Oo][Bb][Jj][Ee][Cc][Tt]"
+                    },
+                    "named": false,
+                    "value": "OBJECT"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Ss][Cc][Aa][Ll][Aa][Rr]"
+                    },
+                    "named": false,
+                    "value": "SCALAR"
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_json_unique_keys"
+              },
+              {
+                "type": "BLANK"
               }
             ]
           }
