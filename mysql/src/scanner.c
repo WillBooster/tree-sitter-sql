@@ -34,7 +34,7 @@ typedef struct {
   SpLabelFrame *label_frames;
   uint8_t *label_bytes;
   uint32_t node_len, node_cap, scope_len, scope_cap, label_frame_len, label_frame_cap, label_byte_len, label_byte_cap;
-  uint32_t sp_decl_root, sp_pending_root, sp_scope_top, sp_label_frame_top;
+  uint32_t sp_decl_root, sp_pending_root, sp_scope_top, sp_label_frame_top, comment_end_byte;
   uint16_t signal_item_mask;
   bool in_version_comment;
 } Scanner;
@@ -190,6 +190,12 @@ static bool at_eof(TSLexer *lexer) { return lexer->lookahead == 0 && lexer->eof(
 
 static void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
 
+static uint32_t current_byte(TSLexer *lexer) {
+  TSLexerPosition pos;
+  lexer->get_position(lexer, &pos);
+  return pos.bytes;
+}
+
 static bool emit(TSLexer *lexer, enum TokenType symbol) {
   lexer->mark_end(lexer);
   lexer->result_symbol = symbol;
@@ -262,6 +268,7 @@ static bool scan_comment_tail(Scanner *scanner, TSLexer *lexer, bool allow_neste
   while (!at_eof(lexer)) {
     if (lexer->lookahead == 0) has_nul = true;
     if (step_comment_char(lexer, allow_nested, &star, &depth)) {
+      scanner->comment_end_byte = current_byte(lexer);
       return emit(lexer, has_nul ? ILLEGAL_TOKEN : ok_symbol);
     }
   }
@@ -269,19 +276,22 @@ static bool scan_comment_tail(Scanner *scanner, TSLexer *lexer, bool allow_neste
   return emit(lexer, ILLEGAL_TOKEN);
 }
 
-static VersionGuard check_sixth_version_digit(TSLexer *lexer, uint32_t *ver, bool mark_header) {
+static VersionGuard check_sixth_version_digit(TSLexer *lexer, uint32_t *ver, uint32_t *header_end) {
   if (!is_digit(lexer->lookahead)) return *ver > 80499 ? GUARD_INACTIVE : GUARD_EMPTY_CHECK;
   uint32_t d6 = (uint32_t)(lexer->lookahead - '0');
   advance(lexer);
   if (is_space(lexer->lookahead)) {
     *ver = *ver * 10 + d6;
-    if (mark_header) lexer->mark_end(lexer);
+    if (header_end) {
+      lexer->mark_end(lexer);
+      *header_end = current_byte(lexer);
+    }
     return *ver > 80499 ? GUARD_INACTIVE : GUARD_EMPTY_CHECK;
   }
   return *ver > 80499 ? GUARD_INACTIVE : GUARD_ACTIVE_BODY;
 }
 
-static VersionGuard parse_version_guard(TSLexer *lexer, bool mark_header) {
+static VersionGuard parse_version_guard(TSLexer *lexer, uint32_t *header_end) {
   unsigned digits = 0;
   uint32_t ver = 0;
   while (digits < 5 && is_digit(lexer->lookahead)) {
@@ -291,13 +301,17 @@ static VersionGuard parse_version_guard(TSLexer *lexer, bool mark_header) {
   }
   if (digits == 0) return GUARD_EMPTY_CHECK;
   if (digits < 5) return GUARD_ACTIVE_BODY;
-  if (mark_header) lexer->mark_end(lexer);
-  return check_sixth_version_digit(lexer, &ver, mark_header);
+  if (header_end) {
+    lexer->mark_end(lexer);
+    *header_end = current_byte(lexer);
+  }
+  return check_sixth_version_digit(lexer, &ver, header_end);
 }
 
 static bool scan_version_comment_open(Scanner *scanner, TSLexer *lexer, enum TokenType ok_symbol) {
   lexer->mark_end(lexer);
-  VersionGuard guard = parse_version_guard(lexer, true);
+  uint32_t header_end = current_byte(lexer);
+  VersionGuard guard = parse_version_guard(lexer, &header_end);
   if (guard == GUARD_INACTIVE) return scan_comment_tail(scanner, lexer, true, ok_symbol);
   if (guard == GUARD_EMPTY_CHECK) {
     while (is_space(lexer->lookahead)) advance(lexer);
@@ -305,11 +319,13 @@ static bool scan_version_comment_open(Scanner *scanner, TSLexer *lexer, enum Tok
       advance(lexer);
       if (lexer->lookahead == '/') {
         advance(lexer);
+        scanner->comment_end_byte = current_byte(lexer);
         return emit(lexer, ok_symbol);
       }
     }
   }
   scanner->in_version_comment = true;
+  scanner->comment_end_byte = header_end;
   lexer->result_symbol = VERSION_COMMENT_START;
   return true;
 }
@@ -642,7 +658,7 @@ static bool try_skip_peek_dash_comment(TSLexer *lexer) {
 }
 
 static bool skip_peek_version_guard(TSLexer *lexer, bool *in_ver, int32_t *out) {
-  VersionGuard guard = parse_version_guard(lexer, false);
+  VersionGuard guard = parse_version_guard(lexer, NULL);
   if (guard == GUARD_INACTIVE) return skip_peek_block_comment(lexer, true), true;
   if (guard == GUARD_EMPTY_CHECK) {
     while (is_space(lexer->lookahead)) advance(lexer);
@@ -1681,7 +1697,8 @@ void tree_sitter_mysql_external_scanner_destroy(void *payload) {
 unsigned tree_sitter_mysql_external_scanner_serialize(void *payload, char *buffer) {
   const Scanner *scanner = (const Scanner *)payload;
   if (!scanner->in_version_comment && scanner->signal_item_mask == 0 && scanner->sp_decl_root == 0 &&
-      scanner->sp_pending_root == 0 && scanner->sp_scope_top == 0 && scanner->sp_label_frame_top == 0) {
+      scanner->sp_pending_root == 0 && scanner->sp_scope_top == 0 && scanner->sp_label_frame_top == 0 &&
+      scanner->comment_end_byte == 0) {
     return 0;
   }
   buffer[0] = scanner->in_version_comment ? 1 : 0;
@@ -1691,7 +1708,8 @@ unsigned tree_sitter_mysql_external_scanner_serialize(void *payload, char *buffe
   memcpy(buffer + 7, &scanner->sp_pending_root, sizeof(uint32_t));
   memcpy(buffer + 11, &scanner->sp_scope_top, sizeof(uint32_t));
   memcpy(buffer + 15, &scanner->sp_label_frame_top, sizeof(uint32_t));
-  return 19;
+  memcpy(buffer + 19, &scanner->comment_end_byte, sizeof(uint32_t));
+  return 23;
 }
 
 void tree_sitter_mysql_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
@@ -1699,11 +1717,13 @@ void tree_sitter_mysql_external_scanner_deserialize(void *payload, const char *b
   scanner->in_version_comment = (length > 0 && buffer[0] != 0);
   scanner->signal_item_mask =
       length >= 3 ? (uint16_t)((uint8_t)buffer[1] | ((uint16_t)(uint8_t)buffer[2] << 8)) : 0;
+  scanner->comment_end_byte = 0;
   if (length >= 19) {
     memcpy(&scanner->sp_decl_root, buffer + 3, sizeof(uint32_t));
     memcpy(&scanner->sp_pending_root, buffer + 7, sizeof(uint32_t));
     memcpy(&scanner->sp_scope_top, buffer + 11, sizeof(uint32_t));
     memcpy(&scanner->sp_label_frame_top, buffer + 15, sizeof(uint32_t));
+    if (length >= 23) memcpy(&scanner->comment_end_byte, buffer + 19, sizeof(uint32_t));
   } else {
     reset_sp_state(scanner);
   }
@@ -1714,12 +1734,14 @@ static bool scan_version_comment_end(Scanner *scanner, TSLexer *lexer) {
   if (lexer->lookahead != '/') return false;
   advance(lexer);
   scanner->in_version_comment = false;
+  scanner->comment_end_byte = current_byte(lexer);
   return emit(lexer, VERSION_COMMENT_END);
 }
 
 static bool scan_top_level_semicolon(Scanner *scanner, TSLexer *lexer) {
   advance(lexer);
   scanner->signal_item_mask = 0;
+  scanner->comment_end_byte = 0;
   reset_sp_state(scanner);
   if (scanner->in_version_comment) {
     scanner->in_version_comment = false;
@@ -1781,8 +1803,16 @@ static bool scan_token_by_start(Scanner *scanner, TSLexer *lexer, const bool *va
 
 static bool scan_comment_if_present(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool *out) {
   enum TokenType comment_symbol = valid_symbols[RECOVERY_COMMENT] ? RECOVERY_COMMENT : COMMENT;
-  if (lexer->lookahead == '#') return (*out = scan_line_comment(lexer, comment_symbol)), true;
-  if (lexer->lookahead == '-') return (*out = scan_dash_comment(lexer, comment_symbol)), true;
+  if (lexer->lookahead == '#') {
+    *out = scan_line_comment(lexer, comment_symbol);
+    scanner->comment_end_byte = current_byte(lexer);
+    return true;
+  }
+  if (lexer->lookahead == '-') {
+    *out = scan_dash_comment(lexer, comment_symbol);
+    if (*out) scanner->comment_end_byte = current_byte(lexer);
+    return true;
+  }
   if (lexer->lookahead == '/') return (*out = scan_slash_comment(scanner, lexer, comment_symbol)), true;
   return false;
 }
@@ -1793,6 +1823,7 @@ static bool scan_eof_token(Scanner *scanner, TSLexer *lexer, const bool *valid_s
     return emit(lexer, SP_LABEL_POP_NO_END);
   }
   scanner->signal_item_mask = 0;
+  scanner->comment_end_byte = 0;
   reset_sp_state(scanner);
   if (scanner->in_version_comment && !valid_symbols[UNREACHABLE]) {
     scanner->in_version_comment = false;
@@ -1844,6 +1875,7 @@ static bool scan_sp_contextual_guard(Scanner *scanner, TSLexer *lexer, const boo
 bool tree_sitter_mysql_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   Scanner *scanner = (Scanner *)payload;
   if (scan_sp_zero_width_step(scanner, lexer, valid_symbols)) return true;
+  uint32_t raw_start = current_byte(lexer);
   bool had_space = skip_spaces(lexer);
   if (at_eof(lexer)) return scan_eof_token(scanner, lexer, valid_symbols);
   if (lexer->lookahead == 0) return scan_nul_run(lexer);
@@ -1859,5 +1891,6 @@ bool tree_sitter_mysql_external_scanner_scan(void *payload, TSLexer *lexer, cons
   bool guard_res = scan_sp_contextual_guard(scanner, lexer, valid_symbols, &guard_handled);
   if (guard_handled) return guard_res;
   if (non_recovery && valid_symbols[HOST_NAME] && scan_host_name(lexer)) return true;
-  return scan_token_by_start(scanner, lexer, valid_symbols, non_recovery && !had_space && valid_symbols[DOT_CONTEXT]);
+  bool adjacent = !had_space && (raw_start == 0 || raw_start != scanner->comment_end_byte);
+  return scan_token_by_start(scanner, lexer, valid_symbols, non_recovery && adjacent && valid_symbols[DOT_CONTEXT]);
 }
