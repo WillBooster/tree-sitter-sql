@@ -2855,19 +2855,8 @@ export default grammar({
       choice(
         seq(
           optional($.constraint_name),
-          keywords('PRIMARY KEY'),
-          optional($.index_type),
-          '(',
-          commaSep1($.key_part),
-          ')',
-          repeat($.index_option)
-        ),
-        seq(
-          optional($.constraint_name),
-          keyword('UNIQUE'),
-          optional(choice(keyword('INDEX'), keyword('KEY'))),
-          optional(field('name', $._identifier)),
-          optional($.index_type),
+          choice(keywords('PRIMARY KEY'), seq(keyword('UNIQUE'), optional(choice(keyword('INDEX'), keyword('KEY'))))),
+          optional($._opt_index_name_and_type),
           '(',
           commaSep1($.key_part),
           ')',
@@ -2875,21 +2864,29 @@ export default grammar({
         ),
         seq(
           choice(keyword('INDEX'), keyword('KEY')),
-          optional(field('name', $._identifier)),
-          optional($.index_type),
+          optional($._opt_index_name_and_type),
           '(',
           commaSep1($.key_part),
           ')',
           repeat($.index_option)
         ),
         seq(
-          choice(keyword('FULLTEXT'), keyword('SPATIAL')),
+          keyword('FULLTEXT'),
           optional(choice(keyword('INDEX'), keyword('KEY'))),
           optional(field('name', $._identifier)),
           '(',
           commaSep1($.key_part),
           ')',
-          repeat($.index_option)
+          repeat(alias($._fulltext_index_option, $.index_option))
+        ),
+        seq(
+          keyword('SPATIAL'),
+          optional(choice(keyword('INDEX'), keyword('KEY'))),
+          optional(field('name', $._identifier)),
+          '(',
+          commaSep1($.key_part),
+          ')',
+          repeat(alias($._common_index_option, $.index_option))
         ),
         seq(
           optional($.constraint_name),
@@ -2939,13 +2936,22 @@ export default grammar({
         optional(choice(keyword('ASC'), keyword('DESC')))
       ),
 
-    index_type: () => seq(keyword('USING'), choice(keyword('BTREE'), keyword('HASH'))),
+    _opt_index_name_and_type: ($) =>
+      choice(seq(field('name', $._identifier), optional($.index_type)), alias($._using_index_type, $.index_type)),
 
-    index_option: ($) =>
+    index_type: ($) => seq(choice(keyword('USING'), keyword('TYPE')), $._index_method),
+
+    _using_index_type: ($) => seq(keyword('USING'), $._index_method),
+
+    _index_method: () => choice(keyword('BTREE'), keyword('RTREE'), keyword('HASH')),
+
+    index_option: ($) => choice($._common_index_option, $.index_type),
+
+    _fulltext_index_option: ($) => choice($._common_index_option, seq(keywords('WITH PARSER'), $._identifier)),
+
+    _common_index_option: ($) =>
       choice(
         seq(keyword('KEY_BLOCK_SIZE'), optionalEq($._ulong_num)),
-        $.index_type,
-        seq(keywords('WITH PARSER'), $._identifier),
         seq(keyword('COMMENT'), $.string_literal),
         keyword('VISIBLE'),
         keyword('INVISIBLE'),
@@ -3442,16 +3448,42 @@ export default grammar({
     create_index_statement: ($) =>
       seq(
         keyword('CREATE'),
-        optional(choice(keyword('UNIQUE'), keyword('FULLTEXT'), keyword('SPATIAL'))),
-        keyword('INDEX'),
-        field('name', $._identifier),
-        optional($.index_type),
-        keyword('ON'),
-        field('table', $.qualified_name),
-        '(',
-        commaSep1($.key_part),
-        ')',
-        repeat(choice($.index_option, $._algorithm_or_lock_option))
+        choice(
+          seq(
+            optional(keyword('UNIQUE')),
+            keyword('INDEX'),
+            field('name', $._identifier),
+            optional($.index_type),
+            keyword('ON'),
+            field('table', $.qualified_name),
+            '(',
+            commaSep1($.key_part),
+            ')',
+            repeat(choice($.index_option, $._algorithm_or_lock_option))
+          ),
+          seq(
+            keyword('FULLTEXT'),
+            keyword('INDEX'),
+            field('name', $._identifier),
+            keyword('ON'),
+            field('table', $.qualified_name),
+            '(',
+            commaSep1($.key_part),
+            ')',
+            repeat(choice(alias($._fulltext_index_option, $.index_option), $._algorithm_or_lock_option))
+          ),
+          seq(
+            keyword('SPATIAL'),
+            keyword('INDEX'),
+            field('name', $._identifier),
+            keyword('ON'),
+            field('table', $.qualified_name),
+            '(',
+            commaSep1($.key_part),
+            ')',
+            repeat(choice(alias($._common_index_option, $.index_option), $._algorithm_or_lock_option))
+          )
+        )
       ),
 
     drop_index_statement: ($) =>

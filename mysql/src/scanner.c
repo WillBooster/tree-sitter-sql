@@ -1144,16 +1144,22 @@ static void consume_malformed_num_tail(TSLexer *lexer) {
 }
 
 static enum TokenType resolve_bounded_num_slot(const bool *valid_symbols, uint64_t val, bool has_dot, bool is_hex) {
-  if (valid_symbols[ZERO_OR_ONE_LITERAL]) return (!has_dot && val <= 1) ? ZERO_OR_ONE_LITERAL : ILLEGAL_TOKEN;
-  if (valid_symbols[NONZERO_UINT16_LITERAL]) {
-    return (val >= 1 && val <= UINT16_MAX) ? NONZERO_UINT16_LITERAL : ILLEGAL_TOKEN;
+  static const struct { enum TokenType sym; uint64_t min, max; bool allow_dot, allow_hex; } rules[] = {
+    {ZERO_OR_ONE_LITERAL, 0, 1, false, true},
+    {NONZERO_UINT16_LITERAL, 1, UINT16_MAX, true, true},
+    {UINT16_LITERAL, 0, UINT16_MAX, true, false},
+    {UINT32_LITERAL, 0, UINT32_MAX, true, false},
+    {FSP_LITERAL, 0, 6, false, false},
+    {YEAR_WIDTH_LITERAL, 4, 4, true, false},
+    {BIT_WIDTH_LITERAL, 1, 64, true, false},
+  };
+  for (unsigned i = 0; i < sizeof rules / sizeof *rules; i++) {
+    if (!valid_symbols[rules[i].sym]) continue;
+    bool ok = val >= rules[i].min && val <= rules[i].max && (!has_dot || rules[i].allow_dot) &&
+              (!is_hex || rules[i].allow_hex);
+    return ok ? rules[i].sym : ILLEGAL_TOKEN;
   }
-  if (is_hex) return ILLEGAL_TOKEN;
-  if (valid_symbols[UINT16_LITERAL]) return val <= UINT16_MAX ? UINT16_LITERAL : ILLEGAL_TOKEN;
-  if (valid_symbols[UINT32_LITERAL]) return val <= UINT32_MAX ? UINT32_LITERAL : ILLEGAL_TOKEN;
-  if (valid_symbols[FSP_LITERAL]) return (!has_dot && val <= 6) ? FSP_LITERAL : ILLEGAL_TOKEN;
-  if (valid_symbols[YEAR_WIDTH_LITERAL]) return val == 4 ? YEAR_WIDTH_LITERAL : ILLEGAL_TOKEN;
-  return (val >= 1 && val <= 64) ? BIT_WIDTH_LITERAL : ILLEGAL_TOKEN;
+  return ILLEGAL_TOKEN;
 }
 
 static bool scan_bounded_hex_slot(TSLexer *lexer, const bool *valid_symbols) {
