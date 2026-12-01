@@ -2134,7 +2134,7 @@ function pureScalarFunctionAlternatives($, funcName, expr, bitExpr) {
       expr,
       optional(
         choice(
-          seq(keyword('AS'), choice(keyword('CHAR'), keyword('BINARY')), '(', $._ws_num_codepoints, ')'),
+          seq(keyword('AS'), choice(keyword('CHAR'), keyword('BINARY')), '(', $._positive_real_ulong_num, ')'),
           seq(',', $.numeric_literal, ',', $.numeric_literal, ',', $.numeric_literal)
         )
       ),
@@ -3080,7 +3080,7 @@ export default grammar({
             choice(seq('(', $._expression, ')'), seq(keyword('COLUMNS'), '(', commaSep1($._identifier), ')'))
           )
         ),
-        optional(seq(keyword('PARTITIONS'), $.numeric_literal)),
+        optional(seq(keyword('PARTITIONS'), $._positive_real_ulong_num)),
         optional(
           seq(
             keywords('SUBPARTITION BY'),
@@ -3095,7 +3095,7 @@ export default grammar({
                 ')'
               )
             ),
-            optional(seq(keyword('SUBPARTITIONS'), $.numeric_literal))
+            optional(seq(keyword('SUBPARTITIONS'), $._positive_real_ulong_num))
           )
         ),
         optional(seq('(', commaSep1($.partition_definition), ')'))
@@ -3366,7 +3366,7 @@ export default grammar({
               optional(
                 choice(
                   seq('(', commaSep1($.partition_definition), ')'),
-                  seq(keyword('PARTITIONS'), $._ws_num_codepoints)
+                  seq(keyword('PARTITIONS'), $._positive_real_ulong_num)
                 )
               )
             )
@@ -5118,7 +5118,7 @@ export default grammar({
         )
       ),
 
-    _ws_num_codepoints: ($) =>
+    _positive_real_ulong_num: ($) =>
       choice(
         alias($._nonzero_uint64_literal, $.numeric_literal),
         alias($._nonzero_bare_hex_literal, $.hex_literal),

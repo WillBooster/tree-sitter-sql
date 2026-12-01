@@ -9967,7 +9967,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "_ws_num_codepoints"
+                          "name": "_positive_real_ulong_num"
                         },
                         {
                           "type": "STRING",
@@ -14272,7 +14272,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "_ws_num_codepoints"
+                          "name": "_positive_real_ulong_num"
                         },
                         {
                           "type": "STRING",
@@ -22464,7 +22464,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "numeric_literal"
+                  "name": "_positive_real_ulong_num"
                 }
               ]
             },
@@ -22669,7 +22669,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "numeric_literal"
+                          "name": "_positive_real_ulong_num"
                         }
                       ]
                     },
@@ -25421,7 +25421,7 @@
                                 },
                                 {
                                   "type": "SYMBOL",
-                                  "name": "_ws_num_codepoints"
+                                  "name": "_positive_real_ulong_num"
                                 }
                               ]
                             }
@@ -48191,7 +48191,7 @@
         }
       ]
     },
-    "_ws_num_codepoints": {
+    "_positive_real_ulong_num": {
       "type": "CHOICE",
       "members": [
         {
