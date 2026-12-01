@@ -21526,13 +21526,9 @@
     "named": true,
     "fields": {
       "type": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "INTERVAL",
-            "named": false
-          },
           {
             "type": "type_name",
             "named": true

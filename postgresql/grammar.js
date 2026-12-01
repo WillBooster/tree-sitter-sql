@@ -4876,12 +4876,10 @@ export default grammar({
 
     _type_modifiers: ($) => parens(commaSep1($._expression)),
 
-    _interval_qualifier: ($) =>
-      choice(
-        $._interval_non_second_fields,
-        seq($._interval_second_fields, optional(parens($._iconst_literal))),
-        parens($._iconst_literal)
-      ),
+    _interval_qualifier: ($) => choice($._interval_fields, parens($._iconst_literal)),
+
+    _interval_fields: ($) =>
+      choice($._interval_non_second_fields, seq($._interval_second_fields, optional(parens($._iconst_literal)))),
 
     _interval_non_second_fields: () =>
       choice(
@@ -5034,18 +5032,17 @@ export default grammar({
           field('type', choice(alias($._non_interval_simple_type, $.type_name), alias($._nchar_prefix, $.type_name))),
           field('value', $.string_literal)
         ),
-        seq(
-          field('type', alias(seq(keyword('INTERVAL'), $._interval_qualifier), $.type_name)),
-          field('value', $.string_literal)
-        ),
+        seq(field('type', alias($._interval_prec_type, $.type_name)), field('value', $.string_literal)),
         prec.right(
           seq(
             field('type', alias(keyword('INTERVAL'), $.type_name)),
             field('value', $.string_literal),
-            optional($._interval_qualifier)
+            optional($._interval_fields)
           )
         )
       ),
+
+    _interval_prec_type: ($) => seq(keyword('INTERVAL'), parens($._iconst_literal)),
 
     column_reference: ($) =>
       choice(

@@ -63248,6 +63248,32 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "_interval_fields"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_iconst_literal"
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        }
+      ]
+    },
+    "_interval_fields": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
           "name": "_interval_non_second_fields"
         },
         {
@@ -63281,23 +63307,6 @@
                   "type": "BLANK"
                 }
               ]
-            }
-          ]
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "STRING",
-              "value": "("
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_iconst_literal"
-            },
-            {
-              "type": "STRING",
-              "value": ")"
             }
           ]
         }
@@ -64314,22 +64323,8 @@
               "content": {
                 "type": "ALIAS",
                 "content": {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ii][Nn][Tt][Ee][Rr][Vv][Aa][Ll]"
-                      },
-                      "named": false,
-                      "value": "INTERVAL"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "_interval_qualifier"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_interval_prec_type"
                 },
                 "named": true,
                 "value": "type_name"
@@ -64382,7 +64377,7 @@
                 "members": [
                   {
                     "type": "SYMBOL",
-                    "name": "_interval_qualifier"
+                    "name": "_interval_fields"
                   },
                   {
                     "type": "BLANK"
@@ -64391,6 +64386,37 @@
               }
             ]
           }
+        }
+      ]
+    },
+    "_interval_prec_type": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ii][Nn][Tt][Ee][Rr][Vv][Aa][Ll]"
+          },
+          "named": false,
+          "value": "INTERVAL"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_iconst_literal"
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
         }
       ]
     },
