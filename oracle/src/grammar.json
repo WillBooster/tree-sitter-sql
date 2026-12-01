@@ -54927,6 +54927,19 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "_non_sql_stmt_target"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_plsql_sql_id"
+        }
+      ]
+    },
+    "_non_sql_stmt_target": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
           "name": "_plsql_expr_identifier"
         },
         {
@@ -54986,6 +54999,24 @@
                 {
                   "type": "SYMBOL",
                   "name": "bind_variable"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_sql_bulk_exceptions_attr"
+                  },
+                  "named": true,
+                  "value": "cursor_attribute"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_sql_bulk_exceptions_call"
+                  },
+                  "named": true,
+                  "value": "function_call"
                 }
               ]
             }
@@ -55035,106 +55066,171 @@
       }
     },
     "_plsql_target_call": {
-      "type": "SEQ",
+      "type": "CHOICE",
       "members": [
         {
-          "type": "FIELD",
-          "name": "name",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_plsql_stmt_target"
-          }
-        },
-        {
-          "type": "STRING",
-          "value": "("
-        },
-        {
-          "type": "CHOICE",
+          "type": "SEQ",
           "members": [
             {
-              "type": "SEQ",
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_plsql_stmt_target"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "CHOICE",
               "members": [
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_plsql_function_argument"
-                  },
-                  "named": true,
-                  "value": "function_argument"
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_plsql_function_argument"
+                      },
+                      "named": true,
+                      "value": "function_argument"
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": ","
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_plsql_function_argument"
+                            },
+                            "named": true,
+                            "value": "function_argument"
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 },
                 {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": ","
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_plsql_function_argument"
-                        },
-                        "named": true,
-                        "value": "function_argument"
-                      }
-                    ]
-                  }
+                  "type": "BLANK"
                 }
               ]
             },
             {
-              "type": "BLANK"
+              "type": "STRING",
+              "value": ")"
             }
           ]
         },
         {
-          "type": "STRING",
-          "value": ")"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_sql_bulk_rowcount_attr"
+                },
+                "named": true,
+                "value": "cursor_attribute"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_plsql_func_args"
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
         }
       ]
     },
     "_plsql_target_cursor_attribute": {
-      "type": "PREC_LEFT",
-      "value": 13,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "FIELD",
-            "name": "cursor",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_plsql_stmt_target"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "bind_variable"
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PREC_LEFT",
+          "value": 13,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "cursor",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_non_sql_stmt_target"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "bind_variable"
+                    }
+                  ]
                 }
-              ]
-            }
-          },
-          {
-            "type": "STRING",
-            "value": "%"
-          },
-          {
-            "type": "FIELD",
-            "name": "attribute",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_member_name"
-            }
+              },
+              {
+                "type": "STRING",
+                "value": "%"
+              },
+              {
+                "type": "FIELD",
+                "name": "attribute",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_cursor_attribute_name"
+                }
+              }
+            ]
           }
-        ]
-      }
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "cursor",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_plsql_sql_id"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "%"
+            },
+            {
+              "type": "FIELD",
+              "name": "attribute",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_cursor_attribute_name"
+              }
+            }
+          ]
+        }
+      ]
     },
     "if_statement": {
       "type": "SEQ",
@@ -78675,7 +78771,7 @@
         }
       ]
     },
-    "_plsql_primary_expression": {
+    "_plsql_non_sql_primary": {
       "type": "CHOICE",
       "members": [
         {
@@ -78694,6 +78790,19 @@
         {
           "type": "SYMBOL",
           "name": "_plsql_non_id_primary"
+        }
+      ]
+    },
+    "_plsql_primary_expression": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_plsql_non_sql_primary"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_plsql_sql_id"
         }
       ]
     },
@@ -78987,8 +79096,31 @@
             "type": "FIELD",
             "name": "object",
             "content": {
-              "type": "SYMBOL",
-              "name": "_plsql_primary_expression"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_plsql_primary_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_sql_bulk_exceptions_attr"
+                  },
+                  "named": true,
+                  "value": "cursor_attribute"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_sql_bulk_exceptions_call"
+                  },
+                  "named": true,
+                  "value": "function_call"
+                }
+              ]
             }
           },
           {
@@ -83652,34 +83784,239 @@
         }
       ]
     },
-    "cursor_attribute": {
-      "type": "PREC_LEFT",
-      "value": 13,
+    "_plsql_sql_id": {
+      "type": "ALIAS",
       "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "FIELD",
-            "name": "cursor",
+        "type": "ALIAS",
+        "content": {
+          "type": "PATTERN",
+          "value": "[Ss][Qq][Ll]"
+        },
+        "named": false,
+        "value": "SQL"
+      },
+      "named": true,
+      "value": "identifier"
+    },
+    "_cursor_attribute_name": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "ALIAS",
             "content": {
-              "type": "SYMBOL",
-              "name": "_plsql_primary_expression"
-            }
+              "type": "PATTERN",
+              "value": "[Ii][Ss][Oo][Pp][Ee][Nn]"
+            },
+            "named": false,
+            "value": "ISOPEN"
           },
-          {
-            "type": "STRING",
-            "value": "%"
-          },
-          {
-            "type": "FIELD",
-            "name": "attribute",
+          "named": true,
+          "value": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "ALIAS",
             "content": {
-              "type": "SYMBOL",
-              "name": "_member_name"
-            }
+              "type": "PATTERN",
+              "value": "[Ff][Oo][Uu][Nn][Dd]"
+            },
+            "named": false,
+            "value": "FOUND"
+          },
+          "named": true,
+          "value": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[Nn][Oo][Tt][Ff][Oo][Uu][Nn][Dd]"
+            },
+            "named": false,
+            "value": "NOTFOUND"
+          },
+          "named": true,
+          "value": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[Rr][Oo][Ww][Cc][Oo][Uu][Nn][Tt]"
+            },
+            "named": false,
+            "value": "ROWCOUNT"
+          },
+          "named": true,
+          "value": "identifier"
+        }
+      ]
+    },
+    "_sql_bulk_rowcount_attr": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "cursor",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plsql_sql_id"
           }
-        ]
-      }
+        },
+        {
+          "type": "STRING",
+          "value": "%"
+        },
+        {
+          "type": "FIELD",
+          "name": "attribute",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Bb][Uu][Ll][Kk]_[Rr][Oo][Ww][Cc][Oo][Uu][Nn][Tt]"
+              },
+              "named": false,
+              "value": "BULK_ROWCOUNT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        }
+      ]
+    },
+    "_sql_bulk_exceptions_attr": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "cursor",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plsql_sql_id"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "%"
+        },
+        {
+          "type": "FIELD",
+          "name": "attribute",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Bb][Uu][Ll][Kk]_[Ee][Xx][Cc][Ee][Pp][Tt][Ii][Oo][Nn][Ss]"
+              },
+              "named": false,
+              "value": "BULK_EXCEPTIONS"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        }
+      ]
+    },
+    "_sql_bulk_exceptions_call": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_sql_bulk_exceptions_attr"
+            },
+            "named": true,
+            "value": "cursor_attribute"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_plsql_func_args"
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "cursor_attribute": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PREC_LEFT",
+          "value": 13,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "cursor",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_plsql_non_sql_primary"
+                }
+              },
+              {
+                "type": "STRING",
+                "value": "%"
+              },
+              {
+                "type": "FIELD",
+                "name": "attribute",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_cursor_attribute_name"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "cursor",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_plsql_sql_id"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "%"
+            },
+            {
+              "type": "FIELD",
+              "name": "attribute",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_cursor_attribute_name"
+              }
+            }
+          ]
+        }
+      ]
     },
     "_plsql_callable_expression": {
       "type": "CHOICE",
@@ -83687,6 +84024,10 @@
         {
           "type": "SYMBOL",
           "name": "_plsql_identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_plsql_sql_id"
         },
         {
           "type": "ALIAS",
@@ -83757,35 +84098,70 @@
       ]
     },
     "_plsql_function_call": {
-      "type": "SEQ",
+      "type": "CHOICE",
       "members": [
         {
-          "type": "FIELD",
-          "name": "name",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_plsql_callable_expression"
-          }
-        },
-        {
-          "type": "STRING",
-          "value": "("
-        },
-        {
-          "type": "CHOICE",
+          "type": "SEQ",
           "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_plsql_callable_expression"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_plsql_func_args"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_sql_bulk_rowcount_attr"
+                },
+                "named": true,
+                "value": "cursor_attribute"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
             {
               "type": "SYMBOL",
               "name": "_plsql_func_args"
             },
             {
-              "type": "BLANK"
+              "type": "STRING",
+              "value": ")"
             }
           ]
-        },
-        {
-          "type": "STRING",
-          "value": ")"
         }
       ]
     },
