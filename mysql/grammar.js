@@ -2997,7 +2997,7 @@ export default grammar({
           optionalEq($._identifier),
           optional(seq(keyword('STORAGE'), choice(keyword('DISK'), keyword('MEMORY'))))
         ),
-        seq(keyword('UNION'), optionalEq(seq('(', commaSep1($.qualified_name), ')'))),
+        seq(keyword('UNION'), optionalEq(seq('(', commaSep($.qualified_name), ')'))),
         keywords('START TRANSACTION')
       ),
 
