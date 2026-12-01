@@ -3156,7 +3156,7 @@ export default grammar({
         optional(seq(keyword('MAIN'), $._name)),
         $.model_column_clauses,
         repeat($._model_cell_option),
-        optional($.model_rules_clause)
+        $.model_rules_clause
       ),
 
     model_column_clauses: ($) =>
@@ -3172,14 +3172,12 @@ export default grammar({
 
     model_rules_clause: ($) =>
       seq(
-        repeat(
-          choice(
+        optional(
+          seq(
             keyword('RULES'),
-            prec.right(seq(keyword('UPSERT'), optional(keyword('ALL')))),
-            keyword('UPDATE'),
-            keywords('AUTOMATIC ORDER'),
-            keywords('SEQUENTIAL ORDER'),
-            prec.right(
+            optional(choice(keyword('UPDATE'), seq(keyword('UPSERT'), optional(keyword('ALL'))))),
+            optional(seq(choice(keyword('AUTOMATIC'), keyword('SEQUENTIAL')), keyword('ORDER'))),
+            optional(
               seq(keyword('ITERATE'), '(', $._expression, ')', optional(seq(keyword('UNTIL'), '(', $._expression, ')')))
             )
           )
