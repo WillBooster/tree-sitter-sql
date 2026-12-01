@@ -2628,15 +2628,26 @@ export default grammar({
           keyword('CREATE'),
           optional(keywords('OR REPLACE')),
           optional($.temporary),
-          optional(keyword('RECURSIVE')),
-          keyword('VIEW'),
-          field('name', $.qualified_name),
-          optional($.column_list),
-          optional($.storage_parameters),
-          keyword('AS'),
-          $.select_statement,
-          optional(
-            seq(keyword('WITH'), optional(choice(keyword('CASCADED'), keyword('LOCAL'))), keywords('CHECK OPTION'))
+          choice(
+            seq(
+              keyword('VIEW'),
+              field('name', $.qualified_name),
+              optional($.column_list),
+              optional($.storage_parameters),
+              keyword('AS'),
+              $.select_statement,
+              optional(
+                seq(keyword('WITH'), optional(choice(keyword('CASCADED'), keyword('LOCAL'))), keywords('CHECK OPTION'))
+              )
+            ),
+            seq(
+              keywords('RECURSIVE VIEW'),
+              field('name', $.qualified_name),
+              $.column_list,
+              optional($.storage_parameters),
+              keyword('AS'),
+              $.select_statement
+            )
           )
         ),
         $._create_materialized_view_statement
