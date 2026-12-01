@@ -5027,9 +5027,17 @@
     "named": true,
     "fields": {
       "routine": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "bind_variable",
             "named": true
@@ -5160,16 +5168,6 @@
     "type": "case_expression",
     "named": true,
     "fields": {
-      "condition": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "when_clause",
-            "named": true
-          }
-        ]
-      },
       "else": {
         "multiple": true,
         "required": false,
@@ -5613,21 +5611,11 @@
             "named": true
           }
         ]
-      },
-      "result": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "when_clause",
-            "named": true
-          }
-        ]
       }
     },
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "when_clause",
@@ -6315,9 +6303,17 @@
     "named": true,
     "fields": {
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -13085,9 +13081,17 @@
     "named": true,
     "fields": {
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -15421,6 +15425,14 @@
         "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -19610,9 +19622,17 @@
     "named": true,
     "fields": {
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -19822,9 +19842,17 @@
     "named": true,
     "fields": {
       "connect_by": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -20028,9 +20056,17 @@
         ]
       },
       "start_with": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -21029,9 +21065,17 @@
     "named": true,
     "fields": {
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -21314,6 +21358,14 @@
         "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -22047,9 +22099,17 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -23710,9 +23770,17 @@
         ]
       },
       "source": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -25864,9 +25932,17 @@
     "named": true,
     "fields": {
       "collection": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -26046,9 +26122,17 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -26271,9 +26355,17 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -27586,9 +27678,17 @@
     "named": true,
     "fields": {
       "left": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -27786,9 +27886,17 @@
         ]
       },
       "right": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -28392,9 +28500,17 @@
     "named": true,
     "fields": {
       "offset": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -33684,9 +33800,17 @@
     "named": true,
     "fields": {
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -33896,9 +34020,17 @@
     "named": true,
     "fields": {
       "left": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -34943,6 +35075,10 @@
           "named": true
         },
         {
+          "type": "expression_list",
+          "named": true
+        },
+        {
           "type": "extract_expression",
           "named": true
         },
@@ -34999,7 +35135,19 @@
           "named": true
         },
         {
+          "type": "member_of_expression",
+          "named": true
+        },
+        {
+          "type": "model_cell_reference",
+          "named": true
+        },
+        {
           "type": "multiset_expression",
+          "named": true
+        },
+        {
+          "type": "multiset_operator_expression",
           "named": true
         },
         {
@@ -35027,11 +35175,19 @@
           "named": true
         },
         {
+          "type": "quantified_comparison_expression",
+          "named": true
+        },
+        {
           "type": "quoted_identifier",
           "named": true
         },
         {
           "type": "string_literal",
+          "named": true
+        },
+        {
+          "type": "submultiset_expression",
           "named": true
         },
         {
@@ -35361,9 +35517,17 @@
     "named": true,
     "fields": {
       "percent": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -35567,9 +35731,17 @@
         ]
       },
       "seed": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -35894,9 +36066,17 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -36543,9 +36723,17 @@
     "named": true,
     "fields": {
       "collection": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -36725,9 +36913,17 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -39383,11 +39579,19 @@
         ]
       },
       "right": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
             "type": "DEFAULT",
+            "named": false
+          },
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
             "named": false
           },
           {
@@ -40907,9 +41111,17 @@
     "named": true,
     "fields": {
       "expression": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -41123,6 +41335,14 @@
         "required": false,
         "types": [
           {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
+          {
             "type": "at_time_zone_expression",
             "named": true
           },
@@ -41301,9 +41521,17 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -41519,6 +41747,14 @@
         "required": false,
         "types": [
           {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
+          {
             "type": "at_time_zone_expression",
             "named": true
           },
@@ -41701,6 +41937,14 @@
         "required": false,
         "types": [
           {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
+          {
             "type": "at_time_zone_expression",
             "named": true
           },
@@ -41882,6 +42126,14 @@
         "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -42123,6 +42375,14 @@
         "required": false,
         "types": [
           {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
+          {
             "type": "at_time_zone_expression",
             "named": true
           },
@@ -42319,9 +42579,17 @@
         ]
       },
       "result": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -44383,9 +44651,17 @@
     "named": true,
     "fields": {
       "xpath": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "NEW",
+            "named": false
+          },
+          {
+            "type": "OLD",
+            "named": false
+          },
           {
             "type": "at_time_zone_expression",
             "named": true
@@ -45347,6 +45623,10 @@
     "named": false
   },
   {
+    "type": "CASE_SENSITIVE",
+    "named": false
+  },
+  {
     "type": "CAST",
     "named": false
   },
@@ -46063,6 +46343,10 @@
     "named": false
   },
   {
+    "type": "EXTRA",
+    "named": false
+  },
+  {
     "type": "EXTRACT",
     "named": false
   },
@@ -46479,11 +46763,19 @@
     "named": false
   },
   {
+    "type": "JSON_EXISTS",
+    "named": false
+  },
+  {
     "type": "JSON_OBJECT",
     "named": false
   },
   {
     "type": "JSON_OBJECTAGG",
+    "named": false
+  },
+  {
+    "type": "JSON_QUERY",
     "named": false
   },
   {
@@ -46496,6 +46788,10 @@
   },
   {
     "type": "JSON_TRANSFORM",
+    "named": false
+  },
+  {
+    "type": "JSON_VALUE",
     "named": false
   },
   {

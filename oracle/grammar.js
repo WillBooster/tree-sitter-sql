@@ -273,9 +273,6 @@ const CONVERSION_FUNCTION_KEYWORDS = [
 
 const CONVERSION_FUNCTION_TOKEN = () => token(choice(...CONVERSION_FUNCTION_KEYWORDS.map(keywordPattern)));
 
-const JSON_PATH_FUNCTION_TOKEN = () =>
-  token(choice(keywordPattern('JSON_VALUE'), keywordPattern('JSON_QUERY'), keywordPattern('JSON_EXISTS')));
-
 // Non-reserved keywords that initiate dedicated expression syntax (`CAST(...)`, `JSON {...}`, `XMLSERIALIZE(...)`,
 // etc.) remain valid as unquoted column and variable names in non-syntax-head positions.
 const SPECIAL_EXPR_KEYWORDS = [
@@ -287,10 +284,13 @@ const SPECIAL_EXPR_KEYWORDS = [
   'JSON',
   'JSON_ARRAY',
   'JSON_ARRAYAGG',
+  'JSON_EXISTS',
   'JSON_OBJECT',
   'JSON_OBJECTAGG',
+  'JSON_QUERY',
   'JSON_SERIALIZE',
   'JSON_TRANSFORM',
+  'JSON_VALUE',
   'LISTAGG',
   'MULTISET',
   'NEW',
@@ -550,51 +550,9 @@ const buildExpressionFamily = (prefix) => {
           pub($, 'binary_expression')
         ),
     ],
-    [
-      k('_scalar_expression'),
-      /** @param {GrammarSymbols<string>} $ */ ($) =>
-        choice(
-          ref($, '_primary_expression'),
-          ...(isPlsql ? [] : [pub($, 'expression_list')]),
-          $._literal,
-          alias(ref($, '_scalar_unary_expression'), $.unary_expression),
-          alias(ref($, '_scalar_binary_expression'), $.binary_expression),
-          pub($, 'multiset_operator_expression'),
-          pub($, 'collate_expression'),
-          pub($, 'at_time_zone_expression'),
-          pub($, 'interval_expression')
-        ),
-    ],
-    ...buildPrimaryExpressionEntries(k, ref, pub, isPlsql),
-    [
-      k('_non_id_primary'),
-      /** @param {GrammarSymbols<string>} $ */ ($) =>
-        choice(
-          $.bind_variable,
-          $.pseudocolumn,
-          ...(isRowPattern ? [seq($._mr_offset_bad_ident, $._unreachable)] : []),
-          $.inquiry_directive,
-          pub($, 'parenthesized_expression'),
-          $.subquery,
-          pub($, 'dblink_expression'),
-          ...primaryModeExtras($, ref, pub, prefix),
-          pub($, 'function_call'),
-          alias(ref($, '_conversion_function_call'), $.function_call),
-          pub($, 'new_expression'),
-          pub($, 'case_expression'),
-          pub($, 'cast_expression'),
-          pub($, 'validate_conversion_expression'),
-          pub($, 'treat_expression'),
-          $.cursor_expression,
-          $.multiset_expression,
-          pub($, 'extract_expression'),
-          pub($, 'trim_expression'),
-          pub($, 'translate_expression'),
-          pub($, 'chr_expression'),
-          ...(isRowPattern ? [] : [pub($, 'listagg_expression')]),
-          ...primaryJsonXmlExtras($, pub)
-        ),
-    ],
+    [k('_scalar_expression'), buildScalarExpressionRule(ref, pub, prefix)],
+    ...buildPrimaryExpressionEntries(k, ref, pub, prefix),
+    [k('_non_id_primary'), buildNonIdPrimaryRule(ref, pub, prefix)],
     [
       k('_expr_identifier'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
@@ -626,6 +584,7 @@ const buildExpressionFamily = (prefix) => {
     def('new_expression', ($) =>
       seq(
         keyword('NEW'),
+        ...(isPlsql || isRowPattern ? [] : [optional($._allow_ret_old_new)]),
         field('type', alias(ref($, '_new_type_name'), $.object_name)),
         '(',
         optional(ref($, '_new_args')),
@@ -639,19 +598,77 @@ const buildExpressionFamily = (prefix) => {
     ],
     ...buildCaseAndBuiltinRules(k, ref, pub, def, isPlsql),
     ...buildOperatorAndPredicateRules(k, ref, pub, def, isPlsql, isRowPattern),
-    ...modeTailEntries({ k, ref, pub, def, baseIdentifier }, prefix),
+    ...modeTailEntries({ k, ref, pub, def }, prefix),
   ]);
 };
+
+/**
+ * @param {($: GrammarSymbols<string>, base: string) => RuleOrLiteral} ref
+ * @param {($: GrammarSymbols<string>, publicName: string) => RuleOrLiteral} pub
+ * @param {'' | '_plsql' | '_mr'} prefix
+ * @returns {($: GrammarSymbols<string>) => RuleOrLiteral}
+ */
+function buildScalarExpressionRule(ref, pub, prefix) {
+  return ($) =>
+    choice(
+      ref($, '_primary_expression'),
+      ...(prefix === '_plsql' ? [] : [pub($, 'expression_list')]),
+      $._literal,
+      ...(prefix === '' ? [$._ret_old_new_literal] : []),
+      alias(ref($, '_scalar_unary_expression'), $.unary_expression),
+      alias(ref($, '_scalar_binary_expression'), $.binary_expression),
+      pub($, 'multiset_operator_expression'),
+      pub($, 'collate_expression'),
+      pub($, 'at_time_zone_expression'),
+      pub($, 'interval_expression')
+    );
+}
+
+/**
+ * @param {($: GrammarSymbols<string>, base: string) => RuleOrLiteral} ref
+ * @param {($: GrammarSymbols<string>, publicName: string) => RuleOrLiteral} pub
+ * @param {'' | '_plsql' | '_mr'} prefix
+ * @returns {($: GrammarSymbols<string>) => RuleOrLiteral}
+ */
+function buildNonIdPrimaryRule(ref, pub, prefix) {
+  const isRowPattern = prefix === '_mr';
+  return ($) =>
+    choice(
+      $.bind_variable,
+      $.pseudocolumn,
+      ...(isRowPattern ? [seq($._mr_offset_bad_ident, $._unreachable)] : []),
+      $.inquiry_directive,
+      pub($, 'parenthesized_expression'),
+      $.subquery,
+      pub($, 'dblink_expression'),
+      ...primaryModeExtras($, ref, pub, prefix),
+      pub($, 'function_call'),
+      alias(ref($, '_conversion_function_call'), $.function_call),
+      pub($, 'new_expression'),
+      pub($, 'case_expression'),
+      pub($, 'cast_expression'),
+      pub($, 'validate_conversion_expression'),
+      pub($, 'treat_expression'),
+      $.cursor_expression,
+      $.multiset_expression,
+      pub($, 'extract_expression'),
+      pub($, 'trim_expression'),
+      pub($, 'translate_expression'),
+      pub($, 'chr_expression'),
+      ...(isRowPattern ? [] : [pub($, 'listagg_expression')]),
+      ...primaryJsonXmlExtras($, pub)
+    );
+}
 
 /**
  * @param {(base: string) => string} k
  * @param {($: GrammarSymbols<string>, base: string) => RuleOrLiteral} ref
  * @param {($: GrammarSymbols<string>, publicName: string) => RuleOrLiteral} pub
- * @param {boolean} isPlsql
+ * @param {'' | '_plsql' | '_mr'} prefix
  * @returns {[string, ($: GrammarSymbols<string>) => RuleOrLiteral][]}
  */
-function buildPrimaryExpressionEntries(k, ref, pub, isPlsql) {
-  if (isPlsql) {
+function buildPrimaryExpressionEntries(k, ref, pub, prefix) {
+  if (prefix === '_plsql') {
     return [
       [
         '_plsql_non_sql_primary',
@@ -674,6 +691,7 @@ function buildPrimaryExpressionEntries(k, ref, pub, isPlsql) {
       /** @param {GrammarSymbols<string>} $ */ ($) =>
         choice(
           ref($, '_expr_identifier'),
+          ...(prefix === '' ? [$._ret_old_new_id] : []),
           pub($, 'member_expression'),
           pub($, 'json_array_access'),
           ref($, '_non_id_primary')
@@ -704,7 +722,14 @@ function buildMemberExpressionRules(k, ref, pub, def, isPlsql, isRowPattern) {
     [
       k('_id_member'),
       ($) =>
-        prec.left(PREC.POSTFIX, seq(field('object', ref($, '_expr_identifier')), '.', field('member', $._member_name))),
+        prec.left(
+          PREC.POSTFIX,
+          seq(
+            field('object', isRowPattern ? ref($, '_expr_identifier') : choice($._expr_identifier, $._ret_old_new_id)),
+            '.',
+            field('member', $._member_name)
+          )
+        ),
     ],
     [
       k('_field_member'),
@@ -794,16 +819,12 @@ const exprIdentifierExtras = ($, isPlsql, isRowPattern) => {
  *   ref: ($: GrammarSymbols<string>, base: string) => RuleOrLiteral;
  *   pub: ($: GrammarSymbols<string>, publicName: string) => RuleOrLiteral;
  *   def: (publicName: string, fn: ($: GrammarSymbols<string>) => RuleOrLiteral) => [string, ($: GrammarSymbols<string>) => RuleOrLiteral];
- *   baseIdentifier: ($: GrammarSymbols<string>) => RuleOrLiteral;
  * }} ctx
  * @param {'' | '_plsql' | '_mr'} prefix
  * @returns {[string, ($: GrammarSymbols<string>) => RuleOrLiteral][]}
  */
-const modeTailEntries = ({ k, ref, pub, def, baseIdentifier }, prefix) => {
-  const shared = [
-    ...buildJsonExpressionRules(k, ref, pub, def, baseIdentifier),
-    ...buildXmlExpressionRules(k, ref, pub, def),
-  ];
+const modeTailEntries = ({ k, ref, pub, def }, prefix) => {
+  const shared = [...buildJsonExpressionRules(k, ref, pub, def), ...buildXmlExpressionRules(k, ref, pub, def)];
   if (prefix === '_mr') {
     return [...shared, ...Object.entries(rowPatternOnlyExpressionRules(k, ref, pub, def))];
   }
@@ -1153,16 +1174,7 @@ function buildCaseAndBuiltinRules(k, ref, pub, def, isPlsql) {
   ];
 }
 
-/** @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>} */
-function buildReturningJsonXmlRules() {
-  const { k, ref, pub, def } = makeFamilyHelpers('_ret');
-  return Object.fromEntries([
-    ...buildJsonExpressionRules(k, ref, pub, def, ($) => $._identifier),
-    ...buildXmlExpressionRules(k, ref, pub, def),
-  ]);
-}
-
-/** @param {'' | '_plsql' | '_mr' | '_ret'} prefix */
+/** @param {'' | '_plsql' | '_mr'} prefix */
 function makeFamilyHelpers(prefix) {
   const isAliased = prefix !== '';
   const k = (/** @type {string} */ base) => `${prefix}${base}`;
@@ -1190,17 +1202,18 @@ function makeFamilyHelpers(prefix) {
  * @param {($: GrammarSymbols<string>, base: string) => RuleOrLiteral} ref
  * @param {($: GrammarSymbols<string>, publicName: string) => RuleOrLiteral} pub
  * @param {(publicName: string, fn: ($: GrammarSymbols<string>) => RuleOrLiteral) => [string, ($: GrammarSymbols<string>) => RuleOrLiteral]} def
- * @param {($: GrammarSymbols<string>) => RuleOrLiteral} baseIdentifier
  * @returns {[string, ($: GrammarSymbols<string>) => RuleOrLiteral][]}
  */
-function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
+function buildJsonExpressionRules(k, ref, pub, def) {
   const isPlsql = k('') === '_plsql';
   const isRowPattern = k('') === '_mr';
-  const allowJsonAgg = k('') === '' || k('') === '_ret';
+  const allowJsonAgg = k('') === '';
   return [
     def('json_function_expression', ($) =>
       choice(
-        seq($._json_path_function_name, '(', ref($, '_json_path_body'), ')'),
+        seq(keyword('JSON_VALUE'), '(', ref($, '_json_value_body'), ')'),
+        seq(keyword('JSON_QUERY'), '(', ref($, '_json_query_body'), ')'),
+        seq(keyword('JSON_EXISTS'), '(', ref($, '_json_exists_body'), ')'),
         seq(keyword('JSON_SERIALIZE'), '(', ref($, '_json_serialize_body'), ')'),
         seq(keyword('JSON_TRANSFORM'), '(', ref($, '_json_transform_body'), ')'),
         seq(keyword('JSON_OBJECT'), '(', optional(ref($, '_json_object_body')), ')'),
@@ -1209,15 +1222,59 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
       )
     ),
     [
-      k('_json_path_body'),
+      k('_json_doc_and_path'),
+      /** @param {GrammarSymbols<string>} $ */ ($) =>
+        seq(ref($, '_expression'), optional(keywords('FORMAT JSON')), ',', $.string_literal),
+    ],
+    [
+      k('_json_passing_clause'),
+      /** @param {GrammarSymbols<string>} $ */ ($) =>
+        seq(keyword('PASSING'), commaSep1(seq(ref($, '_expression'), keyword('AS'), $._name))),
+    ],
+    [
+      k('_json_value_body'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
         seq(
-          ref($, '_expression'),
-          optional(keywords('FORMAT JSON')),
-          ',',
-          $.string_literal,
-          repeat(ref($, '_json_path_option'))
+          ref($, '_json_doc_and_path'),
+          optional($._json_value_returning_clause),
+          optional(ref($, '_json_val_handlers')),
+          optional($._json_type_mode_clause)
         ),
+    ],
+    [
+      k('_json_val_handlers'),
+      /** @param {GrammarSymbols<string>} $ */ ($) =>
+        choice(
+          seq(jsonValOnError($, ref), optional(ref($, '_json_val_after_err'))),
+          seq(jsonValOnEmpty($, ref), optional(ref($, '_json_val_after_emp'))),
+          seq(jsonValOnMismatch(), optional(ref($, '_json_val_handlers')))
+        ),
+    ],
+    [
+      k('_json_val_after_err'),
+      /** @param {GrammarSymbols<string>} $ */ ($) =>
+        choice(
+          seq(jsonValOnMismatch(), optional(ref($, '_json_val_after_err'))),
+          seq(jsonValOnEmpty($, ref), repeat(jsonValOnMismatch()))
+        ),
+    ],
+    [
+      k('_json_val_after_emp'),
+      /** @param {GrammarSymbols<string>} $ */ ($) =>
+        choice(
+          seq(jsonValOnMismatch(), optional(ref($, '_json_val_after_emp'))),
+          seq(jsonValOnError($, ref), repeat(jsonValOnMismatch()))
+        ),
+    ],
+    [
+      k('_json_query_body'),
+      /** @param {GrammarSymbols<string>} $ */ ($) =>
+        seq(ref($, '_json_doc_and_path'), optional(ref($, '_json_passing_clause')), optional($._json_query_tail)),
+    ],
+    [
+      k('_json_exists_body'),
+      /** @param {GrammarSymbols<string>} $ */ ($) =>
+        seq(ref($, '_json_doc_and_path'), optional(ref($, '_json_passing_clause')), optional($._json_exists_tail)),
     ],
     [
       k('_json_serialize_body'),
@@ -1301,7 +1358,7 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
       k('_json_passing_or_behavior'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
         choice(
-          seq(keyword('PASSING'), commaSep1(seq(ref($, '_expression'), keyword('AS'), baseIdentifier($)))),
+          ref($, '_json_passing_clause'),
           ref($, '_json_on_error_or_empty'),
           seq(choice(keyword('ALLOW'), keyword('DISALLOW')), keyword('SCALARS'))
         ),
@@ -1314,11 +1371,6 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
           keyword('ON'),
           $._json_behavior_event
         ),
-    ],
-    [
-      k('_json_path_option'),
-      /** @param {GrammarSymbols<string>} $ */ ($) =>
-        choice(ref($, '_json_passing_or_behavior'), $._json_path_static_option),
     ],
     [
       k('_json_transform_op'),
@@ -1397,6 +1449,49 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
 
 /**
  * @param {GrammarSymbols<string>} $
+ * @param {($: GrammarSymbols<string>, base: string) => RuleOrLiteral} ref
+ */
+const jsonValOnError = ($, ref) =>
+  seq(choice(keyword('ERROR'), keyword('NULL'), seq(keyword('DEFAULT'), ref($, '_expression'))), keywords('ON ERROR'));
+
+/**
+ * @param {GrammarSymbols<string>} $
+ * @param {($: GrammarSymbols<string>, base: string) => RuleOrLiteral} ref
+ */
+const jsonValOnEmpty = ($, ref) =>
+  seq(choice(keyword('ERROR'), keyword('NULL'), seq(keyword('DEFAULT'), ref($, '_expression'))), keywords('ON EMPTY'));
+
+const jsonValOnMismatch = () =>
+  seq(
+    choice(keyword('IGNORE'), keyword('ERROR'), keyword('NULL')),
+    keywords('ON MISMATCH'),
+    optional(seq('(', choice(keywords('MISSING DATA'), keywords('EXTRA DATA'), keywords('TYPE ERROR')), ')'))
+  );
+
+const jsonQryOnError = () =>
+  seq(
+    choice(
+      keyword('ERROR'),
+      keyword('NULL'),
+      seq(keyword('EMPTY'), optional(choice(keyword('ARRAY'), keyword('OBJECT'))))
+    ),
+    keywords('ON ERROR')
+  );
+
+const jsonQryOnEmpty = () =>
+  seq(
+    choice(
+      keyword('ERROR'),
+      keyword('NULL'),
+      seq(keyword('EMPTY'), optional(choice(keyword('ARRAY'), keyword('OBJECT'))))
+    ),
+    keywords('ON EMPTY')
+  );
+
+const jsonQryOnMismatch = () => seq(choice(keyword('ERROR'), keyword('NULL')), keywords('ON MISMATCH'));
+
+/**
+ * @param {GrammarSymbols<string>} $
  * @param {(base: string) => string} k
  * @param {($: GrammarSymbols<string>, base: string) => RuleOrLiteral} ref
  * @param {($: GrammarSymbols<string>, publicName: string) => RuleOrLiteral} pub
@@ -1405,9 +1500,6 @@ function buildJsonExpressionRules(k, ref, pub, def, baseIdentifier) {
  */
 function jsonAggFunctionBranches($, k, ref, pub, allowJsonAgg) {
   if (!allowJsonAgg) return [];
-  const isRet = k('') === '_ret';
-  const filterTail = isRet ? alias($._ret_filter_clause, $.filter_clause) : $._analytic_filter_tail;
-  const arrayAggTail = isRet ? $._ret_json_arrayagg_tail : $._json_arrayagg_tail;
   return [
     seq(
       keyword('JSON_OBJECTAGG'),
@@ -1415,9 +1507,16 @@ function jsonAggFunctionBranches($, k, ref, pub, allowJsonAgg) {
       pub($, 'json_object_entry'),
       repeat($._json_agg_option),
       ')',
-      optional(filterTail)
+      optional($._analytic_filter_tail)
     ),
-    seq(keyword('JSON_ARRAYAGG'), '(', ref($, '_expression'), optional(arrayAggTail), ')', optional(filterTail)),
+    seq(
+      keyword('JSON_ARRAYAGG'),
+      '(',
+      ref($, '_expression'),
+      optional($._json_arrayagg_tail),
+      ')',
+      optional($._analytic_filter_tail)
+    ),
   ];
 }
 
@@ -1971,25 +2070,26 @@ function firstLastHead($, enterRunning, enterFinal) {
   );
 }
 
-/** @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>} */
-function buildJsonColHandlerRules() {
-  const handlers = ['_json_on_error_clause', '_json_on_empty_clause', '_json_on_mismatch_clause'];
-  return Object.fromEntries(
-    Array.from({ length: (1 << handlers.length) - 1 }, (_, index) => {
-      const mask = index + 1;
-      return [
-        `_json_col_handlers_${mask}`,
-        (/** @type {GrammarSymbols<string>} */ $) => {
-          const alts = handlers.flatMap((ruleName, bit) => {
-            if (!(mask & (1 << bit))) return [];
-            const rem = mask & ~(1 << bit);
-            return [rem === 0 ? $[ruleName] : seq($[ruleName], optional($[`_json_col_handlers_${rem}`]))];
-          });
-          return alts.length === 1 ? alts[0] : choice(...alts);
-        },
-      ];
-    })
-  );
+/**
+ * @param {string} prefix
+ * @param {string[]} ruleNames
+ * @returns {[string, ($: GrammarSymbols<string>) => RuleOrLiteral][]}
+ */
+function buildOnceSubsetEntries(prefix, ruleNames) {
+  return Array.from({ length: (1 << ruleNames.length) - 1 }, (_, index) => {
+    const mask = index + 1;
+    return [
+      `${prefix}_${mask}`,
+      (/** @type {GrammarSymbols<string>} */ $) => {
+        const alts = ruleNames.flatMap((ruleName, bit) => {
+          if (!(mask & (1 << bit))) return [];
+          const rem = mask & ~(1 << bit);
+          return [rem === 0 ? $[ruleName] : seq($[ruleName], optional($[`${prefix}_${rem}`]))];
+        });
+        return alts.length === 1 ? alts[0] : choice(...alts);
+      },
+    ];
+  });
 }
 
 export default grammar({
@@ -2029,6 +2129,9 @@ export default grammar({
     $._mr_allow_recognition,
     $._filter_enter,
     $._filter_exit,
+    $._ret_enter,
+    $._ret_exit,
+    $._allow_ret_old_new,
     $._allow_subquery,
     $._allow_over,
     $._seq_opt_open,
@@ -2089,13 +2192,11 @@ export default grammar({
     [$.select_item],
     [$._non_id_primary, $.interval_expression],
     [$._callable_expression, $.outer_join_expression],
-    [$._ret_callable, $._ret_outer_join],
     [$._special_expr_id, $.new_expression],
     [$._special_expr_id, $._mr_new_expression],
-    [$._special_expr_id, $._ret_old_new_literal],
+    [$._expr_identifier, $._new_type_name],
     [$._expr_identifier, $._json_object_wildcard, $._json_wildcard_rel_member],
     [$._mr_expr_identifier, $._json_object_wildcard, $._json_wildcard_rel_member],
-    [$._expr_identifier, $._new_type_name],
     [$.table_reference],
     [$._non_lateral_table_primary],
     [$._dml_target],
@@ -2104,10 +2205,8 @@ export default grammar({
     [$._non_ref_column_constraint],
     [$._inline_references_constraint],
     [$.function_call],
-    [$._ret_function_call],
     [$._ordered_aggregate_call],
     [$._conversion_function_call],
-    [$._ret_conv_call],
     [$.listagg_expression],
     [$.json_function_expression],
     [$._json_remove_or_keep_head],
@@ -2115,7 +2214,6 @@ export default grammar({
     [$.json_object_entry],
     [$._plsql_json_object_entry],
     [$._mr_json_object_entry],
-    [$._ret_json_object_entry],
     [$.insert_into_clause],
     [$.error_logging_clause],
     [$._error_logging_tail],
@@ -2678,7 +2776,13 @@ export default grammar({
         $._json_col_handlers_7
       ),
 
-    ...buildJsonColHandlerRules(),
+    ...Object.fromEntries(
+      buildOnceSubsetEntries('_json_col_handlers', [
+        '_json_on_error_clause',
+        '_json_on_empty_clause',
+        '_json_on_mismatch_clause',
+      ])
+    ),
 
     xmltable_expression: ($) => seq(keyword('XMLTABLE'), '(', $._xmltable_body, ')'),
 
@@ -3116,7 +3220,8 @@ export default grammar({
           ),
           '[',
           $._model_subscript_list,
-          ']'
+          ']',
+          $._allow_over
         )
       ),
 
@@ -3468,11 +3573,19 @@ export default grammar({
     returning_into_clause: ($) =>
       seq(
         choice(keyword('RETURNING'), keyword('RETURN')),
-        commaSep1($._ret_expression),
+        $._ret_enter,
+        commaSep1($._expression),
         optional(keywords('BULK COLLECT')),
         keyword('INTO'),
+        $._ret_exit,
         commaSep1($._returning_into_target)
       ),
+
+    _ret_old_new_id: ($) =>
+      prec.dynamic(-1, seq(choice(keyword('OLD'), keyword('NEW')), $._allow_ret_old_new, $._expr_identifier)),
+
+    _ret_old_new_literal: ($) =>
+      prec.dynamic(-1, seq(choice(keyword('OLD'), keyword('NEW')), $._allow_ret_old_new, $._literal)),
 
     _returning_into_target: ($) =>
       choice(
@@ -3504,239 +3617,6 @@ export default grammar({
         )
       ),
 
-    _ret_expression: ($) =>
-      choice(
-        $._ret_scalar,
-        alias($._ret_comparison, $.binary_expression),
-        alias($._ret_is_expression, $.is_expression),
-        alias($._ret_like_expression, $.like_expression),
-        alias($._ret_between_expression, $.between_expression),
-        alias($._ret_in_expression, $.in_expression),
-        $.exists_expression,
-        alias($._ret_not_expression, $.unary_expression),
-        alias($._ret_logical_expression, $.binary_expression)
-      ),
-
-    _ret_scalar: ($) =>
-      choice(
-        $._ret_primary,
-        $._literal,
-        $._ret_old_new_literal,
-        alias($._ret_scalar_unary, $.unary_expression),
-        alias($._ret_scalar_binary, $.binary_expression),
-        alias($._ret_collate, $.collate_expression),
-        alias($._ret_at_time_zone, $.at_time_zone_expression),
-        alias($._ret_interval, $.interval_expression)
-      ),
-
-    _ret_primary: ($) =>
-      choice(
-        $._expr_identifier,
-        $._ret_old_new_id,
-        alias($._ret_member, $.member_expression),
-        alias($._ret_json_array_access, $.json_array_access),
-        $._ret_non_id_primary
-      ),
-
-    _ret_non_id_primary: ($) =>
-      choice(
-        $.bind_variable,
-        $.pseudocolumn,
-        $.inquiry_directive,
-        alias($._ret_parens, $.parenthesized_expression),
-        $.subquery,
-        alias($._ret_dblink, $.dblink_expression),
-        alias($._ret_outer_join, $.outer_join_expression),
-        alias($._ret_ordered_aggregate_call, $.function_call),
-        alias($._ret_function_call, $.function_call),
-        alias($._ret_conv_call, $.function_call),
-        alias($._ret_new_expression, $.new_expression),
-        alias($._ret_case_expression, $.case_expression),
-        alias($._ret_cast_expression, $.cast_expression),
-        alias($._ret_validate_conversion_expression, $.validate_conversion_expression),
-        alias($._ret_treat_expression, $.treat_expression),
-        $.cursor_expression,
-        $.multiset_expression,
-        alias($._ret_extract_expression, $.extract_expression),
-        alias($._ret_trim_expression, $.trim_expression),
-        alias($._ret_translate_expression, $.translate_expression),
-        alias($._ret_chr_expression, $.chr_expression),
-        alias($._ret_listagg_expression, $.listagg_expression),
-        alias($._ret_json_function_expression, $.json_function_expression),
-        alias($._ret_json_constructor_expression, $.json_constructor_expression),
-        alias($._ret_xml_function_expression, $.xml_function_expression)
-      ),
-
-    _ret_old_new_id: ($) => prec.dynamic(-1, seq(choice(keyword('OLD'), keyword('NEW')), $._expr_identifier)),
-
-    _ret_old_new_literal: ($) => prec.dynamic(-1, seq(choice(keyword('OLD'), keyword('NEW')), $._literal)),
-
-    _ret_parens: ($) => seq('(', $._ret_expression, ')'),
-
-    _ret_interval: ($) => seq(field('value', alias($._ret_parens, $.parenthesized_expression)), $._interval_qualifier),
-
-    _ret_member: ($) => choice($._id_member, $._ret_old_new_member, $._ret_field_member, $._ret_other_member),
-
-    _ret_old_new_member: ($) =>
-      prec.left(PREC.POSTFIX, seq(field('object', $._ret_old_new_id), '.', field('member', $._member_name))),
-
-    _ret_field_member: ($) =>
-      prec.left(
-        PREC.POSTFIX,
-        seq(
-          field(
-            'object',
-            choice(
-              alias($._id_member, $.member_expression),
-              alias($._ret_old_new_member, $.member_expression),
-              alias($._ret_field_member, $.member_expression),
-              alias($._ret_json_array_access, $.json_array_access)
-            )
-          ),
-          '.',
-          field('member', $._member_name)
-        )
-      ),
-
-    _ret_other_member: ($) =>
-      prec.left(
-        PREC.POSTFIX,
-        seq(
-          field('object', choice($._ret_non_id_primary, alias($._ret_other_member, $.member_expression))),
-          '.',
-          field('member', $._member_name)
-        )
-      ),
-
-    _ret_dblink: ($) =>
-      prec.left(PREC.POSTFIX, seq(field('object', $._ret_primary), '@', field('dblink', $.dblink_name))),
-
-    _ret_outer_join: ($) =>
-      seq(field('column', choice($._identifier, alias($._ret_member, $.member_expression))), $.outer_join_indicator),
-
-    _ret_json_array_access: ($) =>
-      prec.left(
-        PREC.POSTFIX,
-        seq(
-          field(
-            'object',
-            choice(
-              alias($._ret_field_member, $.member_expression),
-              alias($._ret_json_array_access, $.json_array_access)
-            )
-          ),
-          '[',
-          choice(alias('*', $.all_columns), $._json_any_step_list),
-          ']'
-        )
-      ),
-
-    _ret_callable: ($) =>
-      choice(
-        $._identifier,
-        alias($._ret_member, $.member_expression),
-        alias($._ret_dblink, $.dblink_expression),
-        alias($._ret_function_call, $.function_call)
-      ),
-
-    _ret_ordered_aggregate_call: ($) =>
-      seq(
-        choice(
-          seq(field('name', alias(keyword('XMLAGG'), $.identifier)), '('),
-          seq(
-            field('name', alias(keyword('COLLECT'), $.identifier)),
-            '(',
-            optional(choice(keyword('DISTINCT'), keyword('UNIQUE')))
-          )
-        ),
-        alias($._ret_expression, $.function_argument),
-        optional(alias($._ret_order_by_clause, $.order_by_clause)),
-        ')',
-        optional(alias($._ret_filter_clause, $.filter_clause))
-      ),
-
-    _ret_new_expression: ($) =>
-      seq(
-        keyword('NEW'),
-        field('type', alias($._new_type_name, $.object_name)),
-        '(',
-        optional(commaSep1(alias($._ret_func_arg, $.function_argument))),
-        ')'
-      ),
-
-    _ret_function_call: ($) =>
-      seq(field('name', $._ret_callable), '(', optional($._ret_func_args), ')', optional($._ret_analytic_tail)),
-
-    _ret_func_args: ($) =>
-      choice(
-        alias('*', $.all_columns),
-        $.qualified_wildcard,
-        seq(
-          optional(choice(keyword('DISTINCT'), keyword('UNIQUE'), keyword('ALL'))),
-          commaSep1(alias($._ret_func_arg, $.function_argument)),
-          optional($._sql_function_in_parens_tail)
-        )
-      ),
-
-    _ret_func_arg: ($) =>
-      choice(seq(field('parameter', $._plsql_name), '=>', field('value', $._ret_expression)), $._ret_expression),
-
-    _ret_conv_call: ($) =>
-      seq(
-        field('name', alias($._conversion_function_name, $.identifier)),
-        '(',
-        alias($._ret_conv_first_arg, $.function_argument),
-        optional(seq(',', commaSep1(alias($._ret_func_arg, $.function_argument)))),
-        ')',
-        optional($._ret_analytic_tail)
-      ),
-
-    _ret_conv_first_arg: ($) =>
-      seq(
-        $._ret_func_arg,
-        optional(seq(keyword('DEFAULT'), field('default', $._ret_expression), keywords('ON CONVERSION ERROR')))
-      ),
-
-    _ret_case_expression: ($) =>
-      seq(
-        keyword('CASE'),
-        choice(
-          seq(
-            field('operand', $._ret_expression),
-            repeat1(
-              alias(
-                seq(keyword('WHEN'), commaSep1($._ret_expression), keyword('THEN'), field('result', $._ret_expression)),
-                $.when_clause
-              )
-            )
-          ),
-          repeat1(
-            alias(
-              seq(
-                keyword('WHEN'),
-                field('condition', $._ret_expression),
-                keyword('THEN'),
-                field('result', $._ret_expression)
-              ),
-              $.when_clause
-            )
-          )
-        ),
-        optional(seq(keyword('ELSE'), field('else', $._ret_expression))),
-        keyword('END')
-      ),
-
-    _ret_cast_expression: ($) =>
-      seq(
-        keyword('CAST'),
-        '(',
-        field('value', $._ret_expression),
-        keyword('AS'),
-        $._cast_target,
-        optional($._ret_cast_tail),
-        ')'
-      ),
-
     _cast_target: ($) =>
       seq(
         choice(
@@ -3744,254 +3624,6 @@ export default grammar({
           field('type', $._any_type_name)
         ),
         optional(choice(keyword('VALIDATE'), keyword('NOVALIDATE')))
-      ),
-
-    _ret_cast_tail: ($) =>
-      choice(
-        seq(
-          keyword('DEFAULT'),
-          field('default', $._ret_expression),
-          keywords('ON CONVERSION ERROR'),
-          optional($._ret_fmt_nlsparam_tail)
-        ),
-        $._ret_fmt_nlsparam_tail
-      ),
-
-    _ret_fmt_nlsparam_tail: ($) => seq(',', $._ret_expression, optional(seq(',', $._ret_expression))),
-
-    _ret_validate_conversion_expression: ($) =>
-      seq(
-        keyword('VALIDATE_CONVERSION'),
-        '(',
-        field('value', $._ret_expression),
-        keyword('AS'),
-        field('type', $._any_type_name),
-        optional($._ret_fmt_nlsparam_tail),
-        ')'
-      ),
-
-    _ret_treat_expression: ($) =>
-      seq(
-        keyword('TREAT'),
-        '(',
-        field('value', $._ret_expression),
-        keyword('AS'),
-        field('type', $._any_type_name),
-        ')'
-      ),
-
-    _ret_translate_expression: ($) =>
-      seq(
-        keyword('TRANSLATE'),
-        '(',
-        field('source', $._ret_expression),
-        choice(
-          seq(keyword('USING'), choice(keyword('CHAR_CS'), keyword('NCHAR_CS'))),
-          seq(',', $._ret_expression, ',', $._ret_expression)
-        ),
-        ')'
-      ),
-
-    _ret_chr_expression: ($) =>
-      seq(
-        keyword('CHR'),
-        '(',
-        field('value', $._ret_expression),
-        optional(seq(keyword('USING'), keyword('NCHAR_CS'))),
-        ')'
-      ),
-
-    ...buildReturningJsonXmlRules(),
-
-    _ret_extract_expression: ($) =>
-      seq(
-        keyword('EXTRACT'),
-        '(',
-        field('field', $._extract_field),
-        keyword('FROM'),
-        field('source', $._ret_expression),
-        ')'
-      ),
-
-    _ret_trim_expression: ($) =>
-      seq(
-        keyword('TRIM'),
-        '(',
-        choice(
-          seq(
-            choice(
-              seq(
-                choice(keyword('LEADING'), keyword('TRAILING'), keyword('BOTH')),
-                optional(field('trim_character', $._ret_expression))
-              ),
-              field('trim_character', $._ret_expression)
-            ),
-            keyword('FROM'),
-            field('source', $._ret_expression)
-          ),
-          field('source', $._ret_expression)
-        ),
-        ')'
-      ),
-
-    _ret_listagg_expression: ($) =>
-      seq(
-        keyword('LISTAGG'),
-        '(',
-        optional(choice(keyword('ALL'), keyword('DISTINCT'))),
-        field('value', $._ret_expression),
-        optional($._ret_listagg_args_tail),
-        ')',
-        optional($._ret_listagg_post_tail)
-      ),
-
-    _ret_listagg_post_tail: ($) =>
-      prec.right(
-        choice(
-          seq(
-            alias($._ret_within_group_clause, $.within_group_clause),
-            optional(alias($._ret_filter_clause, $.filter_clause))
-          ),
-          alias($._ret_filter_clause, $.filter_clause)
-        )
-      ),
-
-    _ret_listagg_args_tail: ($) =>
-      choice(
-        seq(',', field('delimiter', $._ret_expression), optional($.listagg_overflow_clause)),
-        $.listagg_overflow_clause
-      ),
-
-    _ret_analytic_tail: ($) =>
-      prec.right(
-        choice(
-          seq(choice(keyword('RESPECT'), keyword('IGNORE')), keyword('NULLS'), optional($._ret_analytic_group_tail)),
-          $._ret_analytic_group_tail
-        )
-      ),
-
-    _ret_analytic_group_tail: ($) =>
-      prec.right(
-        choice(
-          seq(
-            choice(alias($._ret_keep_clause, $.keep_clause), alias($._ret_within_group_clause, $.within_group_clause)),
-            optional(alias($._ret_filter_clause, $.filter_clause))
-          ),
-          alias($._ret_filter_clause, $.filter_clause)
-        )
-      ),
-
-    _ret_keep_clause: ($) =>
-      seq(
-        keyword('KEEP'),
-        '(',
-        keywords('DENSE_RANK'),
-        choice(keyword('FIRST'), keyword('LAST')),
-        alias($._ret_order_by_clause, $.order_by_clause),
-        ')'
-      ),
-
-    _ret_within_group_clause: ($) =>
-      seq(keywords('WITHIN GROUP'), '(', alias($._ret_order_by_clause, $.order_by_clause), ')'),
-
-    _ret_filter_clause: ($) =>
-      seq(keyword('FILTER'), '(', $._filter_enter, alias($._ret_where_clause, $.where_clause), ')', $._filter_exit),
-
-    _ret_where_clause: ($) => seq(keyword('WHERE'), field('condition', $._ret_expression)),
-
-    _ret_order_by_clause: ($) => seq(keywords('ORDER BY'), commaSep1(alias($._ret_ordering_term, $.ordering_term))),
-
-    _ret_ordering_term: ($) => seq(field('value', $._ret_expression), optional($._ordering_tail)),
-
-    _ret_json_arrayagg_tail: ($) =>
-      choice(
-        seq(keywords('FORMAT JSON'), optional($._ret_json_arrayagg_order_and_opts)),
-        $._ret_json_arrayagg_order_and_opts
-      ),
-
-    _ret_json_arrayagg_order_and_opts: ($) =>
-      choice(
-        seq(alias($._ret_order_by_clause, $.order_by_clause), repeat($._json_agg_option)),
-        repeat1($._json_agg_option)
-      ),
-
-    _ret_scalar_unary: ($) =>
-      prec.right(
-        PREC.UNARY,
-        seq(
-          field('operator', choice('+', '-', keyword('PRIOR'), keyword('CONNECT_BY_ROOT'))),
-          field('operand', $._ret_scalar)
-        )
-      ),
-
-    _ret_scalar_binary: ($) => binaryExpression($._ret_scalar, sqlArithmeticOperators()),
-
-    _ret_comparison: ($) =>
-      prec.left(
-        PREC.COMPARISON,
-        seq(field('left', $._ret_scalar), field('operator', COMPARISON_OPERATOR()), field('right', $._ret_scalar))
-      ),
-
-    _ret_not_expression: ($) =>
-      prec.right(PREC.NOT, seq(field('operator', keyword('NOT')), field('operand', $._ret_expression))),
-
-    _ret_logical_expression: ($) =>
-      binaryExpression($._ret_expression, [
-        [PREC.OR, keyword('OR'), 'left'],
-        [PREC.AND, keyword('AND'), 'left'],
-      ]),
-
-    _ret_is_expression: ($) => prec.left(PREC.PREDICATE, seq(field('value', $._ret_scalar), $._is_predicate_tail)),
-
-    _ret_like_expression: ($) =>
-      prec.left(
-        PREC.PREDICATE,
-        seq(
-          field('value', $._ret_scalar),
-          optional(keyword('NOT')),
-          field('operator', choice(keyword('LIKE'), keyword('LIKEC'), keyword('LIKE2'), keyword('LIKE4'))),
-          field('pattern', $._ret_scalar),
-          optional(seq(keyword('ESCAPE'), field('escape', $._ret_scalar)))
-        )
-      ),
-
-    _ret_between_expression: ($) =>
-      prec.left(
-        PREC.PREDICATE,
-        seq(
-          field('value', $._ret_scalar),
-          optional(keyword('NOT')),
-          keyword('BETWEEN'),
-          field('low', $._ret_scalar),
-          keyword('AND'),
-          field('high', $._ret_scalar)
-        )
-      ),
-
-    _ret_in_expression: ($) =>
-      prec.left(
-        PREC.PREDICATE,
-        seq(
-          field('value', $._ret_scalar),
-          optional(keyword('NOT')),
-          keyword('IN'),
-          '(',
-          choice(alias($._subquery_statement, $.select_statement), commaSep1($._ret_expression)),
-          ')'
-        )
-      ),
-
-    _ret_collate: ($) =>
-      prec.left(PREC.COLLATE, seq(field('value', $._ret_scalar), keyword('COLLATE'), field('collation', $._name))),
-
-    _ret_at_time_zone: ($) =>
-      prec.left(
-        PREC.AT_TIME_ZONE,
-        seq(
-          field('value', $._ret_scalar),
-          keyword('AT'),
-          choice(keyword('LOCAL'), seq(keywords('TIME ZONE'), field('zone', $._ret_scalar)))
-        )
       ),
 
     error_logging_clause: ($) => seq(keywords('LOG ERRORS'), optional($._error_logging_tail)),
@@ -8597,7 +8229,6 @@ export default grammar({
     _special_expr_id: ($) =>
       choice(
         alias($._conversion_function_name, $.identifier),
-        alias($._json_path_function_name, $.identifier),
         ...SPECIAL_EXPR_KEYWORDS.filter((word) => word !== 'CURSOR').map((word) => alias(keyword(word), $.identifier))
       ),
 
@@ -8820,8 +8451,6 @@ export default grammar({
 
     _sql_function_in_parens_tail: () => seq(choice(keyword('RESPECT'), keyword('IGNORE')), keyword('NULLS')),
 
-    _json_path_function_name: () => JSON_PATH_FUNCTION_TOKEN(),
-
     _json_arrayagg_tail: ($) =>
       choice(seq(keywords('FORMAT JSON'), optional($._json_arrayagg_order_and_opts)), $._json_arrayagg_order_and_opts),
 
@@ -8945,15 +8574,98 @@ export default grammar({
 
     _xmlserialize_tail_defaults: () => seq(choice(keyword('HIDE'), keyword('SHOW')), keyword('DEFAULTS')),
 
-    _json_path_static_option: ($) =>
+    _json_value_returning_clause: ($) =>
       choice(
-        $._json_returning_clause,
-        $._json_wrapper_clause,
-        keyword('PRETTY'),
-        keyword('ascii'),
-        keyword('TRUNCATE'),
-        seq(choice(keyword('KEEP'), keyword('OMIT')), keyword('QUOTES'))
+        seq(
+          $._json_returning_clause,
+          optional(keyword('TRUNCATE')),
+          optional(
+            choice(
+              seq(
+                choice(keyword('ALLOW'), keyword('DISALLOW')),
+                optional(keyword('BOOLEAN')),
+                keywords('TO NUMBER'),
+                optional(keyword('CONVERSION'))
+              ),
+              seq(choice(keyword('TRUNCATE'), keyword('PRESERVE')), keyword('TIME')),
+              keywords('USING CASE_SENSITIVE MAPPING')
+            )
+          ),
+          optional(keyword('ascii'))
+        ),
+        keyword('ascii')
       ),
+
+    _json_type_mode_clause: () => seq(keyword('TYPE'), '(', choice(keyword('STRICT'), keyword('LAX')), ')'),
+
+    _json_query_tail: ($) =>
+      choice(
+        seq(
+          $._json_returning_clause,
+          optional(seq(choice(keyword('ALLOW'), keyword('DISALLOW')), keyword('SCALARS'))),
+          optional(keyword('PRETTY')),
+          optional(keyword('ascii')),
+          optional($._json_wrapper_clause),
+          optional($._json_quotes_clause),
+          optional($._json_query_handlers),
+          optional($._json_type_mode_clause)
+        ),
+        seq(
+          choice(keyword('ALLOW'), keyword('DISALLOW')),
+          keyword('SCALARS'),
+          optional(keyword('PRETTY')),
+          optional(keyword('ascii')),
+          optional($._json_wrapper_clause),
+          optional($._json_quotes_clause),
+          optional($._json_query_handlers),
+          optional($._json_type_mode_clause)
+        ),
+        seq(
+          keyword('PRETTY'),
+          optional(keyword('ascii')),
+          optional($._json_wrapper_clause),
+          optional($._json_quotes_clause),
+          optional($._json_query_handlers),
+          optional($._json_type_mode_clause)
+        ),
+        seq(
+          keyword('ascii'),
+          optional($._json_wrapper_clause),
+          optional($._json_quotes_clause),
+          optional($._json_query_handlers),
+          optional($._json_type_mode_clause)
+        ),
+        seq(
+          $._json_wrapper_clause,
+          optional($._json_quotes_clause),
+          optional($._json_query_handlers),
+          optional($._json_type_mode_clause)
+        ),
+        seq($._json_quotes_clause, optional($._json_query_handlers), optional($._json_type_mode_clause)),
+        seq($._json_query_handlers, optional($._json_type_mode_clause)),
+        $._json_type_mode_clause
+      ),
+
+    _json_quotes_clause: () =>
+      seq(choice(keyword('KEEP'), keyword('OMIT')), keyword('QUOTES'), optional(keywords('ON SCALAR STRING'))),
+
+    _json_query_handlers: () =>
+      choice(
+        seq(jsonQryOnError(), optional(jsonQryOnEmpty()), optional(jsonQryOnMismatch())),
+        seq(jsonQryOnEmpty(), optional(jsonQryOnError()), optional(jsonQryOnMismatch())),
+        jsonQryOnMismatch()
+      ),
+
+    _json_exists_tail: ($) =>
+      choice(
+        seq($._json_exists_on_error, optional($._json_type_mode_clause), optional($._json_exists_on_empty)),
+        seq($._json_exists_on_error, $._json_exists_on_empty, $._json_type_mode_clause),
+        seq($._json_exists_on_empty, optional($._json_exists_on_error), optional($._json_type_mode_clause)),
+        seq($._json_type_mode_clause, optional($._json_exists_on_empty), optional($._json_exists_on_error))
+      ),
+
+    _json_exists_on_error: () => seq(choice(keyword('ERROR'), keyword('TRUE'), keyword('FALSE')), keywords('ON ERROR')),
+    _json_exists_on_empty: () => seq(choice(keyword('ERROR'), keyword('TRUE'), keyword('FALSE')), keywords('ON EMPTY')),
 
     _json_serialize_tail: ($) =>
       choice(seq($._json_serialize_returning, optional($._json_ser_after_ret)), $._json_ser_after_ret),

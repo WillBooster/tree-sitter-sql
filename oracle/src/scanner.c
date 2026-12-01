@@ -13,7 +13,7 @@ enum TokenType {
   MR_OPEN, MR_ENTER_MEAS, MR_ENTER_DEF, MR_ENTER_INNER, MR_CHECK_FINAL_ENTER_INNER,
   MR_ENTER_PREV, MR_ENTER_PREV_INNER, MR_CHECK_PREV_FINAL_ENTER_INNER, MR_EXIT,
   MR_ENTER_OFFSET, MR_NON_OFFSET, MR_OFFSET_BAD_IDENT, MR_ALLOW_RECOGNITION,
-  FILTER_ENTER, FILTER_EXIT, ALLOW_SUBQUERY, ALLOW_OVER,
+  FILTER_ENTER, FILTER_EXIT, RET_ENTER, RET_EXIT, ALLOW_RET_OLD_NEW, ALLOW_SUBQUERY, ALLOW_OVER,
   SEQ_OPT_OPEN, SEQ_CHK_START, SEQ_CHK_INCREMENT, SEQ_CHK_MAXVALUE, SEQ_CHK_MINVALUE, SEQ_CHK_CYCLE,
   SEQ_CHK_CACHE, SEQ_CHK_ORDER, SEQ_CHK_KEEP, SEQ_CHK_SCALE, SEQ_CHK_SHARD, SEQ_CHK_SESSION, SEQ_CHK_RESTART,
   PLSQL_CAP_UNIT_NAME, PLSQL_CAP_PKG_NAME, PLSQL_MARK_TRIGGER, PLSQL_MARK_BARE_RETURN,
@@ -38,7 +38,7 @@ typedef struct {
   uint8_t frame_ready_for_begin;
 } PlsqlState;
 
-typedef struct { uint32_t root, unresolved, plsql_state, filter_depth; uint16_t seq_opt_mask; uint8_t mr_depth; } ScanHeader;
+typedef struct { uint32_t root, unresolved, plsql_state, filter_depth; uint16_t seq_opt_mask; uint8_t mr_depth, ret_depth; } ScanHeader;
 
 typedef struct {
   TrieNode *nodes; uint32_t node_len, node_cap;
@@ -1106,8 +1106,21 @@ static bool scan_mr_offset_ident_or_quoted(TSLexer *lexer, const bool *valid_sym
   return !ok && ((lexer->result_symbol = MR_OFFSET_BAD_IDENT), true);
 }
 
+static bool scan_ret_step(Scanner *s, TSLexer *lexer, const bool *valid_symbols) {
+  if (valid_symbols[RET_ENTER]) {
+    if (s->hdr.ret_depth < UINT8_MAX) s->hdr.ret_depth++;
+    return emit_zero_width(lexer, RET_ENTER);
+  }
+  if (valid_symbols[RET_EXIT]) {
+    if (s->hdr.ret_depth > 0) s->hdr.ret_depth--;
+    return emit_zero_width(lexer, RET_EXIT);
+  }
+  return valid_symbols[ALLOW_RET_OLD_NEW] && s->hdr.ret_depth > 0 && emit_zero_width(lexer, ALLOW_RET_OLD_NEW);
+}
+
 static bool scan_filter_subquery_step(Scanner *s, TSLexer *lexer, const bool *valid_symbols) {
   if (valid_symbols[ERROR_SENTINEL] || s == NULL) return false;
+  if (scan_ret_step(s, lexer, valid_symbols)) return true;
   if (valid_symbols[FILTER_ENTER]) {
     if (s->hdr.filter_depth < UINT32_MAX) s->hdr.filter_depth++;
     return emit_zero_width(lexer, FILTER_ENTER);
@@ -1116,7 +1129,9 @@ static bool scan_filter_subquery_step(Scanner *s, TSLexer *lexer, const bool *va
     if (s->hdr.filter_depth > 0) s->hdr.filter_depth--;
     return emit_zero_width(lexer, FILTER_EXIT);
   }
-  if (valid_symbols[ALLOW_OVER]) return s->hdr.filter_depth == 0 && emit_zero_width(lexer, ALLOW_OVER);
+  if (valid_symbols[ALLOW_OVER]) {
+    return s->hdr.filter_depth == 0 && s->hdr.ret_depth == 0 && emit_zero_width(lexer, ALLOW_OVER);
+  }
   return valid_symbols[ALLOW_SUBQUERY] && s->hdr.filter_depth == 0 && mr_top(s) != MR_OFFSET &&
          emit_zero_width(lexer, ALLOW_SUBQUERY);
 }
@@ -1281,7 +1296,7 @@ void tree_sitter_oracle_external_scanner_destroy(void *payload) {
 unsigned tree_sitter_oracle_external_scanner_serialize(void *payload, char *buffer) {
   const Scanner *s = (const Scanner *)payload;
   if (!s || (s->hdr.root == 0 && s->hdr.unresolved == 0 && s->hdr.plsql_state == 0 && s->hdr.seq_opt_mask == 0 &&
-             s->hdr.mr_depth == 0 && s->hdr.filter_depth == 0)) {
+             s->hdr.mr_depth == 0 && s->hdr.filter_depth == 0 && s->hdr.ret_depth == 0)) {
     return 0;
   }
   memcpy(buffer, &s->hdr, sizeof(ScanHeader));
