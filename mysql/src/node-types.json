@@ -18507,6 +18507,10 @@
           {
             "type": "quoted_identifier",
             "named": true
+          },
+          {
+            "type": "string_literal",
+            "named": true
           }
         ]
       }
@@ -18765,6 +18769,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "hex_literal",
+          "named": true
+        },
         {
           "type": "identifier",
           "named": true

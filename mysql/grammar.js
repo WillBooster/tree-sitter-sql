@@ -3116,11 +3116,32 @@ export default grammar({
             )
           )
         ),
-        repeat($.table_option),
+        repeat(alias($._partition_option, $.table_option)),
         optional(seq('(', commaSep1($.subpartition_definition), ')'))
       ),
 
-    subpartition_definition: ($) => seq(keyword('SUBPARTITION'), field('name', $._identifier), repeat($.table_option)),
+    subpartition_definition: ($) =>
+      seq(
+        keyword('SUBPARTITION'),
+        field('name', $._identifier_or_string),
+        repeat(alias($._partition_option, $.table_option))
+      ),
+
+    _partition_option: ($) =>
+      choice(
+        seq(keyword('TABLESPACE'), optionalEq($._identifier)),
+        seq(optional(keyword('STORAGE')), keyword('ENGINE'), optionalEq($._identifier_or_string)),
+        seq(keyword('NODEGROUP'), optionalEq($._real_ulong_num)),
+        seq(choice(keyword('MAX_ROWS'), keyword('MIN_ROWS')), optionalEq($._real_ulong_num)),
+        seq(choice(keyword('DATA'), keyword('INDEX')), keyword('DIRECTORY'), optionalEq($.string_literal)),
+        seq(keyword('COMMENT'), optionalEq($.string_literal))
+      ),
+
+    _real_ulong_num: ($) =>
+      choice(
+        alias(choice($._uint64_literal, $._overflow_int_literal), $.numeric_literal),
+        alias($._bare_hex_literal, $.hex_literal)
+      ),
 
     // =========================================================================
     // Data Types
