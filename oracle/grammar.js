@@ -2092,6 +2092,27 @@ function buildOnceSubsetEntries(prefix, ruleNames) {
   });
 }
 
+/**
+ * @param {() => RuleOrLiteral} spec
+ * @returns {($: GrammarSymbols<string>) => RuleOrLiteral}
+ */
+function compoundTimingPointRule(spec) {
+  return ($) =>
+    seq(
+      spec(),
+      keyword('IS'),
+      $._plsql_push_timing_unit,
+      repeat($._plsql_declaration),
+      keyword('BEGIN'),
+      $._plsql_enter_begin,
+      repeat1($._plsql_inner_statement),
+      optional($.exception_section),
+      keyword('END'),
+      spec(),
+      alias($._plsql_pop_semi, ';')
+    );
+}
+
 export default grammar({
   name: 'oracle',
 
@@ -6389,11 +6410,7 @@ export default grammar({
         field('name', alias($._plsql_unit_object_name, $.object_name)),
         choice(
           seq(
-            $._trigger_timing,
-            $._trigger_event_list,
-            keyword('ON'),
-            $._plsql_mark_trigger,
-            $._trigger_target,
+            $._non_compound_trigger_spec,
             repeat($._trigger_option),
             choice(seq(keyword('CALL'), $._plsql_clear_trigger, $._plsql_primary_expression, ';'), $.anonymous_block)
           ),
@@ -6401,12 +6418,12 @@ export default grammar({
             keyword('FOR'),
             $._dml_trigger_event_list,
             keyword('ON'),
-            choice(seq(keywords('NESTED TABLE'), $._name, keyword('OF'), $.object_name), $.object_name),
+            $._dml_trigger_target,
             repeat($._trigger_option),
             keywords('COMPOUND TRIGGER'),
             $._plsql_push_proc_unit,
             repeat($._plsql_declaration),
-            repeat1($.compound_trigger_timing_point),
+            choice($._compound_tps_15, alias($._compound_tp_ioer, $.compound_trigger_timing_point)),
             keyword('END'),
             optional(seq($._plsql_check_end_name, $._plsql_name)),
             alias($._plsql_pop_semi, ';')
@@ -6416,14 +6433,71 @@ export default grammar({
 
     _create_trigger_head: ($) => createReplaceableHead($, [optional($._editionable)], keyword('TRIGGER')),
 
-    _trigger_timing: () => choice(keyword('BEFORE'), keyword('AFTER'), keywords('INSTEAD OF')),
-
-    _trigger_target: ($) =>
+    _non_compound_trigger_spec: ($) =>
       choice(
-        seq(keywords('NESTED TABLE'), $._name, keyword('OF'), $.object_name),
+        seq(
+          keyword('BEFORE'),
+          choice(
+            seq($._dml_trigger_event_list, keyword('ON'), $._plsql_mark_trigger, $._dml_trigger_target),
+            seq(
+              choice($._ddl_trigger_event_list, $._before_any_db_ev_list),
+              keyword('ON'),
+              $._plsql_mark_trigger,
+              $._system_trigger_target
+            ),
+            seq(
+              $._before_db_ev_list,
+              keyword('ON'),
+              $._plsql_mark_trigger,
+              optional(keyword('PLUGGABLE')),
+              keyword('DATABASE')
+            ),
+            seq($._before_pdb_ev_list, keyword('ON'), $._plsql_mark_trigger, keywords('PLUGGABLE DATABASE'))
+          )
+        ),
+        seq(
+          keyword('AFTER'),
+          choice(
+            seq($._dml_trigger_event_list, keyword('ON'), $._plsql_mark_trigger, $._dml_trigger_target),
+            seq(
+              choice($._ddl_trigger_event_list, $._after_any_db_ev_list),
+              keyword('ON'),
+              $._plsql_mark_trigger,
+              $._system_trigger_target
+            ),
+            seq(
+              $._after_both_db_ev_list,
+              keyword('ON'),
+              $._plsql_mark_trigger,
+              optional(keyword('PLUGGABLE')),
+              keyword('DATABASE')
+            ),
+            seq($._after_root_db_ev_list, keyword('ON'), $._plsql_mark_trigger, keyword('DATABASE')),
+            seq($._after_pdb_ev_list, keyword('ON'), $._plsql_mark_trigger, keywords('PLUGGABLE DATABASE'))
+          )
+        ),
+        seq(
+          keywords('INSTEAD OF'),
+          choice(
+            seq($._instead_of_dml_event_list, keyword('ON'), $._plsql_mark_trigger, $._dml_trigger_target),
+            seq(
+              keyword('CREATE'),
+              repeat(seq(keyword('OR'), keyword('CREATE'))),
+              keyword('ON'),
+              $._plsql_mark_trigger,
+              $._system_trigger_target
+            )
+          )
+        )
+      ),
+
+    _dml_trigger_target: ($) =>
+      choice(seq(keywords('NESTED TABLE'), $._name, keyword('OF'), $.object_name), $.object_name),
+
+    _system_trigger_target: ($) =>
+      choice(
         seq(optional(keyword('PLUGGABLE')), keyword('DATABASE')),
-        seq(optional(seq($._name, '.')), keyword('SCHEMA')),
-        $.object_name
+        seq(optional(seq($._name, '.')), keyword('SCHEMA'))
       ),
 
     _dml_trigger_event_list: ($) => seq($._dml_trigger_event, repeat(seq(keyword('OR'), $._dml_trigger_event))),
@@ -6435,21 +6509,85 @@ export default grammar({
         seq(keyword('UPDATE'), optional(seq(keyword('OF'), commaSep1($._name))))
       ),
 
-    _trigger_event_list: ($) => seq($._trigger_event, repeat(seq(keyword('OR'), $._trigger_event))),
+    _instead_of_dml_event_list: ($) =>
+      seq($._instead_of_dml_event, repeat(seq(keyword('OR'), $._instead_of_dml_event))),
 
-    _trigger_event: ($) =>
+    _instead_of_dml_event: () => choice(keyword('INSERT'), keyword('DELETE'), keyword('UPDATE')),
+
+    _ddl_trigger_event_list: ($) => seq($._ddl_trigger_event, repeat(seq(keyword('OR'), $._ddl_trigger_event))),
+
+    _ddl_trigger_event: () =>
       choice(
-        $._dml_trigger_event,
-        keyword('CREATE'),
         keyword('ALTER'),
+        keyword('ANALYZE'),
+        keywords('ASSOCIATE STATISTICS'),
+        keyword('AUDIT'),
+        keyword('COMMENT'),
+        keyword('CREATE'),
+        keywords('DISASSOCIATE STATISTICS'),
         keyword('DROP'),
+        keyword('GRANT'),
+        keyword('NOAUDIT'),
+        keyword('RENAME'),
+        keyword('REVOKE'),
         keyword('TRUNCATE'),
-        keyword('LOGON'),
-        keyword('LOGOFF'),
-        keyword('STARTUP'),
-        keyword('SHUTDOWN'),
-        keyword('SERVERERROR'),
         keyword('DDL')
+      ),
+
+    _before_any_db_ev: () => choice(keyword('LOGOFF'), keywords('SET CONTAINER')),
+
+    _before_any_db_ev_list: ($) =>
+      choice($._before_any_db_ev, seq($._before_any_db_ev_list, keyword('OR'), $._before_any_db_ev)),
+
+    _before_non_pdb_db_ev: ($) => choice(keyword('SHUTDOWN'), $._before_any_db_ev),
+
+    _before_db_ev_list: ($) =>
+      choice(
+        keyword('SHUTDOWN'),
+        seq($._before_any_db_ev_list, keyword('OR'), keyword('SHUTDOWN')),
+        seq($._before_db_ev_list, keyword('OR'), $._before_non_pdb_db_ev)
+      ),
+
+    _before_all_db_ev: ($) => choice(keyword('UNPLUG'), $._before_non_pdb_db_ev),
+
+    _before_pdb_ev_list: ($) =>
+      choice(
+        keyword('UNPLUG'),
+        seq(choice($._before_any_db_ev_list, $._before_db_ev_list), keyword('OR'), keyword('UNPLUG')),
+        seq($._before_pdb_ev_list, keyword('OR'), $._before_all_db_ev)
+      ),
+
+    _after_any_db_ev: () =>
+      choice(keyword('SERVERERROR'), keyword('LOGON'), keyword('SUSPEND'), keywords('SET CONTAINER')),
+
+    _after_any_db_ev_list: ($) =>
+      choice($._after_any_db_ev, seq($._after_any_db_ev_list, keyword('OR'), $._after_any_db_ev)),
+
+    _after_both_db_ev: ($) => choice(keyword('STARTUP'), $._after_any_db_ev),
+
+    _after_both_db_ev_list: ($) =>
+      choice(
+        keyword('STARTUP'),
+        seq($._after_any_db_ev_list, keyword('OR'), keyword('STARTUP')),
+        seq($._after_both_db_ev_list, keyword('OR'), $._after_both_db_ev)
+      ),
+
+    _after_non_pdb_db_ev: ($) => choice(keyword('DB_ROLE_CHANGE'), $._after_both_db_ev),
+
+    _after_root_db_ev_list: ($) =>
+      choice(
+        keyword('DB_ROLE_CHANGE'),
+        seq(choice($._after_any_db_ev_list, $._after_both_db_ev_list), keyword('OR'), keyword('DB_ROLE_CHANGE')),
+        seq($._after_root_db_ev_list, keyword('OR'), $._after_non_pdb_db_ev)
+      ),
+
+    _after_non_root_db_ev: ($) => choice(keyword('CLONE'), $._after_both_db_ev),
+
+    _after_pdb_ev_list: ($) =>
+      choice(
+        keyword('CLONE'),
+        seq(choice($._after_any_db_ev_list, $._after_both_db_ev_list), keyword('OR'), keyword('CLONE')),
+        seq($._after_pdb_ev_list, keyword('OR'), $._after_non_root_db_ev)
       ),
 
     _trigger_option: ($) =>
@@ -6467,22 +6605,16 @@ export default grammar({
         seq(keyword('WHEN'), '(', $._expression, ')')
       ),
 
-    compound_trigger_timing_point: ($) =>
-      seq(
-        $._compound_timing_spec,
-        keyword('IS'),
-        $._plsql_push_timing_unit,
-        repeat($._plsql_declaration),
-        keyword('BEGIN'),
-        $._plsql_enter_begin,
-        repeat1($._plsql_inner_statement),
-        optional($.exception_section),
-        keyword('END'),
-        $._compound_timing_spec,
-        alias($._plsql_pop_semi, ';')
-      ),
-
-    _compound_timing_spec: ($) => seq($._trigger_timing, choice(keyword('STATEMENT'), keywords('EACH ROW'))),
+    _compound_tp_bs: compoundTimingPointRule(() => keywords('BEFORE STATEMENT')),
+    _compound_tp_ber: compoundTimingPointRule(() => keywords('BEFORE EACH ROW')),
+    _compound_tp_as: compoundTimingPointRule(() => keywords('AFTER STATEMENT')),
+    _compound_tp_aer: compoundTimingPointRule(() => keywords('AFTER EACH ROW')),
+    _compound_tp_ioer: compoundTimingPointRule(() => keywords('INSTEAD OF EACH ROW')),
+    _ctp_bs: ($) => alias($._compound_tp_bs, $.compound_trigger_timing_point),
+    _ctp_ber: ($) => alias($._compound_tp_ber, $.compound_trigger_timing_point),
+    _ctp_as: ($) => alias($._compound_tp_as, $.compound_trigger_timing_point),
+    _ctp_aer: ($) => alias($._compound_tp_aer, $.compound_trigger_timing_point),
+    ...Object.fromEntries(buildOnceSubsetEntries('_compound_tps', ['_ctp_bs', '_ctp_ber', '_ctp_as', '_ctp_aer'])),
 
     anonymous_block: ($) => seq(repeat($.plsql_label), $._anonymous_block_body),
 

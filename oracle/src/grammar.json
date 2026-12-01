@@ -45562,28 +45562,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_trigger_timing"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "_trigger_event_list"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Oo][Nn]"
-                  },
-                  "named": false,
-                  "value": "ON"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "_plsql_mark_trigger"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "_trigger_target"
+                  "name": "_non_compound_trigger_spec"
                 },
                 {
                   "type": "REPEAT",
@@ -45655,58 +45634,8 @@
                   "value": "ON"
                 },
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "SEQ",
-                          "members": [
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "PATTERN",
-                                "value": "[Nn][Ee][Ss][Tt][Ee][Dd]"
-                              },
-                              "named": false,
-                              "value": "NESTED"
-                            },
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "PATTERN",
-                                "value": "[Tt][Aa][Bb][Ll][Ee]"
-                              },
-                              "named": false,
-                              "value": "TABLE"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_name"
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Oo][Ff]"
-                          },
-                          "named": false,
-                          "value": "OF"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "object_name"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "object_name"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_dml_trigger_target"
                 },
                 {
                   "type": "REPEAT",
@@ -45750,11 +45679,22 @@
                   }
                 },
                 {
-                  "type": "REPEAT1",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "compound_trigger_timing_point"
-                  }
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_compound_tps_15"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_compound_tp_ioer"
+                      },
+                      "named": true,
+                      "value": "compound_trigger_timing_point"
+                    }
+                  ]
                 },
                 {
                   "type": "ALIAS",
@@ -45888,26 +45828,181 @@
         }
       ]
     },
-    "_trigger_timing": {
+    "_non_compound_trigger_spec": {
       "type": "CHOICE",
       "members": [
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "[Bb][Ee][Ff][Oo][Rr][Ee]"
-          },
-          "named": false,
-          "value": "BEFORE"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "[Aa][Ff][Tt][Ee][Rr]"
-          },
-          "named": false,
-          "value": "AFTER"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Bb][Ee][Ff][Oo][Rr][Ee]"
+              },
+              "named": false,
+              "value": "BEFORE"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_dml_trigger_event_list"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "ON"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_plsql_mark_trigger"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_dml_trigger_target"
+                    }
+                  ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_ddl_trigger_event_list"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_before_any_db_ev_list"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "ON"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_plsql_mark_trigger"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_system_trigger_target"
+                    }
+                  ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_before_db_ev_list"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "ON"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_plsql_mark_trigger"
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Pp][Ll][Uu][Gg][Gg][Aa][Bb][Ll][Ee]"
+                          },
+                          "named": false,
+                          "value": "PLUGGABLE"
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Dd][Aa][Tt][Aa][Bb][Aa][Ss][Ee]"
+                      },
+                      "named": false,
+                      "value": "DATABASE"
+                    }
+                  ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_before_pdb_ev_list"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "ON"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_plsql_mark_trigger"
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Pp][Ll][Uu][Gg][Gg][Aa][Bb][Ll][Ee]"
+                          },
+                          "named": false,
+                          "value": "PLUGGABLE"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Dd][Aa][Tt][Aa][Bb][Aa][Ss][Ee]"
+                          },
+                          "named": false,
+                          "value": "DATABASE"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "SEQ",
@@ -45916,25 +46011,322 @@
               "type": "ALIAS",
               "content": {
                 "type": "PATTERN",
-                "value": "[Ii][Nn][Ss][Tt][Ee][Aa][Dd]"
+                "value": "[Aa][Ff][Tt][Ee][Rr]"
               },
               "named": false,
-              "value": "INSTEAD"
+              "value": "AFTER"
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Oo][Ff]"
-              },
-              "named": false,
-              "value": "OF"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_dml_trigger_event_list"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "ON"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_plsql_mark_trigger"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_dml_trigger_target"
+                    }
+                  ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_ddl_trigger_event_list"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_after_any_db_ev_list"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "ON"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_plsql_mark_trigger"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_system_trigger_target"
+                    }
+                  ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_after_both_db_ev_list"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "ON"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_plsql_mark_trigger"
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Pp][Ll][Uu][Gg][Gg][Aa][Bb][Ll][Ee]"
+                          },
+                          "named": false,
+                          "value": "PLUGGABLE"
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Dd][Aa][Tt][Aa][Bb][Aa][Ss][Ee]"
+                      },
+                      "named": false,
+                      "value": "DATABASE"
+                    }
+                  ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_after_root_db_ev_list"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "ON"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_plsql_mark_trigger"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Dd][Aa][Tt][Aa][Bb][Aa][Ss][Ee]"
+                      },
+                      "named": false,
+                      "value": "DATABASE"
+                    }
+                  ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_after_pdb_ev_list"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "ON"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_plsql_mark_trigger"
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Pp][Ll][Uu][Gg][Gg][Aa][Bb][Ll][Ee]"
+                          },
+                          "named": false,
+                          "value": "PLUGGABLE"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Dd][Aa][Tt][Aa][Bb][Aa][Ss][Ee]"
+                          },
+                          "named": false,
+                          "value": "DATABASE"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Ii][Nn][Ss][Tt][Ee][Aa][Dd]"
+                  },
+                  "named": false,
+                  "value": "INSTEAD"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Oo][Ff]"
+                  },
+                  "named": false,
+                  "value": "OF"
+                }
+              ]
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_instead_of_dml_event_list"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "ON"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_plsql_mark_trigger"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_dml_trigger_target"
+                    }
+                  ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Cc][Rr][Ee][Aa][Tt][Ee]"
+                      },
+                      "named": false,
+                      "value": "CREATE"
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "PATTERN",
+                              "value": "[Oo][Rr]"
+                            },
+                            "named": false,
+                            "value": "OR"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "PATTERN",
+                              "value": "[Cc][Rr][Ee][Aa][Tt][Ee]"
+                            },
+                            "named": false,
+                            "value": "CREATE"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "ON"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_plsql_mark_trigger"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_system_trigger_target"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
       ]
     },
-    "_trigger_target": {
+    "_dml_trigger_target": {
       "type": "CHOICE",
       "members": [
         {
@@ -45982,6 +46374,15 @@
             }
           ]
         },
+        {
+          "type": "SYMBOL",
+          "name": "object_name"
+        }
+      ]
+    },
+    "_system_trigger_target": {
+      "type": "CHOICE",
+      "members": [
         {
           "type": "SEQ",
           "members": [
@@ -46047,10 +46448,6 @@
               "value": "SCHEMA"
             }
           ]
-        },
-        {
-          "type": "SYMBOL",
-          "name": "object_name"
         }
       ]
     },
@@ -46168,12 +46565,12 @@
         }
       ]
     },
-    "_trigger_event_list": {
+    "_instead_of_dml_event_list": {
       "type": "SEQ",
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_trigger_event"
+          "name": "_instead_of_dml_event"
         },
         {
           "type": "REPEAT",
@@ -46191,19 +46588,136 @@
               },
               {
                 "type": "SYMBOL",
-                "name": "_trigger_event"
+                "name": "_instead_of_dml_event"
               }
             ]
           }
         }
       ]
     },
-    "_trigger_event": {
+    "_instead_of_dml_event": {
       "type": "CHOICE",
       "members": [
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ii][Nn][Ss][Ee][Rr][Tt]"
+          },
+          "named": false,
+          "value": "INSERT"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Dd][Ee][Ll][Ee][Tt][Ee]"
+          },
+          "named": false,
+          "value": "DELETE"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Uu][Pp][Dd][Aa][Tt][Ee]"
+          },
+          "named": false,
+          "value": "UPDATE"
+        }
+      ]
+    },
+    "_ddl_trigger_event_list": {
+      "type": "SEQ",
+      "members": [
+        {
           "type": "SYMBOL",
-          "name": "_dml_trigger_event"
+          "name": "_ddl_trigger_event"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Oo][Rr]"
+                },
+                "named": false,
+                "value": "OR"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_ddl_trigger_event"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "_ddl_trigger_event": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Aa][Ll][Tt][Ee][Rr]"
+          },
+          "named": false,
+          "value": "ALTER"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Aa][Nn][Aa][Ll][Yy][Zz][Ee]"
+          },
+          "named": false,
+          "value": "ANALYZE"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Ss][Ss][Oo][Cc][Ii][Aa][Tt][Ee]"
+              },
+              "named": false,
+              "value": "ASSOCIATE"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Tt][Aa][Tt][Ii][Ss][Tt][Ii][Cc][Ss]"
+              },
+              "named": false,
+              "value": "STATISTICS"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Aa][Uu][Dd][Ii][Tt]"
+          },
+          "named": false,
+          "value": "AUDIT"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Cc][Oo][Mm][Mm][Ee][Nn][Tt]"
+          },
+          "named": false,
+          "value": "COMMENT"
         },
         {
           "type": "ALIAS",
@@ -46215,13 +46729,27 @@
           "value": "CREATE"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "[Aa][Ll][Tt][Ee][Rr]"
-          },
-          "named": false,
-          "value": "ALTER"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Dd][Ii][Ss][Aa][Ss][Ss][Oo][Cc][Ii][Aa][Tt][Ee]"
+              },
+              "named": false,
+              "value": "DISASSOCIATE"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Tt][Aa][Tt][Ii][Ss][Tt][Ii][Cc][Ss]"
+              },
+              "named": false,
+              "value": "STATISTICS"
+            }
+          ]
         },
         {
           "type": "ALIAS",
@@ -46236,10 +46764,308 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
+            "value": "[Gg][Rr][Aa][Nn][Tt]"
+          },
+          "named": false,
+          "value": "GRANT"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Nn][Oo][Aa][Uu][Dd][Ii][Tt]"
+          },
+          "named": false,
+          "value": "NOAUDIT"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Rr][Ee][Nn][Aa][Mm][Ee]"
+          },
+          "named": false,
+          "value": "RENAME"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Rr][Ee][Vv][Oo][Kk][Ee]"
+          },
+          "named": false,
+          "value": "REVOKE"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
             "value": "[Tt][Rr][Uu][Nn][Cc][Aa][Tt][Ee]"
           },
           "named": false,
           "value": "TRUNCATE"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Dd][Dd][Ll]"
+          },
+          "named": false,
+          "value": "DDL"
+        }
+      ]
+    },
+    "_before_any_db_ev": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ll][Oo][Gg][Oo][Ff][Ff]"
+          },
+          "named": false,
+          "value": "LOGOFF"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Ee][Tt]"
+              },
+              "named": false,
+              "value": "SET"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Cc][Oo][Nn][Tt][Aa][Ii][Nn][Ee][Rr]"
+              },
+              "named": false,
+              "value": "CONTAINER"
+            }
+          ]
+        }
+      ]
+    },
+    "_before_any_db_ev_list": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_before_any_db_ev"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_before_any_db_ev_list"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Oo][Rr]"
+              },
+              "named": false,
+              "value": "OR"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_before_any_db_ev"
+            }
+          ]
+        }
+      ]
+    },
+    "_before_non_pdb_db_ev": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ss][Hh][Uu][Tt][Dd][Oo][Ww][Nn]"
+          },
+          "named": false,
+          "value": "SHUTDOWN"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_before_any_db_ev"
+        }
+      ]
+    },
+    "_before_db_ev_list": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ss][Hh][Uu][Tt][Dd][Oo][Ww][Nn]"
+          },
+          "named": false,
+          "value": "SHUTDOWN"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_before_any_db_ev_list"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Oo][Rr]"
+              },
+              "named": false,
+              "value": "OR"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Hh][Uu][Tt][Dd][Oo][Ww][Nn]"
+              },
+              "named": false,
+              "value": "SHUTDOWN"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_before_db_ev_list"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Oo][Rr]"
+              },
+              "named": false,
+              "value": "OR"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_before_non_pdb_db_ev"
+            }
+          ]
+        }
+      ]
+    },
+    "_before_all_db_ev": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Uu][Nn][Pp][Ll][Uu][Gg]"
+          },
+          "named": false,
+          "value": "UNPLUG"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_before_non_pdb_db_ev"
+        }
+      ]
+    },
+    "_before_pdb_ev_list": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Uu][Nn][Pp][Ll][Uu][Gg]"
+          },
+          "named": false,
+          "value": "UNPLUG"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_before_any_db_ev_list"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_before_db_ev_list"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Oo][Rr]"
+              },
+              "named": false,
+              "value": "OR"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Uu][Nn][Pp][Ll][Uu][Gg]"
+              },
+              "named": false,
+              "value": "UNPLUG"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_before_pdb_ev_list"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Oo][Rr]"
+              },
+              "named": false,
+              "value": "OR"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_before_all_db_ev"
+            }
+          ]
+        }
+      ]
+    },
+    "_after_any_db_ev": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ss][Ee][Rr][Vv][Ee][Rr][Ee][Rr][Rr][Oo][Rr]"
+          },
+          "named": false,
+          "value": "SERVERERROR"
         },
         {
           "type": "ALIAS",
@@ -46254,11 +47080,70 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[Ll][Oo][Gg][Oo][Ff][Ff]"
+            "value": "[Ss][Uu][Ss][Pp][Ee][Nn][Dd]"
           },
           "named": false,
-          "value": "LOGOFF"
+          "value": "SUSPEND"
         },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Ee][Tt]"
+              },
+              "named": false,
+              "value": "SET"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Cc][Oo][Nn][Tt][Aa][Ii][Nn][Ee][Rr]"
+              },
+              "named": false,
+              "value": "CONTAINER"
+            }
+          ]
+        }
+      ]
+    },
+    "_after_any_db_ev_list": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_after_any_db_ev"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_after_any_db_ev_list"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Oo][Rr]"
+              },
+              "named": false,
+              "value": "OR"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_after_any_db_ev"
+            }
+          ]
+        }
+      ]
+    },
+    "_after_both_db_ev": {
+      "type": "CHOICE",
+      "members": [
         {
           "type": "ALIAS",
           "content": {
@@ -46269,31 +47154,251 @@
           "value": "STARTUP"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "[Ss][Hh][Uu][Tt][Dd][Oo][Ww][Nn]"
-          },
-          "named": false,
-          "value": "SHUTDOWN"
-        },
+          "type": "SYMBOL",
+          "name": "_after_any_db_ev"
+        }
+      ]
+    },
+    "_after_both_db_ev_list": {
+      "type": "CHOICE",
+      "members": [
         {
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[Ss][Ee][Rr][Vv][Ee][Rr][Ee][Rr][Rr][Oo][Rr]"
+            "value": "[Ss][Tt][Aa][Rr][Tt][Uu][Pp]"
           },
           "named": false,
-          "value": "SERVERERROR"
+          "value": "STARTUP"
         },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_after_any_db_ev_list"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Oo][Rr]"
+              },
+              "named": false,
+              "value": "OR"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Tt][Aa][Rr][Tt][Uu][Pp]"
+              },
+              "named": false,
+              "value": "STARTUP"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_after_both_db_ev_list"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Oo][Rr]"
+              },
+              "named": false,
+              "value": "OR"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_after_both_db_ev"
+            }
+          ]
+        }
+      ]
+    },
+    "_after_non_pdb_db_ev": {
+      "type": "CHOICE",
+      "members": [
         {
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[Dd][Dd][Ll]"
+            "value": "[Dd][Bb]_[Rr][Oo][Ll][Ee]_[Cc][Hh][Aa][Nn][Gg][Ee]"
           },
           "named": false,
-          "value": "DDL"
+          "value": "DB_ROLE_CHANGE"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_after_both_db_ev"
+        }
+      ]
+    },
+    "_after_root_db_ev_list": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Dd][Bb]_[Rr][Oo][Ll][Ee]_[Cc][Hh][Aa][Nn][Gg][Ee]"
+          },
+          "named": false,
+          "value": "DB_ROLE_CHANGE"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_after_any_db_ev_list"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_after_both_db_ev_list"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Oo][Rr]"
+              },
+              "named": false,
+              "value": "OR"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Dd][Bb]_[Rr][Oo][Ll][Ee]_[Cc][Hh][Aa][Nn][Gg][Ee]"
+              },
+              "named": false,
+              "value": "DB_ROLE_CHANGE"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_after_root_db_ev_list"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Oo][Rr]"
+              },
+              "named": false,
+              "value": "OR"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_after_non_pdb_db_ev"
+            }
+          ]
+        }
+      ]
+    },
+    "_after_non_root_db_ev": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Cc][Ll][Oo][Nn][Ee]"
+          },
+          "named": false,
+          "value": "CLONE"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_after_both_db_ev"
+        }
+      ]
+    },
+    "_after_pdb_ev_list": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Cc][Ll][Oo][Nn][Ee]"
+          },
+          "named": false,
+          "value": "CLONE"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_after_any_db_ev_list"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_after_both_db_ev_list"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Oo][Rr]"
+              },
+              "named": false,
+              "value": "OR"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Cc][Ll][Oo][Nn][Ee]"
+              },
+              "named": false,
+              "value": "CLONE"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_after_pdb_ev_list"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Oo][Rr]"
+              },
+              "named": false,
+              "value": "OR"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_after_non_root_db_ev"
+            }
+          ]
         }
       ]
     },
@@ -46506,12 +47611,31 @@
         }
       ]
     },
-    "compound_trigger_timing_point": {
+    "_compound_tp_bs": {
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_compound_timing_spec"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Bb][Ee][Ff][Oo][Rr][Ee]"
+              },
+              "named": false,
+              "value": "BEFORE"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Tt][Aa][Tt][Ee][Mm][Ee][Nn][Tt]"
+              },
+              "named": false,
+              "value": "STATEMENT"
+            }
+          ]
         },
         {
           "type": "ALIAS",
@@ -46575,8 +47699,27 @@
           "value": "END"
         },
         {
-          "type": "SYMBOL",
-          "name": "_compound_timing_spec"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Bb][Ee][Ff][Oo][Rr][Ee]"
+              },
+              "named": false,
+              "value": "BEFORE"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Tt][Aa][Tt][Ee][Mm][Ee][Nn][Tt]"
+              },
+              "named": false,
+              "value": "STATEMENT"
+            }
+          ]
         },
         {
           "type": "ALIAS",
@@ -46589,16 +47732,160 @@
         }
       ]
     },
-    "_compound_timing_spec": {
+    "_compound_tp_ber": {
       "type": "SEQ",
       "members": [
         {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Bb][Ee][Ff][Oo][Rr][Ee]"
+              },
+              "named": false,
+              "value": "BEFORE"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ee][Aa][Cc][Hh]"
+              },
+              "named": false,
+              "value": "EACH"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Rr][Oo][Ww]"
+              },
+              "named": false,
+              "value": "ROW"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ii][Ss]"
+          },
+          "named": false,
+          "value": "IS"
+        },
+        {
           "type": "SYMBOL",
-          "name": "_trigger_timing"
+          "name": "_plsql_push_timing_unit"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plsql_declaration"
+          }
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Bb][Ee][Gg][Ii][Nn]"
+          },
+          "named": false,
+          "value": "BEGIN"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_plsql_enter_begin"
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plsql_inner_statement"
+          }
         },
         {
           "type": "CHOICE",
           "members": [
+            {
+              "type": "SYMBOL",
+              "name": "exception_section"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ee][Nn][Dd]"
+          },
+          "named": false,
+          "value": "END"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Bb][Ee][Ff][Oo][Rr][Ee]"
+              },
+              "named": false,
+              "value": "BEFORE"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ee][Aa][Cc][Hh]"
+              },
+              "named": false,
+              "value": "EACH"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Rr][Oo][Ww]"
+              },
+              "named": false,
+              "value": "ROW"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plsql_pop_semi"
+          },
+          "named": false,
+          "value": ";"
+        }
+      ]
+    },
+    "_compound_tp_as": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Ff][Tt][Ee][Rr]"
+              },
+              "named": false,
+              "value": "AFTER"
+            },
             {
               "type": "ALIAS",
               "content": {
@@ -46607,27 +47894,1088 @@
               },
               "named": false,
               "value": "STATEMENT"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ii][Ss]"
+          },
+          "named": false,
+          "value": "IS"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_plsql_push_timing_unit"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plsql_declaration"
+          }
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Bb][Ee][Gg][Ii][Nn]"
+          },
+          "named": false,
+          "value": "BEGIN"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_plsql_enter_begin"
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plsql_inner_statement"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "exception_section"
             },
             {
-              "type": "SEQ",
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ee][Nn][Dd]"
+          },
+          "named": false,
+          "value": "END"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Ff][Tt][Ee][Rr]"
+              },
+              "named": false,
+              "value": "AFTER"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Tt][Aa][Tt][Ee][Mm][Ee][Nn][Tt]"
+              },
+              "named": false,
+              "value": "STATEMENT"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plsql_pop_semi"
+          },
+          "named": false,
+          "value": ";"
+        }
+      ]
+    },
+    "_compound_tp_aer": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Ff][Tt][Ee][Rr]"
+              },
+              "named": false,
+              "value": "AFTER"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ee][Aa][Cc][Hh]"
+              },
+              "named": false,
+              "value": "EACH"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Rr][Oo][Ww]"
+              },
+              "named": false,
+              "value": "ROW"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ii][Ss]"
+          },
+          "named": false,
+          "value": "IS"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_plsql_push_timing_unit"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plsql_declaration"
+          }
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Bb][Ee][Gg][Ii][Nn]"
+          },
+          "named": false,
+          "value": "BEGIN"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_plsql_enter_begin"
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plsql_inner_statement"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "exception_section"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ee][Nn][Dd]"
+          },
+          "named": false,
+          "value": "END"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Ff][Tt][Ee][Rr]"
+              },
+              "named": false,
+              "value": "AFTER"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ee][Aa][Cc][Hh]"
+              },
+              "named": false,
+              "value": "EACH"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Rr][Oo][Ww]"
+              },
+              "named": false,
+              "value": "ROW"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plsql_pop_semi"
+          },
+          "named": false,
+          "value": ";"
+        }
+      ]
+    },
+    "_compound_tp_ioer": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ii][Nn][Ss][Tt][Ee][Aa][Dd]"
+              },
+              "named": false,
+              "value": "INSTEAD"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Oo][Ff]"
+              },
+              "named": false,
+              "value": "OF"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ee][Aa][Cc][Hh]"
+              },
+              "named": false,
+              "value": "EACH"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Rr][Oo][Ww]"
+              },
+              "named": false,
+              "value": "ROW"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ii][Ss]"
+          },
+          "named": false,
+          "value": "IS"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_plsql_push_timing_unit"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plsql_declaration"
+          }
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Bb][Ee][Gg][Ii][Nn]"
+          },
+          "named": false,
+          "value": "BEGIN"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_plsql_enter_begin"
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plsql_inner_statement"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "exception_section"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ee][Nn][Dd]"
+          },
+          "named": false,
+          "value": "END"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ii][Nn][Ss][Tt][Ee][Aa][Dd]"
+              },
+              "named": false,
+              "value": "INSTEAD"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Oo][Ff]"
+              },
+              "named": false,
+              "value": "OF"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ee][Aa][Cc][Hh]"
+              },
+              "named": false,
+              "value": "EACH"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Rr][Oo][Ww]"
+              },
+              "named": false,
+              "value": "ROW"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plsql_pop_semi"
+          },
+          "named": false,
+          "value": ";"
+        }
+      ]
+    },
+    "_ctp_bs": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_compound_tp_bs"
+      },
+      "named": true,
+      "value": "compound_trigger_timing_point"
+    },
+    "_ctp_ber": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_compound_tp_ber"
+      },
+      "named": true,
+      "value": "compound_trigger_timing_point"
+    },
+    "_ctp_as": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_compound_tp_as"
+      },
+      "named": true,
+      "value": "compound_trigger_timing_point"
+    },
+    "_ctp_aer": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_compound_tp_aer"
+      },
+      "named": true,
+      "value": "compound_trigger_timing_point"
+    },
+    "_compound_tps_1": {
+      "type": "SYMBOL",
+      "name": "_ctp_bs"
+    },
+    "_compound_tps_2": {
+      "type": "SYMBOL",
+      "name": "_ctp_ber"
+    },
+    "_compound_tps_3": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_bs"
+            },
+            {
+              "type": "CHOICE",
               "members": [
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Ee][Aa][Cc][Hh]"
-                  },
-                  "named": false,
-                  "value": "EACH"
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_2"
                 },
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Rr][Oo][Ww]"
-                  },
-                  "named": false,
-                  "value": "ROW"
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_ber"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_1"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_compound_tps_4": {
+      "type": "SYMBOL",
+      "name": "_ctp_as"
+    },
+    "_compound_tps_5": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_bs"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_4"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_as"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_1"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_compound_tps_6": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_ber"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_4"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_as"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_2"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_compound_tps_7": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_bs"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_6"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_ber"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_as"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_3"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_compound_tps_8": {
+      "type": "SYMBOL",
+      "name": "_ctp_aer"
+    },
+    "_compound_tps_9": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_bs"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_8"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_aer"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_1"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_compound_tps_10": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_ber"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_8"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_aer"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_2"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_compound_tps_11": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_bs"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_10"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_ber"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_9"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_aer"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_3"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_compound_tps_12": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_as"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_8"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_aer"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_4"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_compound_tps_13": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_bs"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_12"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_as"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_9"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_aer"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_compound_tps_14": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_ber"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_12"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_as"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_10"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_aer"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_6"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_compound_tps_15": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_bs"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_14"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_ber"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_13"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_as"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_11"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_ctp_aer"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_compound_tps_7"
+                },
+                {
+                  "type": "BLANK"
                 }
               ]
             }

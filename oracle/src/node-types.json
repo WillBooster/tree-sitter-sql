@@ -45775,6 +45775,10 @@
     "named": false
   },
   {
+    "type": "DB_ROLE_CHANGE",
+    "named": false
+  },
+  {
     "type": "DDL",
     "named": false
   },
@@ -48171,6 +48175,10 @@
     "named": false
   },
   {
+    "type": "SUSPEND",
+    "named": false
+  },
+  {
     "type": "SWITCH",
     "named": false
   },
@@ -48384,6 +48392,10 @@
   },
   {
     "type": "UNPIVOT",
+    "named": false
+  },
+  {
+    "type": "UNPLUG",
     "named": false
   },
   {
