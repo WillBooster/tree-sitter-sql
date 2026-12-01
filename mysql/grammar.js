@@ -5020,18 +5020,11 @@ export default grammar({
             choice(
               seq(
                 optional(
-                  choice(
-                    keyword('BINARY'),
-                    keyword('ENGINE'),
-                    keyword('ERROR'),
-                    keyword('GENERAL'),
-                    keyword('RELAY'),
-                    keyword('SLOW')
-                  )
+                  choice(keyword('BINARY'), keyword('ENGINE'), keyword('ERROR'), keyword('GENERAL'), keyword('SLOW'))
                 ),
-                keyword('LOGS'),
-                optional(seq(keywords('FOR CHANNEL'), $.string_literal))
+                keyword('LOGS')
               ),
+              seq(keywords('RELAY LOGS'), optional(seq(keywords('FOR CHANNEL'), $.string_literal))),
               keyword('OPTIMIZER_COSTS'),
               keyword('PRIVILEGES'),
               keyword('STATUS'),

@@ -62103,15 +62103,6 @@
                                   "type": "ALIAS",
                                   "content": {
                                     "type": "PATTERN",
-                                    "value": "[Rr][Ee][Ll][Aa][Yy]"
-                                  },
-                                  "named": false,
-                                  "value": "RELAY"
-                                },
-                                {
-                                  "type": "ALIAS",
-                                  "content": {
-                                    "type": "PATTERN",
                                     "value": "[Ss][Ll][Oo][Ww]"
                                   },
                                   "named": false,
@@ -62132,6 +62123,34 @@
                           },
                           "named": false,
                           "value": "LOGS"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "PATTERN",
+                                "value": "[Rr][Ee][Ll][Aa][Yy]"
+                              },
+                              "named": false,
+                              "value": "RELAY"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "PATTERN",
+                                "value": "[Ll][Oo][Gg][Ss]"
+                              },
+                              "named": false,
+                              "value": "LOGS"
+                            }
+                          ]
                         },
                         {
                           "type": "CHOICE",
@@ -62274,15 +62293,6 @@
                                         "type": "ALIAS",
                                         "content": {
                                           "type": "PATTERN",
-                                          "value": "[Rr][Ee][Ll][Aa][Yy]"
-                                        },
-                                        "named": false,
-                                        "value": "RELAY"
-                                      },
-                                      {
-                                        "type": "ALIAS",
-                                        "content": {
-                                          "type": "PATTERN",
                                           "value": "[Ss][Ll][Oo][Ww]"
                                         },
                                         "named": false,
@@ -62303,6 +62313,34 @@
                                 },
                                 "named": false,
                                 "value": "LOGS"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "ALIAS",
+                                    "content": {
+                                      "type": "PATTERN",
+                                      "value": "[Rr][Ee][Ll][Aa][Yy]"
+                                    },
+                                    "named": false,
+                                    "value": "RELAY"
+                                  },
+                                  {
+                                    "type": "ALIAS",
+                                    "content": {
+                                      "type": "PATTERN",
+                                      "value": "[Ll][Oo][Gg][Ss]"
+                                    },
+                                    "named": false,
+                                    "value": "LOGS"
+                                  }
+                                ]
                               },
                               {
                                 "type": "CHOICE",
