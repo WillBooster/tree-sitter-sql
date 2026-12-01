@@ -18669,7 +18669,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_identifier_or_string"
+                  "name": "_collation_name"
                 }
               ]
             }
@@ -19053,7 +19053,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "_identifier_or_string"
+              "name": "_collation_name"
             }
           ]
         },
@@ -21160,7 +21160,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_identifier_or_string"
+                  "name": "_collation_name"
                 }
               ]
             }
@@ -22158,6 +22158,24 @@
         {
           "type": "SYMBOL",
           "name": "string_literal"
+        }
+      ]
+    },
+    "_collation_name": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_identifier_or_string"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Bb][Ii][Nn][Aa][Rr][Yy]"
+          },
+          "named": false,
+          "value": "BINARY"
         }
       ]
     },
@@ -24687,7 +24705,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "_identifier_or_string"
+              "name": "_collation_name"
             }
           ]
         }
@@ -26137,7 +26155,7 @@
                     },
                     {
                       "type": "SYMBOL",
-                      "name": "_identifier_or_string"
+                      "name": "_collation_name"
                     }
                   ]
                 },
@@ -49079,7 +49097,7 @@
                           "members": [
                             {
                               "type": "SYMBOL",
-                              "name": "_identifier_or_string"
+                              "name": "_collation_name"
                             },
                             {
                               "type": "ALIAS",

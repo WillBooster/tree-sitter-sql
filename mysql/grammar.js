@@ -2824,7 +2824,7 @@ export default grammar({
     database_option: ($) =>
       choice(
         seq(optional(keyword('DEFAULT')), $._charset_clause),
-        seq(optional(keyword('DEFAULT')), keyword('COLLATE'), optionalEq($._identifier_or_string)),
+        seq(optional(keyword('DEFAULT')), keyword('COLLATE'), optionalEq($._collation_name)),
         seq(optional(keyword('DEFAULT')), keyword('ENCRYPTION'), optionalEq($.string_literal))
       ),
 
@@ -2850,7 +2850,7 @@ export default grammar({
         prec.right(seq(keyword('UNIQUE'), optional(keyword('KEY')))),
         seq(optional(keyword('PRIMARY')), keyword('KEY')),
         seq(keyword('COMMENT'), $.string_literal),
-        seq(keyword('COLLATE'), $._identifier_or_string),
+        seq(keyword('COLLATE'), $._collation_name),
         seq(keyword('COLUMN_FORMAT'), choice(keyword('FIXED'), keyword('DYNAMIC'), keyword('DEFAULT'))),
         seq(keyword('ENGINE_ATTRIBUTE'), optionalEq($.string_literal)),
         seq(keyword('SECONDARY_ENGINE_ATTRIBUTE'), optionalEq($.string_literal)),
@@ -3010,7 +3010,7 @@ export default grammar({
         seq(keyword('AVG_ROW_LENGTH'), optionalEq(alias($._uint32_tok, $.numeric_literal))),
         seq(optional(keyword('DEFAULT')), $._charset_clause),
         seq(keyword('CHECKSUM'), optionalEq($.numeric_literal)),
-        seq(optional(keyword('DEFAULT')), keyword('COLLATE'), optionalEq($._identifier_or_string)),
+        seq(optional(keyword('DEFAULT')), keyword('COLLATE'), optionalEq($._collation_name)),
         seq(keyword('COMMENT'), optionalEq($.string_literal)),
         seq(keyword('COMPRESSION'), optionalEq($.string_literal)),
         seq(keyword('CONNECTION'), optionalEq($.string_literal)),
@@ -3060,6 +3060,8 @@ export default grammar({
       ),
 
     _identifier_or_string: ($) => choice($._identifier, $.string_literal),
+
+    _collation_name: ($) => choice($._identifier_or_string, keyword('BINARY')),
 
     _identifier_or_number: ($) => choice($._identifier, $.numeric_literal),
 
@@ -3293,7 +3295,7 @@ export default grammar({
         keyword('UNICODE'),
         keyword('BYTE'),
         $._charset_clause,
-        seq(keyword('COLLATE'), $._identifier_or_string)
+        seq(keyword('COLLATE'), $._collation_name)
       ),
 
     // =========================================================================
@@ -3427,7 +3429,7 @@ export default grammar({
             )
           )
         ),
-        seq(keywords('CONVERT TO'), $._charset_clause, optional(seq(keyword('COLLATE'), $._identifier_or_string))),
+        seq(keywords('CONVERT TO'), $._charset_clause, optional(seq(keyword('COLLATE'), $._collation_name))),
         keyword('FORCE'),
         seq(choice(keyword('DISABLE'), keyword('ENABLE')), keyword('KEYS')),
         seq(keywords('ORDER BY'), commaSep1(alias($._alter_ordering_term, $.ordering_term))),
@@ -5199,7 +5201,7 @@ export default grammar({
         keyword('NAMES'),
         choice(
           keyword('DEFAULT'),
-          seq($._charset_name, optional(seq(keyword('COLLATE'), choice($._identifier_or_string, keyword('DEFAULT')))))
+          seq($._charset_name, optional(seq(keyword('COLLATE'), choice($._collation_name, keyword('DEFAULT')))))
         )
       ),
 
