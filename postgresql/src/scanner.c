@@ -909,9 +909,15 @@ static bool emit_pm_token(Scanner *scanner, TSLexer *lexer, const bool *valid_sy
 }
 
 static bool finish_operator_tail(
-    Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, int32_t single_op, bool builtin, uint32_t pm_run_end) {
+    Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, int32_t single_op, bool builtin, bool too_long,
+    uint32_t pm_run_end) {
   if (single_op == '+' || single_op == '-') {
     return emit_pm_token(scanner, lexer, valid_symbols, single_op, pm_run_end);
+  }
+  if (too_long) {
+    scanner->pure_pm_end = pm_run_end;
+    lexer->result_symbol = ILLEGAL_TOKEN;
+    return true;
   }
   if (builtin || !emit_result(lexer, valid_symbols, CUSTOM_OPERATOR, true)) return false;
   scanner->pure_pm_end = pm_run_end;
@@ -950,7 +956,7 @@ static bool scan_custom_operator_tail(Scanner *scanner, TSLexer *lexer, const bo
   }
   return finish_operator_tail(
       scanner, lexer, valid_symbols, confirmed_len == 1 ? first : 0, is_builtin_operator(first, second, confirmed_len),
-      pm_run_end);
+      confirmed_len >= 64, pm_run_end);
 }
 
 static bool scan_comment_after_first(TSLexer *lexer, const bool *valid_symbols, int32_t first, bool *skipped_comment) {
@@ -978,8 +984,8 @@ static bool scan_operator_or_comment(
   if (is_comment_start(first, lexer->lookahead)) {
     return scan_comment_after_first(lexer, valid_symbols, first, skipped_comment);
   }
-  bool any_op_valid =
-      valid_symbols[CUSTOM_OPERATOR] || valid_symbols[PLUS] || valid_symbols[MINUS] || valid_symbols[ILLEGAL_TOKEN];
+  bool any_op_valid = valid_symbols[CUSTOM_OPERATOR] || valid_symbols[PLUS] || valid_symbols[MINUS] ||
+                      valid_symbols[ILLEGAL_TOKEN] || is_op_char(lexer->lookahead);
   return any_op_valid && scan_custom_operator_tail(scanner, lexer, valid_symbols, first);
 }
 
@@ -1238,8 +1244,8 @@ static bool scan_dash_or_slash_head(
   bool ddl_handled = false;
   bool ddl_res = try_scan_ddl_opt_token(scanner, lexer, valid_symbols, first, true, &ddl_handled);
   if (ddl_handled) return ddl_res;
-  bool any_op_valid =
-      valid_symbols[CUSTOM_OPERATOR] || valid_symbols[PLUS] || valid_symbols[MINUS] || valid_symbols[ILLEGAL_TOKEN];
+  bool any_op_valid = valid_symbols[CUSTOM_OPERATOR] || valid_symbols[PLUS] || valid_symbols[MINUS] ||
+                      valid_symbols[ILLEGAL_TOKEN] || is_op_char(lexer->lookahead);
   return any_op_valid && scan_custom_operator_tail(scanner, lexer, valid_symbols, first);
 }
 
