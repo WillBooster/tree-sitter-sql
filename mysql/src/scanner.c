@@ -196,8 +196,13 @@ static bool emit(TSLexer *lexer, enum TokenType symbol) {
   return true;
 }
 
-static void skip_spaces(TSLexer *lexer) {
-  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+static bool skip_spaces(TSLexer *lexer) {
+  bool skipped = false;
+  while (is_space(lexer->lookahead)) {
+    lexer->advance(lexer, true);
+    skipped = true;
+  }
+  return skipped;
 }
 
 static bool is_mysql_charset(const char *word) {
@@ -1204,12 +1209,13 @@ static bool scan_bounded_numeric_slot(TSLexer *lexer, const bool *valid_symbols)
 
 // Distinguishes valid numbers (`123`, `1e10`, `0x1F`, `0b01`), digit-leading identifiers (`123abc`, `1e_col`,
 // `0xZZ`, `0X1F`, `0b2`), and malformed floating-point literals (`1.2e`, `.5e+a`).
-static bool scan_digit_or_float(const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+static bool scan_digit_or_float(const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool dot_ident) {
   if (has_bounded_num_slot(valid_symbols)) return scan_bounded_numeric_slot(lexer, valid_symbols);
   if (lexer->lookahead == '.') return valid_symbols[USER_VARIABLE] && scan_fraction_and_exponent(lexer, true);
 
   FoldedIdent folded;
   folded_init(&folded);
+  if (dot_ident) return finish_digit_ident_tail(scanner, lexer, valid_symbols, &folded);
   int32_t first = lexer->lookahead;
   advance_folded(lexer, &folded);
   if (first == '0' && (lexer->lookahead == 'x' || lexer->lookahead == 'b')) {
@@ -1731,12 +1737,12 @@ static bool scan_quote_or_sqlstate(TSLexer *lexer, int32_t quote, const bool *va
   return scan_string_token(lexer, quote, valid_symbols[STRING_SEGMENT] ? STRING_SEGMENT : ILLEGAL_TOKEN);
 }
 
-static bool scan_default_token(Scanner *scanner, TSLexer *lexer, int32_t c, const bool *valid_symbols) {
+static bool scan_default_token(Scanner *scanner, TSLexer *lexer, int32_t c, const bool *valid_symbols, bool dot_ident) {
   if (valid_symbols[UNREACHABLE]) return false;
   if (is_ascii_alpha(c) && (valid_symbols[SIGNAL_FIRST_ITEM_NAME] || valid_symbols[SIGNAL_NEXT_ITEM_NAME])) {
     return scan_signal_item_name(scanner, lexer, valid_symbols[SIGNAL_FIRST_ITEM_NAME]);
   }
-  if (is_digit(c) || c == '.') return scan_digit_or_float(scanner, lexer, valid_symbols);
+  if (is_digit(c) || c == '.') return scan_digit_or_float(scanner, lexer, valid_symbols, dot_ident);
   if (is_identifier_char(c)) {
     advance(lexer);
     return scan_unquoted_word_or_sp_local(scanner, lexer, c, valid_symbols);
@@ -1744,7 +1750,7 @@ static bool scan_default_token(Scanner *scanner, TSLexer *lexer, int32_t c, cons
   return false;
 }
 
-static bool scan_token_by_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+static bool scan_token_by_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool dot_ident) {
   int32_t c = lexer->lookahead;
   switch (c) {
     case '\'':
@@ -1763,13 +1769,13 @@ static bool scan_token_by_start(Scanner *scanner, TSLexer *lexer, const bool *va
       return scan_at_variable(scanner, lexer, valid_symbols);
     case '_':
       if (valid_symbols[UNREACHABLE]) return false;
-      if (valid_symbols[DOT_CONTEXT]) {
+      if (dot_ident) {
         advance(lexer);
         return scan_bare_ident_for_supplementary(lexer, '_');
       }
       return scan_charset_or_underscore_ident(scanner, lexer, valid_symbols);
     default:
-      return scan_default_token(scanner, lexer, c, valid_symbols);
+      return scan_default_token(scanner, lexer, c, valid_symbols, dot_ident);
   }
 }
 
@@ -1838,7 +1844,7 @@ static bool scan_sp_contextual_guard(Scanner *scanner, TSLexer *lexer, const boo
 bool tree_sitter_mysql_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   Scanner *scanner = (Scanner *)payload;
   if (scan_sp_zero_width_step(scanner, lexer, valid_symbols)) return true;
-  skip_spaces(lexer);
+  bool had_space = skip_spaces(lexer);
   if (at_eof(lexer)) return scan_eof_token(scanner, lexer, valid_symbols);
   if (lexer->lookahead == 0) return scan_nul_run(lexer);
   if (scanner->in_version_comment && lexer->lookahead == '*') return scan_version_comment_end(scanner, lexer);
@@ -1853,5 +1859,5 @@ bool tree_sitter_mysql_external_scanner_scan(void *payload, TSLexer *lexer, cons
   bool guard_res = scan_sp_contextual_guard(scanner, lexer, valid_symbols, &guard_handled);
   if (guard_handled) return guard_res;
   if (non_recovery && valid_symbols[HOST_NAME] && scan_host_name(lexer)) return true;
-  return scan_token_by_start(scanner, lexer, valid_symbols);
+  return scan_token_by_start(scanner, lexer, valid_symbols, non_recovery && !had_space && valid_symbols[DOT_CONTEXT]);
 }
