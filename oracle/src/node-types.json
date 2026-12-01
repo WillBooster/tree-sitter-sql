@@ -3268,10 +3268,6 @@
             "named": true
           },
           {
-            "type": "cursor_attribute",
-            "named": true
-          },
-          {
             "type": "dblink_expression",
             "named": true
           },
@@ -3355,10 +3351,6 @@
           },
           {
             "type": "exists_expression",
-            "named": true
-          },
-          {
-            "type": "expression_list",
             "named": true
           },
           {
@@ -7546,10 +7538,6 @@
             "named": true
           },
           {
-            "type": "expression_list",
-            "named": true
-          },
-          {
             "type": "extract_expression",
             "named": true
           },
@@ -7814,10 +7802,6 @@
         },
         {
           "type": "exit_statement",
-          "named": true
-        },
-        {
-          "type": "expression_list",
           "named": true
         },
         {
@@ -8160,10 +8144,6 @@
             "named": true
           },
           {
-            "type": "expression_list",
-            "named": true
-          },
-          {
             "type": "extract_expression",
             "named": true
           },
@@ -8396,10 +8376,6 @@
         },
         {
           "type": "exists_expression",
-          "named": true
-        },
-        {
-          "type": "expression_list",
           "named": true
         },
         {
@@ -12663,10 +12639,6 @@
             "named": true
           },
           {
-            "type": "cursor_attribute",
-            "named": true
-          },
-          {
             "type": "cursor_expression",
             "named": true
           },
@@ -12987,10 +12959,6 @@
           },
           {
             "type": "conditional_compilation_directive",
-            "named": true
-          },
-          {
-            "type": "cursor_attribute",
             "named": true
           },
           {
@@ -13496,10 +13464,6 @@
           },
           {
             "type": "exists_expression",
-            "named": true
-          },
-          {
-            "type": "expression_list",
             "named": true
           },
           {
@@ -14382,10 +14346,6 @@
             "named": true
           },
           {
-            "type": "expression_list",
-            "named": true
-          },
-          {
             "type": "extract_expression",
             "named": true
           },
@@ -14582,10 +14542,6 @@
         },
         {
           "type": "exists_expression",
-          "named": true
-        },
-        {
-          "type": "expression_list",
           "named": true
         },
         {
@@ -14804,10 +14760,6 @@
         },
         {
           "type": "exists_expression",
-          "named": true
-        },
-        {
-          "type": "expression_list",
           "named": true
         },
         {
@@ -15034,14 +14986,6 @@
         },
         {
           "type": "collate_expression",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation_directive",
-          "named": true
-        },
-        {
-          "type": "cursor_attribute",
           "named": true
         },
         {
@@ -15987,10 +15931,6 @@
           "named": true
         },
         {
-          "type": "expression_list",
-          "named": true
-        },
-        {
           "type": "extract_expression",
           "named": true
         },
@@ -16880,10 +16820,6 @@
           "named": true
         },
         {
-          "type": "expression_list",
-          "named": true
-        },
-        {
           "type": "extract_expression",
           "named": true
         },
@@ -17410,10 +17346,6 @@
         },
         {
           "type": "execute_immediate_statement",
-          "named": true
-        },
-        {
-          "type": "expression_list",
           "named": true
         },
         {
@@ -18142,10 +18074,6 @@
           },
           {
             "type": "exists_expression",
-            "named": true
-          },
-          {
-            "type": "expression_list",
             "named": true
           },
           {
@@ -20401,10 +20329,6 @@
             "named": true
           },
           {
-            "type": "expression_list",
-            "named": true
-          },
-          {
             "type": "extract_expression",
             "named": true
           },
@@ -21765,10 +21689,6 @@
         },
         {
           "type": "exists_expression",
-          "named": true
-        },
-        {
-          "type": "expression_list",
           "named": true
         },
         {
@@ -28798,10 +28718,6 @@
           "named": true
         },
         {
-          "type": "expression_list",
-          "named": true
-        },
-        {
           "type": "extract_expression",
           "named": true
         },
@@ -30340,10 +30256,6 @@
           "named": true
         },
         {
-          "type": "expression_list",
-          "named": true
-        },
-        {
           "type": "extract_expression",
           "named": true
         },
@@ -30774,10 +30686,6 @@
           },
           {
             "type": "exists_expression",
-            "named": true
-          },
-          {
-            "type": "expression_list",
             "named": true
           },
           {
@@ -31385,10 +31293,6 @@
             "named": true
           },
           {
-            "type": "expression_list",
-            "named": true
-          },
-          {
             "type": "extract_expression",
             "named": true
           },
@@ -31873,10 +31777,6 @@
           "named": true
         },
         {
-          "type": "expression_list",
-          "named": true
-        },
-        {
           "type": "extract_expression",
           "named": true
         },
@@ -32110,10 +32010,6 @@
             "named": true
           },
           {
-            "type": "expression_list",
-            "named": true
-          },
-          {
             "type": "extract_expression",
             "named": true
           },
@@ -32285,10 +32181,6 @@
           },
           {
             "type": "exists_expression",
-            "named": true
-          },
-          {
-            "type": "expression_list",
             "named": true
           },
           {
@@ -32478,10 +32370,6 @@
             "named": true
           },
           {
-            "type": "expression_list",
-            "named": true
-          },
-          {
             "type": "extract_expression",
             "named": true
           },
@@ -32648,10 +32536,6 @@
             "named": true
           },
           {
-            "type": "expression_list",
-            "named": true
-          },
-          {
             "type": "extract_expression",
             "named": true
           },
@@ -32815,10 +32699,6 @@
           },
           {
             "type": "dblink_expression",
-            "named": true
-          },
-          {
-            "type": "expression_list",
             "named": true
           },
           {
@@ -33046,10 +32926,6 @@
             "named": true
           },
           {
-            "type": "expression_list",
-            "named": true
-          },
-          {
             "type": "extract_expression",
             "named": true
           },
@@ -33258,10 +33134,6 @@
         },
         {
           "type": "exit_statement",
-          "named": true
-        },
-        {
-          "type": "expression_list",
           "named": true
         },
         {
@@ -33583,10 +33455,6 @@
           "named": true
         },
         {
-          "type": "expression_list",
-          "named": true
-        },
-        {
           "type": "extract_expression",
           "named": true
         },
@@ -33725,10 +33593,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "cursor_attribute",
-            "named": true
-          },
           {
             "type": "dblink_expression",
             "named": true
@@ -34602,10 +34466,6 @@
           "named": true
         },
         {
-          "type": "expression_list",
-          "named": true
-        },
-        {
           "type": "extract_expression",
           "named": true
         },
@@ -34889,10 +34749,6 @@
         },
         {
           "type": "exists_expression",
-          "named": true
-        },
-        {
-          "type": "expression_list",
           "named": true
         },
         {
@@ -40707,10 +40563,6 @@
             "named": true
           },
           {
-            "type": "expression_list",
-            "named": true
-          },
-          {
             "type": "extract_expression",
             "named": true
           },
@@ -43204,10 +43056,6 @@
           },
           {
             "type": "exists_expression",
-            "named": true
-          },
-          {
-            "type": "expression_list",
             "named": true
           },
           {

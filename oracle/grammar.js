@@ -555,7 +555,7 @@ const buildExpressionFamily = (prefix) => {
       /** @param {GrammarSymbols<string>} $ */ ($) =>
         choice(
           ref($, '_primary_expression'),
-          pub($, 'expression_list'),
+          ...(isPlsql ? [] : [pub($, 'expression_list')]),
           $._literal,
           alias(ref($, '_scalar_unary_expression'), $.unary_expression),
           alias(ref($, '_scalar_binary_expression'), $.binary_expression),
@@ -573,8 +573,12 @@ const buildExpressionFamily = (prefix) => {
               choice(ref($, '_expr_identifier'), pub($, 'member_expression'), ref($, '_non_id_primary')),
           ],
           [
-            k('_primary_expression'),
+            '_plsql_postfix_receiver',
             /** @param {GrammarSymbols<string>} $ */ ($) => choice($._plsql_non_sql_primary, $._plsql_sql_id),
+          ],
+          [
+            k('_primary_expression'),
+            /** @param {GrammarSymbols<string>} $ */ ($) => choice($._plsql_postfix_receiver, $._plsql_cursor_value),
           ],
         ]
       : [
@@ -624,17 +628,22 @@ const buildExpressionFamily = (prefix) => {
         choice(baseIdentifier($), $._special_expr_id, ...exprIdentifierExtras($, isPlsql, isRowPattern)),
     ],
     def('parenthesized_expression', ($) => seq('(', ref($, '_expression'), ')')),
-    def('expression_list', ($) => seq('(', ref($, '_expression_list_body'), ')')),
-    [
-      k('_expression_list_body'),
-      /** @param {GrammarSymbols<string>} $ */ ($) => seq(ref($, '_expression'), ',', commaSep1(ref($, '_expression'))),
-    ],
+    ...(isPlsql
+      ? []
+      : [
+          def('expression_list', ($) => seq('(', ref($, '_expression_list_body'), ')')),
+          [
+            k('_expression_list_body'),
+            /** @param {GrammarSymbols<string>} $ */ ($) =>
+              seq(ref($, '_expression'), ',', commaSep1(ref($, '_expression'))),
+          ],
+        ]),
     ...buildMemberExpressionRules(k, ref, pub, def, isPlsql, isRowPattern),
     def('dblink_expression', ($) =>
       prec.left(
         PREC.POSTFIX,
         seq(
-          field('object', ref($, '_primary_expression')),
+          field('object', isPlsql ? $._plsql_postfix_receiver : ref($, '_primary_expression')),
           '@',
           ...(isRowPattern ? [$._mr_non_offset] : []),
           field('dblink', $.dblink_name)
@@ -674,13 +683,7 @@ function buildMemberExpressionRules(k, ref, pub, def, isPlsql, isRowPattern) {
   if (isPlsql) {
     return [
       def('member_expression', ($) =>
-        choice(
-          prec.left(
-            PREC.POSTFIX,
-            seq(field('object', ref($, '_primary_expression')), '.', field('member', $._member_name))
-          ),
-          $._sql_bulk_exceptions_member
-        )
+        prec.left(PREC.POSTFIX, seq(field('object', $._plsql_postfix_receiver), '.', field('member', $._member_name)))
       ),
     ];
   }
@@ -734,8 +737,7 @@ function buildMemberExpressionRules(k, ref, pub, def, isPlsql, isRowPattern) {
  * @returns {RuleOrLiteral[]}
  */
 const primaryModeExtras = ($, ref, pub, prefix) => {
-  if (prefix === '_plsql')
-    return [$.cursor_attribute, alias($._expr_cc_directive, $.conditional_compilation_directive)];
+  if (prefix === '_plsql') return [alias($._expr_cc_directive, $.conditional_compilation_directive)];
   if (prefix === '_mr') return [alias(ref($, '_pattern_op_call'), $.function_call)];
   return [$.outer_join_expression, $.model_cell_reference, alias($._ordered_aggregate_call, $.function_call)];
 };
@@ -1559,6 +1561,8 @@ function plsqlOnlyExpressionRules() {
     _sql_bulk_exceptions_attr: ($) =>
       seq(field('cursor', $._plsql_sql_id), '%', field('attribute', alias(keyword('BULK_EXCEPTIONS'), $.identifier))),
     _sql_bulk_index: ($) => seq('(', alias($._plsql_expression, $.function_argument), ')'),
+    _sql_bulk_rowcount_call: ($) =>
+      seq(field('name', alias($._sql_bulk_rowcount_attr, $.cursor_attribute)), $._sql_bulk_index),
     _sql_bulk_exceptions_call: ($) =>
       seq(field('name', alias($._sql_bulk_exceptions_attr, $.cursor_attribute)), $._sql_bulk_index),
     _sql_bulk_exceptions_member: ($) =>
@@ -1577,6 +1581,12 @@ function plsqlOnlyExpressionRules() {
           )
         )
       ),
+    _plsql_cursor_value: ($) =>
+      choice(
+        $.cursor_attribute,
+        alias($._sql_bulk_rowcount_call, $.function_call),
+        alias($._sql_bulk_exceptions_member, $.member_expression)
+      ),
     cursor_attribute: ($) =>
       choice(
         prec.left(
@@ -1591,15 +1601,11 @@ function plsqlOnlyExpressionRules() {
         $._plsql_sql_id,
         alias($._plsql_member_expression, $.member_expression),
         alias($._plsql_dblink_expression, $.dblink_expression),
-        alias($._plsql_function_call, $.function_call),
-        $.cursor_attribute
+        alias($._plsql_function_call, $.function_call)
       ),
     _plsql_new_args: ($) => commaSep1(alias($._plsql_function_argument, $.function_argument)),
     _plsql_function_call: ($) =>
-      choice(
-        seq(field('name', $._plsql_callable_expression), '(', optional($._plsql_func_args), ')'),
-        seq(field('name', alias($._sql_bulk_rowcount_attr, $.cursor_attribute)), $._sql_bulk_index)
-      ),
+      seq(field('name', $._plsql_callable_expression), '(', optional($._plsql_func_args), ')'),
     _plsql_func_args: ($) => commaSep1(alias($._plsql_function_argument, $.function_argument)),
     _plsql_function_argument: ($) =>
       choice(
@@ -7089,44 +7095,24 @@ export default grammar({
         $._plsql_expr_identifier,
         alias($._plsql_target_member, $.member_expression),
         alias($._plsql_target_dblink, $.dblink_expression),
-        alias($._plsql_target_call, $.function_call),
-        alias($._plsql_target_cursor_attribute, $.cursor_attribute)
+        alias($._plsql_target_call, $.function_call)
       ),
 
     _plsql_target_member: ($) =>
-      choice(
-        prec.left(
-          PREC.POSTFIX,
-          seq(field('object', choice($._plsql_stmt_target, $.bind_variable)), '.', field('member', $._member_name))
-        ),
-        $._sql_bulk_exceptions_member
+      prec.left(
+        PREC.POSTFIX,
+        seq(field('object', choice($._plsql_stmt_target, $.bind_variable)), '.', field('member', $._member_name))
       ),
 
     _plsql_target_dblink: ($) =>
       prec.left(PREC.POSTFIX, seq(field('object', $._plsql_stmt_target), '@', field('dblink', $.dblink_name))),
 
     _plsql_target_call: ($) =>
-      choice(
-        seq(
-          field('name', $._plsql_stmt_target),
-          '(',
-          commaSep(alias($._plsql_function_argument, $.function_argument)),
-          ')'
-        ),
-        seq(field('name', alias($._sql_bulk_rowcount_attr, $.cursor_attribute)), $._sql_bulk_index)
-      ),
-
-    _plsql_target_cursor_attribute: ($) =>
-      choice(
-        prec.left(
-          PREC.POSTFIX,
-          seq(
-            field('cursor', choice($._non_sql_stmt_target, $.bind_variable)),
-            '%',
-            field('attribute', $._cursor_attribute_name)
-          )
-        ),
-        seq(field('cursor', $._plsql_sql_id), '%', field('attribute', $._cursor_attribute_name))
+      seq(
+        field('name', $._plsql_stmt_target),
+        '(',
+        commaSep(alias($._plsql_function_argument, $.function_argument)),
+        ')'
       ),
 
     if_statement: ($) =>
