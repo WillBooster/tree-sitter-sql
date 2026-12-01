@@ -1236,8 +1236,10 @@ function buildScopedUtilityRules(sp) {
           scopedHid($, sp, '_show_non_limit_body'),
           seq(choice(keyword('WARNINGS'), keyword('ERRORS')), optional(scopedVis($, sp, 'limit_clause'))),
           seq($._show_profile_head, optional(scopedVis($, sp, 'limit_clause'))),
+          seq(keyword('BINLOG'), $._show_log_events_tail, optional(scopedVis($, sp, 'limit_clause'))),
           seq(
-            $._show_log_events_head,
+            keyword('RELAYLOG'),
+            $._show_log_events_tail,
             optional(scopedVis($, sp, 'limit_clause')),
             optional(seq(keywords('FOR CHANNEL'), $.string_literal))
           )
@@ -4552,9 +4554,8 @@ export default grammar({
         optional(seq(keywords('FOR QUERY'), $.numeric_literal))
       ),
 
-    _show_log_events_head: ($) =>
+    _show_log_events_tail: ($) =>
       seq(
-        choice(keyword('BINLOG'), keyword('RELAYLOG')),
         keyword('EVENTS'),
         optional(seq(keyword('IN'), $.string_literal)),
         optional(seq(keyword('FROM'), $.numeric_literal))

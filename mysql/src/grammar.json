@@ -4028,8 +4028,47 @@
               "type": "SEQ",
               "members": [
                 {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Bb][Ii][Nn][Ll][Oo][Gg]"
+                  },
+                  "named": false,
+                  "value": "BINLOG"
+                },
+                {
                   "type": "SYMBOL",
-                  "name": "_show_log_events_head"
+                  "name": "_show_log_events_tail"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "limit_clause"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Rr][Ee][Ll][Aa][Yy][Ll][Oo][Gg]"
+                  },
+                  "named": false,
+                  "value": "RELAYLOG"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_show_log_events_tail"
                 },
                 {
                   "type": "CHOICE",
@@ -40585,32 +40624,9 @@
         }
       ]
     },
-    "_show_log_events_head": {
+    "_show_log_events_tail": {
       "type": "SEQ",
       "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Bb][Ii][Nn][Ll][Oo][Gg]"
-              },
-              "named": false,
-              "value": "BINLOG"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Rr][Ee][Ll][Aa][Yy][Ll][Oo][Gg]"
-              },
-              "named": false,
-              "value": "RELAYLOG"
-            }
-          ]
-        },
         {
           "type": "ALIAS",
           "content": {
