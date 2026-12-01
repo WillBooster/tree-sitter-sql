@@ -3784,44 +3784,85 @@ export default grammar({
     create_tablespace_statement: ($) =>
       seq(
         keyword('CREATE'),
-        optional(keyword('UNDO')),
-        keyword('TABLESPACE'),
-        field('name', $._identifier),
-        repeat($._tablespace_option)
+        choice(
+          seq(
+            keyword('TABLESPACE'),
+            field('name', $._identifier),
+            optional(seq(keywords('ADD DATAFILE'), $.string_literal)),
+            optional(seq(keywords('USE LOGFILE GROUP'), $._identifier)),
+            optional($._create_tablespace_option_list)
+          ),
+          seq(
+            keywords('UNDO TABLESPACE'),
+            field('name', $._identifier),
+            keywords('ADD DATAFILE'),
+            $.string_literal,
+            optional($._undo_tablespace_option_list)
+          )
+        )
       ),
 
     alter_tablespace_statement: ($) =>
       seq(
         keyword('ALTER'),
-        optional(keyword('UNDO')),
-        keyword('TABLESPACE'),
-        field('name', $._identifier),
-        repeat1($._tablespace_option)
+        choice(
+          seq(
+            keyword('TABLESPACE'),
+            field('name', $._identifier),
+            choice(
+              seq(
+                choice(keyword('ADD'), keyword('DROP')),
+                keyword('DATAFILE'),
+                $.string_literal,
+                optional($._alter_tablespace_option_list)
+              ),
+              seq(keywords('RENAME TO'), $._identifier),
+              $._alter_tablespace_option_list
+            )
+          ),
+          seq(
+            keywords('UNDO TABLESPACE'),
+            field('name', $._identifier),
+            keyword('SET'),
+            choice(keyword('ACTIVE'), keyword('INACTIVE')),
+            optional($._undo_tablespace_option_list)
+          )
+        )
       ),
 
-    _tablespace_option: ($) =>
+    _create_tablespace_option_list: ($) =>
+      seq($._create_tablespace_option, repeat(seq(optional(','), $._create_tablespace_option))),
+
+    _create_tablespace_option: ($) =>
       choice(
-        seq(choice(keyword('ADD'), keyword('DROP')), keyword('DATAFILE'), $.string_literal),
-        seq(keywords('USE LOGFILE GROUP'), $._identifier),
+        $._alter_tablespace_option,
         seq(
-          choice(
-            keyword('EXTENT_SIZE'),
-            keyword('INITIAL_SIZE'),
-            keyword('AUTOEXTEND_SIZE'),
-            keyword('MAX_SIZE'),
-            keyword('FILE_BLOCK_SIZE'),
-            keyword('NODEGROUP')
-          ),
+          choice(keyword('EXTENT_SIZE'), keyword('FILE_BLOCK_SIZE'), keyword('NODEGROUP')),
           optionalEq($._identifier_or_number)
         ),
-        keyword('WAIT'),
-        seq(keyword('COMMENT'), optionalEq($.string_literal)),
-        seq(keyword('ENCRYPTION'), optionalEq($.string_literal)),
-        seq(keyword('ENGINE'), optionalEq($._identifier_or_string)),
-        seq(keyword('ENGINE_ATTRIBUTE'), optionalEq($.string_literal)),
-        seq(keywords('RENAME TO'), $._identifier),
-        seq(keyword('SET'), choice(keyword('ACTIVE'), keyword('INACTIVE')))
+        seq(keyword('COMMENT'), optionalEq($.string_literal))
       ),
+
+    _alter_tablespace_option_list: ($) =>
+      seq($._alter_tablespace_option, repeat(seq(optional(','), $._alter_tablespace_option))),
+
+    _alter_tablespace_option: ($) =>
+      choice(
+        seq(
+          choice(keyword('INITIAL_SIZE'), keyword('AUTOEXTEND_SIZE'), keyword('MAX_SIZE')),
+          optionalEq($._identifier_or_number)
+        ),
+        $._undo_tablespace_option,
+        choice(keyword('WAIT'), keyword('NO_WAIT')),
+        seq(keyword('ENCRYPTION'), optionalEq($.string_literal)),
+        seq(keyword('ENGINE_ATTRIBUTE'), optionalEq($.string_literal))
+      ),
+
+    _undo_tablespace_option_list: ($) =>
+      seq($._undo_tablespace_option, repeat(seq(optional(','), $._undo_tablespace_option))),
+
+    _undo_tablespace_option: ($) =>
+      seq(optional(keyword('STORAGE')), keyword('ENGINE'), optionalEq($._identifier_or_string)),
 
     drop_tablespace_statement: ($) =>
       seq(

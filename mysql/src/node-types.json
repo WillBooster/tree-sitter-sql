@@ -21674,6 +21674,10 @@
     "named": false
   },
   {
+    "type": "NO_WAIT",
+    "named": false
+  },
+  {
     "type": "NO_WRITE_TO_BINLOG",
     "named": false
   },
