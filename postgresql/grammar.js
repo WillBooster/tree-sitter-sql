@@ -2471,7 +2471,6 @@ export default grammar({
           keywords('REPLICA IDENTITY'),
           choice(keyword('DEFAULT'), seq(keywords('USING INDEX'), $._identifier), keyword('FULL'), keyword('NOTHING'))
         ),
-        seq(optional(keyword('NO')), keywords('DEPENDS ON EXTENSION'), $._identifier),
         $._alter_generic_options
       ),
 
@@ -2526,11 +2525,16 @@ export default grammar({
         keywords('ALTER INDEX'),
         choice(
           seq(
-            optional($.if_exists),
+            $.if_exists,
+            $.qualified_name,
+            choice(seq(keywords('RENAME TO'), $._identifier), commaSep1($._alter_table_cmd))
+          ),
+          seq(
             $.qualified_name,
             choice(
               seq(keywords('RENAME TO'), $._identifier),
               seq(keywords('ATTACH PARTITION'), $.qualified_name),
+              $._depends_on_extension_action,
               commaSep1($._alter_table_cmd)
             )
           ),
@@ -2676,20 +2680,23 @@ export default grammar({
 
     alter_view_statement: ($) =>
       choice(
-        seq(keywords('ALTER MATERIALIZED VIEW'), $._all_in_tablespace_action),
         seq(
-          keyword('ALTER'),
-          optional(keyword('MATERIALIZED')),
-          keyword('VIEW'),
-          optional($.if_exists),
-          $.qualified_name,
+          keywords('ALTER MATERIALIZED VIEW'),
           choice(
-            seq(keyword('RENAME'), optional(keyword('COLUMN')), $._identifier, keyword('TO'), $._identifier),
-            seq(keywords('RENAME TO'), $._identifier),
-            seq(keywords('SET SCHEMA'), $._identifier),
-            commaSep1($._alter_table_cmd)
+            $._all_in_tablespace_action,
+            seq($.if_exists, $.qualified_name, $._alter_view_action),
+            seq($.qualified_name, choice($._alter_view_action, $._depends_on_extension_action))
           )
-        )
+        ),
+        seq(keyword('ALTER'), keyword('VIEW'), optional($.if_exists), $.qualified_name, $._alter_view_action)
+      ),
+
+    _alter_view_action: ($) =>
+      choice(
+        seq(keyword('RENAME'), optional(keyword('COLUMN')), $._identifier, keyword('TO'), $._identifier),
+        seq(keywords('RENAME TO'), $._identifier),
+        seq(keywords('SET SCHEMA'), $._identifier),
+        commaSep1($._alter_table_cmd)
       ),
 
     // SCHEMA
@@ -3042,7 +3049,7 @@ export default grammar({
         seq(keywords('RENAME TO'), $._identifier),
         seq(keywords('OWNER TO'), $._role_spec),
         seq(keywords('SET SCHEMA'), $._identifier),
-        seq(optional(keyword('NO')), keywords('DEPENDS ON EXTENSION'), $._identifier)
+        $._depends_on_extension_action
       ),
 
     alter_routine_statement: ($) =>
@@ -3127,11 +3134,10 @@ export default grammar({
         $._identifier,
         keyword('ON'),
         $.qualified_name,
-        choice(
-          seq(keywords('RENAME TO'), $._identifier),
-          seq(optional(keyword('NO')), keywords('DEPENDS ON EXTENSION'), $._identifier)
-        )
+        choice(seq(keywords('RENAME TO'), $._identifier), $._depends_on_extension_action)
       ),
+
+    _depends_on_extension_action: ($) => seq(optional(keyword('NO')), keywords('DEPENDS ON EXTENSION'), $._identifier),
 
     _event_trigger_filter: ($) => seq($._identifier, keyword('IN'), parens(commaSep1($.string_literal))),
 
