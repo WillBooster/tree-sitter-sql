@@ -17930,6 +17930,10 @@
           "named": true
         },
         {
+          "type": "flashback_query_clause",
+          "named": true
+        },
+        {
           "type": "graph_table_expression",
           "named": true
         },
@@ -22494,6 +22498,10 @@
           "named": true
         },
         {
+          "type": "flashback_query_clause",
+          "named": true
+        },
+        {
           "type": "graph_table_expression",
           "named": true
         },
@@ -26728,6 +26736,10 @@
           },
           {
             "type": "containers_expression",
+            "named": true
+          },
+          {
+            "type": "flashback_query_clause",
             "named": true
           },
           {

@@ -506,6 +506,10 @@ const selectCoreBody = ($, intoSlot) =>
     optional($._select_core_clauses)
   );
 
+/** @param {GrammarSymbols<string>} $ */
+const tableHeadSegment = ($) =>
+  choice($._name, ...TABLE_HEAD_CONTEXT_KEYWORDS.map((word) => alias(keyword(word), $.identifier)));
+
 /**
  * @param {GrammarSymbols<string>} $
  * @param {RuleOrLiteral} firstSegment
@@ -2010,6 +2014,7 @@ export default grammar({
     [$._mr_expr_identifier, $._json_object_wildcard, $._json_wildcard_rel_member],
     [$._expr_identifier, $._new_type_name],
     [$.table_reference],
+    [$._non_lateral_table_primary],
     [$._dml_target],
     [$._context_table_alias_id, $._partition_or_subpartition],
     [$.table_collection_expression],
@@ -2341,7 +2346,7 @@ export default grammar({
 
     _non_lateral_table_primary: ($) =>
       choice(
-        $.only_table_reference,
+        seq($.only_table_reference, optional($._table_flashback_clause)),
         alias($._plain_subquery_table, $.subquery_table),
         $.table_collection_expression,
         $.containers_expression,
@@ -2362,29 +2367,43 @@ export default grammar({
     _unaliased_table_reference: ($) =>
       prec.right(
         seq(
-          field('name', alias($._table_object_name, $.object_name)),
-          repeat(choice($.partition_extension_clause, $.sample_clause, $.flashback_query_clause))
+          choice(
+            field('name', alias($._remote_table_object_name, $.object_name)),
+            seq(field('name', alias($._local_table_object_name, $.object_name)), optional($.partition_extension_clause))
+          ),
+          optional($.sample_clause)
         )
       ),
 
     table_reference: ($) =>
       seq(
-        field('name', alias($._table_object_name, $.object_name)),
-        repeat(
-          choice(
-            prec.dynamic(1, $.partition_extension_clause),
-            $.sample_clause,
-            alias($._versions_flashback_clause, $.flashback_query_clause),
-            prec(1, alias($._as_of_flashback_clause, $.flashback_query_clause))
+        choice(
+          field('name', alias($._remote_table_object_name, $.object_name)),
+          seq(
+            field('name', alias($._local_table_object_name, $.object_name)),
+            optional(prec.dynamic(1, $.partition_extension_clause))
           )
         ),
+        optional($.sample_clause),
+        optional($._table_flashback_clause),
         optional($._dml_alias)
       ),
 
-    _table_object_name: ($) =>
-      qualifiedObjectName(
-        $,
-        choice($._name, ...TABLE_HEAD_CONTEXT_KEYWORDS.map((word) => alias(keyword(word), $.identifier)))
+    _table_flashback_clause: ($) =>
+      choice(
+        alias($._versions_flashback_clause, $.flashback_query_clause),
+        prec(1, alias($._as_of_flashback_clause, $.flashback_query_clause))
+      ),
+
+    _local_table_object_name: ($) =>
+      prec.right(seq(field('name', tableHeadSegment($)), repeat(seq('.', field('member', $._member_name))))),
+
+    _remote_table_object_name: ($) =>
+      seq(
+        field('name', tableHeadSegment($)),
+        repeat(seq('.', field('member', $._member_name))),
+        '@',
+        field('dblink', $.dblink_name)
       ),
 
     partition_extension_clause: ($) => seq($._partition_or_subpartition, $._partition_ext_target),
@@ -3352,8 +3371,9 @@ export default grammar({
 
     _dml_target: ($) =>
       choice(
+        field('name', alias($._remote_table_object_name, $.object_name)),
         seq(
-          field('name', alias($._table_object_name, $.object_name)),
+          field('name', alias($._local_table_object_name, $.object_name)),
           optional(prec.dynamic(1, $.partition_extension_clause))
         ),
         $.only_table_reference,

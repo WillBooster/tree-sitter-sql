@@ -2795,8 +2795,25 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "only_table_reference"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "only_table_reference"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_table_flashback_clause"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "ALIAS",
@@ -2922,37 +2939,64 @@
         "type": "SEQ",
         "members": [
           {
-            "type": "FIELD",
-            "name": "name",
-            "content": {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_table_object_name"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "name",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_remote_table_object_name"
+                  },
+                  "named": true,
+                  "value": "object_name"
+                }
               },
-              "named": true,
-              "value": "object_name"
-            }
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "FIELD",
+                    "name": "name",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_local_table_object_name"
+                      },
+                      "named": true,
+                      "value": "object_name"
+                    }
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "partition_extension_clause"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
-            "type": "REPEAT",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "partition_extension_clause"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "sample_clause"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "flashback_query_clause"
-                }
-              ]
-            }
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "sample_clause"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
@@ -2961,59 +3005,80 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "FIELD",
-          "name": "name",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_table_object_name"
-            },
-            "named": true,
-            "value": "object_name"
-          }
-        },
-        {
-          "type": "REPEAT",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "PREC_DYNAMIC",
-                "value": 1,
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "partition_extension_clause"
-                }
-              },
-              {
-                "type": "SYMBOL",
-                "name": "sample_clause"
-              },
-              {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
                 "type": "ALIAS",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_versions_flashback_clause"
+                  "name": "_remote_table_object_name"
                 },
                 "named": true,
-                "value": "flashback_query_clause"
-              },
-              {
-                "type": "PREC",
-                "value": 1,
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_as_of_flashback_clause"
-                  },
-                  "named": true,
-                  "value": "flashback_query_clause"
-                }
+                "value": "object_name"
               }
-            ]
-          }
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "name",
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_local_table_object_name"
+                    },
+                    "named": true,
+                    "value": "object_name"
+                  }
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "PREC_DYNAMIC",
+                      "value": 1,
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "partition_extension_clause"
+                      }
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "sample_clause"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_table_flashback_clause"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "CHOICE",
@@ -3029,7 +3094,34 @@
         }
       ]
     },
-    "_table_object_name": {
+    "_table_flashback_clause": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_versions_flashback_clause"
+          },
+          "named": true,
+          "value": "flashback_query_clause"
+        },
+        {
+          "type": "PREC",
+          "value": 1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_as_of_flashback_clause"
+            },
+            "named": true,
+            "value": "flashback_query_clause"
+          }
+        }
+      ]
+    },
+    "_local_table_object_name": {
       "type": "PREC_RIGHT",
       "value": 0,
       "content": {
@@ -3165,34 +3257,157 @@
                 }
               ]
             }
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "@"
-                  },
-                  {
-                    "type": "FIELD",
-                    "name": "dblink",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "dblink_name"
-                    }
-                  }
-                ]
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
           }
         ]
       }
+    },
+    "_remote_table_object_name": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_name"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Cc][Oo][Nn][Tt][Aa][Ii][Nn][Ee][Rr][Ss]"
+                  },
+                  "named": false,
+                  "value": "CONTAINERS"
+                },
+                "named": true,
+                "value": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Gg][Rr][Aa][Pp][Hh]_[Tt][Aa][Bb][Ll][Ee]"
+                  },
+                  "named": false,
+                  "value": "GRAPH_TABLE"
+                },
+                "named": true,
+                "value": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Jj][Ss][Oo][Nn]_[Tt][Aa][Bb][Ll][Ee]"
+                  },
+                  "named": false,
+                  "value": "JSON_TABLE"
+                },
+                "named": true,
+                "value": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Ll][Aa][Tt][Ee][Rr][Aa][Ll]"
+                  },
+                  "named": false,
+                  "value": "LATERAL"
+                },
+                "named": true,
+                "value": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Oo][Nn][Ll][Yy]"
+                  },
+                  "named": false,
+                  "value": "ONLY"
+                },
+                "named": true,
+                "value": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Ss][Hh][Aa][Rr][Dd][Ss]"
+                  },
+                  "named": false,
+                  "value": "SHARDS"
+                },
+                "named": true,
+                "value": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Xx][Mm][Ll][Tt][Aa][Bb][Ll][Ee]"
+                  },
+                  "named": false,
+                  "value": "XMLTABLE"
+                },
+                "named": true,
+                "value": "identifier"
+              }
+            ]
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "."
+              },
+              {
+                "type": "FIELD",
+                "name": "member",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_member_name"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "@"
+        },
+        {
+          "type": "FIELD",
+          "name": "dblink",
+          "content": {
+            "type": "SYMBOL",
+            "name": "dblink_name"
+          }
+        }
+      ]
     },
     "partition_extension_clause": {
       "type": "SEQ",
@@ -13650,6 +13865,19 @@
       "type": "CHOICE",
       "members": [
         {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_remote_table_object_name"
+            },
+            "named": true,
+            "value": "object_name"
+          }
+        },
+        {
           "type": "SEQ",
           "members": [
             {
@@ -13659,7 +13887,7 @@
                 "type": "ALIAS",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_table_object_name"
+                  "name": "_local_table_object_name"
                 },
                 "named": true,
                 "value": "object_name"
@@ -96913,6 +97141,9 @@
     ],
     [
       "table_reference"
+    ],
+    [
+      "_non_lateral_table_primary"
     ],
     [
       "_dml_target"
