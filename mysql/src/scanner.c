@@ -12,7 +12,8 @@ enum TokenType {
   USER_VARIABLE, SYS_VAR_READ_SCOPE, SYS_VAR_PERSIST_SCOPE, SYS_VAR_RVALUE_HEAD, SYS_VAR_LVALUE_HEAD,
   SYS_VAR_PREFIX_SEGMENT, SYS_VAR_RVALUE_SEGMENT, SYS_VAR_IDENT_SEGMENT, SYS_VAR_LVALUE_SEGMENT,
   SYS_VAR_DOT_PREFIX, SYS_VAR_DOT_SEG,
-  BIT_WIDTH_LITERAL, YEAR_WIDTH_LITERAL, FSP_LITERAL, ZERO_OR_ONE_LITERAL, NOW_FUNC_NAME, CURTIME_FUNC_NAME,
+  BIT_WIDTH_LITERAL, YEAR_WIDTH_LITERAL, FSP_LITERAL, ZERO_OR_ONE_LITERAL, UINT16_LITERAL, NONZERO_UINT16_LITERAL,
+  UINT32_LITERAL, NOW_FUNC_NAME, CURTIME_FUNC_NAME,
   SYSDATE_FUNC_NAME, DATE_ADD_SUB_FUNC_NAME, ADDDATE_SUBDATE_FUNC_NAME, ROLLUP_FUNC_HEAD, EXPLAIN_FORMAT_JSON, EXPLAIN_FORMAT_OTHER,
   QUOTED_IDENTIFIER, CONST_QUOTED_IDENTIFIER, DIGIT_IDENTIFIER, HOST_NAME, STATEMENT_TERMINATOR, END_OF_INPUT,
   SQLSTATE_LITERAL, SOURCE_PASSWORD_LITERAL, UUID_STRING_LITERAL, SIGNAL_FIRST_ITEM_NAME, SIGNAL_NEXT_ITEM_NAME,
@@ -1130,7 +1131,8 @@ static bool scan_fraction_and_exponent(TSLexer *lexer, bool require_digit) {
 static bool has_bounded_num_slot(const bool *valid_symbols) {
   return !valid_symbols[USER_VARIABLE] &&
          (valid_symbols[BIT_WIDTH_LITERAL] || valid_symbols[YEAR_WIDTH_LITERAL] || valid_symbols[FSP_LITERAL] ||
-          valid_symbols[ZERO_OR_ONE_LITERAL]);
+          valid_symbols[ZERO_OR_ONE_LITERAL] || valid_symbols[UINT16_LITERAL] ||
+          valid_symbols[NONZERO_UINT16_LITERAL] || valid_symbols[UINT32_LITERAL]);
 }
 
 static void consume_malformed_num_tail(TSLexer *lexer) {
@@ -1141,9 +1143,14 @@ static void consume_malformed_num_tail(TSLexer *lexer) {
   while (is_identifier_char(lexer->lookahead) || lexer->lookahead == '.') advance(lexer);
 }
 
-static enum TokenType resolve_bounded_num_slot(const bool *valid_symbols, uint32_t val, bool has_dot, bool is_hex) {
+static enum TokenType resolve_bounded_num_slot(const bool *valid_symbols, uint64_t val, bool has_dot, bool is_hex) {
   if (valid_symbols[ZERO_OR_ONE_LITERAL]) return (!has_dot && val <= 1) ? ZERO_OR_ONE_LITERAL : ILLEGAL_TOKEN;
+  if (valid_symbols[NONZERO_UINT16_LITERAL]) {
+    return (val >= 1 && val <= UINT16_MAX) ? NONZERO_UINT16_LITERAL : ILLEGAL_TOKEN;
+  }
   if (is_hex) return ILLEGAL_TOKEN;
+  if (valid_symbols[UINT16_LITERAL]) return val <= UINT16_MAX ? UINT16_LITERAL : ILLEGAL_TOKEN;
+  if (valid_symbols[UINT32_LITERAL]) return val <= UINT32_MAX ? UINT32_LITERAL : ILLEGAL_TOKEN;
   if (valid_symbols[FSP_LITERAL]) return (!has_dot && val <= 6) ? FSP_LITERAL : ILLEGAL_TOKEN;
   if (valid_symbols[YEAR_WIDTH_LITERAL]) return val == 4 ? YEAR_WIDTH_LITERAL : ILLEGAL_TOKEN;
   return (val >= 1 && val <= 64) ? BIT_WIDTH_LITERAL : ILLEGAL_TOKEN;
@@ -1151,12 +1158,12 @@ static enum TokenType resolve_bounded_num_slot(const bool *valid_symbols, uint32
 
 static bool scan_bounded_hex_slot(TSLexer *lexer, const bool *valid_symbols) {
   advance(lexer);
-  uint32_t val = 0;
+  uint64_t val = 0;
   unsigned digits = 0;
   while (is_hex_digit(lexer->lookahead)) {
     int32_t c = lexer->lookahead;
-    uint32_t d = is_digit(c) ? (uint32_t)(c - '0') : (uint32_t)((c | 32) - 'a' + 10);
-    val = val < 10 ? (val << 4) + d : 10;
+    uint64_t d = is_digit(c) ? (uint64_t)(c - '0') : (uint64_t)((c | 32) - 'a' + 10);
+    val = val <= UINT32_MAX ? (val << 4) + d : (uint64_t)UINT32_MAX + 1;
     digits++;
     advance(lexer);
   }
@@ -1178,9 +1185,9 @@ static bool scan_bounded_numeric_slot(TSLexer *lexer, const bool *valid_symbols)
   int32_t first = lexer->lookahead;
   advance(lexer);
   if (first == '0' && lexer->lookahead == 'x') return scan_bounded_hex_slot(lexer, valid_symbols);
-  uint32_t val = (uint32_t)(first - '0');
+  uint64_t val = (uint64_t)(first - '0');
   while (is_digit(lexer->lookahead)) {
-    val = val < 100 ? val * 10 + (uint32_t)(lexer->lookahead - '0') : 100;
+    val = val <= UINT32_MAX ? val * 10 + (uint64_t)(lexer->lookahead - '0') : (uint64_t)UINT32_MAX + 1;
     advance(lexer);
   }
   bool has_dot = lexer->lookahead == '.';
@@ -1196,7 +1203,7 @@ static bool scan_bounded_numeric_slot(TSLexer *lexer, const bool *valid_symbols)
 }
 
 // Distinguishes valid numbers (`123`, `1e10`, `0x1F`, `0b01`), digit-leading identifiers (`123abc`, `1e_col`,
-// `0xZZ`, `0X1F`, `0b2`), and malformed floating-point literals (`1e+a`, `1.2e`, `.5e+a`).
+// `0xZZ`, `0X1F`, `0b2`), and malformed floating-point literals (`1.2e`, `.5e+a`).
 static bool scan_digit_or_float(const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
   if (has_bounded_num_slot(valid_symbols)) return scan_bounded_numeric_slot(lexer, valid_symbols);
   if (lexer->lookahead == '.') return valid_symbols[USER_VARIABLE] && scan_fraction_and_exponent(lexer, true);

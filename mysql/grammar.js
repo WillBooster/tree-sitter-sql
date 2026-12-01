@@ -2346,6 +2346,9 @@ export default grammar({
     $._year_width_literal,
     $._fsp_int_literal,
     $._zero_or_one_tok,
+    $._uint16_tok,
+    $._nonzero_uint16_tok,
+    $._uint32_tok,
     $._now_func_name,
     $._curtime_func_name,
     $._sysdate_func_name,
@@ -2940,7 +2943,7 @@ export default grammar({
 
     index_option: ($) =>
       choice(
-        seq(keyword('KEY_BLOCK_SIZE'), optionalEq($.numeric_literal)),
+        seq(keyword('KEY_BLOCK_SIZE'), optionalEq($._ulong_num)),
         $.index_type,
         seq(keywords('WITH PARSER'), $._identifier),
         seq(keyword('COMMENT'), $.string_literal),
@@ -2958,7 +2961,7 @@ export default grammar({
         seq(keyword('SECONDARY_ENGINE'), optionalEq(choice(keyword('NULL'), $._identifier_or_string))),
         seq(keyword('AUTO_INCREMENT'), optionalEq($.numeric_literal)),
         seq(keyword('AUTOEXTEND_SIZE'), optionalEq($._identifier_or_number)),
-        seq(keyword('AVG_ROW_LENGTH'), optionalEq($.numeric_literal)),
+        seq(keyword('AVG_ROW_LENGTH'), optionalEq(alias($._uint32_tok, $.numeric_literal))),
         seq(optional(keyword('DEFAULT')), $._charset_clause),
         seq(keyword('CHECKSUM'), optionalEq($.numeric_literal)),
         seq(optional(keyword('DEFAULT')), keyword('COLLATE'), optionalEq($._identifier_or_string)),
@@ -2971,7 +2974,7 @@ export default grammar({
         seq(keyword('ENGINE_ATTRIBUTE'), optionalEq($.string_literal)),
         seq(keyword('SECONDARY_ENGINE_ATTRIBUTE'), optionalEq($.string_literal)),
         seq(keyword('INSERT_METHOD'), optionalEq(choice(keyword('NO'), keyword('FIRST'), keyword('LAST')))),
-        seq(keyword('KEY_BLOCK_SIZE'), optionalEq($.numeric_literal)),
+        seq(keyword('KEY_BLOCK_SIZE'), optionalEq(alias($._uint16_tok, $.numeric_literal))),
         seq(keyword('MAX_ROWS'), optionalEq($.numeric_literal)),
         seq(keyword('MIN_ROWS'), optionalEq($.numeric_literal)),
         seq(
@@ -2992,7 +2995,10 @@ export default grammar({
             )
           )
         ),
-        seq(keyword('STATS_SAMPLE_PAGES'), optionalEq(choice(keyword('DEFAULT'), $.numeric_literal))),
+        seq(
+          keyword('STATS_SAMPLE_PAGES'),
+          optionalEq(choice(keyword('DEFAULT'), alias($._nonzero_uint16_tok, $.numeric_literal)))
+        ),
         seq(keyword('TABLESPACE'), optionalEq($._identifier)),
         seq(keyword('STORAGE'), choice(keyword('DISK'), keyword('MEMORY'))),
         seq(keyword('UNION'), optionalEq(seq('(', commaSep($.qualified_name), ')'))),
