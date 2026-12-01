@@ -1664,7 +1664,7 @@ export default grammar({
         seq(
           optional(keyword('AS')),
           field('alias', $._identifier),
-          optional(parens(commaSep1(seq($._identifier, optional(seq($.type_name, optional($.collate_clause)))))))
+          optional(parens(choice(commaSep1($._identifier), commaSep1($.table_func_column))))
         )
       ),
 

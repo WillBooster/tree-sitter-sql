@@ -20885,10 +20885,6 @@
           "named": true
         },
         {
-          "type": "collate_clause",
-          "named": true
-        },
-        {
           "type": "collation_for_expression",
           "named": true
         },
@@ -20938,10 +20934,6 @@
         },
         {
           "type": "trim_expression",
-          "named": true
-        },
-        {
-          "type": "type_name",
           "named": true
         },
         {
