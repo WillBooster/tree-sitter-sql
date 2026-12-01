@@ -15042,7 +15042,27 @@
       "required": true,
       "types": [
         {
-          "type": "_sql_statement",
+          "type": "alter_index_statement",
+          "named": true
+        },
+        {
+          "type": "create_index_statement",
+          "named": true
+        },
+        {
+          "type": "create_table_statement",
+          "named": true
+        },
+        {
+          "type": "delete_statement",
+          "named": true
+        },
+        {
+          "type": "insert_statement",
+          "named": true
+        },
+        {
+          "type": "merge_statement",
           "named": true
         },
         {
@@ -15050,7 +15070,15 @@
           "named": true
         },
         {
+          "type": "select_statement",
+          "named": true
+        },
+        {
           "type": "string_literal",
+          "named": true
+        },
+        {
+          "type": "update_statement",
           "named": true
         }
       ]

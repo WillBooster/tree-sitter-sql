@@ -5181,57 +5181,65 @@ export default grammar({
       ),
 
     alter_index_statement: ($) =>
-      seq(
-        keywords('ALTER INDEX'),
-        optionalIfExists($),
-        field('name', $.object_name),
-        choice(
-          prec.right(
+      choice(
+        $._alter_index_rebuild_statement,
+        seq(
+          keywords('ALTER INDEX'),
+          optionalIfExists($),
+          field('name', $.object_name),
+          choice(
+            seq(keywords('RENAME TO'), field('new_name', $._name)),
+            seq(keyword('RENAME'), $._partition_or_subpartition, $._name, keyword('TO'), $._name),
+            seq(keyword('DROP'), keyword('PARTITION'), optionalIfExists($), $._name),
             seq(
-              keyword('REBUILD'),
-              optional(choice(seq($._partition_or_subpartition, $._name), keyword('NOREVERSE'))),
-              repeat($._index_attribute)
-            )
-          ),
-          seq(keywords('RENAME TO'), field('new_name', $._name)),
-          seq(keyword('RENAME'), $._partition_or_subpartition, $._name, keyword('TO'), $._name),
-          seq(keyword('DROP'), keyword('PARTITION'), optionalIfExists($), $._name),
-          seq(
-            keyword('SPLIT'),
-            keyword('PARTITION'),
-            $._name,
-            keyword('AT'),
-            '(',
-            commaSep1($._expression),
-            ')',
-            optional(seq(keyword('INTO'), '(', commaSep1($.partition_definition), ')')),
-            optional($.parallel_clause)
-          ),
-          seq(
-            keyword('MODIFY'),
-            $._partition_or_subpartition,
-            $._name,
-            repeat1(choice($._segment_or_storage_attr, keyword('UNUSABLE'), keywords('COALESCE')))
-          ),
-          prec.right(
-            seq(
-              keyword('COALESCE'),
-              optional(keyword('PARTITION')),
-              optional(keyword('CLEANUP')),
+              keyword('SPLIT'),
+              keyword('PARTITION'),
+              $._name,
+              keyword('AT'),
+              '(',
+              commaSep1($._expression),
+              ')',
+              optional(seq(keyword('INTO'), '(', commaSep1($.partition_definition), ')')),
               optional($.parallel_clause)
-            )
-          ),
-          prec.right(
+            ),
             seq(
-              keyword('UNUSABLE'),
-              optional(keyword('ONLINE')),
-              optional(seq(choice(keyword('DEFERRED'), keyword('IMMEDIATE')), keyword('INVALIDATION')))
-            )
-          ),
-          keyword('COMPILE'),
-          seq(choice(keyword('MONITORING'), keyword('NOMONITORING')), keyword('USAGE')),
-          seq(keywords('SHRINK SPACE'), optional(keyword('COMPACT')), optional(keyword('CASCADE'))),
-          repeat1($._index_attribute)
+              keyword('MODIFY'),
+              $._partition_or_subpartition,
+              $._name,
+              repeat1(choice($._segment_or_storage_attr, keyword('UNUSABLE'), keywords('COALESCE')))
+            ),
+            prec.right(
+              seq(
+                keyword('COALESCE'),
+                optional(keyword('PARTITION')),
+                optional(keyword('CLEANUP')),
+                optional($.parallel_clause)
+              )
+            ),
+            prec.right(
+              seq(
+                keyword('UNUSABLE'),
+                optional(keyword('ONLINE')),
+                optional(seq(choice(keyword('DEFERRED'), keyword('IMMEDIATE')), keyword('INVALIDATION')))
+              )
+            ),
+            keyword('COMPILE'),
+            seq(choice(keyword('MONITORING'), keyword('NOMONITORING')), keyword('USAGE')),
+            seq(keywords('SHRINK SPACE'), optional(keyword('COMPACT')), optional(keyword('CASCADE'))),
+            repeat1($._index_attribute)
+          )
+        )
+      ),
+
+    _alter_index_rebuild_statement: ($) =>
+      prec.right(
+        seq(
+          keywords('ALTER INDEX'),
+          optionalIfExists($),
+          field('name', $.object_name),
+          keyword('REBUILD'),
+          optional(choice(seq($._partition_or_subpartition, $._name), keyword('NOREVERSE'))),
+          repeat($._index_attribute)
         )
       ),
 
@@ -8257,7 +8265,16 @@ export default grammar({
         optional(seq(keywords('SET STATEMENT_ID'), '=', $.string_literal)),
         optional(seq(keyword('INTO'), $.object_name)),
         keyword('FOR'),
-        $._sql_statement
+        choice(
+          $.select_statement,
+          $.insert_statement,
+          $.update_statement,
+          $.delete_statement,
+          $.merge_statement,
+          $.create_table_statement,
+          $.create_index_statement,
+          alias($._alter_index_rebuild_statement, $.alter_index_statement)
+        )
       ),
 
     analyze_statement: ($) =>
