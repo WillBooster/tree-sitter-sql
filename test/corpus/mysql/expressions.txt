@@ -189,7 +189,7 @@ LIKE with ESCAPE, BETWEEN, IN, MEMBER OF, and quantified comparisons
 :language(mysql)
 ================================================================================
 
-SELECT s LIKE '%\_%' ESCAPE '\\', s NOT LIKE 'a%', x BETWEEN 1 + 1 AND 5 + 5 AND y NOT BETWEEN 0 AND 1, x IN (1, 2, 3), y NOT IN (SELECT id FROM t), 'a' MEMBER OF (doc), x >= ANY (SELECT n FROM t), y <> ALL (SELECT n FROM t), z = SOME (SELECT n FROM t);
+SELECT s LIKE '%\_%' ESCAPE '\\', s NOT LIKE 'a%', x BETWEEN 1 + 1 AND 5 + 5 AND y NOT BETWEEN 0 AND 1, x IN (1, 2, 3), y NOT IN (SELECT id FROM t), 'a' MEMBER OF (doc), 'b' MEMBER (doc), x >= ANY (SELECT n FROM t), y <> ALL (SELECT n FROM t), z = SOME (SELECT n FROM t);
 
 --------------------------------------------------------------------------------
 
@@ -243,6 +243,11 @@ SELECT s LIKE '%\_%' ESCAPE '\\', s NOT LIKE 'a%', x BETWEEN 1 + 1 AND 5 + 5 AND
                 (table
                   (qualified_name
                     (identifier))))))))
+      (result_column
+        (member_of_expression
+          (string_literal)
+          (column_reference
+            (identifier))))
       (result_column
         (member_of_expression
           (string_literal)

@@ -1588,7 +1588,14 @@ function buildScopedExpressionRules(sp) {
     [k('member_of_expression')]: ($) =>
       prec.left(
         PREC.PREDICATE,
-        seq(field('value', bitExpr($)), keywords('MEMBER OF'), '(', field('array', simpleExpr($)), ')')
+        seq(
+          field('value', bitExpr($)),
+          keyword('MEMBER'),
+          optional(keyword('OF')),
+          '(',
+          field('array', simpleExpr($)),
+          ')'
+        )
       ),
     [k('_non_subquery_bit_expr')]: ($) =>
       choice(
@@ -1933,7 +1940,10 @@ function buildConstFrameExpressionRules(sp) {
         seq(field('value', expr($)), optional(keyword('NOT')), keyword('IN'), '(', commaSep1(expr($)), ')')
       ),
     [k('_const_member_of')]: ($) =>
-      prec.left(PREC.PREDICATE, seq(field('value', expr($)), keywords('MEMBER OF'), '(', field('array', expr($)), ')')),
+      prec.left(
+        PREC.PREDICATE,
+        seq(field('value', expr($)), keyword('MEMBER'), optional(keyword('OF')), '(', field('array', expr($)), ')')
+      ),
     [k('_const_between')]: ($) =>
       prec.right(
         PREC.PREDICATE,

@@ -8246,17 +8246,17 @@
             }
           },
           {
-            "type": "SEQ",
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[Mm][Ee][Mm][Bb][Ee][Rr]"
+            },
+            "named": false,
+            "value": "MEMBER"
+          },
+          {
+            "type": "CHOICE",
             "members": [
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "[Mm][Ee][Mm][Bb][Ee][Rr]"
-                },
-                "named": false,
-                "value": "MEMBER"
-              },
               {
                 "type": "ALIAS",
                 "content": {
@@ -8265,6 +8265,9 @@
                 },
                 "named": false,
                 "value": "OF"
+              },
+              {
+                "type": "BLANK"
               }
             ]
           },
@@ -14799,17 +14802,17 @@
             }
           },
           {
-            "type": "SEQ",
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[Mm][Ee][Mm][Bb][Ee][Rr]"
+            },
+            "named": false,
+            "value": "MEMBER"
+          },
+          {
+            "type": "CHOICE",
             "members": [
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "[Mm][Ee][Mm][Bb][Ee][Rr]"
-                },
-                "named": false,
-                "value": "MEMBER"
-              },
               {
                 "type": "ALIAS",
                 "content": {
@@ -14818,6 +14821,9 @@
                 },
                 "named": false,
                 "value": "OF"
+              },
+              {
+                "type": "BLANK"
               }
             ]
           },
@@ -23238,17 +23244,17 @@
             }
           },
           {
-            "type": "SEQ",
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[Mm][Ee][Mm][Bb][Ee][Rr]"
+            },
+            "named": false,
+            "value": "MEMBER"
+          },
+          {
+            "type": "CHOICE",
             "members": [
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "[Mm][Ee][Mm][Bb][Ee][Rr]"
-                },
-                "named": false,
-                "value": "MEMBER"
-              },
               {
                 "type": "ALIAS",
                 "content": {
@@ -23257,6 +23263,9 @@
                 },
                 "named": false,
                 "value": "OF"
+              },
+              {
+                "type": "BLANK"
               }
             ]
           },
@@ -29928,17 +29937,17 @@
             }
           },
           {
-            "type": "SEQ",
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[Mm][Ee][Mm][Bb][Ee][Rr]"
+            },
+            "named": false,
+            "value": "MEMBER"
+          },
+          {
+            "type": "CHOICE",
             "members": [
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "[Mm][Ee][Mm][Bb][Ee][Rr]"
-                },
-                "named": false,
-                "value": "MEMBER"
-              },
               {
                 "type": "ALIAS",
                 "content": {
@@ -29947,6 +29956,9 @@
                 },
                 "named": false,
                 "value": "OF"
+              },
+              {
+                "type": "BLANK"
               }
             ]
           },
