@@ -1081,9 +1081,7 @@ static bool finish_digit_ident_tail(
 static bool scan_malformed_exponent(TSLexer *lexer) {
   advance(lexer);
   if (lexer->lookahead == '+' || lexer->lookahead == '-') advance(lexer);
-  if (!is_digit(lexer->lookahead)) return finish_illegal_digit_tail(lexer);
-  while (is_digit(lexer->lookahead)) advance(lexer);
-  return is_identifier_char(lexer->lookahead) && finish_illegal_digit_tail(lexer);
+  return !is_digit(lexer->lookahead) && finish_illegal_digit_tail(lexer);
 }
 
 static bool scan_radix_literal(
@@ -1107,17 +1105,11 @@ static bool scan_integer_exponent(
     int32_t sign = lexer->lookahead;
     lexer->mark_end(lexer);
     advance(lexer);
-    if (!is_digit(lexer->lookahead)) {
-      lexer->result_symbol = digit_ident_symbol(scanner, valid_symbols, folded, sign);
-      return true;
-    }
-    while (is_digit(lexer->lookahead)) advance(lexer);
-    return is_identifier_char(lexer->lookahead) && finish_illegal_digit_tail(lexer);
+    if (is_digit(lexer->lookahead)) return false;
+    lexer->result_symbol = digit_ident_symbol(scanner, valid_symbols, folded, sign);
+    return true;
   }
-  if (is_digit(lexer->lookahead)) {
-    while (is_digit(lexer->lookahead)) advance_folded(lexer, folded);
-    if (!is_identifier_char(lexer->lookahead)) return false;
-  }
+  if (is_digit(lexer->lookahead)) return false;
   return finish_digit_ident_tail(scanner, lexer, valid_symbols, folded);
 }
 
