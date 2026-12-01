@@ -2356,6 +2356,7 @@ export default grammar({
     $._zero_only_tok,
     $._one_only_tok,
     $._real_zero_or_one_tok,
+    $._key_algo_tok,
     $._binlog_ext_tok,
     $._uint16_tok,
     $._nonzero_uint16_tok,
@@ -3067,14 +3068,7 @@ export default grammar({
         keywords('PARTITION BY'),
         choice(
           seq(optional(keyword('LINEAR')), keyword('HASH'), '(', $._expression, ')'),
-          seq(
-            optional(keyword('LINEAR')),
-            keyword('KEY'),
-            optional(seq(keyword('ALGORITHM'), '=', $.numeric_literal)),
-            '(',
-            commaSep($._identifier),
-            ')'
-          ),
+          $._key_partition_spec,
           seq(
             choice(keyword('RANGE'), keyword('LIST')),
             choice(seq('(', $._expression, ')'), seq(keyword('COLUMNS'), '(', commaSep1($._identifier), ')'))
@@ -3084,21 +3078,21 @@ export default grammar({
         optional(
           seq(
             keywords('SUBPARTITION BY'),
-            choice(
-              seq(optional(keyword('LINEAR')), keyword('HASH'), '(', $._expression, ')'),
-              seq(
-                optional(keyword('LINEAR')),
-                keyword('KEY'),
-                optional(seq(keyword('ALGORITHM'), '=', $.numeric_literal)),
-                '(',
-                commaSep($._identifier),
-                ')'
-              )
-            ),
+            choice(seq(optional(keyword('LINEAR')), keyword('HASH'), '(', $._expression, ')'), $._key_partition_spec),
             optional(seq(keyword('SUBPARTITIONS'), $._positive_real_ulong_num))
           )
         ),
         optional(seq('(', commaSep1($.partition_definition), ')'))
+      ),
+
+    _key_partition_spec: ($) =>
+      seq(
+        optional(keyword('LINEAR')),
+        keyword('KEY'),
+        optional(seq(keyword('ALGORITHM'), '=', alias($._key_algo_tok, $.numeric_literal))),
+        '(',
+        commaSep($._identifier),
+        ')'
       ),
 
     partition_definition: ($) =>
