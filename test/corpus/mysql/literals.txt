@@ -360,7 +360,7 @@ Nested comments in inactive versioned comments and five-digit guard fallback
 ================================================================================
 
 SELECT 1 /*!90000 /* nested */ ,2 */ /*!090000 /* a */ , /* b */ 2 */;
-SELECT /*!090000*2 + */ 3, 18446744073709551616, 99999999999999999999999;
+SELECT /*!090000*2 + */ 3, 1000000000000000000, 001999999999999999999, 18446744073709551615, 18446744073709551616, 99999999999999999999999;
 
 --------------------------------------------------------------------------------
 
@@ -379,6 +379,12 @@ SELECT /*!090000*2 + */ 3, 18446744073709551616, 99999999999999999999999;
             (numeric_literal)
             (numeric_literal))
           (numeric_literal)))
+      (result_column
+        (numeric_literal))
+      (result_column
+        (numeric_literal))
+      (result_column
+        (numeric_literal))
       (result_column
         (numeric_literal))
       (result_column
