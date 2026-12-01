@@ -150,13 +150,14 @@ CROSS JOIN LATERAL (SELECT x FROM t7 WHERE t7.id = a.id) AS dt (x);
         (table
           (qualified_name
             (identifier)))
-        (binary_expression
-          (column_reference
-            (identifier)
-            (identifier))
-          (column_reference
-            (identifier)
-            (identifier)))
+        (join_constraint
+          (binary_expression
+            (column_reference
+              (identifier)
+              (identifier))
+            (column_reference
+              (identifier)
+              (identifier))))
         (table
           (qualified_name
             (identifier)))

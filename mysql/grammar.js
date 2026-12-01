@@ -1033,19 +1033,12 @@ function buildScopedFromRules(sp) {
           1,
           seq(
             scopedHid($, sp, '_table_reference'),
-            optional(choice(keyword('INNER'), keyword('CROSS'))),
-            keyword('JOIN'),
+            choice(
+              seq(optional(choice(keyword('INNER'), keyword('CROSS'))), keyword('JOIN')),
+              keyword('STRAIGHT_JOIN')
+            ),
             scopedHid($, sp, '_table_reference'),
             optional(scopedVis($, sp, 'join_constraint'))
-          )
-        ),
-        prec.right(
-          1,
-          seq(
-            scopedHid($, sp, '_table_reference'),
-            keyword('STRAIGHT_JOIN'),
-            scopedHid($, sp, '_table_reference'),
-            optional(seq(keyword('ON'), field('condition', scopedHid($, sp, '_expression'))))
           )
         ),
         prec.left(
