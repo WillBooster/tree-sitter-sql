@@ -7015,9 +7015,9 @@ export default grammar({
         )
       ),
 
-    _scalar_into_clause: ($) => seq(keyword('INTO'), commaSep1($._plsql_expression)),
+    _scalar_into_clause: ($) => seq(keyword('INTO'), commaSep1($._returning_into_target)),
 
-    _bulk_into_clause: ($) => seq(keywords('BULK COLLECT'), keyword('INTO'), commaSep1($._plsql_expression)),
+    _bulk_into_clause: ($) => seq(keywords('BULK COLLECT'), keyword('INTO'), commaSep1($._returning_into_target)),
 
     _plsql_cursor_ref: ($) => choice($._plsql_remote_qualified_name, $.bind_variable),
 

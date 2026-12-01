@@ -21681,70 +21681,10 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
-          "type": "at_time_zone_expression",
-          "named": true
-        },
-        {
-          "type": "between_expression",
-          "named": true
-        },
-        {
-          "type": "binary_expression",
-          "named": true
-        },
-        {
           "type": "bind_variable",
-          "named": true
-        },
-        {
-          "type": "boolean_literal",
-          "named": true
-        },
-        {
-          "type": "case_expression",
-          "named": true
-        },
-        {
-          "type": "cast_expression",
-          "named": true
-        },
-        {
-          "type": "chr_expression",
-          "named": true
-        },
-        {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation_directive",
-          "named": true
-        },
-        {
-          "type": "cursor_attribute",
-          "named": true
-        },
-        {
-          "type": "cursor_expression",
-          "named": true
-        },
-        {
-          "type": "date_literal",
-          "named": true
-        },
-        {
-          "type": "dblink_expression",
-          "named": true
-        },
-        {
-          "type": "exists_expression",
-          "named": true
-        },
-        {
-          "type": "extract_expression",
           "named": true
         },
         {
@@ -21756,119 +21696,11 @@
           "named": true
         },
         {
-          "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
-          "named": true
-        },
-        {
-          "type": "interval_expression",
-          "named": true
-        },
-        {
-          "type": "interval_literal",
-          "named": true
-        },
-        {
-          "type": "is_expression",
-          "named": true
-        },
-        {
-          "type": "json_constructor_expression",
-          "named": true
-        },
-        {
-          "type": "json_function_expression",
-          "named": true
-        },
-        {
-          "type": "like_expression",
-          "named": true
-        },
-        {
-          "type": "listagg_expression",
-          "named": true
-        },
-        {
           "type": "member_expression",
           "named": true
         },
         {
-          "type": "member_of_expression",
-          "named": true
-        },
-        {
-          "type": "multiset_expression",
-          "named": true
-        },
-        {
-          "type": "multiset_operator_expression",
-          "named": true
-        },
-        {
-          "type": "new_expression",
-          "named": true
-        },
-        {
-          "type": "null",
-          "named": true
-        },
-        {
-          "type": "numeric_literal",
-          "named": true
-        },
-        {
-          "type": "parenthesized_expression",
-          "named": true
-        },
-        {
-          "type": "pseudocolumn",
-          "named": true
-        },
-        {
           "type": "quoted_identifier",
-          "named": true
-        },
-        {
-          "type": "string_literal",
-          "named": true
-        },
-        {
-          "type": "submultiset_expression",
-          "named": true
-        },
-        {
-          "type": "subquery",
-          "named": true
-        },
-        {
-          "type": "timestamp_literal",
-          "named": true
-        },
-        {
-          "type": "translate_expression",
-          "named": true
-        },
-        {
-          "type": "treat_expression",
-          "named": true
-        },
-        {
-          "type": "trim_expression",
-          "named": true
-        },
-        {
-          "type": "unary_expression",
-          "named": true
-        },
-        {
-          "type": "validate_conversion_expression",
-          "named": true
-        },
-        {
-          "type": "xml_function_expression",
           "named": true
         }
       ]
