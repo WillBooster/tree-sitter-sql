@@ -25,7 +25,7 @@ enum TokenType {
 };
 
 typedef struct { uint32_t lo, eq, hi; uint8_t ch, present; } SpTrieNode;
-typedef struct { uint32_t parent, saved_decl_root; } SpScopeNode;
+typedef struct { uint32_t parent, saved_decl_root, saved_scope_root; } SpScopeNode;
 typedef struct { uint32_t parent, visible_label_root, key_offset; uint16_t key_len; uint8_t is_pending; } SpLabelFrame;
 
 typedef struct {
@@ -34,7 +34,8 @@ typedef struct {
   SpLabelFrame *label_frames;
   uint8_t *label_bytes;
   uint32_t node_len, node_cap, scope_len, scope_cap, label_frame_len, label_frame_cap, label_byte_len, label_byte_cap;
-  uint32_t sp_decl_root, sp_pending_root, sp_scope_top, sp_label_frame_top, comment_end_byte;
+  uint32_t sp_decl_root, sp_pending_root, sp_scope_root, sp_pending_scope_root;
+  uint32_t sp_scope_top, sp_label_frame_top, comment_end_byte;
   uint16_t signal_item_mask;
   bool in_version_comment, in_ident_sep;
 } Scanner;
@@ -554,7 +555,7 @@ static uint32_t sp_trie_insert(Scanner *s, uint32_t root, const uint8_t *key, ui
   return sp_trie_insert_val(s, root, key, len, 1);
 }
 
-static uint32_t push_sp_scope(Scanner *s, uint32_t parent, uint32_t saved_decl_root) {
+static uint32_t push_sp_scope(Scanner *s, uint32_t parent, uint32_t saved_decl_root, uint32_t saved_scope_root) {
   if (s->scope_len == 0) {
     s->scope_cap = 16;
     s->scopes = (SpScopeNode *)ts_calloc(s->scope_cap, sizeof(SpScopeNode));
@@ -564,7 +565,7 @@ static uint32_t push_sp_scope(Scanner *s, uint32_t parent, uint32_t saved_decl_r
     s->scopes = (SpScopeNode *)ts_realloc(s->scopes, s->scope_cap * sizeof(SpScopeNode));
   }
   uint32_t idx = s->scope_len++;
-  s->scopes[idx] = (SpScopeNode){parent, saved_decl_root};
+  s->scopes[idx] = (SpScopeNode){parent, saved_decl_root, saved_scope_root};
   return idx;
 }
 
@@ -572,11 +573,15 @@ static void pop_sp_scope(Scanner *s) {
   if (s->sp_scope_top == 0) {
     s->sp_decl_root = 0;
     s->sp_pending_root = 0;
+    s->sp_scope_root = 0;
+    s->sp_pending_scope_root = 0;
     return;
   }
   SpScopeNode node = s->scopes[s->sp_scope_top];
   s->sp_decl_root = node.saved_decl_root;
   s->sp_pending_root = node.saved_decl_root;
+  s->sp_scope_root = node.saved_scope_root;
+  s->sp_pending_scope_root = node.saved_scope_root;
   s->sp_scope_top = node.parent;
 }
 
@@ -631,6 +636,8 @@ static void pop_sp_label_frame(Scanner *s) {
 static void reset_sp_state(Scanner *s) {
   s->sp_decl_root = 0;
   s->sp_pending_root = 0;
+  s->sp_scope_root = 0;
+  s->sp_pending_scope_root = 0;
   s->sp_scope_top = 0;
   s->sp_label_frame_top = 0;
 }
@@ -1566,22 +1573,46 @@ static bool read_capture_unquoted_ident(TSLexer *lexer, bool is_first, FoldedIde
            is_sp_first_branch_keyword(folded->ascii_upper));
 }
 
-static bool scan_sp_capture_ident(Scanner *scanner, TSLexer *lexer, bool is_first) {
-  lexer->mark_end(lexer);
-  FoldedIdent folded;
+static bool read_capture_ident(TSLexer *lexer, bool is_first, FoldedIdent *folded) {
   if (lexer->lookahead == '`') {
     advance(lexer);
     bool has_nul = false;
     char lower[24];
-    if (!read_backtick_chars(lexer, lower, sizeof lower, &folded, &has_nul) || has_nul || folded.char_len == 0 ||
-        folded.has_supplementary) {
-      return false;
+    return read_backtick_chars(lexer, lower, sizeof lower, folded, &has_nul) && !has_nul && folded->char_len > 0 &&
+           !folded->has_supplementary;
+  }
+  return is_identifier_char(lexer->lookahead) && read_capture_unquoted_ident(lexer, is_first, folded);
+}
+
+static bool peek_is_cond_or_cursor_kw(const Scanner *scanner, TSLexer *lexer) {
+  int32_t first = peek_next_non_comment_char(scanner, lexer);
+  if ((first | 32) != 'c') return false;
+  char buf[12];
+  unsigned len = 0;
+  while (is_identifier_char(lexer->lookahead)) {
+    if (len + 1 < sizeof buf) buf[len] = ascii_lower(lexer->lookahead);
+    len++;
+    advance(lexer);
+  }
+  buf[len < sizeof buf ? len : sizeof buf - 1] = 0;
+  return len < sizeof buf && (strcmp(buf, "condition") == 0 || strcmp(buf, "cursor") == 0);
+}
+
+static bool scan_sp_capture_ident(Scanner *scanner, TSLexer *lexer, bool is_first) {
+  lexer->mark_end(lexer);
+  FoldedIdent folded;
+  if (!read_capture_ident(lexer, is_first, &folded)) return false;
+  uint32_t scope_base = is_first ? scanner->sp_scope_root : scanner->sp_pending_scope_root;
+  if (sp_trie_contains(scanner, scope_base, folded.bytes, folded.byte_len)) {
+    if (is_first && peek_is_cond_or_cursor_kw(scanner, lexer)) {
+      lexer->result_symbol = SP_CAPTURE_FIRST_IDENT;
+      return true;
     }
-  } else if (!is_identifier_char(lexer->lookahead) || !read_capture_unquoted_ident(lexer, is_first, &folded)) {
-    return false;
+    return emit(lexer, ILLEGAL_TOKEN);
   }
   uint32_t base = is_first ? scanner->sp_decl_root : scanner->sp_pending_root;
   scanner->sp_pending_root = sp_trie_insert(scanner, base, folded.bytes, folded.byte_len);
+  scanner->sp_pending_scope_root = sp_trie_insert(scanner, scope_base, folded.bytes, folded.byte_len);
   lexer->result_symbol = is_first ? SP_CAPTURE_FIRST_IDENT : SP_CAPTURE_NEXT_IDENT;
   return true;
 }
@@ -1676,12 +1707,16 @@ static bool scan_sp_zero_width_step(Scanner *scanner, TSLexer *lexer, const bool
   if (valid_symbols[UNREACHABLE]) return false;
   if (valid_symbols[SP_ROUTINE_RESET]) return reset_sp_state(scanner), emit(lexer, SP_ROUTINE_RESET);
   if (valid_symbols[SP_SCOPE_PUSH]) {
-    scanner->sp_scope_top = push_sp_scope(scanner, scanner->sp_scope_top, scanner->sp_decl_root);
+    scanner->sp_scope_top =
+        push_sp_scope(scanner, scanner->sp_scope_top, scanner->sp_decl_root, scanner->sp_scope_root);
+    scanner->sp_scope_root = 0;
+    scanner->sp_pending_scope_root = 0;
     return emit(lexer, SP_SCOPE_PUSH);
   }
   if (valid_symbols[SP_SCOPE_POP]) return pop_sp_scope(scanner), emit(lexer, SP_SCOPE_POP);
   if (valid_symbols[SP_COMMIT_VARS]) {
     scanner->sp_decl_root = scanner->sp_pending_root;
+    scanner->sp_scope_root = scanner->sp_pending_scope_root;
     return emit(lexer, SP_COMMIT_VARS);
   }
   if (valid_symbols[SP_ACTIVATE_BLOCK_LABEL]) {
@@ -1720,8 +1755,9 @@ void tree_sitter_mysql_external_scanner_destroy(void *payload) {
 unsigned tree_sitter_mysql_external_scanner_serialize(void *payload, char *buffer) {
   const Scanner *scanner = (const Scanner *)payload;
   if (!scanner->in_version_comment && !scanner->in_ident_sep && scanner->signal_item_mask == 0 &&
-      scanner->sp_decl_root == 0 && scanner->sp_pending_root == 0 && scanner->sp_scope_top == 0 &&
-      scanner->sp_label_frame_top == 0 && scanner->comment_end_byte == 0) {
+      scanner->sp_decl_root == 0 && scanner->sp_pending_root == 0 && scanner->sp_scope_root == 0 &&
+      scanner->sp_pending_scope_root == 0 && scanner->sp_scope_top == 0 && scanner->sp_label_frame_top == 0 &&
+      scanner->comment_end_byte == 0) {
     return 0;
   }
   buffer[0] = (char)((scanner->in_version_comment ? 1 : 0) | (scanner->in_ident_sep ? 2 : 0));
@@ -1732,7 +1768,9 @@ unsigned tree_sitter_mysql_external_scanner_serialize(void *payload, char *buffe
   memcpy(buffer + 11, &scanner->sp_scope_top, sizeof(uint32_t));
   memcpy(buffer + 15, &scanner->sp_label_frame_top, sizeof(uint32_t));
   memcpy(buffer + 19, &scanner->comment_end_byte, sizeof(uint32_t));
-  return 23;
+  memcpy(buffer + 23, &scanner->sp_scope_root, sizeof(uint32_t));
+  memcpy(buffer + 27, &scanner->sp_pending_scope_root, sizeof(uint32_t));
+  return 31;
 }
 
 void tree_sitter_mysql_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
@@ -1743,12 +1781,18 @@ void tree_sitter_mysql_external_scanner_deserialize(void *payload, const char *b
   scanner->signal_item_mask =
       length >= 3 ? (uint16_t)((uint8_t)buffer[1] | ((uint16_t)(uint8_t)buffer[2] << 8)) : 0;
   scanner->comment_end_byte = 0;
+  scanner->sp_scope_root = 0;
+  scanner->sp_pending_scope_root = 0;
   if (length >= 19) {
     memcpy(&scanner->sp_decl_root, buffer + 3, sizeof(uint32_t));
     memcpy(&scanner->sp_pending_root, buffer + 7, sizeof(uint32_t));
     memcpy(&scanner->sp_scope_top, buffer + 11, sizeof(uint32_t));
     memcpy(&scanner->sp_label_frame_top, buffer + 15, sizeof(uint32_t));
     if (length >= 23) memcpy(&scanner->comment_end_byte, buffer + 19, sizeof(uint32_t));
+    if (length >= 31) {
+      memcpy(&scanner->sp_scope_root, buffer + 23, sizeof(uint32_t));
+      memcpy(&scanner->sp_pending_scope_root, buffer + 27, sizeof(uint32_t));
+    }
   } else {
     reset_sp_state(scanner);
   }
