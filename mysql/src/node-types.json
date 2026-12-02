@@ -17611,6 +17611,10 @@
       "required": false,
       "types": [
         {
+          "type": "hex_literal",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
           "named": true
         },
@@ -18356,7 +18360,15 @@
           "named": true
         },
         {
+          "type": "hex_literal",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
+          "named": true
+        },
+        {
+          "type": "string_literal",
           "named": true
         },
         {
@@ -19995,6 +20007,10 @@
     "named": false
   },
   {
+    "type": "CHALLENGE_RESPONSE",
+    "named": false
+  },
+  {
     "type": "CHANGE",
     "named": false
   },
@@ -20503,6 +20519,10 @@
     "named": false
   },
   {
+    "type": "FINISH",
+    "named": false
+  },
+  {
     "type": "FIRST",
     "named": false
   },
@@ -20700,6 +20720,10 @@
   },
   {
     "type": "INITIAL_SIZE",
+    "named": false
+  },
+  {
+    "type": "INITIATE",
     "named": false
   },
   {
@@ -21479,6 +21503,10 @@
     "named": false
   },
   {
+    "type": "REGISTRATION",
+    "named": false
+  },
+  {
     "type": "RELAY",
     "named": false
   },
@@ -21492,6 +21520,10 @@
   },
   {
     "type": "RELAY_LOG_POS",
+    "named": false
+  },
+  {
+    "type": "RELAY_THREAD",
     "named": false
   },
   {
@@ -22144,6 +22176,10 @@
   },
   {
     "type": "UNLOCK",
+    "named": false
+  },
+  {
+    "type": "UNREGISTER",
     "named": false
   },
   {

@@ -38858,6 +38858,38 @@
         }
       ]
     },
+    "_replica_thread_option": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ii][Oo]_[Tt][Hh][Rr][Ee][Aa][Dd]"
+          },
+          "named": false,
+          "value": "IO_THREAD"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Rr][Ee][Ll][Aa][Yy]_[Tt][Hh][Rr][Ee][Aa][Dd]"
+          },
+          "named": false,
+          "value": "RELAY_THREAD"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ss][Qq][Ll]_[Tt][Hh][Rr][Ee][Aa][Dd]"
+          },
+          "named": false,
+          "value": "SQL_THREAD"
+        }
+      ]
+    },
     "start_replica_statement": {
       "type": "SEQ",
       "members": [
@@ -38891,27 +38923,8 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ii][Oo]_[Tt][Hh][Rr][Ee][Aa][Dd]"
-                      },
-                      "named": false,
-                      "value": "IO_THREAD"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ss][Qq][Ll]_[Tt][Hh][Rr][Ee][Aa][Dd]"
-                      },
-                      "named": false,
-                      "value": "SQL_THREAD"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_replica_thread_option"
                 },
                 {
                   "type": "REPEAT",
@@ -38923,27 +38936,8 @@
                         "value": ","
                       },
                       {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "PATTERN",
-                              "value": "[Ii][Oo]_[Tt][Hh][Rr][Ee][Aa][Dd]"
-                            },
-                            "named": false,
-                            "value": "IO_THREAD"
-                          },
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "PATTERN",
-                              "value": "[Ss][Qq][Ll]_[Tt][Hh][Rr][Ee][Aa][Dd]"
-                            },
-                            "named": false,
-                            "value": "SQL_THREAD"
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "_replica_thread_option"
                       }
                     ]
                   }
@@ -39149,7 +39143,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "numeric_literal"
+                  "name": "_ulong_num"
                 }
               ]
             },
@@ -39253,27 +39247,8 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ii][Oo]_[Tt][Hh][Rr][Ee][Aa][Dd]"
-                      },
-                      "named": false,
-                      "value": "IO_THREAD"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ss][Qq][Ll]_[Tt][Hh][Rr][Ee][Aa][Dd]"
-                      },
-                      "named": false,
-                      "value": "SQL_THREAD"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_replica_thread_option"
                 },
                 {
                   "type": "REPEAT",
@@ -39285,27 +39260,8 @@
                         "value": ","
                       },
                       {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "PATTERN",
-                              "value": "[Ii][Oo]_[Tt][Hh][Rr][Ee][Aa][Dd]"
-                            },
-                            "named": false,
-                            "value": "IO_THREAD"
-                          },
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "PATTERN",
-                              "value": "[Ss][Qq][Ll]_[Tt][Hh][Rr][Ee][Aa][Dd]"
-                            },
-                            "named": false,
-                            "value": "SQL_THREAD"
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "_replica_thread_option"
                       }
                     ]
                   }
@@ -41690,8 +41646,13 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "user_specification"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_create_user_spec"
+              },
+              "named": true,
+              "value": "user_specification"
             },
             {
               "type": "REPEAT",
@@ -41703,8 +41664,13 @@
                     "value": ","
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "user_specification"
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_create_user_spec"
+                    },
+                    "named": true,
+                    "value": "user_specification"
                   }
                 ]
               }
@@ -41815,6 +41781,500 @@
         }
       ]
     },
+    "_create_user_spec": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "account_name"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_identified_with_bare_plugin"
+                      },
+                      "named": true,
+                      "value": "user_auth_option"
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "_initial_auth_option"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_create_user_mfa_tail"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_non_bare_create_auth"
+                      },
+                      "named": true,
+                      "value": "user_auth_option"
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_create_user_mfa_tail"
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_create_user_mfa_tail"
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
+    "_identified_with_bare_plugin": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ii][Dd][Ee][Nn][Tt][Ii][Ff][Ii][Ee][Dd]"
+          },
+          "named": false,
+          "value": "IDENTIFIED"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ww][Ii][Tt][Hh]"
+          },
+          "named": false,
+          "value": "WITH"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_identifier_or_string"
+        }
+      ]
+    },
+    "_non_bare_create_auth": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ii][Dd][Ee][Nn][Tt][Ii][Ff][Ii][Ee][Dd]"
+          },
+          "named": false,
+          "value": "IDENTIFIED"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Bb][Yy]"
+                  },
+                  "named": false,
+                  "value": "BY"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Rr][Aa][Nn][Dd][Oo][Mm]"
+                          },
+                          "named": false,
+                          "value": "RANDOM"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]"
+                          },
+                          "named": false,
+                          "value": "PASSWORD"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "string_literal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Ww][Ii][Tt][Hh]"
+                  },
+                  "named": false,
+                  "value": "WITH"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_identifier_or_string"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Bb][Yy]"
+                          },
+                          "named": false,
+                          "value": "BY"
+                        },
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SEQ",
+                              "members": [
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "PATTERN",
+                                    "value": "[Rr][Aa][Nn][Dd][Oo][Mm]"
+                                  },
+                                  "named": false,
+                                  "value": "RANDOM"
+                                },
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "PATTERN",
+                                    "value": "[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]"
+                                  },
+                                  "named": false,
+                                  "value": "PASSWORD"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "string_literal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Aa][Ss]"
+                          },
+                          "named": false,
+                          "value": "AS"
+                        },
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "string_literal"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_bare_hex_literal"
+                              },
+                              "named": true,
+                              "value": "hex_literal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_create_user_identification": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_identified_with_bare_plugin"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_non_bare_create_auth"
+        }
+      ]
+    },
+    "_create_user_mfa_tail": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Aa][Nn][Dd]"
+          },
+          "named": false,
+          "value": "AND"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_create_user_identification"
+          },
+          "named": true,
+          "value": "user_auth_option"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Aa][Nn][Dd]"
+                  },
+                  "named": false,
+                  "value": "AND"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_create_user_identification"
+                  },
+                  "named": true,
+                  "value": "user_auth_option"
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
+    "_initial_auth_option": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ii][Nn][Ii][Tt][Ii][Aa][Ll]"
+              },
+              "named": false,
+              "value": "INITIAL"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Uu][Tt][Hh][Ee][Nn][Tt][Ii][Cc][Aa][Tt][Ii][Oo][Nn]"
+              },
+              "named": false,
+              "value": "AUTHENTICATION"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_initial_auth_identification"
+          },
+          "named": true,
+          "value": "user_auth_option"
+        }
+      ]
+    },
+    "_initial_auth_identification": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ii][Dd][Ee][Nn][Tt][Ii][Ff][Ii][Ee][Dd]"
+          },
+          "named": false,
+          "value": "IDENTIFIED"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Bb][Yy]"
+                  },
+                  "named": false,
+                  "value": "BY"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Rr][Aa][Nn][Dd][Oo][Mm]"
+                          },
+                          "named": false,
+                          "value": "RANDOM"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]"
+                          },
+                          "named": false,
+                          "value": "PASSWORD"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "string_literal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Ww][Ii][Tt][Hh]"
+                  },
+                  "named": false,
+                  "value": "WITH"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_identifier_or_string"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Aa][Ss]"
+                  },
+                  "named": false,
+                  "value": "AS"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "string_literal"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_bare_hex_literal"
+                      },
+                      "named": true,
+                      "value": "hex_literal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "alter_user_statement": {
       "type": "SEQ",
       "members": [
@@ -41881,6 +42341,15 @@
                   "name": "_alter_user_self_action"
                 }
               ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_alter_user_registration_spec"
+              },
+              "named": true,
+              "value": "user_specification"
             },
             {
               "type": "SEQ",
@@ -42041,6 +42510,329 @@
         }
       ]
     },
+    "_factor_clause": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "numeric_literal"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ff][Aa][Cc][Tt][Oo][Rr]"
+          },
+          "named": false,
+          "value": "FACTOR"
+        }
+      ]
+    },
+    "_user_registration_option": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_factor_clause"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Ii][Nn][Ii][Tt][Ii][Aa][Tt][Ee]"
+                  },
+                  "named": false,
+                  "value": "INITIATE"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Rr][Ee][Gg][Ii][Ss][Tt][Rr][Aa][Tt][Ii][Oo][Nn]"
+                  },
+                  "named": false,
+                  "value": "REGISTRATION"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Uu][Nn][Rr][Ee][Gg][Ii][Ss][Tt][Ee][Rr]"
+              },
+              "named": false,
+              "value": "UNREGISTER"
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ff][Ii][Nn][Ii][Ss][Hh]"
+                      },
+                      "named": false,
+                      "value": "FINISH"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Rr][Ee][Gg][Ii][Ss][Tt][Rr][Aa][Tt][Ii][Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "REGISTRATION"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ss][Ee][Tt]"
+                      },
+                      "named": false,
+                      "value": "SET"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Cc][Hh][Aa][Ll][Ll][Ee][Nn][Gg][Ee]_[Rr][Ee][Ss][Pp][Oo][Nn][Ss][Ee]"
+                      },
+                      "named": false,
+                      "value": "CHALLENGE_RESPONSE"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Aa][Ss]"
+                      },
+                      "named": false,
+                      "value": "AS"
+                    }
+                  ]
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "string_literal"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_bare_hex_literal"
+                      },
+                      "named": true,
+                      "value": "hex_literal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_alter_user_registration_spec": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "account_name"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_user_registration_option"
+        }
+      ]
+    },
+    "_alter_user_mfa_action": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Dd][Dd]"
+              },
+              "named": false,
+              "value": "ADD"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_factor_clause"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_create_user_identification"
+              },
+              "named": true,
+              "value": "user_auth_option"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Aa][Dd][Dd]"
+                      },
+                      "named": false,
+                      "value": "ADD"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_factor_clause"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_create_user_identification"
+                      },
+                      "named": true,
+                      "value": "user_auth_option"
+                    }
+                  ]
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Oo][Dd][Ii][Ff][Yy]"
+              },
+              "named": false,
+              "value": "MODIFY"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_factor_clause"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_create_user_identification"
+              },
+              "named": true,
+              "value": "user_auth_option"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Mm][Oo][Dd][Ii][Ff][Yy]"
+                      },
+                      "named": false,
+                      "value": "MODIFY"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_factor_clause"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_create_user_identification"
+                      },
+                      "named": true,
+                      "value": "user_auth_option"
+                    }
+                  ]
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Dd][Rr][Oo][Pp]"
+              },
+              "named": false,
+              "value": "DROP"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_factor_clause"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Dd][Rr][Oo][Pp]"
+                      },
+                      "named": false,
+                      "value": "DROP"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_factor_clause"
+                    }
+                  ]
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "_alter_user_self_action": {
       "type": "CHOICE",
       "members": [
@@ -42081,84 +42873,12 @@
           ]
         },
         {
-          "type": "REPEAT1",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "PATTERN",
-                          "value": "[Aa][Dd][Dd]"
-                        },
-                        "named": false,
-                        "value": "ADD"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "PATTERN",
-                          "value": "[Mm][Oo][Dd][Ii][Ff][Yy]"
-                        },
-                        "named": false,
-                        "value": "MODIFY"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "numeric_literal"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[Ff][Aa][Cc][Tt][Oo][Rr]"
-                    },
-                    "named": false,
-                    "value": "FACTOR"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "user_auth_option"
-                  }
-                ]
-              },
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[Dd][Rr][Oo][Pp]"
-                    },
-                    "named": false,
-                    "value": "DROP"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "numeric_literal"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[Ff][Aa][Cc][Tt][Oo][Rr]"
-                    },
-                    "named": false,
-                    "value": "FACTOR"
-                  }
-                ]
-              }
-            ]
-          }
+          "type": "SYMBOL",
+          "name": "_user_registration_option"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_alter_user_mfa_action"
         }
       ]
     },
@@ -42176,65 +42896,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SEQ",
-                          "members": [
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "PATTERN",
-                                "value": "[Ii][Nn][Ii][Tt][Ii][Aa][Ll]"
-                              },
-                              "named": false,
-                              "value": "INITIAL"
-                            },
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "PATTERN",
-                                "value": "[Aa][Uu][Tt][Hh][Ee][Nn][Tt][Ii][Cc][Aa][Tt][Ii][Oo][Nn]"
-                              },
-                              "named": false,
-                              "value": "AUTHENTICATION"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "BLANK"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "user_auth_option"
-                    },
-                    {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "PATTERN",
-                              "value": "[Aa][Nn][Dd]"
-                            },
-                            "named": false,
-                            "value": "AND"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "user_auth_option"
-                          }
-                        ]
-                      }
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "user_auth_option"
                 },
                 {
                   "type": "SEQ",
@@ -42269,84 +42932,8 @@
                   ]
                 },
                 {
-                  "type": "REPEAT1",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "ALIAS",
-                                "content": {
-                                  "type": "PATTERN",
-                                  "value": "[Aa][Dd][Dd]"
-                                },
-                                "named": false,
-                                "value": "ADD"
-                              },
-                              {
-                                "type": "ALIAS",
-                                "content": {
-                                  "type": "PATTERN",
-                                  "value": "[Mm][Oo][Dd][Ii][Ff][Yy]"
-                                },
-                                "named": false,
-                                "value": "MODIFY"
-                              }
-                            ]
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "numeric_literal"
-                          },
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "PATTERN",
-                              "value": "[Ff][Aa][Cc][Tt][Oo][Rr]"
-                            },
-                            "named": false,
-                            "value": "FACTOR"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "user_auth_option"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "PATTERN",
-                              "value": "[Dd][Rr][Oo][Pp]"
-                            },
-                            "named": false,
-                            "value": "DROP"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "numeric_literal"
-                          },
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "PATTERN",
-                              "value": "[Ff][Aa][Cc][Tt][Oo][Rr]"
-                            },
-                            "named": false,
-                            "value": "FACTOR"
-                          }
-                        ]
-                      }
-                    ]
-                  }
+                  "type": "SYMBOL",
+                  "name": "_alter_user_mfa_action"
                 }
               ]
             },

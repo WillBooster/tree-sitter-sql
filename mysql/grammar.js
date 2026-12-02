@@ -4413,10 +4413,12 @@ export default grammar({
         seq(keyword('REPLICATE_REWRITE_DB'), '=', '(', commaSep(seq('(', $._identifier, ',', $._identifier, ')')), ')')
       ),
 
+    _replica_thread_option: () => choice(keyword('IO_THREAD'), keyword('RELAY_THREAD'), keyword('SQL_THREAD')),
+
     start_replica_statement: ($) =>
       seq(
         keywords('START REPLICA'),
-        optional(commaSep1(choice(keyword('IO_THREAD'), keyword('SQL_THREAD')))),
+        optional(commaSep1($._replica_thread_option)),
         optional($._replica_until_clause),
         repeat($._replica_connection_option),
         optional(seq(keywords('FOR CHANNEL'), $.string_literal))
@@ -4436,7 +4438,7 @@ export default grammar({
             '=',
             $.numeric_literal
           ),
-          seq(keyword('RELAY_LOG_FILE'), '=', $.string_literal, ',', keyword('RELAY_LOG_POS'), '=', $.numeric_literal),
+          seq(keyword('RELAY_LOG_FILE'), '=', $.string_literal, ',', keyword('RELAY_LOG_POS'), '=', $._ulong_num),
           keyword('SQL_AFTER_MTS_GAPS')
         )
       ),
@@ -4451,7 +4453,7 @@ export default grammar({
     stop_replica_statement: ($) =>
       seq(
         keywords('STOP REPLICA'),
-        optional(commaSep1(choice(keyword('IO_THREAD'), keyword('SQL_THREAD')))),
+        optional(commaSep1($._replica_thread_option)),
         optional(seq(keywords('FOR CHANNEL'), $.string_literal))
       ),
 
@@ -4638,11 +4640,70 @@ export default grammar({
       seq(
         keywords('CREATE USER'),
         optional($.if_not_exists),
-        commaSep1($.user_specification),
+        commaSep1(alias($._create_user_spec, $.user_specification)),
         optional(seq(keywords('DEFAULT ROLE'), commaSep1(alias($._role_name, $.account_name)))),
         optional($._require_clause),
         optional($._resource_options),
         repeat($._password_or_lock_option)
+      ),
+
+    _create_user_spec: ($) =>
+      seq(
+        $.account_name,
+        optional(
+          choice(
+            seq(
+              alias($._identified_with_bare_plugin, $.user_auth_option),
+              optional(choice($._initial_auth_option, $._create_user_mfa_tail))
+            ),
+            seq(alias($._non_bare_create_auth, $.user_auth_option), optional($._create_user_mfa_tail)),
+            $._create_user_mfa_tail
+          )
+        )
+      ),
+
+    _identified_with_bare_plugin: ($) => seq(keyword('IDENTIFIED'), keyword('WITH'), $._identifier_or_string),
+
+    _non_bare_create_auth: ($) =>
+      seq(
+        keyword('IDENTIFIED'),
+        choice(
+          seq(keyword('BY'), choice(keywords('RANDOM PASSWORD'), $.string_literal)),
+          seq(
+            keyword('WITH'),
+            $._identifier_or_string,
+            choice(
+              seq(keyword('BY'), choice(keywords('RANDOM PASSWORD'), $.string_literal)),
+              seq(keyword('AS'), choice($.string_literal, alias($._bare_hex_literal, $.hex_literal)))
+            )
+          )
+        )
+      ),
+
+    _create_user_identification: ($) => choice($._identified_with_bare_plugin, $._non_bare_create_auth),
+
+    _create_user_mfa_tail: ($) =>
+      seq(
+        keyword('AND'),
+        alias($._create_user_identification, $.user_auth_option),
+        optional(seq(keyword('AND'), alias($._create_user_identification, $.user_auth_option)))
+      ),
+
+    _initial_auth_option: ($) =>
+      seq(keywords('INITIAL AUTHENTICATION'), alias($._initial_auth_identification, $.user_auth_option)),
+
+    _initial_auth_identification: ($) =>
+      seq(
+        keyword('IDENTIFIED'),
+        choice(
+          seq(keyword('BY'), choice(keywords('RANDOM PASSWORD'), $.string_literal)),
+          seq(
+            keyword('WITH'),
+            $._identifier_or_string,
+            keyword('AS'),
+            choice($.string_literal, alias($._bare_hex_literal, $.hex_literal))
+          )
+        )
       ),
 
     alter_user_statement: ($) =>
@@ -4651,6 +4712,7 @@ export default grammar({
         optional($.if_exists),
         choice(
           seq(keyword('USER'), '(', ')', $._alter_user_self_action),
+          alias($._alter_user_registration_spec, $.user_specification),
           seq(
             commaSep1($.user_specification),
             optional(
@@ -4666,42 +4728,52 @@ export default grammar({
         )
       ),
 
+    _factor_clause: ($) => seq($.numeric_literal, keyword('FACTOR')),
+
+    _user_registration_option: ($) =>
+      seq(
+        $._factor_clause,
+        choice(
+          keywords('INITIATE REGISTRATION'),
+          keyword('UNREGISTER'),
+          seq(
+            keywords('FINISH REGISTRATION SET CHALLENGE_RESPONSE AS'),
+            choice($.string_literal, alias($._bare_hex_literal, $.hex_literal))
+          )
+        )
+      ),
+
+    _alter_user_registration_spec: ($) => seq($.account_name, $._user_registration_option),
+
+    _alter_user_mfa_action: ($) =>
+      choice(
+        seq(
+          keyword('ADD'),
+          $._factor_clause,
+          alias($._create_user_identification, $.user_auth_option),
+          optional(seq(keyword('ADD'), $._factor_clause, alias($._create_user_identification, $.user_auth_option)))
+        ),
+        seq(
+          keyword('MODIFY'),
+          $._factor_clause,
+          alias($._create_user_identification, $.user_auth_option),
+          optional(seq(keyword('MODIFY'), $._factor_clause, alias($._create_user_identification, $.user_auth_option)))
+        ),
+        seq(keyword('DROP'), $._factor_clause, optional(seq(keyword('DROP'), $._factor_clause)))
+      ),
+
     _alter_user_self_action: ($) =>
       choice(
         $.user_auth_option,
         keywords('DISCARD OLD PASSWORD'),
-        repeat1(
-          choice(
-            seq(choice(keyword('ADD'), keyword('MODIFY')), $.numeric_literal, keyword('FACTOR'), $.user_auth_option),
-            seq(keyword('DROP'), $.numeric_literal, keyword('FACTOR'))
-          )
-        )
+        $._user_registration_option,
+        $._alter_user_mfa_action
       ),
 
     user_specification: ($) =>
       seq(
         $.account_name,
-        optional(
-          choice(
-            seq(
-              optional(keywords('INITIAL AUTHENTICATION')),
-              $.user_auth_option,
-              repeat(seq(keyword('AND'), $.user_auth_option))
-            ),
-            keywords('DISCARD OLD PASSWORD'),
-            repeat1(
-              choice(
-                seq(
-                  choice(keyword('ADD'), keyword('MODIFY')),
-                  $.numeric_literal,
-                  keyword('FACTOR'),
-                  $.user_auth_option
-                ),
-                seq(keyword('DROP'), $.numeric_literal, keyword('FACTOR'))
-              )
-            )
-          )
-        )
+        optional(choice($.user_auth_option, keywords('DISCARD OLD PASSWORD'), $._alter_user_mfa_action))
       ),
 
     user_auth_option: ($) =>
