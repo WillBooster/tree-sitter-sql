@@ -135,15 +135,6 @@
               "type": "ALIAS",
               "content": {
                 "type": "PATTERN",
-                "value": "[Pp][Aa][Rr][Aa][Ll][Ll][Ee][Ll]"
-              },
-              "named": false,
-              "value": "PARALLEL"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
                 "value": "[Rr][Ee][Aa][Dd]_[Ww][Rr][Ii][Tt][Ee]"
               },
               "named": false,
@@ -51901,10 +51892,6 @@
       },
       {
         "type": "PATTERN",
-        "value": "[Mm][Aa][Nn][Uu][Aa][Ll]"
-      },
-      {
-        "type": "PATTERN",
         "value": "[Mm][Aa][Tt][Cc][Hh]"
       },
       {
@@ -52010,10 +51997,6 @@
       {
         "type": "PATTERN",
         "value": "[Oo][Vv][Ee][Rr]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Pp][Aa][Rr][Aa][Ll][Ll][Ee][Ll]"
       },
       {
         "type": "PATTERN",
@@ -52919,10 +52902,6 @@
       },
       {
         "type": "PATTERN",
-        "value": "[Mm][Aa][Nn][Uu][Aa][Ll]"
-      },
-      {
-        "type": "PATTERN",
         "value": "[Mm][Aa][Tt][Cc][Hh]"
       },
       {
@@ -53028,10 +53007,6 @@
       {
         "type": "PATTERN",
         "value": "[Oo][Vv][Ee][Rr]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Pp][Aa][Rr][Aa][Ll][Ll][Ee][Ll]"
       },
       {
         "type": "PATTERN",
@@ -54113,10 +54088,6 @@
       },
       {
         "type": "PATTERN",
-        "value": "[Mm][Aa][Nn][Uu][Aa][Ll]"
-      },
-      {
-        "type": "PATTERN",
         "value": "[Mm][Aa][Tt][Cc][Hh]"
       },
       {
@@ -54222,10 +54193,6 @@
       {
         "type": "PATTERN",
         "value": "[Oo][Vv][Ee][Rr]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Pp][Aa][Rr][Aa][Ll][Ll][Ee][Ll]"
       },
       {
         "type": "PATTERN",
@@ -55179,10 +55146,6 @@
       },
       {
         "type": "PATTERN",
-        "value": "[Mm][Aa][Nn][Uu][Aa][Ll]"
-      },
-      {
-        "type": "PATTERN",
         "value": "[Mm][Aa][Tt][Cc][Hh]"
       },
       {
@@ -55288,10 +55251,6 @@
       {
         "type": "PATTERN",
         "value": "[Oo][Vv][Ee][Rr]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Pp][Aa][Rr][Aa][Ll][Ll][Ee][Ll]"
       },
       {
         "type": "PATTERN",
@@ -56349,10 +56308,6 @@
       },
       {
         "type": "PATTERN",
-        "value": "[Mm][Aa][Nn][Uu][Aa][Ll]"
-      },
-      {
-        "type": "PATTERN",
         "value": "[Mm][Aa][Tt][Cc][Hh]"
       },
       {
@@ -56458,10 +56413,6 @@
       {
         "type": "PATTERN",
         "value": "[Oo][Vv][Ee][Rr]"
-      },
-      {
-        "type": "PATTERN",
-        "value": "[Pp][Aa][Rr][Aa][Ll][Ll][Ee][Ll]"
       },
       {
         "type": "PATTERN",

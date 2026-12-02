@@ -33,7 +33,7 @@ const PREC = {
   INTERVAL: 20,
 };
 
-// Reserved words in MySQL 8.4 (Section "Keywords and Reserved Words in MySQL 8.4").
+// Reserved words in MySQL 8.4.11 (keep in sync with MYSQL_RESERVED_WORDS in mysql/src/scanner.c).
 const RESERVED = [
   'ACCESSIBLE',
   'ADD',
@@ -176,7 +176,6 @@ const RESERVED = [
   'LONGTEXT',
   'LOOP',
   'LOW_PRIORITY',
-  'MANUAL',
   'MATCH',
   'MAXVALUE',
   'MEDIUMBLOB',
@@ -206,7 +205,6 @@ const RESERVED = [
   'OUTER',
   'OUTFILE',
   'OVER',
-  'PARALLEL',
   'PARTITION',
   'PERCENT_RANK',
   'PRECISION',
@@ -471,7 +469,6 @@ const UNUSED_RESERVED_WORDS = [
   'INSENSITIVE',
   'IO_AFTER_GTIDS',
   'IO_BEFORE_GTIDS',
-  'PARALLEL',
   'READ_WRITE',
   'SENSITIVE',
   'SPECIFIC',

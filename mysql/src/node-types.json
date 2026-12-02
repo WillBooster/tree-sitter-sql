@@ -21874,10 +21874,6 @@
     "named": false
   },
   {
-    "type": "PARALLEL",
-    "named": false
-  },
-  {
     "type": "PARSER",
     "named": false
   },

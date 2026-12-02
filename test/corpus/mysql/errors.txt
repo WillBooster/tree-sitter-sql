@@ -1139,16 +1139,6 @@ SELECT INTERVAL '1' DAY;
 --------------------------------------------------------------------------------
 
 ================================================================================
-Reserved keywords MANUAL and PARALLEL as unquoted identifiers in MySQL 8.4 are invalid
-:error
-:language(mysql)
-================================================================================
-
-SELECT manual FROM t1;
-
---------------------------------------------------------------------------------
-
-================================================================================
 Combining COMMENT and ATTRIBUTE in MySQL CREATE USER or ALTER USER is invalid
 :error
 :language(mysql)
