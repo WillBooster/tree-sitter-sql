@@ -29,10 +29,6 @@ static const char *const JS_STMT_KEYWORDS[] = {
   "async", "break", "class", "const", "continue", "debugger", "do", "export",
   "for", "function", "if", "import", "let", "return", "switch", "throw", "try", "var", "while", NULL,
 };
-static const char *const JS_ONLY_EXPR_WORDS[] = {
-  "async", "await", "class", "const", "debugger", "delete", "export", "function",
-  "import", "instanceof", "let", "new", "switch", "throw", "try", "typeof", "var", "void", "yield", NULL,
-};
 static const char *const SQL_IDENT_FOLLOWED_HEADS[] = {
   "ALTER", "AUDIT", "CALL", "CREATE", "DROP", "GRANT",
   "NOAUDIT", "PURGE", "RENAME", "REVOKE", "SAVEPOINT", "WITH", NULL,
@@ -150,7 +146,6 @@ static void apply_mle_word_role(MleScan *s, bool is_prop) {
 static void mark_js_word_if_needed(MleScan *s, int32_t first, bool is_prop, bool followed_by_quote) {
   if (is_prop || followed_by_quote) return;
   if (first == '_' || (first == '$' && (s->w_len < 2 || s->w_raw[1] != '$'))) s->js_only = true;
-  if (word_in_list(s->w_raw, s->w_len, s->w_ascii, JS_ONLY_EXPR_WORDS)) s->js_only = true;
 }
 
 static void read_mle_word(TSLexer *lexer, MleScan *s) {
@@ -404,9 +399,33 @@ static void advance_mle_number(TSLexer *lexer, MleScan *s) {
   set_mle_state(s, false, true, false);
 }
 
-static void check_mle_in_operator(TSLexer *lexer, MleScan *s, bool was_prop) {
-  if (was_prop || !mle_raw_eq(s, "in")) return;
-  if (!skip_mle_after_head_spaces(lexer, s) || lexer->lookahead != '(') s->js_only = true;
+static bool is_js_unary_operand_start(int32_t c) {
+  return is_js_ident_start(c) || is_digit(c) || c == '\'' || c == '"' || c == '`' || c == '{' || c == '[' || c == '!' || c == '~';
+}
+
+static void check_mle_instanceof(TSLexer *lexer, MleScan *s) {
+  if (!skip_mle_after_head_spaces(lexer, s)) return;
+  int32_t nx = lexer->lookahead;
+  if (s->depth > 0 || (nx != ';' && nx != ',' && !at_eof(lexer))) s->js_only = true;
+}
+
+static void check_mle_js_keyword_op(TSLexer *lexer, MleScan *s, bool was_prop, bool had_operand) {
+  if (was_prop || lexer->lookahead == '\'') return;
+  if (mle_raw_eq(s, "in")) {
+    if (!skip_mle_after_head_spaces(lexer, s) || lexer->lookahead != '(') s->js_only = true;
+    return;
+  }
+  if (had_operand) {
+    if (mle_raw_eq(s, "instanceof")) check_mle_instanceof(lexer, s);
+    return;
+  }
+  if (mle_raw_eq(s, "delete")) {
+    s->js_only = true;
+    return;
+  }
+  static const char *const kw_unary[] = {"await", "new", "throw", "typeof", "void", "yield", NULL};
+  if (!word_in_list(s->w_raw, s->w_len, s->w_ascii, kw_unary)) return;
+  if (skip_mle_after_head_spaces(lexer, s) && is_js_unary_operand_start(lexer->lookahead)) s->js_only = true;
 }
 
 static int step_mle_inner(TSLexer *lexer, MleScan *s, bool *closed_top_brace) {
@@ -418,10 +437,10 @@ static int step_mle_inner(TSLexer *lexer, MleScan *s, bool *closed_top_brace) {
     return handle_mle_slash(lexer, s, false, &ck);
   }
   if (is_js_ident_start(c)) {
-    bool was_prop = s->after_dot, was_cp_dot = s->after_close_paren_dot;
+    bool was_prop = s->after_dot, was_cp_dot = s->after_close_paren_dot, had_op = s->prev_operand;
     read_mle_word(lexer, s);
     if (!was_prop && mle_raw_eq(s, "select")) s->saw_js_select = true;
-    check_mle_in_operator(lexer, s, was_prop);
+    check_mle_js_keyword_op(lexer, s, was_prop, had_op);
     if (was_cp_dot && (skip_mle_inline_spaces(lexer, s), lexer->lookahead == '(')) s->js_only = true;
     return 0;
   }
@@ -443,14 +462,28 @@ static int match_select_two_word_clause(TSLexer *lexer, MleScan *s) {
   return -1;
 }
 
+static int check_asi_stmt_keyword(TSLexer *lexer, MleScan *s, bool allow_alias) {
+  skip_mle_inline_spaces(lexer, s);
+  if (lexer->lookahead != ';' && lexer->lookahead != ',' && !at_eof(lexer)) return 0;
+  return allow_alias ? 1 : 2;
+}
+
 static int check_select_clause_word(TSLexer *lexer, MleScan *s, bool had_operand, bool had_nl, bool allow_alias) {
   read_mle_word(lexer, s);
-  check_mle_in_operator(lexer, s, false);
+  check_mle_js_keyword_op(lexer, s, false, had_operand);
   int two = match_select_two_word_clause(lexer, s);
   if (two >= 0) return two;
   if (word_in_list(s->w_up, s->w_len, s->w_ascii, KW_SELECT_CLAUSE)) return 1;
-  if (s->js_only || word_in_list(s->w_raw, s->w_len, s->w_ascii, JS_STMT_KEYWORDS)) return 0;
-  if (!had_operand || !allow_alias || mle_raw_eq(s, "in")) return 2;
+  if (s->js_only) return 0;
+  if (had_operand && had_nl && word_in_list(s->w_raw, s->w_len, s->w_ascii, JS_STMT_KEYWORDS)) {
+    return check_asi_stmt_keyword(lexer, s, allow_alias);
+  }
+  if (!had_operand) {
+    skip_mle_inline_spaces(lexer, s);
+    if (lexer->lookahead == ';') s->prev_operand = true;
+    return 2;
+  }
+  if (!allow_alias || mle_raw_eq(s, "in")) return 2;
   if (!had_nl) return 1;
   skip_mle_inline_spaces(lexer, s);
   int32_t nx = lexer->lookahead;
@@ -557,7 +590,9 @@ static int check_mle_paren_query(TSLexer *lexer, MleScan *s) {
     if (tr < 0 || consumed) return tr < 0 ? -1 : 0;
   }
   if (!is_identifier_start(lexer->lookahead)) return 0;
+  bool had_op = s->prev_operand;
   read_mle_word(lexer, s);
+  check_mle_js_keyword_op(lexer, s, false, had_op);
   if (!skip_mle_after_head_spaces(lexer, s)) return 0;
   if (mle_up_eq(s, "WITH")) return (is_identifier_start(lexer->lookahead) || lexer->lookahead == '"') ? 1 : 0;
   return mle_up_eq(s, "SELECT") ? match_mle_select(lexer, s, mle_raw_eq(s, "select"), true) : 0;
