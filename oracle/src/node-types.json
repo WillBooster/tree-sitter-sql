@@ -4110,10 +4110,6 @@
             "named": true
           },
           {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
@@ -8505,10 +8501,6 @@
             "named": true
           },
           {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
@@ -8793,10 +8785,6 @@
         },
         {
           "type": "like_expression",
-          "named": true
-        },
-        {
-          "type": "listagg_expression",
           "named": true
         },
         {
@@ -9111,10 +9099,6 @@
             "named": true
           },
           {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
@@ -9343,10 +9327,6 @@
         },
         {
           "type": "like_expression",
-          "named": true
-        },
-        {
-          "type": "listagg_expression",
           "named": true
         },
         {
@@ -14434,10 +14414,6 @@
             "named": true
           },
           {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
@@ -15287,10 +15263,6 @@
             "named": true
           },
           {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
@@ -15908,10 +15880,6 @@
           "named": true
         },
         {
-          "type": "listagg_expression",
-          "named": true
-        },
-        {
           "type": "lock_table_statement",
           "named": true
         },
@@ -16166,10 +16134,6 @@
             "named": true
           },
           {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
@@ -16366,10 +16330,6 @@
         },
         {
           "type": "like_expression",
-          "named": true
-        },
-        {
-          "type": "listagg_expression",
           "named": true
         },
         {
@@ -16580,10 +16540,6 @@
         },
         {
           "type": "like_expression",
-          "named": true
-        },
-        {
-          "type": "listagg_expression",
           "named": true
         },
         {
@@ -18207,10 +18163,6 @@
           "named": true
         },
         {
-          "type": "listagg_expression",
-          "named": true
-        },
-        {
           "type": "member_expression",
           "named": true
         },
@@ -19116,10 +19068,6 @@
           "named": true
         },
         {
-          "type": "listagg_expression",
-          "named": true
-        },
-        {
           "type": "lock_table_statement",
           "named": true
         },
@@ -19610,10 +19558,6 @@
         },
         {
           "type": "json_function_expression",
-          "named": true
-        },
-        {
-          "type": "listagg_expression",
           "named": true
         },
         {
@@ -20353,10 +20297,6 @@
             "named": true
           },
           {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
@@ -20965,14 +20905,6 @@
         },
         {
           "type": "collate_expression",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation_directive",
-          "named": true
-        },
-        {
-          "type": "cursor_attribute",
           "named": true
         },
         {
@@ -22839,10 +22771,6 @@
           },
           {
             "type": "like_expression",
-            "named": true
-          },
-          {
-            "type": "listagg_expression",
             "named": true
           },
           {
@@ -27494,14 +27422,6 @@
             "named": true
           },
           {
-            "type": "conditional_compilation_directive",
-            "named": true
-          },
-          {
-            "type": "cursor_attribute",
-            "named": true
-          },
-          {
             "type": "cursor_expression",
             "named": true
           },
@@ -27713,14 +27633,6 @@
           },
           {
             "type": "collate_expression",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation_directive",
-            "named": true
-          },
-          {
-            "type": "cursor_attribute",
             "named": true
           },
           {
@@ -31647,10 +31559,6 @@
           "named": true
         },
         {
-          "type": "listagg_expression",
-          "named": true
-        },
-        {
           "type": "member_expression",
           "named": true
         },
@@ -33181,10 +33089,6 @@
           "named": true
         },
         {
-          "type": "listagg_expression",
-          "named": true
-        },
-        {
           "type": "member_expression",
           "named": true
         },
@@ -33611,10 +33515,6 @@
           },
           {
             "type": "like_expression",
-            "named": true
-          },
-          {
-            "type": "listagg_expression",
             "named": true
           },
           {
@@ -34218,10 +34118,6 @@
             "named": true
           },
           {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
@@ -34682,10 +34578,6 @@
           "named": true
         },
         {
-          "type": "listagg_expression",
-          "named": true
-        },
-        {
           "type": "member_expression",
           "named": true
         },
@@ -34895,10 +34787,6 @@
             "named": true
           },
           {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
@@ -35081,10 +34969,6 @@
             "named": true
           },
           {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
@@ -35255,10 +35139,6 @@
             "named": true
           },
           {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
@@ -35421,10 +35301,6 @@
             "named": true
           },
           {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
@@ -35584,10 +35460,6 @@
           },
           {
             "type": "json_function_expression",
-            "named": true
-          },
-          {
-            "type": "listagg_expression",
             "named": true
           },
           {
@@ -35808,10 +35680,6 @@
           },
           {
             "type": "json_function_expression",
-            "named": true
-          },
-          {
-            "type": "listagg_expression",
             "named": true
           },
           {
@@ -36055,10 +35923,6 @@
         },
         {
           "type": "like_expression",
-          "named": true
-        },
-        {
-          "type": "listagg_expression",
           "named": true
         },
         {
@@ -36349,10 +36213,6 @@
         },
         {
           "type": "like_expression",
-          "named": true
-        },
-        {
-          "type": "listagg_expression",
           "named": true
         },
         {
@@ -37379,10 +37239,6 @@
           "named": true
         },
         {
-          "type": "listagg_expression",
-          "named": true
-        },
-        {
           "type": "member_expression",
           "named": true
         },
@@ -37662,10 +37518,6 @@
         },
         {
           "type": "like_expression",
-          "named": true
-        },
-        {
-          "type": "listagg_expression",
           "named": true
         },
         {
@@ -43656,10 +43508,6 @@
             "named": true
           },
           {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
@@ -46216,10 +46064,6 @@
             "named": true
           },
           {
-            "type": "listagg_expression",
-            "named": true
-          },
-          {
             "type": "member_expression",
             "named": true
           },
@@ -48084,6 +47928,10 @@
     "named": false
   },
   {
+    "type": "ABS",
+    "named": false
+  },
+  {
     "type": "ABSENT",
     "named": false
   },
@@ -48189,6 +48037,10 @@
   },
   {
     "type": "ANNOTATIONS",
+    "named": false
+  },
+  {
+    "type": "ANOMALY",
     "named": false
   },
   {

@@ -580,7 +580,6 @@ function buildNonIdPrimaryRule(ref, pub, prefix) {
       pub($, 'function_call'),
       alias(ref($, '_conversion_function_call'), $.function_call),
       alias(ref($, '_set_function_call'), $.function_call),
-      alias(ref($, '_approx_function_call'), $.function_call),
       pub($, 'new_expression'),
       pub($, 'case_expression'),
       pub($, 'cast_expression'),
@@ -592,7 +591,6 @@ function buildNonIdPrimaryRule(ref, pub, prefix) {
       pub($, 'trim_expression'),
       pub($, 'translate_expression'),
       pub($, 'chr_expression'),
-      pub($, 'listagg_expression'),
       ...primaryJsonXmlExtras($)
     );
 }
@@ -721,6 +719,8 @@ const primaryModeExtras = ($, prefix) => {
     alias($._ordered_aggregate_call, $.function_call),
     alias($._row_pattern_call, $.function_call),
     alias($._mining_function_call, $.function_call),
+    alias($._approx_function_call, $.function_call),
+    $.listagg_expression,
   ];
 };
 
@@ -1056,19 +1056,43 @@ function buildCaseAndBuiltinRules(k, ref, pub, def, isPlsql) {
           ')'
         ),
     ],
-    [
-      k('_approx_function_call'),
-      /** @param {GrammarSymbols<string>} $ */ ($) =>
-        seq(
-          field('name', alias($._approx_function_name, $.identifier)),
-          '(',
-          ref($, '_expression'),
-          optional(keyword('DETERMINISTIC')),
-          optional(seq(',', commaSep1(ref($, '_expression')))),
-          ')',
-          ...(isPlsql ? [] : [optional($._analytic_tail)])
-        ),
-    ],
+    ...(isPlsql
+      ? []
+      : /** @type {[string, ($: GrammarSymbols<string>) => RuleOrLiteral][]} */ ([
+          [
+            k('_approx_function_call'),
+            /** @param {GrammarSymbols<string>} $ */ ($) =>
+              seq(
+                field('name', alias($._approx_function_name, $.identifier)),
+                '(',
+                ref($, '_expression'),
+                optional(keyword('DETERMINISTIC')),
+                optional(seq(',', commaSep1(ref($, '_expression')))),
+                ')',
+                optional($._analytic_tail)
+              ),
+          ],
+          def('listagg_expression', ($) =>
+            seq(keyword('LISTAGG'), '(', ref($, '_listagg_body'), ')', optional($._listagg_post_tail))
+          ),
+          [
+            k('_listagg_body'),
+            /** @param {GrammarSymbols<string>} $ */ ($) =>
+              seq(
+                optional(choice(keyword('ALL'), keyword('DISTINCT'))),
+                field('value', ref($, '_expression')),
+                optional(ref($, '_listagg_args_tail'))
+              ),
+          ],
+          [
+            k('_listagg_args_tail'),
+            /** @param {GrammarSymbols<string>} $ */ ($) =>
+              choice(
+                seq(',', field('delimiter', ref($, '_expression')), optional($.listagg_overflow_clause)),
+                $.listagg_overflow_clause
+              ),
+          ],
+        ])),
     def('trim_expression', ($) => seq(keyword('TRIM'), '(', ref($, '_trim_body'), ')')),
     [
       k('_trim_body'),
@@ -1105,26 +1129,6 @@ function buildCaseAndBuiltinRules(k, ref, pub, def, isPlsql) {
       k('_chr_body'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
         seq(field('value', ref($, '_expression')), optional(seq(keyword('USING'), keyword('NCHAR_CS')))),
-    ],
-    def('listagg_expression', ($) =>
-      seq(keyword('LISTAGG'), '(', ref($, '_listagg_body'), ')', ...(isPlsql ? [] : [optional($._listagg_post_tail)]))
-    ),
-    [
-      k('_listagg_body'),
-      /** @param {GrammarSymbols<string>} $ */ ($) =>
-        seq(
-          optional(choice(keyword('ALL'), keyword('DISTINCT'))),
-          field('value', ref($, '_expression')),
-          optional(ref($, '_listagg_args_tail'))
-        ),
-    ],
-    [
-      k('_listagg_args_tail'),
-      /** @param {GrammarSymbols<string>} $ */ ($) =>
-        choice(
-          seq(',', field('delimiter', ref($, '_expression')), optional($.listagg_overflow_clause)),
-          $.listagg_overflow_clause
-        ),
     ],
   ];
 }
@@ -1789,18 +1793,27 @@ function sqlOnlyExpressionRules() {
         '(',
         optional(
           seq(
-            commaSep1(alias($._expression, $.function_argument)),
-            optional(
-              seq(
-                optional($._cost_matrix_clause),
-                $._mining_attribute_clause,
-                optional(seq(optional(keyword('AND')), $._mining_attribute_clause))
-              )
-            )
+            choice(commaSep1(alias($._expression, $.function_argument)), $._mining_analytic_head),
+            optional($._mining_tail)
           )
         ),
         ')',
         optional($._analytic_tail)
+      ),
+    _mining_tail: ($) =>
+      seq(
+        optional(choice(keyword('DESC'), keyword('ASC'), keyword('ABS'))),
+        optional($._cost_matrix_clause),
+        $._mining_attribute_clause,
+        optional(seq(optional(keyword('AND')), $._mining_attribute_clause))
+      ),
+    _mining_analytic_head: ($) =>
+      repeat1(
+        choice(
+          seq(keywords('OF ANOMALY'), repeat(seq(',', alias($._expression, $.function_argument)))),
+          seq(keyword('FOR'), commaSep1(alias($._expression, $.function_argument))),
+          seq(keyword('INTO'), commaSep1(alias($._expression, $.function_argument)))
+        )
       ),
     _cost_matrix_clause: ($) =>
       choice(
@@ -3469,29 +3482,26 @@ export default grammar({
 
     _object_table_after_type: ($) =>
       prec.right(
-        seq(
-          optional(seq(optional(keyword('NOT')), keywords('SUBSTITUTABLE AT ALL LEVELS'))),
-          choice(
-            seq($._oid_or_oid_index_clauses, optional($._object_table_elems_and_props)),
-            seq(
-              '(',
-              commaSep1($._object_table_element),
-              ')',
-              optional(
-                choice(
-                  seq(
-                    optional($._on_commit_table_clause),
-                    $._oid_or_oid_index_clauses,
-                    optional($._table_props_opt_as)
-                  ),
-                  $._table_props_opt_as
-                )
-              )
-            ),
-            seq($._on_commit_table_clause, $._oid_or_oid_index_clauses, optional($._table_props_opt_as)),
-            $._table_props_opt_as
-          )
+        choice(seq($._object_table_substitutable, optional($._object_table_after_subst)), $._object_table_after_subst)
+      ),
+
+    _object_table_substitutable: () => seq(optional(keyword('NOT')), keywords('SUBSTITUTABLE AT ALL LEVELS')),
+
+    _object_table_after_subst: ($) =>
+      prec.right(
+        choice(
+          seq($._oid_or_oid_index_clauses, optional($._object_table_elems_and_props)),
+          seq('(', commaSep1($._object_table_element), ')', optional($._object_table_after_elems)),
+          seq($._on_commit_table_clause, $._oid_or_oid_index_clauses, optional($._table_props_opt_as)),
+          $._table_props_opt_as
         )
+      ),
+
+    _object_table_after_elems: ($) =>
+      choice(
+        seq($._on_commit_table_clause, $._oid_or_oid_index_clauses, optional($._table_props_opt_as)),
+        seq($._oid_or_oid_index_clauses, optional($._table_props_opt_as)),
+        $._table_props_opt_as
       ),
 
     _oid_or_oid_index_clauses: ($) =>
@@ -4764,26 +4774,42 @@ export default grammar({
 
     create_index_statement: ($) =>
       seq(
+        $._create_index_head,
+        field('name', $.object_name),
+        keyword('ON'),
+        $._create_index_target,
+        repeat($._index_attribute),
+        optional($._create_index_final)
+      ),
+
+    _create_index_head: ($) =>
+      seq(
         keyword('CREATE'),
         optional(choice(keyword('UNIQUE'), keyword('BITMAP'), keyword('MULTIVALUE'), keyword('VECTOR'))),
         keyword('INDEX'),
-        optionalIfNotExists($),
-        field('name', $.object_name),
-        keyword('ON'),
-        choice(
-          seq(keyword('CLUSTER'), $.object_name),
-          seq(
-            field('table', $.object_name),
-            optional($._name),
-            '(',
-            commaSep1($.indexed_column),
-            ')',
-            optional(seq(keyword('FROM'), commaSep1(seq($.object_name, optional($._dml_alias))), $.where_clause))
-          )
-        ),
-        repeat($._index_attribute),
-        optional(choice(keyword('USABLE'), keyword('UNUSABLE'))),
-        optional($._index_invalidation_clause)
+        optionalIfNotExists($)
+      ),
+
+    _create_index_target: ($) =>
+      choice(
+        seq(keyword('CLUSTER'), $.object_name),
+        seq(
+          field('table', $.object_name),
+          optional($._name),
+          '(',
+          commaSep1($.indexed_column),
+          ')',
+          optional($._bitmap_join_index_clause)
+        )
+      ),
+
+    _bitmap_join_index_clause: ($) =>
+      seq(keyword('FROM'), commaSep1(seq($.object_name, optional($._dml_alias))), $.where_clause),
+
+    _create_index_final: ($) =>
+      choice(
+        seq(choice(keyword('USABLE'), keyword('UNUSABLE')), optional($._index_invalidation_clause)),
+        $._index_invalidation_clause
       ),
 
     _index_invalidation_clause: () => seq(choice(keyword('DEFERRED'), keyword('IMMEDIATE')), keyword('INVALIDATION')),
@@ -7719,15 +7745,24 @@ export default grammar({
 
     create_outline_statement: ($) =>
       seq(
+        $._create_outline_head,
+        optional(field('name', $._name)),
+        repeat(
+          choice(
+            seq(keyword('FROM'), optional(choice(keyword('PUBLIC'), keyword('PRIVATE'))), $._name),
+            seq(keywords('FOR CATEGORY'), $._name)
+          )
+        ),
+        keyword('ON'),
+        choice($.select_statement, $.insert_statement, $.update_statement, $.delete_statement, $.merge_statement)
+      ),
+
+    _create_outline_head: ($) =>
+      seq(
         keyword('CREATE'),
         optional($._or_replace),
         optional(choice(keyword('PUBLIC'), keyword('PRIVATE'))),
-        keyword('OUTLINE'),
-        optional(field('name', $._name)),
-        optional(seq(keyword('FROM'), optional(choice(keyword('PUBLIC'), keyword('PRIVATE'))), $._name)),
-        optional(seq(keywords('FOR CATEGORY'), $._name)),
-        keyword('ON'),
-        choice($.select_statement, $.insert_statement, $.update_statement, $.delete_statement, $.merge_statement)
+        keyword('OUTLINE')
       ),
 
     alter_outline_statement: ($) =>
