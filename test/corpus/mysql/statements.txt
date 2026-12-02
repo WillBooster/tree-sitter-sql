@@ -403,8 +403,7 @@ RESTART;
       (identifier))
     (identifier))
   (handler_statement
-    (qualified_name
-      (identifier))
+    (identifier)
     (identifier)
     (numeric_literal)
     (where_clause
@@ -415,11 +414,9 @@ RESTART;
     (limit_clause
       (numeric_literal)))
   (handler_statement
-    (qualified_name
-      (identifier)))
+    (identifier))
   (handler_statement
-    (qualified_name
-      (identifier)))
+    (identifier))
   (shutdown_statement)
   (restart_statement))
 

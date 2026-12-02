@@ -1233,10 +1233,13 @@ function buildScopedUtilityRules(sp) {
     [k('handler_statement')]: ($) =>
       seq(
         keyword('HANDLER'),
-        field('table', $.qualified_name),
         choice(
           $._handler_open_or_close,
-          seq(scopedHid($, sp, '_handler_read_head'), optional(scopedVis($, sp, 'limit_clause')))
+          seq(
+            field('table', $._identifier),
+            scopedHid($, sp, '_handler_read_head'),
+            optional(scopedVis($, sp, 'limit_clause'))
+          )
         )
       ),
     [k('load_statement')]: ($) => seq($._load_statement_head, optional(scopedVis($, sp, 'set_clause'))),
@@ -5162,7 +5165,11 @@ export default grammar({
     deallocate_statement: ($) =>
       seq(choice(keyword('DEALLOCATE'), keyword('DROP')), keyword('PREPARE'), field('name', $._identifier)),
 
-    _handler_open_or_close: ($) => choice(seq(keyword('OPEN'), optional($._table_alias)), keyword('CLOSE')),
+    _handler_open_or_close: ($) =>
+      choice(
+        seq(field('table', $.qualified_name), keyword('OPEN'), optional($._table_alias)),
+        seq(field('table', $._identifier), keyword('CLOSE'))
+      ),
 
     // =========================================================================
     // Expressions & Operators
