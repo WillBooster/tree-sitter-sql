@@ -1320,3 +1320,85 @@ ALTER SEQUENCE shard_seq RESTART START WITH 100 NOSHARD NOCACHE NOCYCLE;
     (sequence_option)
     (sequence_option)
     (sequence_option)))
+
+================================================================================
+CREATE MLE MODULE inline body followed by SQL statements and ALTER MLE MODULE
+:language(oracle)
+================================================================================
+
+CREATE OR REPLACE MLE MODULE m1 LANGUAGE JAVASCRIPT VERSION '1.0' AS
+const re = /';\{/;
+const fmt = (a) => `v=${a ? `'` : `"`}`;
+let n = 0;
+select(n);
+function select(x) { return fmt(x); }
+export { re, select };
+;
+SELECT (1 = 1), CASE WHEN 1 = 1 THEN 1 ELSE 0 END c FROM dual;
+ALTER MLE MODULE IF EXISTS m1 SET METADATA USING CLOB (SELECT JSON('{"v":1}') FROM dual);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_mle_statement
+    (object_name
+      (identifier))
+    (identifier)
+    (string_literal)
+    (mle_source))
+  (select_statement
+    (select_core
+      (select_list
+        (select_item
+          (parenthesized_expression
+            (binary_expression
+              (numeric_literal)
+              (numeric_literal))))
+        (select_item
+          (case_expression
+            (when_clause
+              (binary_expression
+                (numeric_literal)
+                (numeric_literal))
+              (numeric_literal))
+            (numeric_literal))
+          (identifier)))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))))))
+  (alter_mle_statement
+    (if_exists)
+    (object_name
+      (identifier))
+    (select_statement
+      (subquery
+        (select_statement
+          (select_core
+            (select_list
+              (select_item
+                (json_constructor_expression
+                  (string_literal))))
+            (from_clause
+              (table_reference
+                (object_name
+                  (identifier))))))))))
+
+================================================================================
+CREATE MLE MODULE inline body to EOF
+:language(oracle)
+================================================================================
+
+CREATE MLE MODULE m_eof LANGUAGE JAVASCRIPT AS
+export function add(a, b) {
+  return a + b
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_mle_statement
+    (object_name
+      (identifier))
+    (identifier)
+    (mle_source)))

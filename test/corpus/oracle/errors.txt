@@ -1002,3 +1002,23 @@ CTE before Oracle INSERT, UPDATE, or DELETE keyword is invalid
 WITH c AS (SELECT 1 n FROM dual) INSERT INTO t (n) SELECT n FROM c;
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Unclosed CREATE MLE MODULE inline body is invalid
+:error
+:language(oracle)
+================================================================================
+
+CREATE MLE MODULE m LANGUAGE JAVASCRIPT AS export function f(a) { return a;
+
+--------------------------------------------------------------------------------
+
+================================================================================
+CREATE MLE MODULE without LANGUAGE clause is invalid
+:error
+:language(oracle)
+================================================================================
+
+CREATE MLE MODULE m AS export function f() { return 1; };
+
+--------------------------------------------------------------------------------
