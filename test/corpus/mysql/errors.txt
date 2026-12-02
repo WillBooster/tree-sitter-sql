@@ -1472,3 +1472,13 @@ Combining SECONDARY_LOAD with other MySQL ALTER TABLE actions is invalid
 ALTER TABLE orders SECONDARY_LOAD, SECONDARY_UNLOAD;
 
 --------------------------------------------------------------------------------
+
+================================================================================
+COLLATE inside MySQL CAST or CONVERT type is invalid
+:error
+:language(mysql)
+================================================================================
+
+SELECT CAST(a AS CHAR CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci);
+
+--------------------------------------------------------------------------------

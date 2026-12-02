@@ -462,6 +462,17 @@ const IDENTIFIER_CHAR = String.raw`0-9A-Za-z_$\u0080-\uFEFE\uFF00-\uFFFF`;
 /** @param {RuleOrLiteral} value */
 const optionalEq = (value) => seq(optional('='), value);
 
+// Shared `sql/lex.h` keyword synonym groups (`SYM(...)` entries sharing one bison token).
+const charSym = () => choice(keyword('CHAR'), keyword('CHARACTER'));
+const varcharSym = () => choice(keyword('VARCHAR'), keyword('VARCHARACTER'));
+const columnsSym = () => choice(keyword('COLUMNS'), keyword('FIELDS'));
+const databaseSym = () => choice(keyword('DATABASE'), keyword('SCHEMA'));
+const databasesSym = () => choice(keyword('DATABASES'), keyword('SCHEMAS'));
+const decimalSym = () => choice(keyword('DECIMAL'), keyword('DEC'));
+const doubleSym = () => choice(keyword('DOUBLE'), keyword('FLOAT8'));
+const floatSym = () => choice(keyword('FLOAT'), keyword('FLOAT4'));
+const intSym = () => choice(keyword('INT'), keyword('INTEGER'), keyword('INT4'));
+
 /**
  * @param {number} precedence
  * @param {RuleOrLiteral} operand
@@ -2071,7 +2082,7 @@ function pureScalarFunctionAlternatives($, funcName, expr, bitExpr) {
     ),
     seq(field('name', alias(keyword('INTERVAL'), $.identifier)), '(', expr, ',', commaSep1(expr), ')'),
     seq(
-      field('name', alias(keyword('CHAR'), $.identifier)),
+      field('name', alias($._char_sym, $.identifier)),
       '(',
       commaSep1(expr),
       optional(seq(keyword('USING'), $._charset_name)),
@@ -2133,7 +2144,7 @@ function pureScalarFunctionAlternatives($, funcName, expr, bitExpr) {
       expr,
       optional(
         choice(
-          seq(keyword('AS'), choice(keyword('CHAR'), keyword('BINARY')), '(', $._positive_real_ulong_num, ')'),
+          seq(keyword('AS'), choice(charSym(), keyword('BINARY')), '(', $._positive_real_ulong_num, ')'),
           seq(',', $._ulong_num, ',', $._ulong_num, ',', $._ulong_num)
         )
       ),
@@ -2597,7 +2608,7 @@ export default grammar({
       seq(keyword('FORCE'), $._index_hint_head, '(', commaSep1(choice($._identifier, keyword('PRIMARY'))), ')'),
 
     _json_table_tail: ($) =>
-      seq(field('path', $.string_literal), keyword('COLUMNS'), '(', commaSep1($.json_table_column), ')'),
+      seq(field('path', $.string_literal), columnsSym(), '(', commaSep1($.json_table_column), ')'),
 
     json_table_column: ($) =>
       choice(
@@ -3050,11 +3061,11 @@ export default grammar({
 
     _ternary_option: ($) => choice(keyword('DEFAULT'), $._zero_or_one_literal),
 
-    _charset_clause: ($) =>
-      seq(
-        choice(keywords('CHARACTER SET'), keyword('CHARSET')),
-        optionalEq(choice($._charset_name, keyword('DEFAULT')))
-      ),
+    _char_sym: () => charSym(),
+
+    _character_set_kw: ($) => choice(seq($._char_sym, keyword('SET')), keyword('CHARSET')),
+
+    _charset_clause: ($) => seq($._character_set_kw, optionalEq(choice($._charset_name, keyword('DEFAULT')))),
 
     _identifier_or_string: ($) => choice($._identifier, $.string_literal),
 
@@ -3070,7 +3081,7 @@ export default grammar({
           $._key_partition_spec,
           seq(
             choice(keyword('RANGE'), keyword('LIST')),
-            choice(seq('(', $._expression, ')'), seq(keyword('COLUMNS'), '(', commaSep1($._identifier), ')'))
+            choice(seq('(', $._expression, ')'), seq(columnsSym(), '(', commaSep1($._identifier), ')'))
           )
         ),
         optional(seq(keyword('PARTITIONS'), $._positive_real_ulong_num)),
@@ -3169,19 +3180,12 @@ export default grammar({
           keyword('BOOLEAN'),
           keyword('SERIAL'),
           seq(
-            choice(
-              keyword('DECIMAL'),
-              keyword('DEC'),
-              keyword('NUMERIC'),
-              keyword('FIXED'),
-              keyword('FLOAT'),
-              keyword('FLOAT4')
-            ),
+            choice(decimalSym(), keyword('NUMERIC'), keyword('FIXED'), floatSym()),
             optional($._float_options),
             optional($._field_options)
           ),
           seq(
-            choice(keyword('FLOAT8'), seq(keyword('DOUBLE'), optional(keyword('PRECISION'))), keyword('REAL')),
+            choice(seq(doubleSym(), optional(keyword('PRECISION'))), keyword('REAL')),
             optional($._real_precision),
             optional($._field_options)
           ),
@@ -3195,20 +3199,16 @@ export default grammar({
           // String & binary types
           seq(
             choice(
-              seq(optional(keyword('NATIONAL')), choice(keyword('CHAR'), keyword('CHARACTER')), keyword('VARYING')),
-              seq(optional(keyword('NATIONAL')), choice(keyword('VARCHAR'), keyword('VARCHARACTER'))),
-              seq(keyword('NCHAR'), choice(keyword('VARYING'), keyword('VARCHAR'), keyword('VARCHARACTER'))),
+              seq(optional(keyword('NATIONAL')), charSym(), keyword('VARYING')),
+              seq(optional(keyword('NATIONAL')), varcharSym()),
+              seq(keyword('NCHAR'), choice(keyword('VARYING'), varcharSym())),
               keyword('NVARCHAR')
             ),
             $._field_length,
             repeat($._string_type_modifier)
           ),
           seq(
-            choice(
-              seq(optional(keyword('NATIONAL')), choice(keyword('CHAR'), keyword('CHARACTER'))),
-              keyword('NCHAR'),
-              keyword('TEXT')
-            ),
+            choice(seq(optional(keyword('NATIONAL')), charSym()), keyword('NCHAR'), keyword('TEXT')),
             optional($._field_length),
             repeat($._string_type_modifier)
           ),
@@ -3217,16 +3217,7 @@ export default grammar({
               keyword('TINYTEXT'),
               keyword('MEDIUMTEXT'),
               keyword('LONGTEXT'),
-              seq(
-                keyword('LONG'),
-                optional(
-                  choice(
-                    keyword('VARCHAR'),
-                    keyword('VARCHARACTER'),
-                    seq(choice(keyword('CHAR'), keyword('CHARACTER')), keyword('VARYING'))
-                  )
-                )
-              )
+              seq(keyword('LONG'), optional(choice(varcharSym(), seq(charSym(), keyword('VARYING')))))
             ),
             repeat($._string_type_modifier)
           ),
@@ -3679,7 +3670,7 @@ export default grammar({
         optional($.if_not_exists),
         field('name', $._identifier),
         keyword('RETURNS'),
-        choice(keyword('STRING'), keyword('INTEGER'), keyword('REAL'), keyword('DECIMAL')),
+        choice(keyword('STRING'), intSym(), keyword('REAL'), decimalSym()),
         keyword('SONAME'),
         field('soname', $.string_literal)
       ),
@@ -3947,7 +3938,7 @@ export default grammar({
         seq(
           choice(
             keyword('HOST'),
-            keyword('DATABASE'),
+            databaseSym(),
             keyword('USER'),
             keyword('PASSWORD'),
             keyword('SOCKET'),
@@ -5047,7 +5038,7 @@ export default grammar({
         keyword('RELOAD'),
         keywords('REPLICATION CLIENT'),
         keywords('REPLICATION SLAVE'),
-        keywords('SHOW DATABASES'),
+        seq(keyword('SHOW'), databasesSym()),
         keywords('SHOW VIEW'),
         keyword('SHUTDOWN'),
         keyword('SUPER'),
@@ -5300,7 +5291,7 @@ export default grammar({
           keyword('TABLES'),
           optional(seq(choice(keyword('FROM'), keyword('IN')), $._identifier))
         ),
-        choice(keyword('DATABASES'), keyword('SCHEMAS')),
+        databasesSym(),
         seq(optional($._var_scope), choice(keyword('VARIABLES'), keyword('STATUS'))),
         seq(keywords('TABLE STATUS'), optional(seq(choice(keyword('FROM'), keyword('IN')), $._identifier))),
         seq(choice(keyword('PROCEDURE'), keyword('FUNCTION')), keyword('STATUS')),
@@ -5308,7 +5299,7 @@ export default grammar({
           choice(keyword('TRIGGERS'), keyword('EVENTS')),
           optional(seq(choice(keyword('FROM'), keyword('IN')), $._identifier))
         ),
-        choice(keywords('CHARACTER SET'), keyword('CHARSET'), keyword('COLLATION')),
+        choice($._character_set_kw, keyword('COLLATION')),
         seq(keywords('OPEN TABLES'), optional(seq(choice(keyword('FROM'), keyword('IN')), $._identifier)))
       ),
 
@@ -5506,24 +5497,31 @@ export default grammar({
 
     _charset_name: ($) => choice($._identifier, alias($._string_segment, $.string_literal), keyword('BINARY')),
 
+    _cast_charset_modifier: ($) =>
+      choice(
+        seq(keyword('ascii'), optional(keyword('BINARY'))),
+        keywords('BINARY ASCII'),
+        seq(keyword('UNICODE'), optional(keyword('BINARY'))),
+        keywords('BINARY UNICODE'),
+        keyword('BYTE'),
+        seq($._character_set_kw, $._charset_name, optional(keyword('BINARY'))),
+        seq(keyword('BINARY'), optional(seq($._character_set_kw, $._charset_name)))
+      ),
+
     cast_type: ($) =>
       choice(
         seq(keyword('BINARY'), optional($._field_length)),
-        seq(
-          choice(keyword('CHAR'), keywords('NATIONAL CHAR')),
-          optional($._field_length),
-          repeat($._string_type_modifier)
-        ),
-        seq(keyword('NCHAR'), optional($._field_length)),
+        seq(charSym(), optional($._field_length), optional($._cast_charset_modifier)),
+        seq(choice(keyword('NCHAR'), seq(keyword('NATIONAL'), charSym())), optional($._field_length)),
         keyword('DATE'),
         $._datetime_cast_type,
         seq(keyword('TIME'), optional(seq('(', $._fsp_literal, ')'))),
-        seq(choice(keyword('DECIMAL'), keyword('DEC')), optional($._float_options)),
-        seq(keyword('DOUBLE'), optional(keyword('PRECISION'))),
-        seq(keyword('FLOAT'), optional($._field_length)),
+        seq(decimalSym(), optional($._float_options)),
+        seq(doubleSym(), optional(keyword('PRECISION'))),
+        seq(floatSym(), optional($._field_length)),
         keyword('JSON'),
         keyword('REAL'),
-        seq(choice(keyword('SIGNED'), keyword('UNSIGNED')), optional(choice(keyword('INT'), keyword('INTEGER')))),
+        seq(choice(keyword('SIGNED'), keyword('UNSIGNED')), optional(intSym())),
         keyword('YEAR'),
         keyword('POINT'),
         keyword('LINESTRING'),
