@@ -170,8 +170,11 @@ const TABLE_ALIAS_CONTEXT_KEYWORDS = [
   'VERSIONS',
 ];
 
-// PL/SQL permits SQL-only DDL reserved words (such as `FILE`, `MODE`, `SESSION`, `SIZE`, `COMMENT`, `RAW`, `ROW`,
-// `USER`, `UID`, `LEVEL`, `PCTFREE`, `MLSLABEL`) as identifiers while reserving procedural block keywords.
+const SQL_MEMBER_RESERVED = SQL_RESERVED.filter((word) => word !== 'ROWID');
+
+// Oracle 23ai PL/SQL Table D-1 reserved words (subset of grammar keywords; Table D-2 keywords such as `DELETE`, `SET`,
+// `LOOP`, `WHILE`, `ELSIF`, `OTHERS`, `CURRENT`, `PRIOR`, `EXISTS`, `DATE`, `NUMBER`, `INTEGER`, `VARCHAR2` are
+// non-reserved in PL/SQL and valid as subprogram, parameter, variable, and member names).
 const PLSQL_RESERVED = [
   'ALL',
   'ALTER',
@@ -188,24 +191,20 @@ const PLSQL_RESERVED = [
   'COMPRESS',
   'CONNECT',
   'CREATE',
-  'CURRENT',
-  'DATE',
-  'DECIMAL',
+  'CURSOR',
   'DECLARE',
   'DEFAULT',
-  'DELETE',
   'DESC',
   'DISTINCT',
   'DROP',
   'ELSE',
-  'ELSIF',
   'END',
   'EXCEPTION',
   'EXCLUSIVE',
-  'EXISTS',
-  'FLOAT',
+  'FETCH',
   'FOR',
   'FROM',
+  'FUNCTION',
   'GOTO',
   'GRANT',
   'GROUP',
@@ -215,32 +214,26 @@ const PLSQL_RESERVED = [
   'IN',
   'INDEX',
   'INSERT',
-  'INTEGER',
   'INTERSECT',
   'INTO',
   'IS',
   'LIKE',
   'LOCK',
-  'LOOP',
   'MINUS',
   'NOCOMPRESS',
   'NOT',
   'NOWAIT',
   'NULL',
-  'NUMBER',
   'OF',
   'ON',
   'OPTION',
   'OR',
   'ORDER',
-  'OTHERS',
-  'PRIOR',
+  'PROCEDURE',
   'PUBLIC',
   'REVOKE',
   'SELECT',
-  'SET',
   'SHARE',
-  'SMALLINT',
   'START',
   'SUBTYPE',
   'TABLE',
@@ -250,14 +243,32 @@ const PLSQL_RESERVED = [
   'UNIQUE',
   'UPDATE',
   'VALUES',
-  'VARCHAR',
-  'VARCHAR2',
   'VIEW',
   'WHEN',
   'WHERE',
-  'WHILE',
   'WITH',
 ];
+
+const SQL_CALLABLE_MEMBER_KEYWORDS = [
+  ...new Set([...SQL_MEMBER_RESERVED.filter((word) => !PLSQL_RESERVED.includes(word)), 'SIZE']),
+];
+
+const PLSQL_STMT_HEAD_KEYWORDS = [
+  'CLOSE',
+  'DELETE',
+  'EXECUTE',
+  'FORALL',
+  'LOOP',
+  'MERGE',
+  'OPEN',
+  'PIPE',
+  'PRAGMA',
+  'SAVEPOINT',
+  'SET',
+  'WHILE',
+];
+
+const PLSQL_BARE_STMT_KEYWORDS = ['COMMIT', 'CONTINUE', 'EXIT', 'RAISE', 'ROLLBACK'];
 
 const CONVERSION_FUNCTION_KEYWORDS = [
   'TO_BINARY_DOUBLE',
@@ -594,7 +605,7 @@ const buildExpressionFamily = (prefix) => {
     [
       k('_new_type_name'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
-        seq(baseIdentifier($), repeat(seq('.', field('member', $._member_name)))),
+        seq(baseIdentifier($), repeat(seq('.', field('member', isPlsql ? $._plsql_name : $._member_name)))),
     ],
     ...buildCaseAndBuiltinRules(k, ref, pub, def, isPlsql),
     ...buildOperatorAndPredicateRules(k, ref, pub, def, isPlsql, isRowPattern),
@@ -713,7 +724,7 @@ function buildMemberExpressionRules(k, ref, pub, def, isPlsql, isRowPattern) {
   if (isPlsql) {
     return [
       def('member_expression', ($) =>
-        prec.left(PREC.POSTFIX, seq(field('object', $._plsql_postfix_receiver), '.', field('member', $._member_name)))
+        prec.left(PREC.POSTFIX, seq(field('object', $._plsql_postfix_receiver), '.', field('member', $._plsql_name)))
       ),
     ];
   }
@@ -1725,6 +1736,7 @@ function plsqlOnlyExpressionRules() {
       choice(
         $._plsql_identifier,
         $._plsql_sql_id,
+        alias($._callable_pseudocolumn, $.identifier),
         alias($._plsql_member_expression, $.member_expression),
         alias($._plsql_dblink_expression, $.dblink_expression),
         alias($._plsql_function_call, $.function_call)
@@ -1770,7 +1782,36 @@ function plsqlOnlyExpressionRules() {
 /** @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>} */
 function sqlOnlyExpressionRules() {
   return {
-    _callable_expression: ($) => choice($._identifier, $.member_expression, $.dblink_expression, $.function_call),
+    _callable_expression: ($) =>
+      choice(
+        $._identifier,
+        alias($._callable_pseudocolumn, $.identifier),
+        $.member_expression,
+        alias($._sql_callable_member, $.member_expression),
+        $.dblink_expression,
+        $.function_call
+      ),
+    _sql_callable_member: ($) =>
+      prec.left(
+        PREC.POSTFIX,
+        seq(
+          field(
+            'object',
+            choice(
+              $._expr_identifier,
+              $._ret_old_new_id,
+              alias($._id_member, $.member_expression),
+              alias($._field_member, $.member_expression),
+              alias($._other_member, $.member_expression),
+              $.json_array_access,
+              alias($._dotted_whole_subscript, $.json_array_access),
+              $._non_id_primary
+            )
+          ),
+          '.',
+          field('member', choice(...SQL_CALLABLE_MEMBER_KEYWORDS.map((word) => alias(keyword(word), $.identifier))))
+        )
+      ),
     _new_args: ($) => commaSep1($.function_argument),
     outer_join_expression: ($) =>
       seq(field('column', choice($._identifier, $.member_expression)), $.outer_join_indicator),
@@ -2204,7 +2245,8 @@ export default grammar({
       [...SQL_RESERVED, ...MR_OPERATOR_KEYWORDS, ...MR_RECOGNITION_KEYWORDS, ...MR_EXISTING_AGGREGATE_KEYWORDS].map(
         keywordPattern
       ),
-    member: () => [],
+    member: () => SQL_MEMBER_RESERVED.map(keywordPattern),
+    any_word: () => [],
   },
 
   supertypes: ($) => [$._sql_statement, $._plsql_statement],
@@ -2240,6 +2282,8 @@ export default grammar({
     [$._error_logging_tail],
     [$._object_privilege, $._system_privilege_or_role],
     [$.numeric_literal, $._json_step_index],
+    [$._plsql_delete_statement, $._plsql_stmt_head_id],
+    [$.while_statement, $._plsql_stmt_head_id],
   ],
 
   rules: {
@@ -3426,7 +3470,7 @@ export default grammar({
       ),
 
     _plsql_record_member: ($) =>
-      prec.left(PREC.POSTFIX, seq(field('object', $._plsql_record_expression), '.', field('member', $._member_name))),
+      prec.left(PREC.POSTFIX, seq(field('object', $._plsql_record_expression), '.', field('member', $._plsql_name))),
 
     _plsql_record_dblink: ($) =>
       prec.left(PREC.POSTFIX, seq(field('object', $._plsql_record_expression), '@', field('dblink', $.dblink_name))),
@@ -3627,7 +3671,7 @@ export default grammar({
       ),
 
     _returning_target_member: ($) =>
-      prec.left(PREC.POSTFIX, seq(field('object', $._returning_into_target), '.', field('member', $._member_name))),
+      prec.left(PREC.POSTFIX, seq(field('object', $._returning_into_target), '.', field('member', $._plsql_name))),
 
     _returning_target_subscript: ($) =>
       prec.left(
@@ -4358,14 +4402,14 @@ export default grammar({
       seq(keyword('LOCATION'), '(', commaSep1(seq(optional(seq($._name, ':')), $.string_literal)), ')'),
 
     // External-table access parameters are parsed by external drivers (`ORACLE_LOADER`, `ORACLE_DATAPUMP`, etc.), so any
-    // balanced-parenthesis word (including SQL reserved words via `reserved('member', ...)`), literal, or punctuator is
+    // balanced-parenthesis word (including SQL reserved words via `reserved('any_word', ...)`), literal, or punctuator is
     // admitted inside `ACCESS PARAMETERS (...)`.
     _access_parameters_parens: ($) => seq('(', repeat($._access_parameter_item), ')'),
 
     _access_parameter_item: ($) =>
       choice(
         $._access_parameters_parens,
-        reserved('member', $.identifier),
+        reserved('any_word', $.identifier),
         $.quoted_identifier,
         $.string_literal,
         $.numeric_literal,
@@ -6893,7 +6937,10 @@ export default grammar({
 
     assignment_statement: ($) =>
       seq(
-        field('target', choice($._plsql_stmt_target, $.bind_variable)),
+        field(
+          'target',
+          choice($._plsql_stmt_target, $._plsql_bare_stmt_id, alias(keyword('RETURN'), $.identifier), $.bind_variable)
+        ),
         ':=',
         field('value', $._plsql_expression),
         ';'
@@ -6906,23 +6953,38 @@ export default grammar({
     _non_sql_stmt_target: ($) =>
       choice(
         $._plsql_expr_identifier,
+        $._plsql_stmt_head_id,
         alias($._plsql_target_member, $.member_expression),
         alias($._plsql_target_dblink, $.dblink_expression),
         alias($._plsql_target_call, $.function_call)
       ),
 
+    _plsql_stmt_head_id: ($) => choice(...PLSQL_STMT_HEAD_KEYWORDS.map((word) => alias(keyword(word), $.identifier))),
+
+    _plsql_bare_stmt_id: ($) => choice(...PLSQL_BARE_STMT_KEYWORDS.map((word) => alias(keyword(word), $.identifier))),
+
     _plsql_target_member: ($) =>
       prec.left(
         PREC.POSTFIX,
-        seq(field('object', choice($._plsql_stmt_target, $.bind_variable)), '.', field('member', $._member_name))
+        seq(
+          field(
+            'object',
+            choice($._plsql_stmt_target, $._plsql_bare_stmt_id, alias(keyword('RETURN'), $.identifier), $.bind_variable)
+          ),
+          '.',
+          field('member', $._plsql_name)
+        )
       ),
 
     _plsql_target_dblink: ($) =>
-      prec.left(PREC.POSTFIX, seq(field('object', $._plsql_stmt_target), '@', field('dblink', $.dblink_name))),
+      prec.left(
+        PREC.POSTFIX,
+        seq(field('object', choice($._plsql_stmt_target, $._plsql_bare_stmt_id)), '@', field('dblink', $.dblink_name))
+      ),
 
     _plsql_target_call: ($) =>
       seq(
-        field('name', $._plsql_stmt_target),
+        field('name', choice($._plsql_stmt_target, $._plsql_bare_stmt_id)),
         '(',
         commaSep(alias($._plsql_function_argument, $.function_argument)),
         ')'
@@ -7184,7 +7246,7 @@ export default grammar({
       choice($._plsql_expr_identifier, alias($._plsql_qualified_member, $.member_expression)),
 
     _plsql_qualified_member: ($) =>
-      prec.left(PREC.POSTFIX, seq(field('object', $._plsql_qualified_name), '.', field('member', $._member_name))),
+      prec.left(PREC.POSTFIX, seq(field('object', $._plsql_qualified_name), '.', field('member', $._plsql_name))),
 
     pipe_row_statement: ($) => seq(keywords('PIPE ROW'), '(', $._plsql_expression, ')', ';'),
 
@@ -8152,7 +8214,7 @@ export default grammar({
         keywords('ADMINISTER KEY MANAGEMENT'),
         repeat1(
           choice(
-            reserved('member', $.identifier),
+            reserved('any_word', $.identifier),
             $.quoted_identifier,
             $.string_literal,
             $.numeric_literal,
@@ -8160,7 +8222,7 @@ export default grammar({
             ',',
             seq(
               '(',
-              repeat(choice(reserved('member', $.identifier), $.string_literal, $.numeric_literal, ',', '=')),
+              repeat(choice(reserved('any_word', $.identifier), $.string_literal, $.numeric_literal, ',', '=')),
               ')'
             )
           )
@@ -8496,14 +8558,11 @@ export default grammar({
     _interval_unit: () =>
       choice(keyword('YEAR'), keyword('MONTH'), keyword('DAY'), keyword('HOUR'), keyword('MINUTE'), keyword('SECOND')),
 
+    _callable_pseudocolumn: () =>
+      token(choice(...['ORA_ROWSCN', 'COLUMN_VALUE', 'OBJECT_ID', 'OBJECT_VALUE'].map(keywordPattern))),
+
     pseudocolumn: ($) =>
-      choice(
-        $._const_pseudocolumn,
-        keyword('ROWID'),
-        keyword('ROWNUM'),
-        keyword('LEVEL'),
-        token(choice(...['ORA_ROWSCN', 'COLUMN_VALUE', 'OBJECT_ID', 'OBJECT_VALUE'].map(keywordPattern)))
-      ),
+      choice($._const_pseudocolumn, keyword('ROWID'), keyword('ROWNUM'), keyword('LEVEL'), $._callable_pseudocolumn),
 
     _const_pseudocolumn: ($) =>
       prec.right(
