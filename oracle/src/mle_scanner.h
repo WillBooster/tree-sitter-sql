@@ -7,7 +7,7 @@
 enum MleFrame { MLE_BRACE_CODE, MLE_BRACE_JSON, MLE_BRACE_TEMPLATE, MLE_PAREN_EXPR, MLE_PAREN_COND, MLE_BRACKET };
 
 typedef struct {
-  int depth;
+  int depth, case_depth;
   bool can_regex, prev_operand, prev_cond_kw, after_dot, after_close_paren, after_close_paren_dot;
   bool saw_content, at_line_start, saw_js_select, js_only, saw_line_slash_comment, saw_sql_alias;
   bool saw_clause_word, in_select_expr, w_ascii;
@@ -398,6 +398,17 @@ static void advance_mle_other_punct(TSLexer *lexer, MleScan *s, int32_t c) {
   set_mle_state(s, true, false, false);
 }
 
+static int advance_mle_dot_star(TSLexer *lexer, MleScan *s) {
+  advance(lexer);
+  if (lexer->lookahead != '*' && lexer->lookahead != '=') {
+    s->saw_sql_alias = true;
+    return set_mle_state(s, false, true, false), 0;
+  }
+  advance(lexer);
+  s->js_only = true;
+  return set_mle_state(s, true, false, false), 0;
+}
+
 static int advance_mle_code_token(TSLexer *lexer, MleScan *s, bool *closed_top_brace) {
   *closed_top_brace = false;
   int32_t c = lexer->lookahead;
@@ -407,6 +418,7 @@ static int advance_mle_code_token(TSLexer *lexer, MleScan *s, bool *closed_top_b
   if (c == '}' || c == ')' || c == ']') return advance_mle_closer(lexer, s, c, closed_top_brace);
   if (c == '+' || c == '-') return advance_mle_plus_minus(lexer, s, c), 0;
   if (c == '.') return advance_mle_dot(lexer, s), 0;
+  if (c == '*' && s->after_dot) return advance_mle_dot_star(lexer, s);
   return advance_mle_other_punct(lexer, s, c), 0;
 }
 
@@ -436,6 +448,10 @@ static void check_mle_instanceof(TSLexer *lexer, MleScan *s) {
   if (s->depth > 0 || (nx != ';' && nx != ',' && !at_eof(lexer))) s->js_only = true;
 }
 
+static bool is_case_branch_keyword(const MleScan *s) {
+  return mle_up_eq(s, "WHEN") || mle_up_eq(s, "THEN") || mle_up_eq(s, "ELSE");
+}
+
 static void check_mle_new_operator(TSLexer *lexer, MleScan *s) {
   bool raw_lower = mle_raw_eq(s, "new");
   if (!skip_mle_after_head_spaces(lexer, s)) return;
@@ -450,6 +466,7 @@ static void check_mle_new_operator(TSLexer *lexer, MleScan *s) {
     return;
   }
   read_mle_word(lexer, s);
+  if (s->case_depth > 0 && (is_case_branch_keyword(s) || mle_up_eq(s, "END"))) return;
   if (word_in_list(s->w_up, s->w_len, s->w_ascii, KW_SELECT_CLAUSE)) {
     s->saw_clause_word = true;
   } else if (!word_in_list(s->w_up, s->w_len, s->w_ascii, SQL_INFIX_KEYWORDS) &&
@@ -537,19 +554,54 @@ static bool is_valid_post_alias_char(int32_t nx) {
   return nx == ';' || nx == ',' || is_identifier_start(nx) || nx == '-' || nx == '/';
 }
 
-static int finish_post_operand_word(TSLexer *lexer, MleScan *s, bool had_nl) {
-  if (mle_up_eq(s, "NULL") || mle_up_eq(s, "LOCAL")) return set_mle_state(s, false, true, false), 2;
-  if (word_in_list(s->w_up, s->w_len, s->w_ascii, SQL_INFIX_KEYWORDS)) return set_mle_state(s, true, false, false), 2;
-  if (had_nl && word_in_list(s->w_raw, s->w_len, s->w_ascii, JS_STMT_KEYWORDS)) {
+static bool is_sql_post_expr_paren_kw(const MleScan *s) {
+  return mle_up_eq(s, "OVER") || mle_up_eq(s, "KEEP") || mle_up_eq(s, "FILTER") || mle_up_eq(s, "WITHIN");
+}
+
+static int finish_post_operand_after_nl(TSLexer *lexer, MleScan *s, bool is_reserved) {
+  if (word_in_list(s->w_raw, s->w_len, s->w_ascii, JS_STMT_KEYWORDS)) {
     skip_mle_inline_spaces(lexer, s);
     if (lexer->lookahead != ';' && lexer->lookahead != ',' && !at_eof(lexer)) return 0;
   }
-  if (word_in_list(s->w_up, s->w_len, s->w_ascii, SQL_RESERVED_WORDS)) return 0;
   skip_mle_inline_spaces(lexer, s);
-  if (!at_eof(lexer) && !is_valid_post_alias_char(lexer->lookahead)) return (s->js_only = true), 0;
-  set_mle_state(s, false, true, false);
-  if (!had_nl) s->saw_sql_alias = true;
-  return 2;
+  int32_t nx = lexer->lookahead;
+  if (nx == '(' && is_sql_post_expr_paren_kw(s)) return set_mle_state(s, true, false, false), 2;
+  if (!at_eof(lexer) && !is_valid_post_alias_char(nx)) return (s->js_only = true), 0;
+  return set_mle_state(s, is_reserved, !is_reserved, false), 2;
+}
+
+static int finish_post_operand_word(TSLexer *lexer, MleScan *s, bool had_nl) {
+  if (mle_up_eq(s, "NULL") || mle_up_eq(s, "LOCAL")) return set_mle_state(s, false, true, false), 2;
+  if (word_in_list(s->w_up, s->w_len, s->w_ascii, SQL_INFIX_KEYWORDS)) return set_mle_state(s, true, false, false), 2;
+  bool is_reserved = word_in_list(s->w_up, s->w_len, s->w_ascii, SQL_RESERVED_WORDS);
+  if (had_nl) return finish_post_operand_after_nl(lexer, s, is_reserved);
+  if (is_reserved) return set_mle_state(s, true, false, false), 2;
+  skip_mle_inline_spaces(lexer, s);
+  if (at_eof(lexer) || is_valid_post_alias_char(lexer->lookahead)) s->saw_sql_alias = true;
+  return set_mle_state(s, false, true, false), 2;
+}
+
+static int handle_select_case_word(MleScan *s, bool had_operand) {
+  if (!had_operand && mle_up_eq(s, "CASE")) {
+    s->case_depth++;
+    return set_mle_state(s, true, false, false), 2;
+  }
+  if (s->case_depth <= 0) return -1;
+  if (is_case_branch_keyword(s)) return set_mle_state(s, true, false, false), 2;
+  if (!mle_up_eq(s, "END")) return -1;
+  s->case_depth--;
+  s->saw_sql_alias = true;
+  return set_mle_state(s, false, true, false), 2;
+}
+
+static int match_top_select_clause(TSLexer *lexer, MleScan *s) {
+  int two = match_select_two_word_clause(lexer, s);
+  if (two >= 0) return two;
+  if (mle_up_eq(s, "AS")) return consume_explicit_as_alias(lexer, s);
+  if (!word_in_list(s->w_up, s->w_len, s->w_ascii, KW_SELECT_CLAUSE)) return -1;
+  skip_mle_inline_spaces(lexer, s);
+  int32_t nx = lexer->lookahead;
+  return (nx != '.' && nx != '[' && nx != '=') ? 1 : -1;
 }
 
 static int check_select_clause_word(TSLexer *lexer, MleScan *s, bool had_operand, bool had_nl) {
@@ -558,24 +610,22 @@ static int check_select_clause_word(TSLexer *lexer, MleScan *s, bool had_operand
   check_mle_js_keyword_op(lexer, s, false, had_operand);
   if (s->js_only) return 0;
   if (s->saw_clause_word) return 1;
+  int cw = handle_select_case_word(s, had_operand);
+  if (cw >= 0) return cw;
   if (!had_operand) {
     skip_mle_inline_spaces(lexer, s);
     if (lexer->lookahead == ';' || lexer->lookahead == ',') s->prev_operand = true;
     return 2;
   }
-  int two = match_select_two_word_clause(lexer, s);
-  if (two >= 0) return two;
-  if (mle_up_eq(s, "AS")) return consume_explicit_as_alias(lexer, s);
-  if (word_in_list(s->w_up, s->w_len, s->w_ascii, KW_SELECT_CLAUSE)) {
-    skip_mle_inline_spaces(lexer, s);
-    int32_t nx = lexer->lookahead;
-    if (nx != '.' && nx != '[' && nx != '=') return 1;
+  if (s->case_depth == 0) {
+    int cl = match_top_select_clause(lexer, s);
+    if (cl >= 0) return cl;
   }
   return finish_post_operand_word(lexer, s, had_nl);
 }
 
 static int finish_select_at_semi(TSLexer *lexer, MleScan *s, bool allow_sql_end) {
-  if (!(allow_sql_end || s->saw_sql_alias) || s->js_only || !s->prev_operand) return 0;
+  if (s->case_depth != 0 || !(allow_sql_end || s->saw_sql_alias) || s->js_only || !s->prev_operand) return 0;
   if (at_eof(lexer)) return 1;
   advance(lexer);
   set_mle_state(s, true, false, false);
@@ -646,6 +696,7 @@ static int match_mle_select_star(TSLexer *lexer, MleScan *s) {
 }
 
 static int match_mle_select(TSLexer *lexer, MleScan *s, bool lower_sel, bool after_semi) {
+  s->case_depth = 0;
   s->js_only = false;
   s->saw_line_slash_comment = false;
   s->saw_sql_alias = false;
