@@ -974,7 +974,9 @@ static enum TokenType classify_sysvar_head(
     if (sysvar_seg_is_scope_reserved(seg)) return ILLEGAL_TOKEN;
   }
   bool allow_def = has_dot && valid_symbols[SYS_VAR_LVALUE_HEAD] && sysvar_seg_is_bare_word(seg, "DEFAULT");
-  if (!allow_def && !seg->quoted && sysvar_seg_is_reserved(seg)) return ILLEGAL_TOKEN;
+  if (!allow_def && !seg->quoted && (sysvar_seg_is_reserved(seg) || sysvar_seg_is_scope_reserved(seg))) {
+    return ILLEGAL_TOKEN;
+  }
   if (!valid_symbols[SYS_VAR_LVALUE_HEAD]) return valid_symbols[SYS_VAR_RVALUE_HEAD] ? SYS_VAR_RVALUE_HEAD : ILLEGAL_TOKEN;
   return (seg->quoted || !sysvar_seg_is_lvalue_restricted(seg)) ? SYS_VAR_LVALUE_HEAD : ILLEGAL_TOKEN;
 }
