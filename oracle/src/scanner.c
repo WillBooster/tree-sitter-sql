@@ -489,80 +489,393 @@ static bool scan_java_source_body(TSLexer *lexer, const bool *valid_symbols) {
   return emit_illegal(lexer, valid_symbols);
 }
 
-static const char *const SQL_STMT_HEADS[] = {
-  "ALTER", "ANALYZE", "ASSOCIATE", "AUDIT", "BEGIN", "CALL", "COMMENT", "COMMIT",
-  "CREATE", "DECLARE", "DISASSOCIATE", "DROP", "EXPLAIN", "FLASHBACK", "GRANT",
-  "INSERT", "LOCK", "MERGE", "NOAUDIT", "PURGE", "RENAME", "REVOKE", "ROLLBACK",
-  "SAVEPOINT", "SELECT", "TRUNCATE", "UPDATE", NULL,
+typedef struct {
+  int depth;
+  int32_t prev_sig;
+  bool prev_regex_kw;
+  bool saw_content;
+  bool at_line_start;
+} MleScan;
+
+typedef struct {
+  const char *head;
+  const char *const *seconds;
+} SqlTwoWordHead;
+
+static const char *const JS_REGEX_KEYWORDS[] = {
+  "AWAIT", "CASE", "DELETE", "DO", "ELSE", "EXPORT", "IN", "INSTANCEOF",
+  "NEW", "OF", "RETURN", "THROW", "TYPEOF", "VOID", "YIELD", NULL,
 };
 
-static bool is_mle_end_after_semi(TSLexer *lexer) {
-  while (!at_eof(lexer)) {
-    if (!skip_java_trivia(lexer)) return false;
-    if (lexer->lookahead != '-') break;
-    advance(lexer);
-    if (lexer->lookahead != '-') return false;
-    while (!at_eof(lexer) && lexer->lookahead != '\n') advance(lexer);
-  }
-  return at_eof(lexer) || peek_ascii_keyword_in(lexer, SQL_STMT_HEADS);
+static const char *const SQL_IDENT_FOLLOWED_HEADS[] = {
+  "ALTER", "AUDIT", "BEGIN", "CALL", "CREATE", "DECLARE", "DROP", "GRANT",
+  "NOAUDIT", "PURGE", "RENAME", "REVOKE", "SAVEPOINT", "WITH", NULL,
+};
+
+static const char *const KW_KEY[] = {"KEY", NULL};
+static const char *const KW_ANALYZE[] = {"TABLE", "INDEX", "CLUSTER", NULL};
+static const char *const KW_STATISTICS[] = {"STATISTICS", NULL};
+static const char *const KW_ON[] = {"ON", NULL};
+static const char *const KW_PLAN[] = {"PLAN", NULL};
+static const char *const KW_FLASHBACK[] = {"TABLE", "DATABASE", "STANDBY", NULL};
+static const char *const KW_INSERT[] = {"INTO", "ALL", "FIRST", NULL};
+static const char *const KW_TABLE[] = {"TABLE", NULL};
+static const char *const KW_INTO[] = {"INTO", NULL};
+static const char *const KW_SET[] = {"TRANSACTION", "CONSTRAINTS", "CONSTRAINT", "ROLE", NULL};
+static const char *const KW_TRUNCATE[] = {"TABLE", "CLUSTER", NULL};
+static const char *const KW_COMMIT_TAIL[] = {"WORK", "COMMENT", "WRITE", "FORCE", "TO", NULL};
+
+static const SqlTwoWordHead SQL_TWO_WORD_HEADS[] = {
+  {"ADMINISTER", KW_KEY},      {"ANALYZE", KW_ANALYZE},     {"ASSOCIATE", KW_STATISTICS},
+  {"COMMENT", KW_ON},          {"DISASSOCIATE", KW_STATISTICS}, {"EXPLAIN", KW_PLAN},
+  {"FLASHBACK", KW_FLASHBACK}, {"INSERT", KW_INSERT},       {"LOCK", KW_TABLE},
+  {"MERGE", KW_INTO},          {"SET", KW_SET},             {"TRUNCATE", KW_TRUNCATE},
+};
+
+static bool is_line_end(TSLexer *lexer) {
+  return at_eof(lexer) || lexer->lookahead == '\n' || lexer->lookahead == '\r';
 }
 
-static bool advance_mle_unit(TSLexer *lexer, int *depth, bool *saw_content) {
-  int32_t c = lexer->lookahead;
-  if (is_space(c)) return advance(lexer), true;
-  if (c == '/') {
-    bool was_comment = false;
-    if (!skip_java_slash(lexer, &was_comment)) return false;
-    if (!was_comment) *saw_content = true;
-    return true;
+static bool is_js_ident_start(int32_t c) { return is_identifier_start(c) || c == '_' || c == '$'; }
+
+static bool word_in_list(const char *w, size_t len, bool all_ascii, const char *const *list) {
+  for (size_t i = 0; list[i] != NULL; i++) {
+    if (word_eq(w, len, all_ascii, list[i])) return true;
   }
-  *saw_content = true;
-  if (c == '"' || c == '\'' || c == '`') return skip_java_quoted(lexer, c);
-  if (c == '{' || c == '(' || c == '[') return advance(lexer), (*depth)++, true;
-  if (c == '}' || c == ')' || c == ']') {
-    if (*depth == 0) return false;
-    advance(lexer);
-    (*depth)--;
-  } else {
+  return false;
+}
+
+static bool can_start_js_regex(const MleScan *s) {
+  if (s->prev_sig == 0) return true;
+  if (s->prev_sig == 'a') return s->prev_regex_kw;
+  return s->prev_sig != ')' && s->prev_sig != ']' && s->prev_sig != '0' && s->prev_sig != '"' && s->prev_sig != 'r';
+}
+
+static int advance_js_regex_unit(TSLexer *lexer, bool *in_class) {
+  int32_t c = lexer->lookahead;
+  if (c == '\n' || c == '\r') return -1;
+  advance(lexer);
+  if (c == '\\') {
+    if (is_line_end(lexer)) return -1;
+    return advance(lexer), 0;
+  }
+  if (c == '[') return (*in_class = true), 0;
+  if (c == ']') return (*in_class = false), 0;
+  return (c == '/' && !*in_class) ? 1 : 0;
+}
+
+static bool skip_js_regex(TSLexer *lexer, MleScan *s) {
+  bool in_class = false;
+  while (!at_eof(lexer)) {
+    int step = advance_js_regex_unit(lexer, &in_class);
+    if (step < 0) return false;
+    if (step > 0) {
+      while (is_identifier_char(lexer->lookahead)) advance(lexer);
+      s->prev_sig = 'r';
+      s->prev_regex_kw = false;
+      return true;
+    }
+  }
+  return false;
+}
+
+static size_t read_mle_word(TSLexer *lexer, MleScan *s, char *w, size_t cap, bool *all_ascii) {
+  size_t len = read_ascii_upper_word(lexer, w, cap, all_ascii);
+  s->saw_content = true;
+  s->at_line_start = false;
+  s->prev_sig = 'a';
+  s->prev_regex_kw = lexer->lookahead != '\'' && word_in_list(w, len, *all_ascii, JS_REGEX_KEYWORDS);
+  return len;
+}
+
+static int handle_mle_slash(TSLexer *lexer, MleScan *s, bool mark_slash) {
+  bool line_slash = s->depth == 0 && s->saw_content && s->at_line_start;
+  if (line_slash && mark_slash) lexer->mark_end(lexer);
+  bool was_comment = false;
+  if (!skip_java_slash(lexer, &was_comment)) return -1;
+  if (was_comment) return (s->at_line_start = false), 0;
+  if (line_slash) {
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') advance(lexer);
+    if (is_line_end(lexer)) return 1;
+  }
+  s->saw_content = true;
+  s->at_line_start = false;
+  if (can_start_js_regex(s)) return skip_js_regex(lexer, s) ? 0 : -1;
+  s->prev_sig = '/';
+  s->prev_regex_kw = false;
+  return 0;
+}
+
+static bool skip_mle_inline_spaces(TSLexer *lexer, MleScan *s) {
+  while (is_space(lexer->lookahead)) {
+    if (lexer->lookahead == '\n' || lexer->lookahead == '\r') s->at_line_start = true;
     advance(lexer);
   }
   return true;
 }
 
-static bool check_mle_top_boundary(TSLexer *lexer, int32_t prev) {
-  lexer->mark_end(lexer);
-  if (prev == ';') {
-    advance(lexer);
-    return is_mle_end_after_semi(lexer);
+static bool skip_mle_dash_trivia(TSLexer *lexer, MleScan *s, bool *consumed_code) {
+  advance(lexer);
+  if (lexer->lookahead != '-') {
+    s->saw_content = true;
+    s->at_line_start = false;
+    s->prev_sig = '-';
+    s->prev_regex_kw = false;
+    *consumed_code = true;
+    return false;
   }
-  if (!skip_java_trivia(lexer)) return false;
-  if (at_eof(lexer)) return true;
-  if (lexer->lookahead == ';') {
-    advance(lexer);
-    return is_mle_end_after_semi(lexer);
-  }
-  return peek_ascii_keyword_in(lexer, SQL_STMT_HEADS);
+  while (!at_eof(lexer) && lexer->lookahead != '\n') advance(lexer);
+  return true;
 }
 
-static int step_mle_source_body(TSLexer *lexer, int *depth, bool *saw_content) {
-  if (*depth == 0 && *saw_content && lexer->lookahead == ';') {
-    return check_mle_top_boundary(lexer, ';') ? 1 : 0;
+static int step_mle_boundary_trivia(TSLexer *lexer, MleScan *s, bool allow_sql_dash, bool *consumed_code) {
+  skip_mle_inline_spaces(lexer, s);
+  if (allow_sql_dash && lexer->lookahead == '-') {
+    return skip_mle_dash_trivia(lexer, s, consumed_code) ? 2 : 0;
   }
+  if (lexer->lookahead != '/') return at_eof(lexer) ? 1 : 0;
+  int32_t prev_before = s->prev_sig;
+  int sl = handle_mle_slash(lexer, s, false);
+  if (sl != 0) return sl;
+  if (s->prev_sig == prev_before && s->prev_sig != 'r' && s->prev_sig != '/') return 2;
+  *consumed_code = true;
+  return 0;
+}
+
+static int skip_mle_boundary_trivia(TSLexer *lexer, MleScan *s, bool allow_sql_dash, bool *consumed_code) {
+  *consumed_code = false;
+  while (!at_eof(lexer)) {
+    int st = step_mle_boundary_trivia(lexer, s, allow_sql_dash, consumed_code);
+    if (st != 2) return st;
+  }
+  return 1;
+}
+
+static bool skip_mle_after_head_spaces(TSLexer *lexer, MleScan *s) {
+  while (!at_eof(lexer)) {
+    skip_mle_inline_spaces(lexer, s);
+    if (lexer->lookahead != '/') return true;
+    bool was_comment = false;
+    if (!skip_java_slash(lexer, &was_comment)) return false;
+    if (!was_comment) {
+      s->prev_sig = '/';
+      s->prev_regex_kw = false;
+      return false;
+    }
+  }
+  return true;
+}
+
+static bool read_mle_word_in(TSLexer *lexer, MleScan *s, const char *const *list) {
+  if (!is_identifier_start(lexer->lookahead)) return false;
+  char w2[16];
+  bool ascii2 = true;
+  size_t len2 = read_mle_word(lexer, s, w2, sizeof(w2), &ascii2);
+  return lexer->lookahead != '\'' && word_in_list(w2, len2, ascii2, list);
+}
+
+static int check_mle_paren_query(TSLexer *lexer, MleScan *s) {
+  while (lexer->lookahead == '(') {
+    advance(lexer);
+    s->depth++;
+    s->saw_content = true;
+    s->at_line_start = false;
+    s->prev_sig = '(';
+    s->prev_regex_kw = false;
+    bool consumed = false;
+    int tr = skip_mle_boundary_trivia(lexer, s, false, &consumed);
+    if (tr < 0) return -1;
+    if (consumed) return 0;
+  }
+  if (!is_identifier_start(lexer->lookahead)) return 0;
+  char w[16];
+  bool ascii = true;
+  size_t len = read_mle_word(lexer, s, w, sizeof(w), &ascii);
+  if (!skip_mle_after_head_spaces(lexer, s)) return 0;
+  int32_t next = lexer->lookahead;
+  if (word_eq(w, len, ascii, "WITH")) return (is_identifier_start(next) || next == '"') ? 1 : 0;
+  if (!word_eq(w, len, ascii, "SELECT")) return 0;
+  return (is_identifier_start(next) || is_digit(next) || next == '\'' || next == '"' || next == '*' || next == '(') ? 1 : 0;
+}
+
+static const char *const *find_sql_two_word_seconds(const char *w, size_t len, bool ascii) {
+  for (size_t i = 0; i < sizeof SQL_TWO_WORD_HEADS / sizeof *SQL_TWO_WORD_HEADS; i++) {
+    if (word_eq(w, len, ascii, SQL_TWO_WORD_HEADS[i].head)) return SQL_TWO_WORD_HEADS[i].seconds;
+  }
+  return NULL;
+}
+
+static bool is_sql_ident_follower(int32_t next, const char *w, size_t len, bool ascii) {
+  if (is_identifier_start(next) || next == '"') return true;
+  return next == '<' && (word_eq(w, len, ascii, "BEGIN") || word_eq(w, len, ascii, "DECLARE"));
+}
+
+static int match_mle_delete(TSLexer *lexer, MleScan *s) {
+  int32_t next = lexer->lookahead;
+  if (next == '(') return check_mle_paren_query(lexer, s);
+  if (next == '"') return 1;
+  if (!is_identifier_start(next)) return 0;
+  char w2[16];
+  bool ascii2 = true;
+  size_t len2 = read_mle_word(lexer, s, w2, sizeof(w2), &ascii2);
+  if (word_eq(w2, len2, ascii2, "FROM") || word_eq(w2, len2, ascii2, "ONLY")) return 1;
+  skip_mle_inline_spaces(lexer, s);
+  return (lexer->lookahead != '.' && lexer->lookahead != '[' && lexer->lookahead != '(') ? 1 : 0;
+}
+
+static bool is_select_direct_follower(int32_t c) {
+  return is_identifier_start(c) || is_digit(c) || c == '\'' || c == '"';
+}
+
+static int match_mle_select(TSLexer *lexer, MleScan *s) {
+  int32_t next = lexer->lookahead;
+  if (is_select_direct_follower(next)) return 1;
+  if (next == '(') return check_mle_paren_query(lexer, s);
+  if (next != '*') return 0;
+  advance(lexer);
+  s->prev_sig = '*';
+  s->prev_regex_kw = false;
+  skip_mle_inline_spaces(lexer, s);
+  return (lexer->lookahead == ',' || is_identifier_start(lexer->lookahead) || lexer->lookahead == ';') ? 1 : 0;
+}
+
+static int match_mle_commit(TSLexer *lexer, MleScan *s) {
+  if (!skip_mle_after_head_spaces(lexer, s)) return 0;
+  if (at_eof(lexer) || lexer->lookahead == ';') return 1;
+  return read_mle_word_in(lexer, s, KW_COMMIT_TAIL) ? 1 : 0;
+}
+
+static int match_mle_update(TSLexer *lexer, MleScan *s) {
+  if (!skip_mle_after_head_spaces(lexer, s)) return 0;
+  int32_t next = lexer->lookahead;
+  if (is_identifier_start(next) || next == '"') return 1;
+  return next == '(' ? check_mle_paren_query(lexer, s) : 0;
+}
+
+static int match_mle_special_sql_word(TSLexer *lexer, MleScan *s, const char *w, size_t len, bool ascii) {
+  if (word_eq(w, len, ascii, "COMMIT") || word_eq(w, len, ascii, "ROLLBACK")) return match_mle_commit(lexer, s);
+  if (word_eq(w, len, ascii, "UPDATE")) return match_mle_update(lexer, s);
+  if (word_eq(w, len, ascii, "DELETE")) return skip_mle_after_head_spaces(lexer, s) ? match_mle_delete(lexer, s) : 0;
+  if (word_eq(w, len, ascii, "SELECT")) return skip_mle_after_head_spaces(lexer, s) ? match_mle_select(lexer, s) : 0;
+  return 0;
+}
+
+static int match_mle_sql_word(TSLexer *lexer, MleScan *s, const char *w, size_t len, bool ascii) {
+  const char *const *seconds = find_sql_two_word_seconds(w, len, ascii);
+  if (seconds != NULL) {
+    return (skip_mle_after_head_spaces(lexer, s) && read_mle_word_in(lexer, s, seconds)) ? 1 : 0;
+  }
+  if (word_in_list(w, len, ascii, SQL_IDENT_FOLLOWED_HEADS)) {
+    if (!skip_mle_after_head_spaces(lexer, s)) return 0;
+    return is_sql_ident_follower(lexer->lookahead, w, len, ascii) ? 1 : 0;
+  }
+  return match_mle_special_sql_word(lexer, s, w, len, ascii);
+}
+
+static int check_mle_post_boundary(TSLexer *lexer, MleScan *s, bool after_semi) {
+  bool consumed = false;
+  int tr = skip_mle_boundary_trivia(lexer, s, after_semi, &consumed);
+  if (tr != 0 || consumed) return tr;
+  if (after_semi && lexer->lookahead == '(') return check_mle_paren_query(lexer, s);
+  if (after_semi && lexer->lookahead == '<') {
+    advance(lexer);
+    s->saw_content = true;
+    s->at_line_start = false;
+    s->prev_sig = '<';
+    s->prev_regex_kw = false;
+    return lexer->lookahead == '<' ? 1 : 0;
+  }
+  if (!is_identifier_start(lexer->lookahead)) return 0;
+  char w[16];
+  bool ascii = true;
+  size_t len = read_mle_word(lexer, s, w, sizeof(w), &ascii);
+  if (lexer->lookahead == '\'') return 0;
+  return match_mle_sql_word(lexer, s, w, len, ascii);
+}
+
+static int check_mle_at_semi(TSLexer *lexer, MleScan *s) {
+  lexer->mark_end(lexer);
+  advance(lexer);
+  s->prev_sig = ';';
+  s->prev_regex_kw = false;
+  s->at_line_start = false;
+  return check_mle_post_boundary(lexer, s, true);
+}
+
+static int check_mle_after_brace(TSLexer *lexer, MleScan *s) {
+  lexer->mark_end(lexer);
+  bool consumed = false;
+  int tr = skip_mle_boundary_trivia(lexer, s, false, &consumed);
+  if (tr != 0 || consumed) return tr;
+  if (lexer->lookahead == ';') return check_mle_at_semi(lexer, s);
+  if (!is_identifier_start(lexer->lookahead)) return 0;
+  char w[16];
+  bool ascii = true;
+  size_t len = read_mle_word(lexer, s, w, sizeof(w), &ascii);
+  if (lexer->lookahead == '\'') return 0;
+  return match_mle_sql_word(lexer, s, w, len, ascii);
+}
+
+static int advance_mle_delim_or_atom(TSLexer *lexer, MleScan *s, int32_t c) {
+  s->saw_content = true;
+  s->at_line_start = false;
+  if (c == '"' || c == '\'' || c == '`') {
+    s->prev_sig = '"';
+    s->prev_regex_kw = false;
+    return skip_java_quoted(lexer, c) ? 0 : -1;
+  }
+  if (c == '{' || c == '(' || c == '[') {
+    advance(lexer);
+    s->depth++;
+    s->prev_sig = c;
+    s->prev_regex_kw = false;
+    return 0;
+  }
+  if (c == '}' || c == ')' || c == ']') {
+    if (s->depth == 0) return -1;
+    advance(lexer);
+    s->depth--;
+    s->prev_sig = c;
+    s->prev_regex_kw = false;
+    return (c == '}' && s->depth == 0) ? check_mle_after_brace(lexer, s) : 0;
+  }
+  advance(lexer);
+  s->prev_sig = c;
+  s->prev_regex_kw = false;
+  return 0;
+}
+
+static int step_mle_source_body(TSLexer *lexer, MleScan *s) {
   int32_t c = lexer->lookahead;
-  if (!advance_mle_unit(lexer, depth, saw_content)) return -1;
-  return (c == '}' && *depth == 0 && check_mle_top_boundary(lexer, '}')) ? 1 : 0;
+  if (is_space(c)) return skip_mle_inline_spaces(lexer, s), 0;
+  if (s->depth == 0 && s->saw_content && c == ';') return check_mle_at_semi(lexer, s);
+  if (c == '/') return handle_mle_slash(lexer, s, true);
+  if (is_js_ident_start(c)) {
+    char w[16];
+    bool ascii = true;
+    read_mle_word(lexer, s, w, sizeof(w), &ascii);
+    return 0;
+  }
+  if (is_digit(c)) {
+    while (is_identifier_char(lexer->lookahead)) advance(lexer);
+    s->saw_content = true;
+    s->at_line_start = false;
+    s->prev_sig = '0';
+    s->prev_regex_kw = false;
+    return 0;
+  }
+  return advance_mle_delim_or_atom(lexer, s, c);
 }
 
 static bool scan_mle_source_body(TSLexer *lexer, const bool *valid_symbols) {
   if (at_eof(lexer) || lexer->lookahead == ';') return false;
-  int depth = 0;
-  bool saw_content = false;
+  MleScan s = {0, 0, false, false, false};
   while (!at_eof(lexer)) {
-    int step = step_mle_source_body(lexer, &depth, &saw_content);
+    int step = step_mle_source_body(lexer, &s);
     if (step < 0) return emit_illegal(lexer, valid_symbols);
     if (step > 0) return (lexer->result_symbol = MLE_SOURCE_BODY), true;
   }
-  if (saw_content && depth == 0) {
+  if (s.saw_content && s.depth == 0) {
     lexer->mark_end(lexer);
     lexer->result_symbol = MLE_SOURCE_BODY;
     return true;
