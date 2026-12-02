@@ -301,24 +301,55 @@ const RESERVED = [
   'ZEROFILL',
 ];
 
-const RESERVED_FUNCTION_NAMES = [
-  'DATABASE',
-  'DEFAULT',
-  'GROUPING',
-  'IF',
-  'INSERT',
-  'LEFT',
-  'MOD',
-  'REPEAT',
-  'REPLACE',
-  'RIGHT',
-  'SCHEMA',
-  'VALUES',
-];
-
 const ZERO_ARG_WINDOW_NAMES = ['CUME_DIST', 'DENSE_RANK', 'PERCENT_RANK', 'RANK', 'ROW_NUMBER'];
 
-const SPECIAL_FUNCTION_NAMES = ['AVG', 'GET_FORMAT', 'JSON_VALUE', 'TIMESTAMPADD', 'TIMESTAMPDIFF', 'WEIGHT_STRING'];
+const MYSQL_DEDICATED_FUNCTIONS = {
+  zeroArg: ['DATABASE', 'ROW_COUNT', 'SCHEMA', 'USER'],
+  oneArg: [
+    'ascii',
+    'CHARSET',
+    'COLLATION',
+    'DATE',
+    'DAY',
+    'HOUR',
+    'MICROSECOND',
+    'MINUTE',
+    'MONTH',
+    'QUARTER',
+    'REVERSE',
+    'SECOND',
+    'SQL_TSI_DAY',
+    'SQL_TSI_HOUR',
+    'SQL_TSI_MINUTE',
+    'SQL_TSI_MONTH',
+    'SQL_TSI_QUARTER',
+    'SQL_TSI_SECOND',
+    'SQL_TSI_YEAR',
+    'TIME',
+    'YEAR',
+  ],
+  oneOrTwoArgs: ['LOG', 'SQL_TSI_WEEK', 'TIMESTAMP', 'WEEK'],
+  twoArgs: ['LEFT', 'MOD', 'POINT', 'REPEAT', 'RIGHT', 'TRUNCATE'],
+  twoOrThreeArgs: ['FORMAT'],
+  threeArgs: ['IF', 'REPLACE'],
+  fourArgs: ['INSERT'],
+  zeroOrMoreArgs: ['GEOMCOLLECTION', 'GEOMETRYCOLLECTION'],
+  oneOrMoreArgs: ['COALESCE', 'GROUPING', 'LINESTRING', 'MULTILINESTRING', 'MULTIPOINT', 'MULTIPOLYGON', 'POLYGON'],
+  columnArg: ['DEFAULT', 'VALUES'],
+};
+
+const RESERVED_WORD_SET = new Set(RESERVED);
+const SPECIAL_FUNCTION_NAMES = [
+  'AVG',
+  'GET_FORMAT',
+  'JSON_VALUE',
+  'TIMESTAMPADD',
+  'TIMESTAMPDIFF',
+  'WEIGHT_STRING',
+  ...Object.values(MYSQL_DEDICATED_FUNCTIONS)
+    .flat()
+    .filter((word) => !RESERVED_WORD_SET.has(word)),
+];
 
 const SIGNAL_CONDITION_ITEMS = [
   'CLASS_ORIGIN',
@@ -426,6 +457,12 @@ const RESTRICTED_LABEL_KEYWORDS = [
 ];
 
 const RESTRICTED_LVALUE_KEYWORDS = ['GLOBAL', 'LOCAL', 'PERSIST', 'PERSIST_ONLY', 'SESSION'];
+const RESTRICTED_ROLE_SET = new Set(RESTRICTED_ROLE_KEYWORDS);
+const RESTRICTED_LABEL_SET = new Set(RESTRICTED_LABEL_KEYWORDS);
+const RESTRICTED_LVALUE_SET = new Set(RESTRICTED_LVALUE_KEYWORDS);
+const ROLE_FUNCTION_NAMES = SPECIAL_FUNCTION_NAMES.filter((word) => !RESTRICTED_ROLE_SET.has(word));
+const LABEL_FUNCTION_NAMES = SPECIAL_FUNCTION_NAMES.filter((word) => !RESTRICTED_LABEL_SET.has(word));
+const LVALUE_FUNCTION_NAMES = SPECIAL_FUNCTION_NAMES.filter((word) => !RESTRICTED_LVALUE_SET.has(word));
 
 const UNUSED_RESERVED_WORDS = [
   'ACCESSIBLE',
@@ -1487,6 +1524,42 @@ function dateIntervalFunctionAlternatives($, expr, intervalExpr) {
 
 /**
  * @param {GrammarSymbols<string>} $
+ * @param {string[]} words
+ */
+function dedicatedFunctionName($, words) {
+  return field('name', choice(...words.map((word) => alias(keyword(word), $.identifier))));
+}
+
+/**
+ * @param {GrammarSymbols<string>} $
+ * @param {RuleOrLiteral} expr
+ * @returns {RuleOrLiteral[]}
+ */
+function mysqlDedicatedArityFunctionAlternatives($, expr) {
+  return [
+    seq(dedicatedFunctionName($, MYSQL_DEDICATED_FUNCTIONS.zeroArg), '(', ')'),
+    seq(dedicatedFunctionName($, MYSQL_DEDICATED_FUNCTIONS.oneArg), '(', expr, ')'),
+    seq(dedicatedFunctionName($, MYSQL_DEDICATED_FUNCTIONS.oneOrTwoArgs), '(', expr, optional(seq(',', expr)), ')'),
+    seq(dedicatedFunctionName($, MYSQL_DEDICATED_FUNCTIONS.twoArgs), '(', expr, ',', expr, ')'),
+    seq(
+      dedicatedFunctionName($, MYSQL_DEDICATED_FUNCTIONS.twoOrThreeArgs),
+      '(',
+      expr,
+      ',',
+      expr,
+      optional(seq(',', expr)),
+      ')'
+    ),
+    seq(dedicatedFunctionName($, MYSQL_DEDICATED_FUNCTIONS.threeArgs), '(', expr, ',', expr, ',', expr, ')'),
+    seq(dedicatedFunctionName($, MYSQL_DEDICATED_FUNCTIONS.fourArgs), '(', expr, ',', expr, ',', expr, ',', expr, ')'),
+    seq(dedicatedFunctionName($, MYSQL_DEDICATED_FUNCTIONS.zeroOrMoreArgs), '(', commaSep(expr), ')'),
+    seq(dedicatedFunctionName($, MYSQL_DEDICATED_FUNCTIONS.oneOrMoreArgs), '(', commaSep1(expr), ')'),
+    seq(dedicatedFunctionName($, MYSQL_DEDICATED_FUNCTIONS.columnArg), '(', $.column_reference, ')'),
+  ];
+}
+
+/**
+ * @param {GrammarSymbols<string>} $
  * @param {RuleOrLiteral} funcName
  * @param {RuleOrLiteral} expr
  * @param {RuleOrLiteral} bitExpr
@@ -1495,6 +1568,7 @@ function dateIntervalFunctionAlternatives($, expr, intervalExpr) {
 function pureScalarFunctionAlternatives($, funcName, expr, bitExpr) {
   return [
     seq(field('name', funcName), '(', commaSep(expr), ')'),
+    ...mysqlDedicatedArityFunctionAlternatives($, expr),
     seq(field('name', alias($._zero_arg_func_name, $.identifier)), '(', ')'),
     seq(
       field('name', choice(alias($._now_func_name, $.identifier), alias($._curtime_func_name, $.identifier))),
@@ -1749,7 +1823,7 @@ export default grammar({
 
   reserved: {
     global: () => reservedPatterns(),
-    function_name: () => reservedPatterns([...SPECIAL_FUNCTION_NAMES, ...TEMPORAL_LITERAL_KEYWORDS]),
+    function_name: () => reservedPatterns(SPECIAL_FUNCTION_NAMES),
     role: () => reservedPatterns(RESTRICTED_ROLE_KEYWORDS),
     label: () => reservedPatterns(RESTRICTED_LABEL_KEYWORDS),
     lvalue: () => reservedPatterns(RESTRICTED_LVALUE_KEYWORDS),
@@ -4633,8 +4707,7 @@ export default grammar({
         reserved('function_name', $.identifier),
         alias($._digit_identifier, $.identifier),
         $.quoted_identifier,
-        seq(field('schema', $._identifier), '.', field('function', $._dot_identifier)),
-        ...[...RESERVED_FUNCTION_NAMES, ...TEMPORAL_LITERAL_KEYWORDS].map((word) => alias(keyword(word), $.identifier))
+        seq(field('schema', $._identifier), '.', field('function', $._dot_identifier))
       ),
 
     _datetime_cast_type: ($) => seq(keyword('DATETIME'), optional(seq('(', $._fsp_literal, ')'))),
@@ -4709,8 +4782,7 @@ export default grammar({
         $.identifier,
         alias($._digit_identifier, $.identifier),
         $.quoted_identifier,
-        ...SPECIAL_FUNCTION_NAMES.map((word) => alias(keyword(word), $.identifier)),
-        ...TEMPORAL_LITERAL_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier)))
+        ...SPECIAL_FUNCTION_NAMES.map((word) => prec(-1, alias(keyword(word), $.identifier)))
       ),
 
     _role_identifier: ($) =>
@@ -4718,8 +4790,7 @@ export default grammar({
         reserved('role', $.identifier),
         alias($._digit_identifier, $.identifier),
         $.quoted_identifier,
-        ...SPECIAL_FUNCTION_NAMES.map((word) => alias(keyword(word), $.identifier)),
-        ...TEMPORAL_LITERAL_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier)))
+        ...ROLE_FUNCTION_NAMES.map((word) => prec(-1, alias(keyword(word), $.identifier)))
       ),
 
     _label_identifier: ($) =>
@@ -4727,8 +4798,7 @@ export default grammar({
         reserved('label', $.identifier),
         alias($._digit_identifier, $.identifier),
         $.quoted_identifier,
-        ...SPECIAL_FUNCTION_NAMES.map((word) => alias(keyword(word), $.identifier)),
-        ...TEMPORAL_LITERAL_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier)))
+        ...LABEL_FUNCTION_NAMES.map((word) => prec(-1, alias(keyword(word), $.identifier)))
       ),
 
     _lvalue_identifier: ($) =>
@@ -4736,8 +4806,7 @@ export default grammar({
         reserved('lvalue', $.identifier),
         alias($._digit_identifier, $.identifier),
         $.quoted_identifier,
-        ...SPECIAL_FUNCTION_NAMES.map((word) => alias(keyword(word), $.identifier)),
-        ...TEMPORAL_LITERAL_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier)))
+        ...LVALUE_FUNCTION_NAMES.map((word) => prec(-1, alias(keyword(word), $.identifier)))
       ),
 
     _dot_identifier: ($) => choice($._identifier, alias($._dot_context, $.identifier)),

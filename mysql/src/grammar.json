@@ -7506,6 +7506,1110 @@
               "type": "FIELD",
               "name": "name",
               "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Dd][Aa][Tt][Aa][Bb][Aa][Ss][Ee]"
+                      },
+                      "named": false,
+                      "value": "DATABASE"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Rr][Oo][Ww]_[Cc][Oo][Uu][Nn][Tt]"
+                      },
+                      "named": false,
+                      "value": "ROW_COUNT"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ss][Cc][Hh][Ee][Mm][Aa]"
+                      },
+                      "named": false,
+                      "value": "SCHEMA"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Uu][Ss][Ee][Rr]"
+                      },
+                      "named": false,
+                      "value": "USER"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Aa][Ss][Cc][Ii][Ii]"
+                      },
+                      "named": false,
+                      "value": "ASCII"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Cc][Hh][Aa][Rr][Ss][Ee][Tt]"
+                      },
+                      "named": false,
+                      "value": "CHARSET"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Cc][Oo][Ll][Ll][Aa][Tt][Ii][Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "COLLATION"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Dd][Aa][Tt][Ee]"
+                      },
+                      "named": false,
+                      "value": "DATE"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Dd][Aa][Yy]"
+                      },
+                      "named": false,
+                      "value": "DAY"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Hh][Oo][Uu][Rr]"
+                      },
+                      "named": false,
+                      "value": "HOUR"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Mm][Ii][Cc][Rr][Oo][Ss][Ee][Cc][Oo][Nn][Dd]"
+                      },
+                      "named": false,
+                      "value": "MICROSECOND"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Mm][Ii][Nn][Uu][Tt][Ee]"
+                      },
+                      "named": false,
+                      "value": "MINUTE"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Mm][Oo][Nn][Tt][Hh]"
+                      },
+                      "named": false,
+                      "value": "MONTH"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Qq][Uu][Aa][Rr][Tt][Ee][Rr]"
+                      },
+                      "named": false,
+                      "value": "QUARTER"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Rr][Ee][Vv][Ee][Rr][Ss][Ee]"
+                      },
+                      "named": false,
+                      "value": "REVERSE"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ss][Ee][Cc][Oo][Nn][Dd]"
+                      },
+                      "named": false,
+                      "value": "SECOND"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Dd][Aa][Yy]"
+                      },
+                      "named": false,
+                      "value": "SQL_TSI_DAY"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Hh][Oo][Uu][Rr]"
+                      },
+                      "named": false,
+                      "value": "SQL_TSI_HOUR"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Mm][Ii][Nn][Uu][Tt][Ee]"
+                      },
+                      "named": false,
+                      "value": "SQL_TSI_MINUTE"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Mm][Oo][Nn][Tt][Hh]"
+                      },
+                      "named": false,
+                      "value": "SQL_TSI_MONTH"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Qq][Uu][Aa][Rr][Tt][Ee][Rr]"
+                      },
+                      "named": false,
+                      "value": "SQL_TSI_QUARTER"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Ss][Ee][Cc][Oo][Nn][Dd]"
+                      },
+                      "named": false,
+                      "value": "SQL_TSI_SECOND"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Yy][Ee][Aa][Rr]"
+                      },
+                      "named": false,
+                      "value": "SQL_TSI_YEAR"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Tt][Ii][Mm][Ee]"
+                      },
+                      "named": false,
+                      "value": "TIME"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Yy][Ee][Aa][Rr]"
+                      },
+                      "named": false,
+                      "value": "YEAR"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ll][Oo][Gg]"
+                      },
+                      "named": false,
+                      "value": "LOG"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Ww][Ee][Ee][Kk]"
+                      },
+                      "named": false,
+                      "value": "SQL_TSI_WEEK"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp]"
+                      },
+                      "named": false,
+                      "value": "TIMESTAMP"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ww][Ee][Ee][Kk]"
+                      },
+                      "named": false,
+                      "value": "WEEK"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": ","
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_expression"
+                    }
+                  ]
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ll][Ee][Ff][Tt]"
+                      },
+                      "named": false,
+                      "value": "LEFT"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Mm][Oo][Dd]"
+                      },
+                      "named": false,
+                      "value": "MOD"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Pp][Oo][Ii][Nn][Tt]"
+                      },
+                      "named": false,
+                      "value": "POINT"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Rr][Ee][Pp][Ee][Aa][Tt]"
+                      },
+                      "named": false,
+                      "value": "REPEAT"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Rr][Ii][Gg][Hh][Tt]"
+                      },
+                      "named": false,
+                      "value": "RIGHT"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Tt][Rr][Uu][Nn][Cc][Aa][Tt][Ee]"
+                      },
+                      "named": false,
+                      "value": "TRUNCATE"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            },
+            {
+              "type": "STRING",
+              "value": ","
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ff][Oo][Rr][Mm][Aa][Tt]"
+                      },
+                      "named": false,
+                      "value": "FORMAT"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            },
+            {
+              "type": "STRING",
+              "value": ","
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": ","
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_expression"
+                    }
+                  ]
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ii][Ff]"
+                      },
+                      "named": false,
+                      "value": "IF"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Rr][Ee][Pp][Ll][Aa][Cc][Ee]"
+                      },
+                      "named": false,
+                      "value": "REPLACE"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            },
+            {
+              "type": "STRING",
+              "value": ","
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            },
+            {
+              "type": "STRING",
+              "value": ","
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ii][Nn][Ss][Ee][Rr][Tt]"
+                      },
+                      "named": false,
+                      "value": "INSERT"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            },
+            {
+              "type": "STRING",
+              "value": ","
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            },
+            {
+              "type": "STRING",
+              "value": ","
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            },
+            {
+              "type": "STRING",
+              "value": ","
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Gg][Ee][Oo][Mm][Cc][Oo][Ll][Ll][Ee][Cc][Tt][Ii][Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "GEOMCOLLECTION"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Gg][Ee][Oo][Mm][Ee][Tt][Rr][Yy][Cc][Oo][Ll][Ll][Ee][Cc][Tt][Ii][Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "GEOMETRYCOLLECTION"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_expression"
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": ","
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_expression"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Cc][Oo][Aa][Ll][Ee][Ss][Cc][Ee]"
+                      },
+                      "named": false,
+                      "value": "COALESCE"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Gg][Rr][Oo][Uu][Pp][Ii][Nn][Gg]"
+                      },
+                      "named": false,
+                      "value": "GROUPING"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ll][Ii][Nn][Ee][Ss][Tt][Rr][Ii][Nn][Gg]"
+                      },
+                      "named": false,
+                      "value": "LINESTRING"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Mm][Uu][Ll][Tt][Ii][Ll][Ii][Nn][Ee][Ss][Tt][Rr][Ii][Nn][Gg]"
+                      },
+                      "named": false,
+                      "value": "MULTILINESTRING"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Mm][Uu][Ll][Tt][Ii][Pp][Oo][Ii][Nn][Tt]"
+                      },
+                      "named": false,
+                      "value": "MULTIPOINT"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Mm][Uu][Ll][Tt][Ii][Pp][Oo][Ll][Yy][Gg][Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "MULTIPOLYGON"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Pp][Oo][Ll][Yy][Gg][Oo][Nn]"
+                      },
+                      "named": false,
+                      "value": "POLYGON"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": ","
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_expression"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Dd][Ee][Ff][Aa][Uu][Ll][Tt]"
+                      },
+                      "named": false,
+                      "value": "DEFAULT"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Vv][Aa][Ll][Uu][Ee][Ss]"
+                      },
+                      "named": false,
+                      "value": "VALUES"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "SYMBOL",
+              "name": "column_reference"
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
                 "type": "ALIAS",
                 "content": {
                   "type": "SYMBOL",
@@ -45398,216 +46502,6 @@
               }
             }
           ]
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Dd][Aa][Tt][Aa][Bb][Aa][Ss][Ee]"
-            },
-            "named": false,
-            "value": "DATABASE"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Dd][Ee][Ff][Aa][Uu][Ll][Tt]"
-            },
-            "named": false,
-            "value": "DEFAULT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Gg][Rr][Oo][Uu][Pp][Ii][Nn][Gg]"
-            },
-            "named": false,
-            "value": "GROUPING"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ii][Ff]"
-            },
-            "named": false,
-            "value": "IF"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ii][Nn][Ss][Ee][Rr][Tt]"
-            },
-            "named": false,
-            "value": "INSERT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ll][Ee][Ff][Tt]"
-            },
-            "named": false,
-            "value": "LEFT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Mm][Oo][Dd]"
-            },
-            "named": false,
-            "value": "MOD"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Rr][Ee][Pp][Ee][Aa][Tt]"
-            },
-            "named": false,
-            "value": "REPEAT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Rr][Ee][Pp][Ll][Aa][Cc][Ee]"
-            },
-            "named": false,
-            "value": "REPLACE"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Rr][Ii][Gg][Hh][Tt]"
-            },
-            "named": false,
-            "value": "RIGHT"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ss][Cc][Hh][Ee][Mm][Aa]"
-            },
-            "named": false,
-            "value": "SCHEMA"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Vv][Aa][Ll][Uu][Ee][Ss]"
-            },
-            "named": false,
-            "value": "VALUES"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Dd][Aa][Tt][Ee]"
-            },
-            "named": false,
-            "value": "DATE"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Tt][Ii][Mm][Ee]"
-            },
-            "named": false,
-            "value": "TIME"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp]"
-            },
-            "named": false,
-            "value": "TIMESTAMP"
-          },
-          "named": true,
-          "value": "identifier"
         }
       ]
     },
@@ -46566,88 +47460,202 @@
           "name": "quoted_identifier"
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Aa][Vv][Gg]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Vv][Gg]"
+              },
+              "named": false,
+              "value": "AVG"
             },
-            "named": false,
-            "value": "AVG"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Gg][Ee][Tt]_[Ff][Oo][Rr][Mm][Aa][Tt]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Gg][Ee][Tt]_[Ff][Oo][Rr][Mm][Aa][Tt]"
+              },
+              "named": false,
+              "value": "GET_FORMAT"
             },
-            "named": false,
-            "value": "GET_FORMAT"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Jj][Ss][Oo][Nn]_[Vv][Aa][Ll][Uu][Ee]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Jj][Ss][Oo][Nn]_[Vv][Aa][Ll][Uu][Ee]"
+              },
+              "named": false,
+              "value": "JSON_VALUE"
             },
-            "named": false,
-            "value": "JSON_VALUE"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Aa][Dd][Dd]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Aa][Dd][Dd]"
+              },
+              "named": false,
+              "value": "TIMESTAMPADD"
             },
-            "named": false,
-            "value": "TIMESTAMPADD"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Dd][Ii][Ff][Ff]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Dd][Ii][Ff][Ff]"
+              },
+              "named": false,
+              "value": "TIMESTAMPDIFF"
             },
-            "named": false,
-            "value": "TIMESTAMPDIFF"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Ww][Ee][Ii][Gg][Hh][Tt]_[Ss][Tt][Rr][Ii][Nn][Gg]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ww][Ee][Ii][Gg][Hh][Tt]_[Ss][Tt][Rr][Ii][Nn][Gg]"
+              },
+              "named": false,
+              "value": "WEIGHT_STRING"
             },
-            "named": false,
-            "value": "WEIGHT_STRING"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Rr][Oo][Ww]_[Cc][Oo][Uu][Nn][Tt]"
+              },
+              "named": false,
+              "value": "ROW_COUNT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Uu][Ss][Ee][Rr]"
+              },
+              "named": false,
+              "value": "USER"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Ss][Cc][Ii][Ii]"
+              },
+              "named": false,
+              "value": "ASCII"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Cc][Hh][Aa][Rr][Ss][Ee][Tt]"
+              },
+              "named": false,
+              "value": "CHARSET"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Cc][Oo][Ll][Ll][Aa][Tt][Ii][Oo][Nn]"
+              },
+              "named": false,
+              "value": "COLLATION"
+            },
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
           "type": "PREC",
@@ -46662,6 +47670,276 @@
               },
               "named": false,
               "value": "DATE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Dd][Aa][Yy]"
+              },
+              "named": false,
+              "value": "DAY"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Hh][Oo][Uu][Rr]"
+              },
+              "named": false,
+              "value": "HOUR"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Ii][Cc][Rr][Oo][Ss][Ee][Cc][Oo][Nn][Dd]"
+              },
+              "named": false,
+              "value": "MICROSECOND"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Ii][Nn][Uu][Tt][Ee]"
+              },
+              "named": false,
+              "value": "MINUTE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Oo][Nn][Tt][Hh]"
+              },
+              "named": false,
+              "value": "MONTH"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Qq][Uu][Aa][Rr][Tt][Ee][Rr]"
+              },
+              "named": false,
+              "value": "QUARTER"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Rr][Ee][Vv][Ee][Rr][Ss][Ee]"
+              },
+              "named": false,
+              "value": "REVERSE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Ee][Cc][Oo][Nn][Dd]"
+              },
+              "named": false,
+              "value": "SECOND"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Dd][Aa][Yy]"
+              },
+              "named": false,
+              "value": "SQL_TSI_DAY"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Hh][Oo][Uu][Rr]"
+              },
+              "named": false,
+              "value": "SQL_TSI_HOUR"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Mm][Ii][Nn][Uu][Tt][Ee]"
+              },
+              "named": false,
+              "value": "SQL_TSI_MINUTE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Mm][Oo][Nn][Tt][Hh]"
+              },
+              "named": false,
+              "value": "SQL_TSI_MONTH"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Qq][Uu][Aa][Rr][Tt][Ee][Rr]"
+              },
+              "named": false,
+              "value": "SQL_TSI_QUARTER"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Ss][Ee][Cc][Oo][Nn][Dd]"
+              },
+              "named": false,
+              "value": "SQL_TSI_SECOND"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Yy][Ee][Aa][Rr]"
+              },
+              "named": false,
+              "value": "SQL_TSI_YEAR"
             },
             "named": true,
             "value": "identifier"
@@ -46694,10 +47972,280 @@
               "type": "ALIAS",
               "content": {
                 "type": "PATTERN",
+                "value": "[Yy][Ee][Aa][Rr]"
+              },
+              "named": false,
+              "value": "YEAR"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ll][Oo][Gg]"
+              },
+              "named": false,
+              "value": "LOG"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Ww][Ee][Ee][Kk]"
+              },
+              "named": false,
+              "value": "SQL_TSI_WEEK"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
                 "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp]"
               },
               "named": false,
               "value": "TIMESTAMP"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ww][Ee][Ee][Kk]"
+              },
+              "named": false,
+              "value": "WEEK"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Pp][Oo][Ii][Nn][Tt]"
+              },
+              "named": false,
+              "value": "POINT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Tt][Rr][Uu][Nn][Cc][Aa][Tt][Ee]"
+              },
+              "named": false,
+              "value": "TRUNCATE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ff][Oo][Rr][Mm][Aa][Tt]"
+              },
+              "named": false,
+              "value": "FORMAT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Gg][Ee][Oo][Mm][Cc][Oo][Ll][Ll][Ee][Cc][Tt][Ii][Oo][Nn]"
+              },
+              "named": false,
+              "value": "GEOMCOLLECTION"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Gg][Ee][Oo][Mm][Ee][Tt][Rr][Yy][Cc][Oo][Ll][Ll][Ee][Cc][Tt][Ii][Oo][Nn]"
+              },
+              "named": false,
+              "value": "GEOMETRYCOLLECTION"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Cc][Oo][Aa][Ll][Ee][Ss][Cc][Ee]"
+              },
+              "named": false,
+              "value": "COALESCE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ll][Ii][Nn][Ee][Ss][Tt][Rr][Ii][Nn][Gg]"
+              },
+              "named": false,
+              "value": "LINESTRING"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Uu][Ll][Tt][Ii][Ll][Ii][Nn][Ee][Ss][Tt][Rr][Ii][Nn][Gg]"
+              },
+              "named": false,
+              "value": "MULTILINESTRING"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Uu][Ll][Tt][Ii][Pp][Oo][Ii][Nn][Tt]"
+              },
+              "named": false,
+              "value": "MULTIPOINT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Uu][Ll][Tt][Ii][Pp][Oo][Ll][Yy][Gg][Oo][Nn]"
+              },
+              "named": false,
+              "value": "MULTIPOLYGON"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Pp][Oo][Ll][Yy][Gg][Oo][Nn]"
+              },
+              "named": false,
+              "value": "POLYGON"
             },
             "named": true,
             "value": "identifier"
@@ -46730,88 +48278,202 @@
           "name": "quoted_identifier"
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Aa][Vv][Gg]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Vv][Gg]"
+              },
+              "named": false,
+              "value": "AVG"
             },
-            "named": false,
-            "value": "AVG"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Gg][Ee][Tt]_[Ff][Oo][Rr][Mm][Aa][Tt]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Gg][Ee][Tt]_[Ff][Oo][Rr][Mm][Aa][Tt]"
+              },
+              "named": false,
+              "value": "GET_FORMAT"
             },
-            "named": false,
-            "value": "GET_FORMAT"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Jj][Ss][Oo][Nn]_[Vv][Aa][Ll][Uu][Ee]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Jj][Ss][Oo][Nn]_[Vv][Aa][Ll][Uu][Ee]"
+              },
+              "named": false,
+              "value": "JSON_VALUE"
             },
-            "named": false,
-            "value": "JSON_VALUE"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Aa][Dd][Dd]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Aa][Dd][Dd]"
+              },
+              "named": false,
+              "value": "TIMESTAMPADD"
             },
-            "named": false,
-            "value": "TIMESTAMPADD"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Dd][Ii][Ff][Ff]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Dd][Ii][Ff][Ff]"
+              },
+              "named": false,
+              "value": "TIMESTAMPDIFF"
             },
-            "named": false,
-            "value": "TIMESTAMPDIFF"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Ww][Ee][Ii][Gg][Hh][Tt]_[Ss][Tt][Rr][Ii][Nn][Gg]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ww][Ee][Ii][Gg][Hh][Tt]_[Ss][Tt][Rr][Ii][Nn][Gg]"
+              },
+              "named": false,
+              "value": "WEIGHT_STRING"
             },
-            "named": false,
-            "value": "WEIGHT_STRING"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Rr][Oo][Ww]_[Cc][Oo][Uu][Nn][Tt]"
+              },
+              "named": false,
+              "value": "ROW_COUNT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Uu][Ss][Ee][Rr]"
+              },
+              "named": false,
+              "value": "USER"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Ss][Cc][Ii][Ii]"
+              },
+              "named": false,
+              "value": "ASCII"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Cc][Hh][Aa][Rr][Ss][Ee][Tt]"
+              },
+              "named": false,
+              "value": "CHARSET"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Cc][Oo][Ll][Ll][Aa][Tt][Ii][Oo][Nn]"
+              },
+              "named": false,
+              "value": "COLLATION"
+            },
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
           "type": "PREC",
@@ -46826,6 +48488,276 @@
               },
               "named": false,
               "value": "DATE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Dd][Aa][Yy]"
+              },
+              "named": false,
+              "value": "DAY"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Hh][Oo][Uu][Rr]"
+              },
+              "named": false,
+              "value": "HOUR"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Ii][Cc][Rr][Oo][Ss][Ee][Cc][Oo][Nn][Dd]"
+              },
+              "named": false,
+              "value": "MICROSECOND"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Ii][Nn][Uu][Tt][Ee]"
+              },
+              "named": false,
+              "value": "MINUTE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Oo][Nn][Tt][Hh]"
+              },
+              "named": false,
+              "value": "MONTH"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Qq][Uu][Aa][Rr][Tt][Ee][Rr]"
+              },
+              "named": false,
+              "value": "QUARTER"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Rr][Ee][Vv][Ee][Rr][Ss][Ee]"
+              },
+              "named": false,
+              "value": "REVERSE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Ee][Cc][Oo][Nn][Dd]"
+              },
+              "named": false,
+              "value": "SECOND"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Dd][Aa][Yy]"
+              },
+              "named": false,
+              "value": "SQL_TSI_DAY"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Hh][Oo][Uu][Rr]"
+              },
+              "named": false,
+              "value": "SQL_TSI_HOUR"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Mm][Ii][Nn][Uu][Tt][Ee]"
+              },
+              "named": false,
+              "value": "SQL_TSI_MINUTE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Mm][Oo][Nn][Tt][Hh]"
+              },
+              "named": false,
+              "value": "SQL_TSI_MONTH"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Qq][Uu][Aa][Rr][Tt][Ee][Rr]"
+              },
+              "named": false,
+              "value": "SQL_TSI_QUARTER"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Ss][Ee][Cc][Oo][Nn][Dd]"
+              },
+              "named": false,
+              "value": "SQL_TSI_SECOND"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Yy][Ee][Aa][Rr]"
+              },
+              "named": false,
+              "value": "SQL_TSI_YEAR"
             },
             "named": true,
             "value": "identifier"
@@ -46858,10 +48790,280 @@
               "type": "ALIAS",
               "content": {
                 "type": "PATTERN",
+                "value": "[Yy][Ee][Aa][Rr]"
+              },
+              "named": false,
+              "value": "YEAR"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ll][Oo][Gg]"
+              },
+              "named": false,
+              "value": "LOG"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Ww][Ee][Ee][Kk]"
+              },
+              "named": false,
+              "value": "SQL_TSI_WEEK"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
                 "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp]"
               },
               "named": false,
               "value": "TIMESTAMP"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ww][Ee][Ee][Kk]"
+              },
+              "named": false,
+              "value": "WEEK"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Pp][Oo][Ii][Nn][Tt]"
+              },
+              "named": false,
+              "value": "POINT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Tt][Rr][Uu][Nn][Cc][Aa][Tt][Ee]"
+              },
+              "named": false,
+              "value": "TRUNCATE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ff][Oo][Rr][Mm][Aa][Tt]"
+              },
+              "named": false,
+              "value": "FORMAT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Gg][Ee][Oo][Mm][Cc][Oo][Ll][Ll][Ee][Cc][Tt][Ii][Oo][Nn]"
+              },
+              "named": false,
+              "value": "GEOMCOLLECTION"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Gg][Ee][Oo][Mm][Ee][Tt][Rr][Yy][Cc][Oo][Ll][Ll][Ee][Cc][Tt][Ii][Oo][Nn]"
+              },
+              "named": false,
+              "value": "GEOMETRYCOLLECTION"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Cc][Oo][Aa][Ll][Ee][Ss][Cc][Ee]"
+              },
+              "named": false,
+              "value": "COALESCE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ll][Ii][Nn][Ee][Ss][Tt][Rr][Ii][Nn][Gg]"
+              },
+              "named": false,
+              "value": "LINESTRING"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Uu][Ll][Tt][Ii][Ll][Ii][Nn][Ee][Ss][Tt][Rr][Ii][Nn][Gg]"
+              },
+              "named": false,
+              "value": "MULTILINESTRING"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Uu][Ll][Tt][Ii][Pp][Oo][Ii][Nn][Tt]"
+              },
+              "named": false,
+              "value": "MULTIPOINT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Uu][Ll][Tt][Ii][Pp][Oo][Ll][Yy][Gg][Oo][Nn]"
+              },
+              "named": false,
+              "value": "MULTIPOLYGON"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Pp][Oo][Ll][Yy][Gg][Oo][Nn]"
+              },
+              "named": false,
+              "value": "POLYGON"
             },
             "named": true,
             "value": "identifier"
@@ -46894,88 +49096,166 @@
           "name": "quoted_identifier"
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Aa][Vv][Gg]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Vv][Gg]"
+              },
+              "named": false,
+              "value": "AVG"
             },
-            "named": false,
-            "value": "AVG"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Gg][Ee][Tt]_[Ff][Oo][Rr][Mm][Aa][Tt]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Gg][Ee][Tt]_[Ff][Oo][Rr][Mm][Aa][Tt]"
+              },
+              "named": false,
+              "value": "GET_FORMAT"
             },
-            "named": false,
-            "value": "GET_FORMAT"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Jj][Ss][Oo][Nn]_[Vv][Aa][Ll][Uu][Ee]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Jj][Ss][Oo][Nn]_[Vv][Aa][Ll][Uu][Ee]"
+              },
+              "named": false,
+              "value": "JSON_VALUE"
             },
-            "named": false,
-            "value": "JSON_VALUE"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Aa][Dd][Dd]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Aa][Dd][Dd]"
+              },
+              "named": false,
+              "value": "TIMESTAMPADD"
             },
-            "named": false,
-            "value": "TIMESTAMPADD"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Dd][Ii][Ff][Ff]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Dd][Ii][Ff][Ff]"
+              },
+              "named": false,
+              "value": "TIMESTAMPDIFF"
             },
-            "named": false,
-            "value": "TIMESTAMPDIFF"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Ww][Ee][Ii][Gg][Hh][Tt]_[Ss][Tt][Rr][Ii][Nn][Gg]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ww][Ee][Ii][Gg][Hh][Tt]_[Ss][Tt][Rr][Ii][Nn][Gg]"
+              },
+              "named": false,
+              "value": "WEIGHT_STRING"
             },
-            "named": false,
-            "value": "WEIGHT_STRING"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Rr][Oo][Ww]_[Cc][Oo][Uu][Nn][Tt]"
+              },
+              "named": false,
+              "value": "ROW_COUNT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Uu][Ss][Ee][Rr]"
+              },
+              "named": false,
+              "value": "USER"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Cc][Oo][Ll][Ll][Aa][Tt][Ii][Oo][Nn]"
+              },
+              "named": false,
+              "value": "COLLATION"
+            },
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
           "type": "PREC",
@@ -46990,6 +49270,276 @@
               },
               "named": false,
               "value": "DATE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Dd][Aa][Yy]"
+              },
+              "named": false,
+              "value": "DAY"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Hh][Oo][Uu][Rr]"
+              },
+              "named": false,
+              "value": "HOUR"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Ii][Cc][Rr][Oo][Ss][Ee][Cc][Oo][Nn][Dd]"
+              },
+              "named": false,
+              "value": "MICROSECOND"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Ii][Nn][Uu][Tt][Ee]"
+              },
+              "named": false,
+              "value": "MINUTE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Oo][Nn][Tt][Hh]"
+              },
+              "named": false,
+              "value": "MONTH"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Qq][Uu][Aa][Rr][Tt][Ee][Rr]"
+              },
+              "named": false,
+              "value": "QUARTER"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Rr][Ee][Vv][Ee][Rr][Ss][Ee]"
+              },
+              "named": false,
+              "value": "REVERSE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Ee][Cc][Oo][Nn][Dd]"
+              },
+              "named": false,
+              "value": "SECOND"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Dd][Aa][Yy]"
+              },
+              "named": false,
+              "value": "SQL_TSI_DAY"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Hh][Oo][Uu][Rr]"
+              },
+              "named": false,
+              "value": "SQL_TSI_HOUR"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Mm][Ii][Nn][Uu][Tt][Ee]"
+              },
+              "named": false,
+              "value": "SQL_TSI_MINUTE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Mm][Oo][Nn][Tt][Hh]"
+              },
+              "named": false,
+              "value": "SQL_TSI_MONTH"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Qq][Uu][Aa][Rr][Tt][Ee][Rr]"
+              },
+              "named": false,
+              "value": "SQL_TSI_QUARTER"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Ss][Ee][Cc][Oo][Nn][Dd]"
+              },
+              "named": false,
+              "value": "SQL_TSI_SECOND"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Yy][Ee][Aa][Rr]"
+              },
+              "named": false,
+              "value": "SQL_TSI_YEAR"
             },
             "named": true,
             "value": "identifier"
@@ -47022,10 +49572,262 @@
               "type": "ALIAS",
               "content": {
                 "type": "PATTERN",
+                "value": "[Yy][Ee][Aa][Rr]"
+              },
+              "named": false,
+              "value": "YEAR"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ll][Oo][Gg]"
+              },
+              "named": false,
+              "value": "LOG"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Ww][Ee][Ee][Kk]"
+              },
+              "named": false,
+              "value": "SQL_TSI_WEEK"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
                 "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp]"
               },
               "named": false,
               "value": "TIMESTAMP"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ww][Ee][Ee][Kk]"
+              },
+              "named": false,
+              "value": "WEEK"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Pp][Oo][Ii][Nn][Tt]"
+              },
+              "named": false,
+              "value": "POINT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ff][Oo][Rr][Mm][Aa][Tt]"
+              },
+              "named": false,
+              "value": "FORMAT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Gg][Ee][Oo][Mm][Cc][Oo][Ll][Ll][Ee][Cc][Tt][Ii][Oo][Nn]"
+              },
+              "named": false,
+              "value": "GEOMCOLLECTION"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Gg][Ee][Oo][Mm][Ee][Tt][Rr][Yy][Cc][Oo][Ll][Ll][Ee][Cc][Tt][Ii][Oo][Nn]"
+              },
+              "named": false,
+              "value": "GEOMETRYCOLLECTION"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Cc][Oo][Aa][Ll][Ee][Ss][Cc][Ee]"
+              },
+              "named": false,
+              "value": "COALESCE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ll][Ii][Nn][Ee][Ss][Tt][Rr][Ii][Nn][Gg]"
+              },
+              "named": false,
+              "value": "LINESTRING"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Uu][Ll][Tt][Ii][Ll][Ii][Nn][Ee][Ss][Tt][Rr][Ii][Nn][Gg]"
+              },
+              "named": false,
+              "value": "MULTILINESTRING"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Uu][Ll][Tt][Ii][Pp][Oo][Ii][Nn][Tt]"
+              },
+              "named": false,
+              "value": "MULTIPOINT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Uu][Ll][Tt][Ii][Pp][Oo][Ll][Yy][Gg][Oo][Nn]"
+              },
+              "named": false,
+              "value": "MULTIPOLYGON"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Pp][Oo][Ll][Yy][Gg][Oo][Nn]"
+              },
+              "named": false,
+              "value": "POLYGON"
             },
             "named": true,
             "value": "identifier"
@@ -47058,88 +49860,202 @@
           "name": "quoted_identifier"
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Aa][Vv][Gg]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Vv][Gg]"
+              },
+              "named": false,
+              "value": "AVG"
             },
-            "named": false,
-            "value": "AVG"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Gg][Ee][Tt]_[Ff][Oo][Rr][Mm][Aa][Tt]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Gg][Ee][Tt]_[Ff][Oo][Rr][Mm][Aa][Tt]"
+              },
+              "named": false,
+              "value": "GET_FORMAT"
             },
-            "named": false,
-            "value": "GET_FORMAT"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Jj][Ss][Oo][Nn]_[Vv][Aa][Ll][Uu][Ee]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Jj][Ss][Oo][Nn]_[Vv][Aa][Ll][Uu][Ee]"
+              },
+              "named": false,
+              "value": "JSON_VALUE"
             },
-            "named": false,
-            "value": "JSON_VALUE"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Aa][Dd][Dd]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Aa][Dd][Dd]"
+              },
+              "named": false,
+              "value": "TIMESTAMPADD"
             },
-            "named": false,
-            "value": "TIMESTAMPADD"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Dd][Ii][Ff][Ff]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp][Dd][Ii][Ff][Ff]"
+              },
+              "named": false,
+              "value": "TIMESTAMPDIFF"
             },
-            "named": false,
-            "value": "TIMESTAMPDIFF"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "ALIAS",
+          "type": "PREC",
+          "value": -1,
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "[Ww][Ee][Ii][Gg][Hh][Tt]_[Ss][Tt][Rr][Ii][Nn][Gg]"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ww][Ee][Ii][Gg][Hh][Tt]_[Ss][Tt][Rr][Ii][Nn][Gg]"
+              },
+              "named": false,
+              "value": "WEIGHT_STRING"
             },
-            "named": false,
-            "value": "WEIGHT_STRING"
-          },
-          "named": true,
-          "value": "identifier"
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Rr][Oo][Ww]_[Cc][Oo][Uu][Nn][Tt]"
+              },
+              "named": false,
+              "value": "ROW_COUNT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Uu][Ss][Ee][Rr]"
+              },
+              "named": false,
+              "value": "USER"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Ss][Cc][Ii][Ii]"
+              },
+              "named": false,
+              "value": "ASCII"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Cc][Hh][Aa][Rr][Ss][Ee][Tt]"
+              },
+              "named": false,
+              "value": "CHARSET"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Cc][Oo][Ll][Ll][Aa][Tt][Ii][Oo][Nn]"
+              },
+              "named": false,
+              "value": "COLLATION"
+            },
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
           "type": "PREC",
@@ -47154,6 +50070,276 @@
               },
               "named": false,
               "value": "DATE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Dd][Aa][Yy]"
+              },
+              "named": false,
+              "value": "DAY"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Hh][Oo][Uu][Rr]"
+              },
+              "named": false,
+              "value": "HOUR"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Ii][Cc][Rr][Oo][Ss][Ee][Cc][Oo][Nn][Dd]"
+              },
+              "named": false,
+              "value": "MICROSECOND"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Ii][Nn][Uu][Tt][Ee]"
+              },
+              "named": false,
+              "value": "MINUTE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Oo][Nn][Tt][Hh]"
+              },
+              "named": false,
+              "value": "MONTH"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Qq][Uu][Aa][Rr][Tt][Ee][Rr]"
+              },
+              "named": false,
+              "value": "QUARTER"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Rr][Ee][Vv][Ee][Rr][Ss][Ee]"
+              },
+              "named": false,
+              "value": "REVERSE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Ee][Cc][Oo][Nn][Dd]"
+              },
+              "named": false,
+              "value": "SECOND"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Dd][Aa][Yy]"
+              },
+              "named": false,
+              "value": "SQL_TSI_DAY"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Hh][Oo][Uu][Rr]"
+              },
+              "named": false,
+              "value": "SQL_TSI_HOUR"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Mm][Ii][Nn][Uu][Tt][Ee]"
+              },
+              "named": false,
+              "value": "SQL_TSI_MINUTE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Mm][Oo][Nn][Tt][Hh]"
+              },
+              "named": false,
+              "value": "SQL_TSI_MONTH"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Qq][Uu][Aa][Rr][Tt][Ee][Rr]"
+              },
+              "named": false,
+              "value": "SQL_TSI_QUARTER"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Ss][Ee][Cc][Oo][Nn][Dd]"
+              },
+              "named": false,
+              "value": "SQL_TSI_SECOND"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Yy][Ee][Aa][Rr]"
+              },
+              "named": false,
+              "value": "SQL_TSI_YEAR"
             },
             "named": true,
             "value": "identifier"
@@ -47186,10 +50372,280 @@
               "type": "ALIAS",
               "content": {
                 "type": "PATTERN",
+                "value": "[Yy][Ee][Aa][Rr]"
+              },
+              "named": false,
+              "value": "YEAR"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ll][Oo][Gg]"
+              },
+              "named": false,
+              "value": "LOG"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Ww][Ee][Ee][Kk]"
+              },
+              "named": false,
+              "value": "SQL_TSI_WEEK"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
                 "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp]"
               },
               "named": false,
               "value": "TIMESTAMP"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ww][Ee][Ee][Kk]"
+              },
+              "named": false,
+              "value": "WEEK"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Pp][Oo][Ii][Nn][Tt]"
+              },
+              "named": false,
+              "value": "POINT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Tt][Rr][Uu][Nn][Cc][Aa][Tt][Ee]"
+              },
+              "named": false,
+              "value": "TRUNCATE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ff][Oo][Rr][Mm][Aa][Tt]"
+              },
+              "named": false,
+              "value": "FORMAT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Gg][Ee][Oo][Mm][Cc][Oo][Ll][Ll][Ee][Cc][Tt][Ii][Oo][Nn]"
+              },
+              "named": false,
+              "value": "GEOMCOLLECTION"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Gg][Ee][Oo][Mm][Ee][Tt][Rr][Yy][Cc][Oo][Ll][Ll][Ee][Cc][Tt][Ii][Oo][Nn]"
+              },
+              "named": false,
+              "value": "GEOMETRYCOLLECTION"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Cc][Oo][Aa][Ll][Ee][Ss][Cc][Ee]"
+              },
+              "named": false,
+              "value": "COALESCE"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ll][Ii][Nn][Ee][Ss][Tt][Rr][Ii][Nn][Gg]"
+              },
+              "named": false,
+              "value": "LINESTRING"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Uu][Ll][Tt][Ii][Ll][Ii][Nn][Ee][Ss][Tt][Rr][Ii][Nn][Gg]"
+              },
+              "named": false,
+              "value": "MULTILINESTRING"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Uu][Ll][Tt][Ii][Pp][Oo][Ii][Nn][Tt]"
+              },
+              "named": false,
+              "value": "MULTIPOINT"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Mm][Uu][Ll][Tt][Ii][Pp][Oo][Ll][Yy][Gg][Oo][Nn]"
+              },
+              "named": false,
+              "value": "MULTIPOLYGON"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Pp][Oo][Ll][Yy][Gg][Oo][Nn]"
+              },
+              "named": false,
+              "value": "POLYGON"
             },
             "named": true,
             "value": "identifier"
@@ -49963,7 +53419,87 @@
       },
       {
         "type": "PATTERN",
+        "value": "[Rr][Oo][Ww]_[Cc][Oo][Uu][Nn][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Uu][Ss][Ee][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Aa][Ss][Cc][Ii][Ii]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Cc][Hh][Aa][Rr][Ss][Ee][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Cc][Oo][Ll][Ll][Aa][Tt][Ii][Oo][Nn]"
+      },
+      {
+        "type": "PATTERN",
         "value": "[Dd][Aa][Tt][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Dd][Aa][Yy]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Hh][Oo][Uu][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Mm][Ii][Cc][Rr][Oo][Ss][Ee][Cc][Oo][Nn][Dd]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Mm][Ii][Nn][Uu][Tt][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Mm][Oo][Nn][Tt][Hh]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Qq][Uu][Aa][Rr][Tt][Ee][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Rr][Ee][Vv][Ee][Rr][Ss][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ss][Ee][Cc][Oo][Nn][Dd]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Dd][Aa][Yy]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Hh][Oo][Uu][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Mm][Ii][Nn][Uu][Tt][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Mm][Oo][Nn][Tt][Hh]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Qq][Uu][Aa][Rr][Tt][Ee][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Ss][Ee][Cc][Oo][Nn][Dd]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Yy][Ee][Aa][Rr]"
       },
       {
         "type": "PATTERN",
@@ -49971,7 +53507,67 @@
       },
       {
         "type": "PATTERN",
+        "value": "[Yy][Ee][Aa][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ll][Oo][Gg]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ss][Qq][Ll]_[Tt][Ss][Ii]_[Ww][Ee][Ee][Kk]"
+      },
+      {
+        "type": "PATTERN",
         "value": "[Tt][Ii][Mm][Ee][Ss][Tt][Aa][Mm][Pp]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ww][Ee][Ee][Kk]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Pp][Oo][Ii][Nn][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Tt][Rr][Uu][Nn][Cc][Aa][Tt][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ff][Oo][Rr][Mm][Aa][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Gg][Ee][Oo][Mm][Cc][Oo][Ll][Ll][Ee][Cc][Tt][Ii][Oo][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Gg][Ee][Oo][Mm][Ee][Tt][Rr][Yy][Cc][Oo][Ll][Ll][Ee][Cc][Tt][Ii][Oo][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Cc][Oo][Aa][Ll][Ee][Ss][Cc][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ll][Ii][Nn][Ee][Ss][Tt][Rr][Ii][Nn][Gg]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Mm][Uu][Ll][Tt][Ii][Ll][Ii][Nn][Ee][Ss][Tt][Rr][Ii][Nn][Gg]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Mm][Uu][Ll][Tt][Ii][Pp][Oo][Ii][Nn][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Mm][Uu][Ll][Tt][Ii][Pp][Oo][Ll][Yy][Gg][Oo][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Pp][Oo][Ll][Yy][Gg][Oo][Nn]"
       },
       {
         "type": "PATTERN",

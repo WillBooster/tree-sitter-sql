@@ -1,3 +1,4 @@
+// code-gauge-allow-file fileNcss -- tree-sitter compiles one external scanner C source file per dialect
 #include "tree_sitter/parser.h"
 
 #include <stdbool.h>
@@ -16,6 +17,7 @@ enum TokenType {
   SIZE_LITERAL,
   BIND_VARIABLE,
   PKG_SPEC_HEAD,
+  JAVA_SOURCE_BODY,
 };
 
 static bool is_digit(int32_t c) { return c >= '0' && c <= '9'; }
@@ -367,6 +369,125 @@ static bool scan_bind_variable(TSLexer *lexer, const bool *valid_symbols) {
 
 static bool is_prefixed_string_start(int32_t c) { return c == 'q' || c == 'Q' || c == 'n' || c == 'N'; }
 
+static bool skip_java_quoted(TSLexer *lexer, int32_t quote) {
+  advance(lexer);
+  while (!at_eof(lexer)) {
+    int32_t c = lexer->lookahead;
+    advance(lexer);
+    if (c == '\\') {
+      if (at_eof(lexer)) return false;
+      advance(lexer);
+    } else if (c == quote) {
+      return true;
+    }
+  }
+  return false;
+}
+
+static bool skip_java_slash(TSLexer *lexer, bool *was_comment) {
+  advance(lexer);
+  if (lexer->lookahead == '/') {
+    *was_comment = true;
+    while (!at_eof(lexer) && lexer->lookahead != '\n') advance(lexer);
+    return true;
+  }
+  if (lexer->lookahead != '*') {
+    *was_comment = false;
+    return true;
+  }
+  *was_comment = true;
+  advance(lexer);
+  while (!at_eof(lexer)) {
+    int32_t c = lexer->lookahead;
+    advance(lexer);
+    if (c == '*' && lexer->lookahead == '/') {
+      advance(lexer);
+      return true;
+    }
+  }
+  return false;
+}
+
+static const char *const JAVA_TYPE_HEADS[] = {
+  "class", "interface", "enum", "record", "public", "private",
+  "protected", "abstract", "final", "strictfp", "sealed", "non-sealed",
+};
+
+static bool matches_java_type_head(const char *word) {
+  for (unsigned i = 0; i < sizeof JAVA_TYPE_HEADS / sizeof *JAVA_TYPE_HEADS; i++) {
+    if (strcmp(word, JAVA_TYPE_HEADS[i]) == 0) return true;
+  }
+  return false;
+}
+
+static bool skip_java_trivia(TSLexer *lexer) {
+  while (!at_eof(lexer)) {
+    while (is_space(lexer->lookahead)) advance(lexer);
+    if (lexer->lookahead != '/') return true;
+    bool was_comment = false;
+    if (!skip_java_slash(lexer, &was_comment) || !was_comment) return false;
+  }
+  return true;
+}
+
+static bool is_java_next_type_head(TSLexer *lexer) {
+  if (!skip_java_trivia(lexer)) return false;
+  if (lexer->lookahead == '@') return true;
+  if (!is_identifier_start(lexer->lookahead)) return false;
+  char word[16];
+  unsigned len = 0;
+  while (is_identifier_char(lexer->lookahead) || lexer->lookahead == '-') {
+    if (len + 1 < sizeof word) word[len] = (char)lexer->lookahead;
+    len++;
+    advance(lexer);
+  }
+  if (len >= sizeof word) return false;
+  word[len] = 0;
+  return matches_java_type_head(word);
+}
+
+static bool advance_java_unit(TSLexer *lexer, int *depth, bool *saw_brace) {
+  int32_t c = lexer->lookahead;
+  if (c == '"' || c == '\'') return skip_java_quoted(lexer, c);
+  if (c == '/') {
+    bool was_comment = false;
+    return skip_java_slash(lexer, &was_comment);
+  }
+  if (c == '{') {
+    advance(lexer);
+    (*depth)++;
+    *saw_brace = true;
+    return true;
+  }
+  advance(lexer);
+  return true;
+}
+
+static bool scan_java_source_body(TSLexer *lexer, const bool *valid_symbols) {
+  if (at_eof(lexer) || lexer->lookahead == ';') return false;
+  int depth = 0;
+  bool saw_brace = false;
+  while (!at_eof(lexer)) {
+    if (lexer->lookahead != '}') {
+      if (!advance_java_unit(lexer, &depth, &saw_brace)) return emit_illegal(lexer, valid_symbols);
+      continue;
+    }
+    if (depth == 0) return emit_illegal(lexer, valid_symbols);
+    advance(lexer);
+    depth--;
+    lexer->mark_end(lexer);
+    if (depth == 0 && saw_brace && !is_java_next_type_head(lexer)) {
+      lexer->result_symbol = JAVA_SOURCE_BODY;
+      return true;
+    }
+  }
+  if (saw_brace && depth == 0) {
+    lexer->result_symbol = JAVA_SOURCE_BODY;
+    return true;
+  }
+  return emit_illegal(lexer, valid_symbols);
+}
+
 static bool scan_number_or_bind(TSLexer *lexer, const bool *valid_symbols, int32_t c) {
   if (c == '.') {
     advance(lexer);
@@ -419,6 +540,9 @@ bool tree_sitter_oracle_external_scanner_scan(void *payload, TSLexer *lexer, con
   (void)payload;
   skip_spaces(lexer);
   lexer->mark_end(lexer);
+  if (!valid_symbols[ERROR_SENTINEL] && valid_symbols[JAVA_SOURCE_BODY]) {
+    return scan_java_source_body(lexer, valid_symbols);
+  }
   bool peeked_op = false;
   bool result = false;
   if (scan_nul_or_comment(lexer, valid_symbols, &peeked_op, &result)) return result;
