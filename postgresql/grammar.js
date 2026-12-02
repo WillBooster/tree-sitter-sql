@@ -2998,15 +2998,14 @@ export default grammar({
 
     _arg_class: () => choice(keyword('IN'), keyword('OUT'), keyword('INOUT'), keyword('VARIADIC')),
 
-    function_parameter: ($) =>
-      seq(
-        choice(
-          seq($._arg_class, optional(field('name', $._func_identifier)), field('type', $._func_type)),
-          seq(field('name', $._func_identifier), optional($._arg_class), field('type', $._func_type)),
-          field('type', $._func_type)
-        ),
-        optional(seq(choice(keyword('DEFAULT'), '='), $._expression))
+    _func_arg: ($) =>
+      choice(
+        seq($._arg_class, optional(field('name', $._func_identifier)), field('type', $._func_type)),
+        seq(field('name', $._func_identifier), optional($._arg_class), field('type', $._func_type)),
+        field('type', $._func_type)
       ),
+
+    function_parameter: ($) => seq($._func_arg, optional(seq(choice(keyword('DEFAULT'), '='), $._expression))),
 
     _shared_create_routine_option: ($) =>
       choice(
@@ -3077,7 +3076,7 @@ export default grammar({
         )
       ),
 
-    _routine_arg_types: ($) => parens(commaSep($.function_parameter)),
+    _routine_arg_types: ($) => parens(commaSep(alias($._func_arg, $.function_parameter))),
 
     _alter_routine_mgmt_action: ($) =>
       choice(
