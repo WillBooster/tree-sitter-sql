@@ -514,7 +514,8 @@ BINLOG 'base64payload';
 HELP 'SELECT';
 SHOW BINLOG EVENTS IN 'bin.000001' FROM 4 LIMIT 10;
 GRANT PROXY ON ''@'' TO 'root'@'localhost' WITH GRANT OPTION;
-CREATE USER u_sec IDENTIFIED BY 'secret' FAILED_LOGIN_ATTEMPTS 3 PASSWORD_LOCK_TIME UNBOUNDED COMMENT 'service user' ATTRIBUTE '{"team":"core"}';
+CREATE USER u_sec IDENTIFIED BY 'secret' FAILED_LOGIN_ATTEMPTS 3 PASSWORD_LOCK_TIME UNBOUNDED COMMENT 'service user';
+ALTER USER u_sec ATTRIBUTE '{"team":"core"}';
 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Standalone error';
 GET DIAGNOSTICS @err_count = NUMBER;
 
@@ -597,7 +598,11 @@ GET DIAGNOSTICS @err_count = NUMBER;
       (user_auth_option
         (string_literal)))
     (numeric_literal)
-    (string_literal)
+    (string_literal))
+  (alter_user_statement
+    (user_specification
+      (account_name
+        (identifier)))
     (string_literal))
   (signal_statement
     (string_literal)

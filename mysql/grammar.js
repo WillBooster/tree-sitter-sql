@@ -4648,7 +4648,8 @@ export default grammar({
         optional(seq(keywords('DEFAULT ROLE'), commaSep1(alias($._role_name, $.account_name)))),
         optional($._require_clause),
         optional($._resource_options),
-        repeat($._password_or_lock_option)
+        repeat($._password_or_lock_option),
+        optional($._user_attribute)
       ),
 
     _create_user_spec: ($) =>
@@ -4718,16 +4719,16 @@ export default grammar({
           seq(keyword('USER'), '(', ')', $._alter_user_self_action),
           alias($._alter_user_registration_spec, $.user_specification),
           seq(
+            alias($.account_name, $.user_specification),
+            keywords('DEFAULT ROLE'),
+            choice(keyword('NONE'), keyword('ALL'), commaSep1(alias($._role_name, $.account_name)))
+          ),
+          seq(
             commaSep1($.user_specification),
-            optional(
-              seq(
-                keywords('DEFAULT ROLE'),
-                choice(keyword('NONE'), keyword('ALL'), commaSep1(alias($._role_name, $.account_name)))
-              )
-            ),
             optional($._require_clause),
             optional($._resource_options),
-            repeat($._password_or_lock_option)
+            repeat($._password_or_lock_option),
+            optional($._user_attribute)
           )
         )
       ),
@@ -4839,10 +4840,11 @@ export default grammar({
         seq(keywords('PASSWORD REQUIRE CURRENT'), optional(choice(keyword('DEFAULT'), keyword('OPTIONAL')))),
         seq(keyword('FAILED_LOGIN_ATTEMPTS'), $._real_ulong_num),
         seq(keyword('PASSWORD_LOCK_TIME'), choice($._real_ulong_num, keyword('UNBOUNDED'))),
-        seq(keyword('ACCOUNT'), choice(keyword('LOCK'), keyword('UNLOCK'))),
-        seq(keyword('COMMENT'), $.string_literal),
-        seq(keyword('ATTRIBUTE'), $.string_literal)
+        seq(keyword('ACCOUNT'), choice(keyword('LOCK'), keyword('UNLOCK')))
       ),
+
+    _user_attribute: ($) =>
+      choice(seq(keyword('COMMENT'), $.string_literal), seq(keyword('ATTRIBUTE'), $.string_literal)),
 
     drop_user_statement: ($) => seq(keywords('DROP USER'), optional($.if_exists), commaSep1($.account_name)),
 

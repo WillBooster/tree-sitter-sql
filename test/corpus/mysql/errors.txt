@@ -1452,3 +1452,13 @@ Reserved keywords MANUAL and PARALLEL as unquoted identifiers in MySQL 8.4 are i
 SELECT manual FROM t1;
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Combining COMMENT and ATTRIBUTE in MySQL CREATE USER or ALTER USER is invalid
+:error
+:language(mysql)
+================================================================================
+
+CREATE USER u COMMENT 'x' ATTRIBUTE '{}';
+
+--------------------------------------------------------------------------------
