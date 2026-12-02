@@ -1442,3 +1442,13 @@ Standalone or non-additive MySQL INTERVAL amount expression is invalid
 SELECT INTERVAL '1' DAY;
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Reserved keywords MANUAL and PARALLEL as unquoted identifiers in MySQL 8.4 are invalid
+:error
+:language(mysql)
+================================================================================
+
+SELECT manual FROM t1;
+
+--------------------------------------------------------------------------------

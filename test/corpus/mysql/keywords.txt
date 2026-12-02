@@ -287,23 +287,17 @@ FROM status AS action;
           (identifier))))))
 
 ================================================================================
-Non-reserved keywords Manual and Parallel in MySQL 8.4
+Keywords removed from MySQL 8.4 reserved list
 :language(mysql)
 ================================================================================
 
-SELECT manual, parallel, master_bind, master_ssl_verify_server_cert FROM manual AS parallel;
+SELECT master_bind, master_ssl_verify_server_cert FROM master_bind AS master_ssl_verify_server_cert;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
     (select_core
-      (result_column
-        (column_reference
-          (identifier)))
-      (result_column
-        (column_reference
-          (identifier)))
       (result_column
         (column_reference
           (identifier)))
