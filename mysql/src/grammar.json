@@ -53859,38 +53859,17 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "RESERVED",
-          "content": {
-            "type": "SYMBOL",
-            "name": "identifier"
-          },
-          "context_name": "none"
+          "type": "SYMBOL",
+          "name": "_identifier"
         },
         {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_digit_identifier"
+            "name": "_dot_context"
           },
           "named": true,
           "value": "identifier"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "quoted_identifier"
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_dot_context"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_unreachable"
-            }
-          ]
         }
       ]
     },
@@ -60157,7 +60136,6 @@
         "type": "PATTERN",
         "value": "[Ss][Ee][Cc][Oo][Nn][Dd]_[Mm][Ii][Cc][Rr][Oo][Ss][Ee][Cc][Oo][Nn][Dd]|[Mm][Ii][Nn][Uu][Tt][Ee]_[Mm][Ii][Cc][Rr][Oo][Ss][Ee][Cc][Oo][Nn][Dd]|[Mm][Ii][Nn][Uu][Tt][Ee]_[Ss][Ee][Cc][Oo][Nn][Dd]|[Hh][Oo][Uu][Rr]_[Mm][Ii][Cc][Rr][Oo][Ss][Ee][Cc][Oo][Nn][Dd]|[Hh][Oo][Uu][Rr]_[Ss][Ee][Cc][Oo][Nn][Dd]|[Hh][Oo][Uu][Rr]_[Mm][Ii][Nn][Uu][Tt][Ee]|[Dd][Aa][Yy]_[Mm][Ii][Cc][Rr][Oo][Ss][Ee][Cc][Oo][Nn][Dd]|[Dd][Aa][Yy]_[Ss][Ee][Cc][Oo][Nn][Dd]|[Dd][Aa][Yy]_[Mm][Ii][Nn][Uu][Tt][Ee]|[Dd][Aa][Yy]_[Hh][Oo][Uu][Rr]|[Yy][Ee][Aa][Rr]_[Mm][Oo][Nn][Tt][Hh]"
       }
-    ],
-    "none": []
+    ]
   }
 }

@@ -2420,8 +2420,6 @@ export default grammar({
     role: () => reservedPatterns(RESTRICTED_ROLE_KEYWORDS),
     label: () => reservedPatterns(RESTRICTED_LABEL_KEYWORDS),
     lvalue: () => reservedPatterns(RESTRICTED_LVALUE_KEYWORDS),
-    // After `.` in a qualified name (`tbl.select`), MySQL permits reserved words without backticks.
-    none: () => [],
   },
 
   supertypes: ($) => [$._statement],
@@ -5590,13 +5588,7 @@ export default grammar({
         ...TEMPORAL_LITERAL_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier)))
       ),
 
-    _dot_identifier: ($) =>
-      choice(
-        reserved('none', $.identifier),
-        alias($._digit_identifier, $.identifier),
-        $.quoted_identifier,
-        seq($._dot_context, $._unreachable)
-      ),
+    _dot_identifier: ($) => choice($._identifier, alias($._dot_context, $.identifier)),
 
     _literal: ($) => choice($.null, $._non_null_literal),
 

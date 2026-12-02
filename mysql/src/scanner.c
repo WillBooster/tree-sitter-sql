@@ -1261,13 +1261,12 @@ static bool scan_quoted_hex_or_bit(TSLexer *lexer, bool is_hex, const bool *vali
 
 // Distinguishes valid numbers (`123`, `1e10`, `0x1F`, `0b01`), digit-leading identifiers (`123abc`, `1e_col`,
 // `0xZZ`, `0X1F`, `0b2`), and malformed floating-point literals (`1.2e`, `.5e+a`).
-static bool scan_digit_or_float(const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool dot_ident) {
+static bool scan_digit_or_float(const Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
   if (has_bounded_num_slot(valid_symbols)) return scan_bounded_numeric_slot(lexer, valid_symbols);
   if (lexer->lookahead == '.') return valid_symbols[USER_VARIABLE] && scan_fraction_and_exponent(lexer, true);
 
   FoldedIdent folded;
   folded_init(&folded);
-  if (dot_ident) return finish_digit_ident_tail(scanner, lexer, valid_symbols, &folded);
   int32_t first = lexer->lookahead;
   advance_folded(lexer, &folded);
   if (first == '0' && (lexer->lookahead == 'x' || lexer->lookahead == 'b')) {
@@ -1845,12 +1844,12 @@ static bool scan_quote_or_sqlstate(TSLexer *lexer, int32_t quote, const bool *va
   return scan_string_token(lexer, quote, valid_symbols[STRING_SEGMENT] ? STRING_SEGMENT : ILLEGAL_TOKEN);
 }
 
-static bool scan_default_token(Scanner *scanner, TSLexer *lexer, int32_t c, const bool *valid_symbols, bool dot_ident) {
+static bool scan_default_token(Scanner *scanner, TSLexer *lexer, int32_t c, const bool *valid_symbols) {
   if (valid_symbols[UNREACHABLE]) return false;
   if (is_ascii_alpha(c) && (valid_symbols[SIGNAL_FIRST_ITEM_NAME] || valid_symbols[SIGNAL_NEXT_ITEM_NAME])) {
     return scan_signal_item_name(scanner, lexer, valid_symbols[SIGNAL_FIRST_ITEM_NAME]);
   }
-  if (is_digit(c) || c == '.') return scan_digit_or_float(scanner, lexer, valid_symbols, dot_ident);
+  if (is_digit(c) || c == '.') return scan_digit_or_float(scanner, lexer, valid_symbols);
   if (is_identifier_char(c)) {
     advance(lexer);
     return scan_unquoted_word_or_sp_local(scanner, lexer, c, valid_symbols);
@@ -1860,6 +1859,7 @@ static bool scan_default_token(Scanner *scanner, TSLexer *lexer, int32_t c, cons
 
 static bool scan_token_by_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool dot_ident) {
   int32_t c = lexer->lookahead;
+  if (dot_ident && is_identifier_char(c)) return scan_bare_ident_for_supplementary(lexer, 0) || emit(lexer, DOT_CONTEXT);
   switch (c) {
     case '\'':
     case '"':
@@ -1876,14 +1876,9 @@ static bool scan_token_by_start(Scanner *scanner, TSLexer *lexer, const bool *va
     case '@':
       return scan_at_variable(scanner, lexer, valid_symbols);
     case '_':
-      if (valid_symbols[UNREACHABLE]) return false;
-      if (dot_ident) {
-        advance(lexer);
-        return scan_bare_ident_for_supplementary(lexer, '_');
-      }
-      return scan_charset_or_underscore_ident(scanner, lexer, valid_symbols);
+      return !valid_symbols[UNREACHABLE] && scan_charset_or_underscore_ident(scanner, lexer, valid_symbols);
     default:
-      return scan_default_token(scanner, lexer, c, valid_symbols, dot_ident);
+      return scan_default_token(scanner, lexer, c, valid_symbols);
   }
 }
 
@@ -1965,7 +1960,7 @@ static bool scan_qualifier_dot(Scanner *scanner, TSLexer *lexer, bool eligible_b
     consume_malformed_num_tail(lexer);
     return emit(lexer, ILLEGAL_TOKEN);
   }
-  scanner->in_ident_sep = eligible_before_dot && is_identifier_char(lexer->lookahead);
+  scanner->in_ident_sep = is_identifier_char(lexer->lookahead);
   return emit(lexer, QUALIFIER_DOT);
 }
 
