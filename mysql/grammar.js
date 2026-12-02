@@ -5179,9 +5179,11 @@ export default grammar({
         optional($.partition_names_clause)
       ),
 
+    _var_scope: () => choice(keyword('GLOBAL'), keyword('LOCAL'), keyword('SESSION')),
+
     _set_transaction_body: ($) =>
       seq(
-        optional(choice(keyword('GLOBAL'), keyword('SESSION'), keyword('LOCAL'))),
+        optional($._var_scope),
         keyword('TRANSACTION'),
         choice(
           seq($._isolation_level_clause, optional(seq(',', $._transaction_access_mode))),
@@ -5215,7 +5217,7 @@ export default grammar({
           optional(seq(choice(keyword('FROM'), keyword('IN')), $._identifier))
         ),
         choice(keyword('DATABASES'), keyword('SCHEMAS')),
-        seq(optional(choice(keyword('GLOBAL'), keyword('SESSION'))), choice(keyword('VARIABLES'), keyword('STATUS'))),
+        seq(optional($._var_scope), choice(keyword('VARIABLES'), keyword('STATUS'))),
         seq(keywords('TABLE STATUS'), optional(seq(choice(keyword('FROM'), keyword('IN')), $._identifier))),
         seq(choice(keyword('PROCEDURE'), keyword('FUNCTION')), keyword('STATUS')),
         seq(

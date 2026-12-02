@@ -48890,6 +48890,38 @@
         }
       ]
     },
+    "_var_scope": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Gg][Ll][Oo][Bb][Aa][Ll]"
+          },
+          "named": false,
+          "value": "GLOBAL"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ll][Oo][Cc][Aa][Ll]"
+          },
+          "named": false,
+          "value": "LOCAL"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ss][Ee][Ss][Ss][Ii][Oo][Nn]"
+          },
+          "named": false,
+          "value": "SESSION"
+        }
+      ]
+    },
     "_set_transaction_body": {
       "type": "SEQ",
       "members": [
@@ -48897,36 +48929,8 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Gg][Ll][Oo][Bb][Aa][Ll]"
-                  },
-                  "named": false,
-                  "value": "GLOBAL"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Ss][Ee][Ss][Ss][Ii][Oo][Nn]"
-                  },
-                  "named": false,
-                  "value": "SESSION"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Ll][Oo][Cc][Aa][Ll]"
-                  },
-                  "named": false,
-                  "value": "LOCAL"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_var_scope"
             },
             {
               "type": "BLANK"
@@ -49336,27 +49340,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Gg][Ll][Oo][Bb][Aa][Ll]"
-                      },
-                      "named": false,
-                      "value": "GLOBAL"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Ss][Ee][Ss][Ss][Ii][Oo][Nn]"
-                      },
-                      "named": false,
-                      "value": "SESSION"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_var_scope"
                 },
                 {
                   "type": "BLANK"
