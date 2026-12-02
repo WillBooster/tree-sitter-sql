@@ -6126,7 +6126,7 @@ export default grammar({
                   field('name', $._plsql_name),
                   optional($.plsql_parameter_list),
                   keyword('RETURN'),
-                  choice(keywords('SELF AS RESULT'), $._any_type_name),
+                  choice(keywords('SELF AS RESULT'), $._function_return_type),
                   repeat($._function_property)
                 ),
                 seq(keyword('PROCEDURE'), field('name', $._plsql_name), optional($.plsql_parameter_list))
@@ -6193,7 +6193,7 @@ export default grammar({
         field('name', alias($._plsql_unit_object_name, $.object_name)),
         optional($.plsql_parameter_list),
         keyword('RETURN'),
-        field('return_type', choice($._any_type_name, alias(keyword('TABLE'), $.type_name))),
+        field('return_type', $._function_return_type),
         repeat(choice($._invoker_or_sharing_clause, $._non_impl_function_property)),
         choice(
           seq(choice(keyword('IS'), keyword('AS')), $._plsql_subprogram_body),
@@ -6204,6 +6204,8 @@ export default grammar({
           )
         )
       ),
+
+    _function_return_type: ($) => choice($._any_type_name, alias(keyword('TABLE'), $.type_name)),
 
     _external_impl_function_clause: ($) =>
       choice(
@@ -6427,7 +6429,7 @@ export default grammar({
         field('name', $._plsql_name),
         optional($.plsql_parameter_list),
         keyword('RETURN'),
-        choice(keywords('SELF AS RESULT'), $._any_type_name),
+        choice(keywords('SELF AS RESULT'), $._function_return_type),
         repeat(choice($._invoker_or_sharing_clause, $._function_property)),
         choice(';', seq(choice(keyword('IS'), keyword('AS')), $._plsql_subprogram_body))
       ),
