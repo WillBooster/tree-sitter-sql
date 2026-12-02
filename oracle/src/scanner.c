@@ -23,6 +23,10 @@ static bool is_size_unit(int32_t c) {
 }
 static bool at_eof(TSLexer *lexer) { return lexer->lookahead == 0 && lexer->eof(lexer); }
 static void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
+static void advance_body(TSLexer *lexer, bool *saw_nul) {
+  if (lexer->lookahead == 0 && !lexer->eof(lexer)) *saw_nul = true;
+  advance(lexer);
+}
 static enum TokenType error_token(const bool *valid_symbols) {
   return valid_symbols[ERROR_SENTINEL] ? ERROR_SENTINEL : ILLEGAL_TOKEN;
 }
@@ -151,12 +155,12 @@ static bool scan_quoted_name(TSLexer *lexer, const bool *valid_symbols, enum Tok
                                          : emit_illegal(lexer, valid_symbols);
 }
 
-static bool skip_block_comment_tail(TSLexer *lexer) {
-  advance(lexer);
+static bool skip_block_comment_tail(TSLexer *lexer, bool *saw_nul) {
+  advance_body(lexer, saw_nul);
   while (!at_eof(lexer)) {
     int32_t ch = lexer->lookahead;
-    advance(lexer);
-    if (ch == '*' && lexer->lookahead == '/') return advance(lexer), true;
+    advance_body(lexer, saw_nul);
+    if (ch == '*' && lexer->lookahead == '/') return advance_body(lexer, saw_nul), true;
   }
   return false;
 }
@@ -171,7 +175,8 @@ static bool skip_comment_step(TSLexer *lexer, int32_t *op_out) {
   if (lexer->lookahead != '/') return (*op_out = lexer->lookahead), false;
   advance(lexer);
   if (lexer->lookahead != '*') return (*op_out = '/'), false;
-  return skip_block_comment_tail(lexer), true;
+  bool unused_nul = false;
+  return skip_block_comment_tail(lexer, &unused_nul), true;
 }
 
 static int32_t next_non_comment_char(TSLexer *lexer) {
@@ -324,28 +329,28 @@ static bool scan_bind_variable(TSLexer *lexer, const bool *valid_symbols) {
 
 static bool is_prefixed_string_start(int32_t c) { return c == 'q' || c == 'Q' || c == 'n' || c == 'N'; }
 
-static bool skip_java_quoted(TSLexer *lexer, int32_t quote) {
-  advance(lexer);
+static bool skip_java_quoted(TSLexer *lexer, int32_t quote, bool *saw_nul) {
+  advance_body(lexer, saw_nul);
   while (!at_eof(lexer)) {
     int32_t c = lexer->lookahead;
-    advance(lexer);
+    advance_body(lexer, saw_nul);
     if (c == '\\') {
       if (at_eof(lexer)) return false;
-      advance(lexer);
+      advance_body(lexer, saw_nul);
     } else if (c == quote) return true;
   }
   return false;
 }
 
 // Returns: 0 = bare '/', 1 = '/*...*/' block comment, 2 = '//...' line comment, -1 = unclosed '/*'
-static int skip_java_slash(TSLexer *lexer) {
-  advance(lexer);
+static int skip_java_slash(TSLexer *lexer, bool *saw_nul) {
+  advance_body(lexer, saw_nul);
   if (lexer->lookahead == '/') {
-    while (!at_eof(lexer) && lexer->lookahead != '\n') advance(lexer);
+    while (!at_eof(lexer) && lexer->lookahead != '\n') advance_body(lexer, saw_nul);
     return 2;
   }
   if (lexer->lookahead != '*') return 0;
-  return skip_block_comment_tail(lexer) ? 1 : -1;
+  return skip_block_comment_tail(lexer, saw_nul) ? 1 : -1;
 }
 
 static const char *const JAVA_TYPE_HEADS[] = {
@@ -360,17 +365,17 @@ static bool matches_java_type_head(const char *word) {
   return false;
 }
 
-static bool skip_java_trivia(TSLexer *lexer) {
+static bool skip_java_trivia(TSLexer *lexer, bool *saw_nul) {
   while (!at_eof(lexer)) {
-    while (is_space(lexer->lookahead)) advance(lexer);
+    while (is_space(lexer->lookahead)) advance_body(lexer, saw_nul);
     if (lexer->lookahead != '/') return true;
-    if (skip_java_slash(lexer) <= 0) return false;
+    if (skip_java_slash(lexer, saw_nul) <= 0) return false;
   }
   return true;
 }
 
-static bool is_java_next_type_head(TSLexer *lexer) {
-  if (!skip_java_trivia(lexer)) return false;
+static bool is_java_next_type_head(TSLexer *lexer, bool *saw_nul) {
+  if (!skip_java_trivia(lexer, saw_nul)) return false;
   if (lexer->lookahead == '@') return true;
   if (!is_identifier_start(lexer->lookahead)) return false;
   char word[16];
@@ -378,38 +383,47 @@ static bool is_java_next_type_head(TSLexer *lexer) {
   while (is_identifier_char(lexer->lookahead) || lexer->lookahead == '-') {
     if (len + 1 < sizeof word) word[len] = (char)lexer->lookahead;
     len++;
-    advance(lexer);
+    advance_body(lexer, saw_nul);
   }
   if (len >= sizeof word) return false;
   word[len] = 0;
   return matches_java_type_head(word);
 }
 
-static bool advance_java_unit(TSLexer *lexer, int *depth, bool *saw_brace) {
+static bool advance_java_unit(TSLexer *lexer, int *depth, bool *saw_brace, bool *saw_nul) {
   int32_t c = lexer->lookahead;
-  if (c == '"' || c == '\'') return skip_java_quoted(lexer, c);
-  if (c == '/') return skip_java_slash(lexer) >= 0;
-  advance(lexer);
+  if (c == '"' || c == '\'') return skip_java_quoted(lexer, c, saw_nul);
+  if (c == '/') return skip_java_slash(lexer, saw_nul) >= 0;
+  advance_body(lexer, saw_nul);
   if (c == '{') ((*depth)++, *saw_brace = true);
+  return true;
+}
+
+static bool finish_marked_body(TSLexer *lexer, const bool *valid_symbols, enum TokenType symbol, bool has_nul) {
+  lexer->result_symbol = (!has_nul && valid_symbols[symbol]) ? symbol : error_token(valid_symbols);
   return true;
 }
 
 static bool scan_java_source_body(TSLexer *lexer, const bool *valid_symbols) {
   if (at_eof(lexer) || lexer->lookahead == ';') return false;
   int depth = 0;
-  bool saw_brace = false;
+  bool saw_brace = false, saw_nul = false, body_has_nul = false;
   while (!at_eof(lexer)) {
     if (lexer->lookahead != '}') {
-      if (!advance_java_unit(lexer, &depth, &saw_brace)) return emit_illegal(lexer, valid_symbols);
+      if (!advance_java_unit(lexer, &depth, &saw_brace, &saw_nul)) return emit_illegal(lexer, valid_symbols);
       continue;
     }
     if (depth == 0) return emit_illegal(lexer, valid_symbols);
-    advance(lexer);
+    advance_body(lexer, &saw_nul);
     depth--;
     lexer->mark_end(lexer);
-    if (depth == 0 && saw_brace && !is_java_next_type_head(lexer)) return (lexer->result_symbol = JAVA_SOURCE_BODY), true;
+    body_has_nul = saw_nul;
+    if (depth == 0 && saw_brace && !is_java_next_type_head(lexer, &saw_nul)) {
+      return finish_marked_body(lexer, valid_symbols, JAVA_SOURCE_BODY, body_has_nul);
+    }
   }
-  return (saw_brace && depth == 0) ? ((lexer->result_symbol = JAVA_SOURCE_BODY), true) : emit_illegal(lexer, valid_symbols);
+  return (saw_brace && depth == 0) ? finish_marked_body(lexer, valid_symbols, JAVA_SOURCE_BODY, body_has_nul)
+                                   : emit_illegal(lexer, valid_symbols);
 }
 
 #include "mle_scanner.h"
