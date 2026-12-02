@@ -1195,6 +1195,7 @@ export default grammar({
     [$._cas_valid_12_1],
     [$._cas_valid_12_2],
     [$._cas_valid_14_1],
+    [$._is_json_tail],
   ],
 
   rules: {
@@ -5930,14 +5931,12 @@ export default grammar({
         )
       ),
 
-    _is_json_tail: ($) =>
+    _is_json_type_head: () =>
       prec.right(
-        seq(
-          keyword('JSON'),
-          optional(choice(keyword('VALUE'), keyword('ARRAY'), keyword('OBJECT'), keyword('SCALAR'))),
-          optional($._json_unique_keys)
-        )
+        seq(keyword('JSON'), optional(choice(keyword('VALUE'), keyword('ARRAY'), keyword('OBJECT'), keyword('SCALAR'))))
       ),
+
+    _is_json_tail: ($) => seq($._is_json_type_head, optional($._json_unique_keys)),
 
     _open_is_expression: ($) =>
       prec.left(

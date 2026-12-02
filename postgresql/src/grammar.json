@@ -74486,7 +74486,7 @@
         ]
       }
     },
-    "_is_json_tail": {
+    "_is_json_type_head": {
       "type": "PREC_RIGHT",
       "value": 0,
       "content": {
@@ -74549,21 +74549,30 @@
                 "type": "BLANK"
               }
             ]
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_json_unique_keys"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
           }
         ]
       }
+    },
+    "_is_json_tail": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_is_json_type_head"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_json_unique_keys"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
     },
     "_open_is_expression": {
       "type": "PREC_LEFT",
@@ -88865,6 +88874,9 @@
     ],
     [
       "_cas_valid_14_1"
+    ],
+    [
+      "_is_json_tail"
     ]
   ],
   "precedences": [],
