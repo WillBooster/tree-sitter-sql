@@ -3304,11 +3304,11 @@ export default grammar({
         keywords('ALTER TABLE'),
         field('table', $.qualified_name),
         choice(
-          alias($._alter_tablespace_action, $.alter_table_action),
+          alias($._standalone_alter_action, $.alter_table_action),
           seq(
             commaSep1(alias($._alter_commands_modifier, $.alter_table_action)),
             choice(
-              seq(',', alias($._alter_tablespace_action, $.alter_table_action)),
+              seq(',', alias($._standalone_alter_action, $.alter_table_action)),
               seq(
                 optional(
                   seq(
@@ -3335,11 +3335,52 @@ export default grammar({
     _alter_commands_modifier: ($) =>
       choice($._algorithm_or_lock_option, seq(choice(keyword('WITH'), keyword('WITHOUT')), keyword('VALIDATION'))),
 
-    _alter_tablespace_action: ($) =>
-      seq(
-        choice(keyword('DISCARD'), keyword('IMPORT')),
-        optional(seq(keyword('PARTITION'), choice(keyword('ALL'), commaSep1($._identifier)))),
-        keyword('TABLESPACE')
+    _standalone_alter_action: ($) =>
+      choice(
+        seq(
+          choice(keyword('DISCARD'), keyword('IMPORT')),
+          optional(seq(keyword('PARTITION'), choice(keyword('ALL'), commaSep1($._identifier)))),
+          keyword('TABLESPACE')
+        ),
+        seq(
+          keywords('ADD PARTITION'),
+          optional($._binlog_modifier),
+          optional(
+            choice(
+              seq('(', commaSep1($.partition_definition), ')'),
+              seq(keyword('PARTITIONS'), $._positive_real_ulong_num)
+            )
+          )
+        ),
+        seq(keywords('DROP PARTITION'), commaSep1($._identifier)),
+        seq(keywords('TRUNCATE PARTITION'), choice(keyword('ALL'), commaSep1($._identifier))),
+        seq(
+          choice(keyword('ANALYZE'), keyword('OPTIMIZE'), keyword('REBUILD')),
+          keyword('PARTITION'),
+          optional($._binlog_modifier),
+          choice(keyword('ALL'), commaSep1($._identifier))
+        ),
+        seq(keywords('CHECK PARTITION'), choice(keyword('ALL'), commaSep1($._identifier)), repeat($._check_option)),
+        seq(
+          keywords('REPAIR PARTITION'),
+          optional($._binlog_modifier),
+          choice(keyword('ALL'), commaSep1($._identifier)),
+          repeat($._repair_option)
+        ),
+        seq(keywords('COALESCE PARTITION'), optional($._binlog_modifier), $._real_ulong_num),
+        seq(
+          keywords('REORGANIZE PARTITION'),
+          optional($._binlog_modifier),
+          optional(seq(commaSep1($._identifier), keyword('INTO'), '(', commaSep1($.partition_definition), ')'))
+        ),
+        seq(
+          keywords('EXCHANGE PARTITION'),
+          $._identifier,
+          keywords('WITH TABLE'),
+          $.qualified_name,
+          optional(seq(choice(keyword('WITH'), keyword('WITHOUT')), keyword('VALIDATION')))
+        ),
+        seq(choice(keyword('SECONDARY_LOAD'), keyword('SECONDARY_UNLOAD')), optional($.partition_names_clause))
       ),
 
     alter_table_action: ($) => choice($._non_modifier_alter_action, $._alter_commands_modifier),
@@ -3352,17 +3393,7 @@ export default grammar({
           choice(
             seq(optional(keyword('COLUMN')), $.column_definition, optional($._column_position)),
             seq(optional(keyword('COLUMN')), '(', commaSep1($._create_definition), ')'),
-            $.table_constraint,
-            seq(
-              keyword('PARTITION'),
-              optional($._binlog_modifier),
-              optional(
-                choice(
-                  seq('(', commaSep1($.partition_definition), ')'),
-                  seq(keyword('PARTITIONS'), $._positive_real_ulong_num)
-                )
-              )
-            )
+            $.table_constraint
           )
         ),
         seq(keyword('MODIFY'), optional(keyword('COLUMN')), $.column_definition, optional($._column_position)),
@@ -3418,7 +3449,6 @@ export default grammar({
             seq(choice(keyword('INDEX'), keyword('KEY')), field('index', $._identifier)),
             seq(keywords('FOREIGN KEY'), field('constraint', $._identifier)),
             seq(choice(keyword('CHECK'), keyword('CONSTRAINT')), field('constraint', $._identifier)),
-            seq(keyword('PARTITION'), commaSep1($._identifier)),
             seq(
               optional(keyword('COLUMN')),
               field('column', $._identifier),
@@ -3429,35 +3459,7 @@ export default grammar({
         seq(keywords('CONVERT TO'), $._charset_clause, optional(seq(keyword('COLLATE'), $._collation_name))),
         keyword('FORCE'),
         seq(choice(keyword('DISABLE'), keyword('ENABLE')), keyword('KEYS')),
-        seq(keywords('ORDER BY'), commaSep1(alias($._alter_ordering_term, $.ordering_term))),
-        seq(keywords('TRUNCATE PARTITION'), choice(keyword('ALL'), commaSep1($._identifier))),
-        seq(
-          choice(keyword('ANALYZE'), keyword('OPTIMIZE'), keyword('REBUILD')),
-          keyword('PARTITION'),
-          optional($._binlog_modifier),
-          choice(keyword('ALL'), commaSep1($._identifier))
-        ),
-        seq(keywords('CHECK PARTITION'), choice(keyword('ALL'), commaSep1($._identifier)), repeat($._check_option)),
-        seq(
-          keywords('REPAIR PARTITION'),
-          optional($._binlog_modifier),
-          choice(keyword('ALL'), commaSep1($._identifier)),
-          repeat($._repair_option)
-        ),
-        seq(keywords('COALESCE PARTITION'), optional($._binlog_modifier), $._real_ulong_num),
-        seq(
-          keywords('REORGANIZE PARTITION'),
-          optional($._binlog_modifier),
-          optional(seq(commaSep1($._identifier), keyword('INTO'), '(', commaSep1($.partition_definition), ')'))
-        ),
-        seq(
-          keywords('EXCHANGE PARTITION'),
-          $._identifier,
-          keywords('WITH TABLE'),
-          $.qualified_name,
-          optional(seq(choice(keyword('WITH'), keyword('WITHOUT')), keyword('VALIDATION')))
-        ),
-        seq(choice(keyword('SECONDARY_LOAD'), keyword('SECONDARY_UNLOAD')), optional($.partition_names_clause))
+        seq(keywords('ORDER BY'), commaSep1(alias($._alter_ordering_term, $.ordering_term)))
       ),
 
     _binlog_modifier: () => choice(keyword('NO_WRITE_TO_BINLOG'), keyword('LOCAL')),

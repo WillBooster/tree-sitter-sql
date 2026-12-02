@@ -1462,3 +1462,13 @@ Combining COMMENT and ATTRIBUTE in MySQL CREATE USER or ALTER USER is invalid
 CREATE USER u COMMENT 'x' ATTRIBUTE '{}';
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Combining SECONDARY_LOAD with other MySQL ALTER TABLE actions is invalid
+:error
+:language(mysql)
+================================================================================
+
+ALTER TABLE orders SECONDARY_LOAD, SECONDARY_UNLOAD;
+
+--------------------------------------------------------------------------------
