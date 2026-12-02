@@ -323,8 +323,8 @@ static void advance_mle_dot(TSLexer *lexer, MleScan *s) {
 static int advance_mle_closer(TSLexer *lexer, MleScan *s, int32_t c, bool *closed_top_brace) {
   *closed_top_brace = false;
   int frame = pop_mle_frame(s);
-  if (frame < 0) return -1;
   mle_advance(lexer, s);
+  if (frame < 0) return -1;
   if (c == ')') {
     if (frame != MLE_PAREN_EXPR && frame != MLE_PAREN_COND) return -1;
     bool cond = frame == MLE_PAREN_COND;

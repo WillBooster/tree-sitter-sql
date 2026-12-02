@@ -7531,7 +7531,7 @@ export default grammar({
         field('name', $.object_name),
         repeat($._java_header_option),
         keyword('AS'),
-        alias($._java_source_body, $.java_source)
+        choice(alias($._java_source_body, $.java_source), $._illegal)
       ),
 
     _create_java_using_statement: ($) =>
@@ -7736,7 +7736,10 @@ export default grammar({
                 seq(keyword('METADATA'), choice($.string_literal, $._java_using_clause))
               )
             ),
-            choice($._java_using_clause, seq(keyword('AS'), alias($._mle_source_body, $.mle_source)))
+            choice(
+              $._java_using_clause,
+              seq(keyword('AS'), choice(alias($._mle_source_body, $.mle_source), $._illegal))
+            )
           ),
           seq(keyword('ENV'), optionalIfNotExists($), field('name', $.object_name), optional($._open_ddl_clause_tail))
         )

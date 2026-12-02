@@ -413,7 +413,7 @@ static bool scan_java_source_body(TSLexer *lexer, const bool *valid_symbols) {
       if (!advance_java_unit(lexer, &depth, &saw_brace, &saw_nul)) return emit_illegal(lexer, valid_symbols);
       continue;
     }
-    if (depth == 0) return emit_illegal(lexer, valid_symbols);
+    if (depth == 0) return advance_body(lexer, &saw_nul), emit_illegal(lexer, valid_symbols);
     advance_body(lexer, &saw_nul);
     depth--;
     lexer->mark_end(lexer);
