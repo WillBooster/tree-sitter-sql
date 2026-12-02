@@ -498,7 +498,6 @@ SELECT payload ->> path FROM t;
 
 --------------------------------------------------------------------------------
 
-
 ================================================================================
 Unclosed nested comment inside inactive versioned comment
 :error
@@ -546,16 +545,6 @@ Length on fixed-size LOB type is invalid
 ================================================================================
 
 CREATE TABLE t (a TINYTEXT(10));
-
---------------------------------------------------------------------------------
-
-================================================================================
-LIMIT integer above unsigned 64-bit maximum is invalid
-:error
-:language(mysql)
-================================================================================
-
-SELECT 1 LIMIT 18446744073709551616;
 
 --------------------------------------------------------------------------------
 
@@ -616,16 +605,6 @@ Computed expression in SIGNAL item is invalid
 ================================================================================
 
 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = CONCAT('a', 'b');
-
---------------------------------------------------------------------------------
-
-================================================================================
-Local variable target in standalone GET DIAGNOSTICS is invalid
-:error
-:language(mysql)
-================================================================================
-
-GET DIAGNOSTICS count_var = NUMBER;
 
 --------------------------------------------------------------------------------
 
@@ -739,27 +718,6 @@ SET global = 1;
 
 --------------------------------------------------------------------------------
 
-
-================================================================================
-Short SQLSTATE literal in SIGNAL is invalid
-:error
-:language(mysql)
-================================================================================
-
-SIGNAL SQLSTATE '4500';
-
---------------------------------------------------------------------------------
-
-================================================================================
-Completion class 00 SQLSTATE literal in RESIGNAL is invalid
-:error
-:language(mysql)
-================================================================================
-
-RESIGNAL SQLSTATE '00000';
-
---------------------------------------------------------------------------------
-
 ================================================================================
 Adjacent concatenated string literals in SIGNAL SQLSTATE are invalid
 :error
@@ -769,27 +727,6 @@ Adjacent concatenated string literals in SIGNAL SQLSTATE are invalid
 SIGNAL SQLSTATE '45000' 'A';
 
 --------------------------------------------------------------------------------
-
-================================================================================
-Named condition identifier in standalone top-level SIGNAL is invalid
-:error
-:language(mysql)
-================================================================================
-
-SIGNAL bad_input;
-
---------------------------------------------------------------------------------
-
-================================================================================
-Duplicate condition item in SIGNAL SET is invalid
-:error
-:language(mysql)
-================================================================================
-
-SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'a', message_text = 'b';
-
---------------------------------------------------------------------------------
-
 
 ================================================================================
 Concatenated or national string literal in typed temporal literal is invalid
@@ -912,26 +849,6 @@ CREATE PROCEDURE p() BEGIN DECLARE UNDO HANDLER FOR SQLEXCEPTION SET @a = 1; END
 --------------------------------------------------------------------------------
 
 ================================================================================
-Error number zero in DECLARE CONDITION or HANDLER is invalid
-:error
-:language(mysql)
-================================================================================
-
-CREATE PROCEDURE p() BEGIN DECLARE c CONDITION FOR 0; END;
-
---------------------------------------------------------------------------------
-
-================================================================================
-Bare identifier in standalone LIMIT is invalid
-:error
-:language(mysql)
-================================================================================
-
-SELECT 1 LIMIT page_size;
-
---------------------------------------------------------------------------------
-
-================================================================================
 Concatenated string or OVER clause on GROUP_CONCAT is invalid
 :error
 :language(mysql)
@@ -958,16 +875,6 @@ Bare hex literal in JSON_TABLE DEFAULT is invalid
 ================================================================================
 
 SELECT * FROM JSON_TABLE('[{}]', '$[*]' COLUMNS (x INT PATH '$.x' DEFAULT X'30' ON EMPTY)) AS j;
-
---------------------------------------------------------------------------------
-
-================================================================================
-Zero codepoint count in WEIGHT_STRING is invalid
-:error
-:language(mysql)
-================================================================================
-
-SELECT WEIGHT_STRING('x' AS CHAR(0));
 
 --------------------------------------------------------------------------------
 
@@ -1002,72 +909,12 @@ SELECT 1 UNION (SELECT 1 ORDER BY 1 LIMIT 1 INTO @v);
 --------------------------------------------------------------------------------
 
 ================================================================================
-LIMIT inside IN or quantified comparison subquery is invalid
-:error
-:language(mysql)
-================================================================================
-
-CREATE PROCEDURE p(IN n INT) BEGIN SELECT 1 WHERE 1 IN (SELECT 1 LIMIT n); END;
-
---------------------------------------------------------------------------------
-
-================================================================================
-LIMIT inside quantified comparison or parenthesized IN subquery is invalid
-:error
-:language(mysql)
-================================================================================
-
-SELECT 1 = ANY (SELECT 1 LIMIT 5);
-
---------------------------------------------------------------------------------
-
-================================================================================
 Binary charset introducer on JSON_TABLE DEFAULT literal is invalid
 :error
 :language(mysql)
 ================================================================================
 
 SELECT * FROM JSON_TABLE('[{}]', '$[*]' COLUMNS (x INT PATH '$.x' DEFAULT _binary X'30' ON EMPTY)) AS j;
-
---------------------------------------------------------------------------------
-
-================================================================================
-LIMIT inside IN subquery wrapped by unary plus or ODBC escape is invalid
-:error
-:language(mysql)
-================================================================================
-
-SELECT 1 WHERE 1 IN (+(SELECT 1 LIMIT 5));
-
---------------------------------------------------------------------------------
-
-================================================================================
-Row-dependent or subquery operand in MySQL RANGE INTERVAL frame bound is invalid
-:error
-:language(mysql)
-================================================================================
-
-SELECT SUM(a) OVER (ORDER BY d RANGE INTERVAL a DAY PRECEDING) FROM t;
-
---------------------------------------------------------------------------------
-
-================================================================================
-Nondeterministic function in MySQL RANGE INTERVAL frame bound is invalid
-:error
-:language(mysql)
-================================================================================
-
-SELECT SUM(a) OVER (ORDER BY d RANGE INTERVAL RAND() DAY PRECEDING) FROM t;
-
---------------------------------------------------------------------------------
-
-================================================================================
-Undeclared column reference in stored routine RANGE INTERVAL frame bound is invalid
-:error
-:language(mysql)
-================================================================================
-
-CREATE PROCEDURE p() SELECT SUM(a) OVER (ORDER BY d RANGE INTERVAL a DAY PRECEDING) FROM t;
 
 --------------------------------------------------------------------------------
 
@@ -1122,16 +969,6 @@ EXPLAIN EXTENDED SELECT * FROM orders;
 --------------------------------------------------------------------------------
 
 ================================================================================
-EXPLAIN INTO without explicit FORMAT=JSON is invalid
-:error
-:language(mysql)
-================================================================================
-
-EXPLAIN INTO @plan SELECT * FROM orders;
-
---------------------------------------------------------------------------------
-
-================================================================================
 Fractional or non-NUM count in LOAD DATA / LOAD XML IGNORE clause is invalid
 :error
 :language(mysql)
@@ -1151,57 +988,6 @@ CREATE PROCEDURE p() BEGIN DECLARE c CURSOR FOR SELECT 1; DECLARE v INT; END;
 
 --------------------------------------------------------------------------------
 
-
-================================================================================
-Closing label on unlabeled MySQL stored-program loop is invalid
-:error
-:language(mysql)
-================================================================================
-
-CREATE PROCEDURE p() BEGIN LOOP SET @x = 1; END LOOP missing; END;
-
---------------------------------------------------------------------------------
-
-================================================================================
-Mismatched closing label on MySQL stored-program loop is invalid
-:error
-:language(mysql)
-================================================================================
-
-CREATE PROCEDURE p() BEGIN lbl_a: LOOP SET @x = 1; END LOOP lbl_b; END;
-
---------------------------------------------------------------------------------
-
-================================================================================
-ITERATE targeting BEGIN block label or undeclared label in MySQL is invalid
-:error
-:language(mysql)
-================================================================================
-
-CREATE PROCEDURE p() BEGIN blk: BEGIN ITERATE blk; END blk; END;
-
---------------------------------------------------------------------------------
-
-================================================================================
-LEAVE crossing MySQL DECLARE HANDLER scope barrier is invalid
-:error
-:language(mysql)
-================================================================================
-
-CREATE PROCEDURE p() outer_lbl: BEGIN DECLARE CONTINUE HANDLER FOR SQLEXCEPTION LEAVE outer_lbl; SET @x = 1; END outer_lbl;
-
---------------------------------------------------------------------------------
-
-================================================================================
-RETURN statement inside MySQL CREATE PROCEDURE or CREATE TRIGGER is invalid
-:error
-:language(mysql)
-================================================================================
-
-CREATE PROCEDURE p() BEGIN RETURN 1; END;
-
---------------------------------------------------------------------------------
-
 ================================================================================
 Double scope or SET GLOBAL before @@ system variable in MySQL is invalid
 :error
@@ -1209,16 +995,6 @@ Double scope or SET GLOBAL before @@ system variable in MySQL is invalid
 ================================================================================
 
 SELECT @@global.global.max_connections;
-
---------------------------------------------------------------------------------
-
-================================================================================
-Histogram bucket count above 1024 or multi-column USING DATA in MySQL is invalid
-:error
-:language(mysql)
-================================================================================
-
-ANALYZE TABLE metrics UPDATE HISTOGRAM ON n WITH 1025 BUCKETS;
 
 --------------------------------------------------------------------------------
 
@@ -1253,43 +1029,12 @@ FLUSH HOSTS;
 --------------------------------------------------------------------------------
 
 ================================================================================
-Non-JSON quoted EXPLAIN FORMAT with INTO variable in MySQL is invalid
-:error
-:language(mysql)
-================================================================================
-
-EXPLAIN FORMAT = 'TREE' INTO @plan SELECT 1;
-
---------------------------------------------------------------------------------
-
-
-================================================================================
 Duplicate ON DELETE action in MySQL FOREIGN KEY REFERENCES is invalid
 :error
 :language(mysql)
 ================================================================================
 
 CREATE TABLE child (pid INT, FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE CASCADE ON DELETE SET NULL);
-
---------------------------------------------------------------------------------
-
-================================================================================
-Unsupported YEAR(2) display width in MySQL 8.4 is invalid
-:error
-:language(mysql)
-================================================================================
-
-CREATE TABLE t (y YEAR(2));
-
---------------------------------------------------------------------------------
-
-================================================================================
-Fractional-second precision above 6 in MySQL temporal types or casts is invalid
-:error
-:language(mysql)
-================================================================================
-
-CREATE TABLE t (d DATETIME(7));
 
 --------------------------------------------------------------------------------
 
@@ -1324,32 +1069,12 @@ SELECT @@'sql_mode';
 --------------------------------------------------------------------------------
 
 ================================================================================
-Conflicting READ ONLY and READ WRITE in MySQL START TRANSACTION is invalid
-:error
-:language(mysql)
-================================================================================
-
-START TRANSACTION READ ONLY, READ WRITE;
-
---------------------------------------------------------------------------------
-
-================================================================================
 Integer modifier UNSIGNED on MySQL BIT column is invalid
 :error
 :language(mysql)
 ================================================================================
 
 CREATE TABLE t (b BIT(8) UNSIGNED);
-
---------------------------------------------------------------------------------
-
-================================================================================
-BIT width above 64 in MySQL is invalid
-:error
-:language(mysql)
-================================================================================
-
-CREATE TABLE t (b BIT(65));
 
 --------------------------------------------------------------------------------
 
@@ -1390,36 +1115,6 @@ String literal after unscoped MySQL key-cache prefix is invalid
 ================================================================================
 
 SELECT @@hot_cache.'key_buffer_size';
-
---------------------------------------------------------------------------------
-
-================================================================================
-MySQL SOURCE_PASSWORD exceeding 32 decoded bytes is invalid
-:error
-:language(mysql)
-================================================================================
-
-CHANGE REPLICATION SOURCE TO SOURCE_PASSWORD = '123456789012345678901234567890123';
-
---------------------------------------------------------------------------------
-
-================================================================================
-Malformed UUID in MySQL ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS is invalid
-:error
-:language(mysql)
-================================================================================
-
-CHANGE REPLICATION SOURCE TO ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa';
-
---------------------------------------------------------------------------------
-
-================================================================================
-Non-separator suffix after UUID in MySQL ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS is invalid
-:error
-:language(mysql)
-================================================================================
-
-CHANGE REPLICATION SOURCE TO ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS = '3E11FA47-71CA-11E1-9E33-C80AA9429562x';
 
 --------------------------------------------------------------------------------
 

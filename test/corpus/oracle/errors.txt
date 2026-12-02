@@ -401,16 +401,6 @@ SELECT 1 FROM emp WHERE a IS NULL IS NULL;
 --------------------------------------------------------------------------------
 
 ================================================================================
-CREATE TABLE column without data type or inference source
-:error
-:language(oracle)
-================================================================================
-
-CREATE TABLE bad_cols (id NUMBER, bare_col NOT NULL);
-
---------------------------------------------------------------------------------
-
-================================================================================
 CREATE OR REPLACE VIEW combined with IF NOT EXISTS
 :error
 :language(oracle)
@@ -449,16 +439,6 @@ Duplicate WHEN MATCHED branch in MERGE
 MERGE INTO dst d USING src s ON (d.id = s.id)
 WHEN MATCHED THEN UPDATE SET d.val = s.val
 WHEN MATCHED THEN UPDATE SET d.val = 0;
-
---------------------------------------------------------------------------------
-
-================================================================================
-CREATE TABLE typeless column with only PRIMARY KEY constraint
-:error
-:language(oracle)
-================================================================================
-
-CREATE TABLE bad_pk (c, PRIMARY KEY (c));
 
 --------------------------------------------------------------------------------
 
@@ -563,26 +543,6 @@ SELECT CASE WHEN > 1 THEN 1 END FROM dual;
 --------------------------------------------------------------------------------
 
 ================================================================================
-CREATE TABLE unrelated typeless column alongside FOREIGN KEY on another column
-:error
-:language(oracle)
-================================================================================
-
-CREATE TABLE t (a NUMBER, b, FOREIGN KEY (a) REFERENCES p(id));
-
---------------------------------------------------------------------------------
-
-================================================================================
-CREATE TABLE lowercase quoted typeless column not matched by uppercase FK
-:error
-:language(oracle)
-================================================================================
-
-CREATE TABLE t ("b", FOREIGN KEY (B) REFERENCES p(id));
-
---------------------------------------------------------------------------------
-
-================================================================================
 CREATE TABLE unquoted reserved word as typeless FK column
 :error
 :language(oracle)
@@ -665,16 +625,6 @@ SELECT JSON_SERIALIZE(doc FORMAT JSON) FROM t;
 --------------------------------------------------------------------------------
 
 ================================================================================
-CREATE TABLE AS SELECT with explicit column datatype
-:error
-:language(oracle)
-================================================================================
-
-CREATE TABLE copied (id NUMBER) AS SELECT 1 FROM dual;
-
---------------------------------------------------------------------------------
-
-================================================================================
 XMLSERIALIZE with duplicate or conflicting options
 :error
 :language(oracle)
@@ -736,16 +686,6 @@ SELECT 1 FROM dual
 --------------------------------------------------------------------------------
 
 ================================================================================
-Quoted lowercase non-ASCII column not matched by unquoted FOREIGN KEY reference
-:error
-:language(oracle)
-================================================================================
-
-CREATE TABLE t ("é", FOREIGN KEY (é) REFERENCES p(id));
-
---------------------------------------------------------------------------------
-
-================================================================================
 PL/SQL VALUES record insert in standalone SQL is invalid
 :error
 :language(oracle)
@@ -785,9 +725,6 @@ SELECT SUM(x) OVER (ORDER BY x ROWS BETWEEN CURRENT ROW AND 2 PRECEDING) FROM t;
 
 --------------------------------------------------------------------------------
 
-
-
-
 ================================================================================
 JSON array wildcard step on non-dotted identifier is invalid
 :error
@@ -795,16 +732,6 @@ JSON array wildcard step on non-dotted identifier is invalid
 ================================================================================
 
 SELECT sales[*] FROM t;
-
---------------------------------------------------------------------------------
-
-================================================================================
-FINAL evaluation modifier in MATCH_RECOGNIZE DEFINE clause is invalid
-:error
-:language(oracle)
-================================================================================
-
-SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp PATTERN (a+) DEFINE a AS FINAL LAST(a.price) > 0);
 
 --------------------------------------------------------------------------------
 
@@ -879,16 +806,6 @@ SELECT JSON { a.b.c.* } FROM dual;
 --------------------------------------------------------------------------------
 
 ================================================================================
-Un-dotted OLD column modifier outside DML RETURNING in Oracle SELECT is invalid
-:error
-:language(oracle)
-================================================================================
-
-SELECT (OLD price) FROM items;
-
---------------------------------------------------------------------------------
-
-================================================================================
 Non-lvalue expression or zero-arg call in Oracle RETURNING INTO is invalid
 :error
 :language(oracle)
@@ -928,17 +845,6 @@ SELECT (t.document).arr[*] FROM customers t;
 
 --------------------------------------------------------------------------------
 
-
-================================================================================
-Illegal nested row-pattern aggregate inside Oracle MATCH_RECOGNIZE MEASURES
-:error
-:language(oracle)
-================================================================================
-
-SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES FINAL SUM(RUNNING MIN(a.price)) AS bad PATTERN (a+) DEFINE a AS a.price > 0);
-
---------------------------------------------------------------------------------
-
 ================================================================================
 Illegal non-pattern-variable wildcard inside Oracle MATCH_RECOGNIZE COUNT
 :error
@@ -948,17 +854,6 @@ Illegal non-pattern-variable wildcard inside Oracle MATCH_RECOGNIZE COUNT
 SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES FINAL COUNT(ABS(a.price).*) AS bad PATTERN (a+) DEFINE a AS a.price > 0);
 
 --------------------------------------------------------------------------------
-
-================================================================================
-Illegal column expression offset in Oracle MATCH_RECOGNIZE LAST navigation
-:error
-:language(oracle)
-================================================================================
-
-SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES FINAL LAST(a.price, a.price) AS bad PATTERN (a+) DEFINE a AS a.price > 0);
-
---------------------------------------------------------------------------------
-
 
 ================================================================================
 Computed expression before wildcard in Oracle SELECT list is invalid
@@ -1007,26 +902,6 @@ Duplicate ORDER BY clause in Oracle MATCH_RECOGNIZE is invalid
 ================================================================================
 
 SELECT * FROM t MATCH_RECOGNIZE (ORDER BY id ORDER BY id PATTERN (A) DEFINE A AS 1=1);
-
---------------------------------------------------------------------------------
-
-================================================================================
-Row-dependent pseudocolumn ROWNUM in Oracle MATCH_RECOGNIZE navigation offset is invalid
-:error
-:language(oracle)
-================================================================================
-
-SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES FINAL LAST(a.price, ROWNUM) AS p PATTERN (a+) DEFINE a AS a.price > 0);
-
---------------------------------------------------------------------------------
-
-================================================================================
-Duplicate column error handler in Oracle JSON_TABLE is invalid
-:error
-:language(oracle)
-================================================================================
-
-SELECT * FROM JSON_TABLE('{}', '$' COLUMNS (x VARCHAR2(100) NULL ON ERROR ERROR ON ERROR)) jt;
 
 --------------------------------------------------------------------------------
 
@@ -1081,46 +956,6 @@ SELECT * FROM orders o, NESTED o.data COLUMNS (x);
 --------------------------------------------------------------------------------
 
 ================================================================================
-EXIT statement outside loop in Oracle PL/SQL is invalid
-:error
-:language(oracle)
-================================================================================
-
-BEGIN EXIT; END;
-
---------------------------------------------------------------------------------
-
-================================================================================
-EXIT targeting non-enclosing loop label in Oracle PL/SQL is invalid
-:error
-:language(oracle)
-================================================================================
-
-BEGIN LOOP EXIT missing; END LOOP; END;
-
---------------------------------------------------------------------------------
-
-================================================================================
-RETURN with expression in Oracle PL/SQL procedure is invalid
-:error
-:language(oracle)
-================================================================================
-
-CREATE PROCEDURE p AS BEGIN RETURN 1; END;
-
---------------------------------------------------------------------------------
-
-================================================================================
-Bare RETURN without expression in ordinary Oracle PL/SQL function is invalid
-:error
-:language(oracle)
-================================================================================
-
-CREATE FUNCTION f RETURN NUMBER AS BEGIN RETURN; END;
-
---------------------------------------------------------------------------------
-
-================================================================================
 Multi-argument collection subscript in Oracle RETURNING INTO target is invalid
 :error
 :language(oracle)
@@ -1131,62 +966,12 @@ BEGIN UPDATE items SET price = 2 RETURNING price INTO result(i, j); END;
 --------------------------------------------------------------------------------
 
 ================================================================================
-Non-final WHEN OTHERS exception handler in Oracle PL/SQL is invalid
-:error
-:language(oracle)
-================================================================================
-
-BEGIN NULL; EXCEPTION WHEN OTHERS THEN NULL; WHEN NO_DATA_FOUND THEN NULL; END;
-
---------------------------------------------------------------------------------
-
-================================================================================
-Mismatched closing END identifier on Oracle PL/SQL procedure is invalid
-:error
-:language(oracle)
-================================================================================
-
-CREATE PROCEDURE p IS BEGIN NULL; END q;
-
---------------------------------------------------------------------------------
-
-================================================================================
 ALTER-only RESTART option in Oracle CREATE SEQUENCE is invalid
 :error
 :language(oracle)
 ================================================================================
 
 CREATE SEQUENCE s RESTART;
-
---------------------------------------------------------------------------------
-
-================================================================================
-Conflicting CYCLE and NOCYCLE options in Oracle CREATE SEQUENCE is invalid
-:error
-:language(oracle)
-================================================================================
-
-CREATE SEQUENCE s CYCLE NOCYCLE;
-
---------------------------------------------------------------------------------
-
-================================================================================
-GOTO branching into nested IF block in Oracle PL/SQL is invalid
-:error
-:language(oracle)
-================================================================================
-
-BEGIN GOTO inside_label; IF TRUE THEN <<inside_label>> NULL; END IF; END;
-
---------------------------------------------------------------------------------
-
-================================================================================
-Unresolved GOTO target label in Oracle PL/SQL is invalid
-:error
-:language(oracle)
-================================================================================
-
-BEGIN GOTO absent; END;
 
 --------------------------------------------------------------------------------
 
@@ -1221,36 +1006,6 @@ ALTER INDEX emp_idx RENAME TO new_emp_idx UNUSABLE;
 --------------------------------------------------------------------------------
 
 ================================================================================
-Unsupported built-in aggregate in Oracle MATCH_RECOGNIZE is invalid
-:error
-:language(oracle)
-================================================================================
-
-SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES STDDEV(FINAL LAST(a.price)) AS x ALL ROWS PER MATCH PATTERN (a+) DEFINE a AS a.price > 0);
-
---------------------------------------------------------------------------------
-
-================================================================================
-CLASSIFIER nested inside Oracle MATCH_RECOGNIZE aggregate is invalid
-:error
-:language(oracle)
-================================================================================
-
-SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES FINAL SUM(CASE WHEN CLASSIFIER() = 'A' THEN a.price ELSE 0 END) AS x ALL ROWS PER MATCH PATTERN (a+) DEFINE a AS a.price > 0);
-
---------------------------------------------------------------------------------
-
-================================================================================
-Column reference inside Oracle MATCH_RECOGNIZE navigation offset is invalid
-:error
-:language(oracle)
-================================================================================
-
-SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES LAST(a.price, a.price) AS x PATTERN (a+) DEFINE a AS a.price > 0);
-
---------------------------------------------------------------------------------
-
-================================================================================
 WITH ETAG after column list in Oracle CREATE JSON COLLECTION TABLE is invalid
 :error
 :language(oracle)
@@ -1277,56 +1032,6 @@ Consecutive array steps in unquoted Oracle JSON_TABLE NESTED path is invalid
 ================================================================================
 
 SELECT jt.city FROM purchase_orders po, JSON_TABLE(po.data COLUMNS (NESTED address[0][1].city COLUMNS (city))) jt;
-
---------------------------------------------------------------------------------
-
-================================================================================
-JSON_DATAGUIDE aggregate inside Oracle MATCH_RECOGNIZE is invalid
-:error
-:language(oracle)
-================================================================================
-
-SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES FINAL FIRST(LENGTH(JSON_DATAGUIDE(a.payload))) AS x ALL ROWS PER MATCH PATTERN (a+) DEFINE a AS a.price > 0);
-
---------------------------------------------------------------------------------
-
-================================================================================
-Subquery inside Oracle RETURNING aggregate FILTER condition is invalid
-:error
-:language(oracle)
-================================================================================
-
-UPDATE items SET price = 2 RETURNING SUM(NEW price) FILTER (WHERE OLD price IN (SELECT price FROM exclusions)) INTO :out;
-
---------------------------------------------------------------------------------
-
-================================================================================
-Row column sharing SQL/XML keyword name in Oracle MATCH_RECOGNIZE offset is invalid
-:error
-:language(oracle)
-================================================================================
-
-SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES LAST(a.price, CASE WHEN document IS NULL THEN 1 ELSE 2 END) AS x ALL ROWS PER MATCH PATTERN (a+) DEFINE a AS a.price > 0);
-
---------------------------------------------------------------------------------
-
-================================================================================
-Oracle Spatial aggregate inside MATCH_RECOGNIZE is invalid
-:error
-:language(oracle)
-================================================================================
-
-SELECT * FROM ticker MATCH_RECOGNIZE (ORDER BY tstamp MEASURES FINAL FIRST(SDO_AGGR_MBR(a.shape)) AS x ALL ROWS PER MATCH PATTERN (a+) DEFINE a AS a.price > 0);
-
---------------------------------------------------------------------------------
-
-================================================================================
-Window function inside Oracle aggregate FILTER condition is invalid
-:error
-:language(oracle)
-================================================================================
-
-SELECT JSON_ARRAYAGG(price) FILTER (WHERE ROW_NUMBER() OVER (ORDER BY price) = 1) FROM items;
 
 --------------------------------------------------------------------------------
 

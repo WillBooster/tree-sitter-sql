@@ -169,6 +169,7 @@ EXPLAIN FOR CONNECTION 42;
               (identifier))
             (numeric_literal))))))
   (explain_statement
+    (identifier)
     (update_statement
       (table
         (qualified_name
@@ -711,6 +712,7 @@ EXPLAIN FOR DATABASE 'analytics_db' DELETE FROM orders WHERE id = 1;
 
 (source_file
   (explain_statement
+    (identifier)
     (user_variable)
     (select_statement
       (select_core
@@ -720,6 +722,7 @@ EXPLAIN FOR DATABASE 'analytics_db' DELETE FROM orders WHERE id = 1;
             (qualified_name
               (identifier)))))))
   (explain_statement
+    (identifier)
     (user_variable)
     (identifier)
     (select_statement
@@ -796,6 +799,7 @@ EXPLAIN FORMAT = "tree" SELECT * FROM orders;
   (set_statement)
   (flush_statement)
   (explain_statement
+    (string_literal)
     (user_variable)
     (select_statement
       (select_core
@@ -805,6 +809,7 @@ EXPLAIN FORMAT = "tree" SELECT * FROM orders;
             (qualified_name
               (identifier)))))))
   (explain_statement
+    (quoted_identifier)
     (user_variable)
     (identifier)
     (select_statement
@@ -815,6 +820,7 @@ EXPLAIN FORMAT = "tree" SELECT * FROM orders;
             (qualified_name
               (identifier)))))))
   (explain_statement
+    (string_literal)
     (select_statement
       (select_core
         (all_columns)

@@ -12927,7 +12927,7 @@
       },
       "object": {
         "multiple": true,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "NEW",
@@ -18670,7 +18670,7 @@
     "fields": {
       "name": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "bind_variable",
@@ -25507,11 +25507,19 @@
           "named": true
         },
         {
+          "type": "listagg_expression",
+          "named": true
+        },
+        {
           "type": "member_expression",
           "named": true
         },
         {
           "type": "member_of_expression",
+          "named": true
+        },
+        {
+          "type": "model_cell_reference",
           "named": true
         },
         {
@@ -25536,6 +25544,10 @@
         },
         {
           "type": "order_by_clause",
+          "named": true
+        },
+        {
+          "type": "outer_join_expression",
           "named": true
         },
         {
@@ -25621,7 +25633,7 @@
       },
       "object": {
         "multiple": true,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "INDICATOR",
@@ -39126,7 +39138,7 @@
         ]
       },
       "operator": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {

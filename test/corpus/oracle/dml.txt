@@ -768,7 +768,7 @@ END;
         (bind_variable)))
     (returning_into_clause
       (member_expression
-        (json_array_access
+        (model_cell_reference
           (member_expression
             (member_expression
               (identifier)
@@ -777,7 +777,7 @@ END;
           (numeric_literal))
         (identifier))
       (member_expression
-        (json_array_access
+        (model_cell_reference
           (member_expression
             (member_expression
               (identifier)

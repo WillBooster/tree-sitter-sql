@@ -316,21 +316,6 @@ const RESERVED_FUNCTION_NAMES = [
   'VALUES',
 ];
 
-const CONST_RESERVED_FUNCTION_NAMES = [
-  'DATABASE',
-  'IF',
-  'INSERT',
-  'LEFT',
-  'MOD',
-  'REPEAT',
-  'REPLACE',
-  'RIGHT',
-  'SCHEMA',
-];
-
-const NONCONSTANT_FUNCTION_NAMES = ['BENCHMARK', 'RAND', 'RANDOM_BYTES', 'SLEEP', 'UUID', 'UUID_SHORT'];
-const NONCONSTANT_FUNCTION_PATTERN = () => keywordPattern(NONCONSTANT_FUNCTION_NAMES.join('|'));
-
 const ZERO_ARG_WINDOW_NAMES = ['CUME_DIST', 'DENSE_RANK', 'PERCENT_RANK', 'RANK', 'ROW_NUMBER'];
 
 const SPECIAL_FUNCTION_NAMES = ['AVG', 'GET_FORMAT', 'JSON_VALUE', 'TIMESTAMPADD', 'TIMESTAMPDIFF', 'WEIGHT_STRING'];
@@ -481,11 +466,8 @@ const intSym = () => choice(keyword('INT'), keyword('INTEGER'), keyword('INT4'))
 const leftBinaryOp = (precedence, operand, operator) =>
   prec.left(precedence, seq(field('left', operand), field('operator', operator), field('right', operand)));
 
-/**
- * @param {GrammarSymbols<string>} $
- * @param {boolean} [sp]
- */
-const commonStatements = ($, sp = false) => [
+/** @param {GrammarSymbols<string>} $ */
+const commonStatements = ($) => [
   $.select_statement,
   $.insert_statement,
   $.replace_statement,
@@ -496,7 +478,7 @@ const commonStatements = ($, sp = false) => [
   $.create_database_statement,
   $.alter_database_statement,
   $.drop_database_statement,
-  ...(sp ? [] : [$.use_statement]),
+  $.use_statement,
   $.create_table_statement,
   $.alter_table_statement,
   $.drop_table_statement,
@@ -505,22 +487,16 @@ const commonStatements = ($, sp = false) => [
   $.create_index_statement,
   $.drop_index_statement,
   $.create_view_statement,
+  $.alter_view_statement,
   $.drop_view_statement,
-  ...(sp ? [] : [$.alter_view_statement, $.create_trigger_statement]),
+  $.create_trigger_statement,
   $.drop_trigger_statement,
-  ...(sp
-    ? [
-        alias($._create_udf_statement, $.create_function_statement),
-        alias($._sp_alter_event_statement, $.alter_event_statement),
-      ]
-    : [
-        $.create_procedure_statement,
-        $.create_function_statement,
-        $.alter_routine_statement,
-        $.drop_routine_statement,
-        $.create_event_statement,
-        $.alter_event_statement,
-      ]),
+  $.create_procedure_statement,
+  $.create_function_statement,
+  $.alter_routine_statement,
+  $.drop_routine_statement,
+  $.create_event_statement,
+  $.alter_event_statement,
   $.drop_event_statement,
   $.create_tablespace_statement,
   $.alter_tablespace_statement,
@@ -545,7 +521,8 @@ const commonStatements = ($, sp = false) => [
   $.savepoint_statement,
   $.release_savepoint_statement,
   $.xa_statement,
-  ...(sp ? [] : [$.lock_tables_statement, $.unlock_tables_statement]),
+  $.lock_tables_statement,
+  $.unlock_tables_statement,
   $.lock_instance_statement,
   $.unlock_instance_statement,
   $.change_replication_source_statement,
@@ -560,7 +537,7 @@ const commonStatements = ($, sp = false) => [
   $.load_index_statement,
   $.show_statement,
   $.describe_statement,
-  sp ? alias($._sp_explain_statement, $.explain_statement) : $.explain_statement,
+  $.explain_statement,
   $.grant_statement,
   $.revoke_statement,
   $.create_user_statement,
@@ -580,7 +557,7 @@ const commonStatements = ($, sp = false) => [
   $.shutdown_statement,
   $.restart_statement,
   $.binlog_statement,
-  ...(sp ? [] : [$.help_statement]),
+  $.help_statement,
   $.prepare_statement,
   $.execute_statement,
   $.deallocate_statement,
@@ -589,685 +566,407 @@ const commonStatements = ($, sp = false) => [
   $.handler_statement,
 ];
 
-/**
- * @param {boolean} sp
- * @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>}
- */
-function buildScopedRules(sp) {
+/** @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>} */
+function buildQueryAndExpressionRules() {
   return {
-    ...buildScopedSelectRules(sp),
-    ...buildScopedCompoundQueryRules(sp),
-    ...buildScopedFromRules(sp),
-    ...buildScopedDmlRules(sp),
-    ...buildScopedUtilityRules(sp),
-    ...buildScopedClauseRules(sp),
-    ...buildScopedExpressionRules(sp),
-    ...buildConstFrameExpressionRules(sp),
-  };
-}
-
-/**
- * @param {boolean} sp
- * @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>}
- */
-function buildScopedSelectRules(sp) {
-  const k = (/** @type {string} */ n) => scopedKey(sp, n);
-  return {
-    [k('select_statement')]: ($) => choice(scopedHid($, sp, '_select_no_into'), scopedHid($, sp, '_select_with_into')),
-    [k('_select_no_into')]: ($) =>
+    select_statement: ($) => choice($._select_no_into, $._select_with_into),
+    _select_no_into: ($) =>
       seq(
-        optional(scopedVis($, sp, 'with_clause')),
-        scopedHid($, sp, '_query_body_no_into'),
-        optional(scopedVis($, sp, 'order_by_clause')),
-        optional(scopedVis($, sp, 'limit_clause')),
+        optional($.with_clause),
+        $._query_body_no_into,
+        optional($.order_by_clause),
+        optional($.limit_clause),
         optional($._locking_clauses)
       ),
-    [k('_select_with_into')]: ($) =>
+    _select_with_into: ($) =>
       choice(
         seq(
-          optional(scopedVis($, sp, 'with_clause')),
-          scopedHid($, sp, '_query_body_with_into'),
-          optional(scopedVis($, sp, 'order_by_clause')),
-          optional(scopedVis($, sp, 'limit_clause')),
+          optional($.with_clause),
+          $._query_body_with_into,
+          optional($.order_by_clause),
+          optional($.limit_clause),
           optional($._locking_clauses)
         ),
-        scopedHid($, sp, '_select_trailing_into')
+        $._select_trailing_into
       ),
-    [k('_select_trailing_into')]: ($) =>
+    _select_trailing_into: ($) =>
       choice(
         seq(
-          optional(scopedVis($, sp, 'with_clause')),
-          scopedHid($, sp, '_query_body_no_into'),
-          optional(scopedVis($, sp, 'order_by_clause')),
-          optional(scopedVis($, sp, 'limit_clause')),
+          optional($.with_clause),
+          $._query_body_no_into,
+          optional($.order_by_clause),
+          optional($.limit_clause),
           choice(seq($.into_clause, optional($._locking_clauses)), seq($._locking_clauses, $.into_clause))
         ),
-        alias(scopedHid($, sp, '_parenthesized_select_trailing_into'), $.parenthesized_query)
+        alias($._parenthesized_select_trailing_into, $.parenthesized_query)
       ),
-    [k('_parenthesized_select_trailing_into')]: ($) => seq('(', scopedHid($, sp, '_select_trailing_into'), ')'),
-    [k('_no_limit_select_no_into')]: ($) =>
+    _parenthesized_select_trailing_into: ($) => seq('(', $._select_trailing_into, ')'),
+    _inner_select_no_into: ($) =>
       seq(
-        optional(scopedVis($, sp, 'with_clause')),
-        scopedHid($, sp, '_no_limit_query_body'),
-        optional(scopedVis($, sp, 'order_by_clause')),
+        optional($.with_clause),
+        $._inner_query_body_no_into,
+        optional($.order_by_clause),
+        optional($.limit_clause),
         optional($._locking_clauses)
       ),
-    [k('_has_limit_select_no_into')]: ($) =>
-      choice(
-        seq(
-          optional(scopedVis($, sp, 'with_clause')),
-          scopedHid($, sp, '_no_limit_query_body'),
-          optional(scopedVis($, sp, 'order_by_clause')),
-          scopedVis($, sp, 'limit_clause'),
-          optional($._locking_clauses)
-        ),
-        seq(
-          optional(scopedVis($, sp, 'with_clause')),
-          scopedHid($, sp, '_has_limit_query_body'),
-          optional(scopedVis($, sp, 'order_by_clause')),
-          optional(scopedVis($, sp, 'limit_clause')),
-          optional($._locking_clauses)
-        )
-      ),
-    [k('_inner_select_no_into')]: ($) =>
-      choice(scopedHid($, sp, '_no_limit_select_no_into'), scopedHid($, sp, '_has_limit_select_no_into')),
-    [k('_subquery_select')]: ($) => scopedHid($, sp, '_inner_select_no_into'),
-    [k('with_clause')]: ($) =>
-      seq(keyword('WITH'), optional(keyword('RECURSIVE')), commaSep1(scopedVis($, sp, 'common_table_expression'))),
-    [k('common_table_expression')]: ($) =>
+    _subquery_select: ($) => $._inner_select_no_into,
+    with_clause: ($) => seq(keyword('WITH'), optional(keyword('RECURSIVE')), commaSep1($.common_table_expression)),
+    common_table_expression: ($) =>
       seq(
         field('name', $._identifier),
         optional($.column_list),
         keyword('AS'),
         '(',
-        alias(scopedHid($, sp, '_subquery_select'), $.select_statement),
+        alias($._subquery_select, $.select_statement),
         ')'
       ),
-    [k('limit_clause')]: ($) => {
-      const val = scopedHid($, sp, '_limit_value');
-      return seq(
+    limit_clause: ($) =>
+      seq(
         keyword('LIMIT'),
         choice(
-          seq(field('limit', val), optional(seq(keyword('OFFSET'), field('offset', val)))),
-          seq(field('offset', val), ',', field('limit', val))
+          seq(field('limit', $._limit_value), optional(seq(keyword('OFFSET'), field('offset', $._limit_value)))),
+          seq(field('offset', $._limit_value), ',', field('limit', $._limit_value))
         )
-      );
-    },
-    [k('_simple_limit_clause')]: ($) => seq(keyword('LIMIT'), field('limit', scopedHid($, sp, '_limit_value'))),
-  };
-}
+      ),
+    _simple_limit_clause: ($) => seq(keyword('LIMIT'), field('limit', $._limit_value)),
 
-/**
- * @param {boolean} sp
- * @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>}
- */
-function buildScopedCompoundQueryRules(sp) {
-  const k = (/** @type {string} */ n) => scopedKey(sp, n);
-  return {
-    [k('_query_body_no_into')]: ($) =>
-      choice(scopedHid($, sp, '_query_term_no_into'), scopedVis($, sp, 'compound_query')),
-    [k('_query_body_with_into')]: ($) =>
-      choice(
-        scopedHid($, sp, '_query_term_with_into'),
-        alias(scopedHid($, sp, '_compound_query_with_into'), $.compound_query)
-      ),
-    [k('compound_query')]: ($) =>
+    _query_body_no_into: ($) => choice($._query_term_no_into, $.compound_query),
+    _query_body_with_into: ($) => choice($._query_term_with_into, alias($._compound_query_with_into, $.compound_query)),
+    compound_query: ($) =>
       prec.left(
         seq(
-          field('left', scopedHid($, sp, '_query_body_no_into')),
+          field('left', $._query_body_no_into),
           field('operator', alias($._union_or_except_operator, $.compound_operator)),
-          field('right', scopedHid($, sp, '_inner_query_term_no_into'))
+          field('right', $._inner_query_term_no_into)
         )
       ),
-    [k('_compound_query_with_into')]: ($) =>
+    _compound_query_with_into: ($) =>
       prec.left(
         seq(
-          field('left', scopedHid($, sp, '_query_body_no_into')),
+          field('left', $._query_body_no_into),
           field('operator', alias($._union_or_except_operator, $.compound_operator)),
-          field('right', scopedHid($, sp, '_inner_query_term_with_into'))
+          field('right', $._inner_query_term_with_into)
         )
       ),
-    [k('_query_term_no_into')]: ($) =>
-      choice(
-        scopedHid($, sp, '_query_primary_no_into'),
-        alias(scopedHid($, sp, '_intersect_query_no_into'), $.compound_query)
-      ),
-    [k('_query_term_with_into')]: ($) =>
-      choice(
-        scopedHid($, sp, '_query_primary_with_into'),
-        alias(scopedHid($, sp, '_intersect_query_with_into'), $.compound_query)
-      ),
-    [k('_intersect_query_no_into')]: ($) =>
+    _query_term_no_into: ($) => choice($._query_primary_no_into, alias($._intersect_query_no_into, $.compound_query)),
+    _query_term_with_into: ($) =>
+      choice($._query_primary_with_into, alias($._intersect_query_with_into, $.compound_query)),
+    _intersect_query_no_into: ($) =>
       prec.left(
         seq(
-          field('left', scopedHid($, sp, '_query_term_no_into')),
+          field('left', $._query_term_no_into),
           field('operator', alias($._intersect_operator, $.compound_operator)),
-          field('right', scopedHid($, sp, '_inner_query_primary_no_into'))
+          field('right', $._inner_query_primary_no_into)
         )
       ),
-    [k('_intersect_query_with_into')]: ($) =>
+    _intersect_query_with_into: ($) =>
       prec.left(
         seq(
-          field('left', scopedHid($, sp, '_query_term_no_into')),
+          field('left', $._query_term_no_into),
           field('operator', alias($._intersect_operator, $.compound_operator)),
-          field('right', scopedHid($, sp, '_inner_query_primary_with_into'))
+          field('right', $._inner_query_primary_with_into)
         )
       ),
-    [k('_query_primary_no_into')]: ($) =>
+    _query_primary_no_into: ($) =>
+      choice($.select_core, $.values_statement, $.table_value_statement, $.parenthesized_query),
+    _query_primary_with_into: ($) =>
       choice(
-        scopedVis($, sp, 'select_core'),
-        scopedVis($, sp, 'values_statement'),
+        alias($._select_core_with_into, $.select_core),
+        alias($._parenthesized_query_with_into, $.parenthesized_query)
+      ),
+    _parenthesized_query_with_into: ($) =>
+      seq(
+        '(',
+        optional($.with_clause),
+        $._query_body_with_into,
+        optional($.order_by_clause),
+        optional($.limit_clause),
+        optional($._locking_clauses),
+        ')'
+      ),
+    parenthesized_query: ($) =>
+      seq(
+        '(',
+        optional($.with_clause),
+        $._query_body_no_into,
+        optional($.order_by_clause),
+        optional($.limit_clause),
+        optional($._locking_clauses),
+        ')'
+      ),
+    _inner_query_body_no_into: ($) =>
+      choice($._inner_query_term_no_into, alias($._inner_compound_query_no_into, $.compound_query)),
+    _inner_compound_query_no_into: ($) =>
+      prec.left(
+        seq(
+          field('left', $._inner_query_body_no_into),
+          field('operator', alias($._union_or_except_operator, $.compound_operator)),
+          field('right', $._inner_query_term_no_into)
+        )
+      ),
+    _inner_query_body_with_into: ($) =>
+      choice($._inner_query_term_with_into, alias($._inner_compound_query_with_into, $.compound_query)),
+    _inner_compound_query_with_into: ($) =>
+      prec.left(
+        seq(
+          field('left', $._inner_query_body_no_into),
+          field('operator', alias($._union_or_except_operator, $.compound_operator)),
+          field('right', $._inner_query_term_with_into)
+        )
+      ),
+    _inner_query_term_no_into: ($) =>
+      choice($._inner_query_primary_no_into, alias($._inner_intersect_query_no_into, $.compound_query)),
+    _inner_intersect_query_no_into: ($) =>
+      prec.left(
+        seq(
+          field('left', $._inner_query_term_no_into),
+          field('operator', alias($._intersect_operator, $.compound_operator)),
+          field('right', $._inner_query_primary_no_into)
+        )
+      ),
+    _inner_query_term_with_into: ($) =>
+      choice($._inner_query_primary_with_into, alias($._inner_intersect_query_with_into, $.compound_query)),
+    _inner_intersect_query_with_into: ($) =>
+      prec.left(
+        seq(
+          field('left', $._inner_query_term_no_into),
+          field('operator', alias($._intersect_operator, $.compound_operator)),
+          field('right', $._inner_query_primary_with_into)
+        )
+      ),
+    _inner_query_primary_no_into: ($) =>
+      choice(
+        alias($._inner_select_core, $.select_core),
+        $.values_statement,
         $.table_value_statement,
-        scopedVis($, sp, 'parenthesized_query')
+        alias($._inner_parenthesized_query, $.parenthesized_query)
       ),
-    [k('_query_primary_with_into')]: ($) =>
+    _inner_query_primary_with_into: ($) =>
       choice(
-        alias(scopedHid($, sp, '_select_core_with_into'), $.select_core),
-        alias(scopedHid($, sp, '_parenthesized_query_with_into'), $.parenthesized_query)
+        alias($._inner_select_core_with_into, $.select_core),
+        alias($._inner_parenthesized_query_with_into, $.parenthesized_query)
       ),
-    [k('_parenthesized_query_with_into')]: ($) =>
+    _inner_parenthesized_query: ($) =>
       seq(
         '(',
-        optional(scopedVis($, sp, 'with_clause')),
-        scopedHid($, sp, '_query_body_with_into'),
-        optional(scopedVis($, sp, 'order_by_clause')),
-        optional(scopedVis($, sp, 'limit_clause')),
+        optional($.with_clause),
+        $._inner_query_body_no_into,
+        optional($.order_by_clause),
+        optional($.limit_clause),
         optional($._locking_clauses),
         ')'
       ),
-    [k('parenthesized_query')]: ($) =>
+    _inner_parenthesized_query_with_into: ($) =>
       seq(
         '(',
-        optional(scopedVis($, sp, 'with_clause')),
-        scopedHid($, sp, '_query_body_no_into'),
-        optional(scopedVis($, sp, 'order_by_clause')),
-        optional(scopedVis($, sp, 'limit_clause')),
+        optional($.with_clause),
+        $._inner_query_body_with_into,
+        optional($.order_by_clause),
+        optional($.limit_clause),
         optional($._locking_clauses),
         ')'
       ),
-    [k('_inner_query_body_no_into')]: ($) =>
-      choice(scopedHid($, sp, '_no_limit_query_body'), scopedHid($, sp, '_has_limit_query_body')),
-    [k('_no_limit_query_body')]: ($) =>
-      choice(
-        scopedHid($, sp, '_no_limit_query_term'),
-        alias(scopedHid($, sp, '_no_limit_compound_query'), $.compound_query)
-      ),
-    [k('_has_limit_query_body')]: ($) =>
-      choice(
-        scopedHid($, sp, '_has_limit_query_term'),
-        alias(scopedHid($, sp, '_has_limit_compound_query'), $.compound_query)
-      ),
-    [k('_inner_query_body_with_into')]: ($) =>
-      choice(
-        scopedHid($, sp, '_inner_query_term_with_into'),
-        alias(scopedHid($, sp, '_inner_compound_query_with_into'), $.compound_query)
-      ),
-    [k('_no_limit_compound_query')]: ($) =>
-      prec.left(
-        seq(
-          field('left', scopedHid($, sp, '_no_limit_query_body')),
-          field('operator', alias($._union_or_except_operator, $.compound_operator)),
-          field('right', scopedHid($, sp, '_no_limit_query_term'))
-        )
-      ),
-    [k('_has_limit_compound_query')]: ($) =>
-      prec.left(
-        choice(
-          seq(
-            field('left', scopedHid($, sp, '_no_limit_query_body')),
-            field('operator', alias($._union_or_except_operator, $.compound_operator)),
-            field('right', scopedHid($, sp, '_has_limit_query_term'))
-          ),
-          seq(
-            field('left', scopedHid($, sp, '_has_limit_query_body')),
-            field('operator', alias($._union_or_except_operator, $.compound_operator)),
-            field('right', scopedHid($, sp, '_inner_query_term_no_into'))
-          )
-        )
-      ),
-    [k('_inner_compound_query_with_into')]: ($) =>
-      prec.left(
-        seq(
-          field('left', choice(scopedHid($, sp, '_no_limit_query_body'), scopedHid($, sp, '_has_limit_query_body'))),
-          field('operator', alias($._union_or_except_operator, $.compound_operator)),
-          field('right', scopedHid($, sp, '_inner_query_term_with_into'))
-        )
-      ),
-    [k('_inner_query_term_no_into')]: ($) =>
-      choice(scopedHid($, sp, '_no_limit_query_term'), scopedHid($, sp, '_has_limit_query_term')),
-    [k('_no_limit_query_term')]: ($) =>
-      choice(
-        scopedHid($, sp, '_no_limit_query_primary'),
-        alias(scopedHid($, sp, '_no_limit_intersect_query'), $.compound_query)
-      ),
-    [k('_has_limit_query_term')]: ($) =>
-      choice(
-        alias(scopedHid($, sp, '_has_limit_parenthesized_query'), $.parenthesized_query),
-        alias(scopedHid($, sp, '_has_limit_intersect_query'), $.compound_query)
-      ),
-    [k('_inner_query_term_with_into')]: ($) =>
-      choice(
-        scopedHid($, sp, '_inner_query_primary_with_into'),
-        alias(scopedHid($, sp, '_inner_intersect_query_with_into'), $.compound_query)
-      ),
-    [k('_no_limit_intersect_query')]: ($) =>
-      prec.left(
-        seq(
-          field('left', scopedHid($, sp, '_no_limit_query_term')),
-          field('operator', alias($._intersect_operator, $.compound_operator)),
-          field('right', scopedHid($, sp, '_no_limit_query_primary'))
-        )
-      ),
-    [k('_has_limit_intersect_query')]: ($) =>
-      prec.left(
-        choice(
-          seq(
-            field('left', scopedHid($, sp, '_no_limit_query_term')),
-            field('operator', alias($._intersect_operator, $.compound_operator)),
-            field('right', alias(scopedHid($, sp, '_has_limit_parenthesized_query'), $.parenthesized_query))
-          ),
-          seq(
-            field('left', scopedHid($, sp, '_has_limit_query_term')),
-            field('operator', alias($._intersect_operator, $.compound_operator)),
-            field('right', scopedHid($, sp, '_inner_query_primary_no_into'))
-          )
-        )
-      ),
-    [k('_inner_intersect_query_with_into')]: ($) =>
-      prec.left(
-        seq(
-          field('left', choice(scopedHid($, sp, '_no_limit_query_term'), scopedHid($, sp, '_has_limit_query_term'))),
-          field('operator', alias($._intersect_operator, $.compound_operator)),
-          field('right', scopedHid($, sp, '_inner_query_primary_with_into'))
-        )
-      ),
-    [k('_inner_query_primary_no_into')]: ($) =>
-      choice(
-        scopedHid($, sp, '_no_limit_query_primary'),
-        alias(scopedHid($, sp, '_has_limit_parenthesized_query'), $.parenthesized_query)
-      ),
-    [k('_no_limit_query_primary')]: ($) =>
-      choice(
-        alias(scopedHid($, sp, '_inner_select_core'), $.select_core),
-        scopedVis($, sp, 'values_statement'),
-        $.table_value_statement,
-        alias(scopedHid($, sp, '_no_limit_parenthesized_query'), $.parenthesized_query)
-      ),
-    [k('_inner_query_primary_with_into')]: ($) =>
-      choice(
-        alias(scopedHid($, sp, '_inner_select_core_with_into'), $.select_core),
-        alias(scopedHid($, sp, '_inner_parenthesized_query_with_into'), $.parenthesized_query)
-      ),
-    [k('_inner_parenthesized_query_with_into')]: ($) =>
-      seq(
-        '(',
-        optional(scopedVis($, sp, 'with_clause')),
-        scopedHid($, sp, '_inner_query_body_with_into'),
-        optional(scopedVis($, sp, 'order_by_clause')),
-        optional(scopedVis($, sp, 'limit_clause')),
-        optional($._locking_clauses),
-        ')'
-      ),
-    [k('_no_limit_parenthesized_query')]: ($) =>
-      seq(
-        '(',
-        optional(scopedVis($, sp, 'with_clause')),
-        scopedHid($, sp, '_no_limit_query_body'),
-        optional(scopedVis($, sp, 'order_by_clause')),
-        optional($._locking_clauses),
-        ')'
-      ),
-    [k('_has_limit_parenthesized_query')]: ($) =>
-      choice(
-        seq(
-          '(',
-          optional(scopedVis($, sp, 'with_clause')),
-          scopedHid($, sp, '_no_limit_query_body'),
-          optional(scopedVis($, sp, 'order_by_clause')),
-          scopedVis($, sp, 'limit_clause'),
-          optional($._locking_clauses),
-          ')'
-        ),
-        seq(
-          '(',
-          optional(scopedVis($, sp, 'with_clause')),
-          scopedHid($, sp, '_has_limit_query_body'),
-          optional(scopedVis($, sp, 'order_by_clause')),
-          optional(scopedVis($, sp, 'limit_clause')),
-          optional($._locking_clauses),
-          ')'
-        )
-      ),
-  };
-}
 
-/**
- * @param {boolean} sp
- * @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>}
- */
-function buildScopedFromRules(sp) {
-  const k = (/** @type {string} */ n) => scopedKey(sp, n);
-  return {
-    [k('select_core')]: ($) =>
+    select_core: ($) =>
       prec.right(
-        seq(
-          keyword('SELECT'),
-          optional($._outer_select_modifiers),
-          scopedHid($, sp, '_select_items'),
-          optional(scopedHid($, sp, '_select_tail'))
-        )
+        seq(keyword('SELECT'), optional($._outer_select_modifiers), $._select_items, optional($._select_tail))
       ),
-    [k('_inner_select_core')]: ($) =>
+    _inner_select_core: ($) =>
       prec.right(
-        seq(
-          keyword('SELECT'),
-          optional($._inner_select_modifiers),
-          scopedHid($, sp, '_select_items'),
-          optional(scopedHid($, sp, '_select_tail'))
-        )
+        seq(keyword('SELECT'), optional($._inner_select_modifiers), $._select_items, optional($._select_tail))
       ),
-    [k('_select_core_with_into')]: ($) =>
+    _select_core_with_into: ($) =>
       prec.right(
         1,
         seq(
           keyword('SELECT'),
           optional($._outer_select_modifiers),
-          scopedHid($, sp, '_select_items'),
+          $._select_items,
           $.into_clause,
-          optional(scopedHid($, sp, '_select_tail'))
+          optional($._select_tail)
         )
       ),
-    [k('_inner_select_core_with_into')]: ($) =>
+    _inner_select_core_with_into: ($) =>
       prec.right(
         1,
         seq(
           keyword('SELECT'),
           optional($._inner_select_modifiers),
-          scopedHid($, sp, '_select_items'),
+          $._select_items,
           $.into_clause,
-          optional(scopedHid($, sp, '_select_tail'))
+          optional($._select_tail)
         )
       ),
-    [k('_select_items')]: ($) =>
-      commaSep1(choice(scopedVis($, sp, 'result_column'), alias('*', $.all_columns), $.table_columns)),
-    [k('_select_tail')]: ($) =>
+    _select_items: ($) => commaSep1(choice($.result_column, alias('*', $.all_columns), $.table_columns)),
+    _select_tail: ($) => choice(seq($._select_filter_tail, optional($._select_post_tail)), $._select_post_tail),
+    _select_filter_tail: ($) =>
       choice(
-        seq(scopedHid($, sp, '_select_filter_tail'), optional(scopedHid($, sp, '_select_post_tail'))),
-        scopedHid($, sp, '_select_post_tail')
+        seq($.from_clause, optional($.where_clause), optional($.group_by_clause), optional($.having_clause)),
+        seq($.where_clause, optional($.group_by_clause), optional($.having_clause)),
+        seq($.group_by_clause, optional($.having_clause)),
+        $.having_clause
       ),
-    [k('_select_filter_tail')]: ($) =>
-      choice(
-        seq(
-          scopedVis($, sp, 'from_clause'),
-          optional(scopedVis($, sp, 'where_clause')),
-          optional(scopedVis($, sp, 'group_by_clause')),
-          optional(scopedVis($, sp, 'having_clause'))
-        ),
-        seq(
-          scopedVis($, sp, 'where_clause'),
-          optional(scopedVis($, sp, 'group_by_clause')),
-          optional(scopedVis($, sp, 'having_clause'))
-        ),
-        seq(scopedVis($, sp, 'group_by_clause'), optional(scopedVis($, sp, 'having_clause'))),
-        scopedVis($, sp, 'having_clause')
-      ),
-    [k('_select_post_tail')]: ($) =>
-      choice(
-        seq(scopedVis($, sp, 'window_clause'), optional(scopedVis($, sp, 'qualify_clause'))),
-        scopedVis($, sp, 'qualify_clause')
-      ),
-    [k('from_clause')]: ($) => seq(keyword('FROM'), choice(keyword('DUAL'), scopedHid($, sp, '_table_references'))),
-    [k('_table_references')]: ($) => commaSep1(scopedHid($, sp, '_table_reference')),
-    [k('_table_reference')]: ($) =>
-      choice(
-        scopedHid($, sp, '_table_factor'),
-        scopedHid($, sp, '_joined_table'),
-        seq('{', keyword('OJ'), scopedHid($, sp, '_table_reference'), '}')
-      ),
-    [k('_table_factor')]: ($) =>
-      choice(
-        $.table,
-        scopedVis($, sp, 'subquery_table'),
-        scopedVis($, sp, 'json_table'),
-        scopedVis($, sp, 'join_table')
-      ),
-    [k('subquery_table')]: ($) =>
+    _select_post_tail: ($) => choice(seq($.window_clause, optional($.qualify_clause)), $.qualify_clause),
+    from_clause: ($) => seq(keyword('FROM'), choice(keyword('DUAL'), $._table_references)),
+    _table_references: ($) => commaSep1($._table_reference),
+    _table_reference: ($) => choice($._table_factor, $._joined_table, seq('{', keyword('OJ'), $._table_reference, '}')),
+    _table_factor: ($) => choice($.table, $.subquery_table, $.json_table, $.join_table),
+    subquery_table: ($) =>
       seq(
         optional(keyword('LATERAL')),
         '(',
-        alias(scopedHid($, sp, '_subquery_select'), $.select_statement),
+        alias($._subquery_select, $.select_statement),
         ')',
         $._table_alias,
         optional($.column_list)
       ),
-    [k('join_table')]: ($) => choice($._single_table_parens, scopedHid($, sp, '_multi_table_parens')),
-    [k('_joined_table')]: ($) =>
+    join_table: ($) => choice($._single_table_parens, $._multi_table_parens),
+    _joined_table: ($) =>
       choice(
         prec.right(
           1,
           seq(
-            scopedHid($, sp, '_table_reference'),
+            $._table_reference,
             choice(
               seq(optional(choice(keyword('INNER'), keyword('CROSS'))), keyword('JOIN')),
               keyword('STRAIGHT_JOIN')
             ),
-            scopedHid($, sp, '_table_reference'),
-            optional(scopedVis($, sp, 'join_constraint'))
+            $._table_reference,
+            optional($.join_constraint)
           )
         ),
-        prec.left(
-          2,
-          seq(
-            scopedHid($, sp, '_table_reference'),
-            $._outer_join_operator,
-            scopedHid($, sp, '_table_reference'),
-            scopedVis($, sp, 'join_constraint')
-          )
-        ),
-        prec.left(
-          2,
-          seq(scopedHid($, sp, '_table_reference'), $._natural_join_operator, scopedHid($, sp, '_table_factor'))
-        )
+        prec.left(2, seq($._table_reference, $._outer_join_operator, $._table_reference, $.join_constraint)),
+        prec.left(2, seq($._table_reference, $._natural_join_operator, $._table_factor))
       ),
-    [k('_multi_table_parens')]: ($) => seq('(', scopedHid($, sp, '_multi_table_references'), ')'),
-    [k('_multi_table_references')]: ($) =>
+    _multi_table_parens: ($) => seq('(', $._multi_table_references, ')'),
+    _multi_table_references: ($) =>
       choice(
-        seq(scopedHid($, sp, '_table_reference'), ',', commaSep1(scopedHid($, sp, '_table_reference'))),
-        scopedHid($, sp, '_joined_table'),
-        seq('{', keyword('OJ'), scopedHid($, sp, '_table_reference'), '}'),
-        scopedVis($, sp, 'subquery_table'),
-        scopedVis($, sp, 'json_table'),
-        alias(scopedHid($, sp, '_multi_table_parens'), $.join_table)
+        seq($._table_reference, ',', commaSep1($._table_reference)),
+        $._joined_table,
+        seq('{', keyword('OJ'), $._table_reference, '}'),
+        $.subquery_table,
+        $.json_table,
+        alias($._multi_table_parens, $.join_table)
       ),
-  };
-}
 
-/**
- * @param {boolean} sp
- * @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>}
- */
-function buildScopedDmlRules(sp) {
-  const k = (/** @type {string} */ n) => scopedKey(sp, n);
-  return {
-    [k('insert_statement')]: ($) =>
+    insert_statement: ($) =>
       seq(
         $._insert_head,
         choice(
           seq(
             optional($._insert_column_list),
-            choice(
-              seq(scopedHid($, sp, '_values_rows'), optional($._insert_row_alias)),
-              alias(scopedHid($, sp, '_select_no_into'), $.select_statement)
-            )
+            choice(seq($._values_rows, optional($._insert_row_alias)), alias($._select_no_into, $.select_statement))
           ),
-          seq(scopedVis($, sp, 'set_clause'), optional($._insert_row_alias))
+          seq($.set_clause, optional($._insert_row_alias))
         ),
-        optional(scopedVis($, sp, 'on_duplicate_key_update_clause'))
+        optional($.on_duplicate_key_update_clause)
       ),
-    [k('replace_statement')]: ($) =>
+    replace_statement: ($) =>
       seq(
         $._replace_head,
         choice(
-          seq(
-            optional($._insert_column_list),
-            choice(scopedHid($, sp, '_values_rows'), alias(scopedHid($, sp, '_select_no_into'), $.select_statement))
-          ),
-          scopedVis($, sp, 'set_clause')
+          seq(optional($._insert_column_list), choice($._values_rows, alias($._select_no_into, $.select_statement))),
+          $.set_clause
         )
       ),
-    [k('_values_rows')]: ($) =>
-      seq(choice(keyword('VALUES'), keyword('VALUE')), commaSep1(scopedVis($, sp, 'insert_values_row'))),
-    [k('update_statement')]: ($) =>
+    _values_rows: ($) => seq(choice(keyword('VALUES'), keyword('VALUE')), commaSep1($.insert_values_row)),
+    update_statement: ($) =>
       seq(
-        optional(scopedVis($, sp, 'with_clause')),
+        optional($.with_clause),
         $._update_head,
         choice(
           seq(
             choice($.table, alias($._single_table_parens, $.join_table)),
-            scopedVis($, sp, 'set_clause'),
-            optional(scopedHid($, sp, '_dml_where_order_limit'))
+            $.set_clause,
+            optional($._dml_where_order_limit)
           ),
-          seq(
-            scopedHid($, sp, '_multi_table_references'),
-            scopedVis($, sp, 'set_clause'),
-            optional(scopedVis($, sp, 'where_clause'))
-          )
+          seq($._multi_table_references, $.set_clause, optional($.where_clause))
         )
       ),
-    [k('delete_statement')]: ($) =>
+    delete_statement: ($) =>
       seq(
-        optional(scopedVis($, sp, 'with_clause')),
+        optional($.with_clause),
         $._delete_head,
         choice(
           seq(
             keyword('FROM'),
             choice(
-              seq($._single_delete_target, optional(scopedHid($, sp, '_dml_where_order_limit'))),
-              seq(
-                $._delete_targets,
-                keyword('USING'),
-                scopedHid($, sp, '_table_references'),
-                optional(scopedVis($, sp, 'where_clause'))
-              )
+              seq($._single_delete_target, optional($._dml_where_order_limit)),
+              seq($._delete_targets, keyword('USING'), $._table_references, optional($.where_clause))
             )
           ),
-          seq(
-            $._delete_targets,
-            keyword('FROM'),
-            scopedHid($, sp, '_table_references'),
-            optional(scopedVis($, sp, 'where_clause'))
-          )
+          seq($._delete_targets, keyword('FROM'), $._table_references, optional($.where_clause))
         )
       ),
-    [k('_dml_where_order_limit')]: ($) =>
+    _dml_where_order_limit: ($) =>
       choice(
-        seq(
-          scopedVis($, sp, 'where_clause'),
-          optional(scopedVis($, sp, 'order_by_clause')),
-          optional(alias(scopedHid($, sp, '_simple_limit_clause'), $.limit_clause))
-        ),
-        seq(
-          scopedVis($, sp, 'order_by_clause'),
-          optional(alias(scopedHid($, sp, '_simple_limit_clause'), $.limit_clause))
-        ),
-        alias(scopedHid($, sp, '_simple_limit_clause'), $.limit_clause)
+        seq($.where_clause, optional($.order_by_clause), optional(alias($._simple_limit_clause, $.limit_clause))),
+        seq($.order_by_clause, optional(alias($._simple_limit_clause, $.limit_clause))),
+        alias($._simple_limit_clause, $.limit_clause)
       ),
-  };
-}
 
-/**
- * @param {boolean} sp
- * @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>}
- */
-function buildScopedUtilityRules(sp) {
-  const k = (/** @type {string} */ n) => scopedKey(sp, n);
-  return {
-    [k('create_table_statement')]: ($) =>
+    create_table_statement: ($) =>
       seq(
         $._create_table_head,
         choice(
           $._create_table_like_body,
-          seq($._create_table_defs_head, optional(scopedHid($, sp, '_create_table_query_tail'))),
-          seq(
-            optional($._table_options),
-            optional($.partition_by_clause_ddl),
-            scopedHid($, sp, '_create_table_query_tail')
-          )
+          seq($._create_table_defs_head, optional($._create_table_query_tail)),
+          seq(optional($._table_options), optional($.partition_by_clause_ddl), $._create_table_query_tail)
         )
       ),
-    [k('_create_table_query_tail')]: ($) =>
+    _create_table_query_tail: ($) =>
       seq(
         optional(choice(keyword('IGNORE'), keyword('REPLACE'))),
         optional(keyword('AS')),
-        alias(scopedHid($, sp, '_select_no_into'), $.select_statement)
+        alias($._select_no_into, $.select_statement)
       ),
-    [k('show_statement')]: ($) =>
+    show_statement: ($) =>
       seq(
         keyword('SHOW'),
         choice(
-          scopedHid($, sp, '_show_non_limit_body'),
-          seq(choice(keyword('WARNINGS'), keyword('ERRORS')), optional(scopedVis($, sp, 'limit_clause'))),
-          seq($._show_profile_head, optional(scopedVis($, sp, 'limit_clause'))),
-          seq(keyword('BINLOG'), $._show_log_events_tail, optional(scopedVis($, sp, 'limit_clause'))),
+          $._show_non_limit_body,
+          seq(choice(keyword('WARNINGS'), keyword('ERRORS')), optional($.limit_clause)),
+          seq($._show_profile_head, optional($.limit_clause)),
+          seq(keyword('BINLOG'), $._show_log_events_tail, optional($.limit_clause)),
           seq(
             keyword('RELAYLOG'),
             $._show_log_events_tail,
-            optional(scopedVis($, sp, 'limit_clause')),
+            optional($.limit_clause),
             optional(seq(keywords('FOR CHANNEL'), $.string_literal))
           )
         )
       ),
-    [k('_sp_explain_statement')]: ($) =>
-      seq(
-        $._explain_cmd,
-        optional(choice($._explain_query_only_option, $._explain_format)),
-        optional($._explain_for_schema),
-        scopedHid($, sp, '_explainable_dml')
-      ),
-    [k('explain_statement')]: ($) =>
+    explain_statement: ($) =>
       seq(
         $._explain_cmd,
         choice(
           seq(
-            optional(choice($._explain_query_only_option, $._explain_format)),
-            optional($._explain_for_schema),
-            scopedHid($, sp, '_explainable_dml')
-          ),
-          seq(optional($._explain_format), $._explain_for_connection)
+            optional($._explain_options),
+            choice(seq(optional($._explain_for_schema), $._explainable_dml), $._explain_for_connection)
+          )
         )
       ),
-    [k('_explainable_dml')]: ($) =>
-      choice(
-        scopedVis($, sp, 'select_statement'),
-        scopedVis($, sp, 'insert_statement'),
-        scopedVis($, sp, 'replace_statement'),
-        scopedVis($, sp, 'update_statement'),
-        scopedVis($, sp, 'delete_statement')
-      ),
-    [k('handler_statement')]: ($) =>
+    _explainable_dml: ($) =>
+      choice($.select_statement, $.insert_statement, $.replace_statement, $.update_statement, $.delete_statement),
+    handler_statement: ($) =>
       seq(
         keyword('HANDLER'),
         choice(
           $._handler_open_or_close,
-          seq(
-            field('table', $._identifier),
-            scopedHid($, sp, '_handler_read_head'),
-            optional(scopedVis($, sp, 'limit_clause'))
-          )
+          seq(field('table', $._identifier), $._handler_read_head, optional($.limit_clause))
         )
       ),
-    [k('load_statement')]: ($) => seq($._load_statement_head, optional(scopedVis($, sp, 'set_clause'))),
-    [k('set_statement')]: ($) =>
-      seq(keyword('SET'), choice($._set_transaction_body, commaSep1(scopedHid($, sp, '_set_item')))),
-    [k('_set_item')]: ($) => choice($._charset_clause, $._set_names_item, scopedVis($, sp, 'variable_assignment')),
-    [k('variable_assignment')]: ($) =>
+    load_statement: ($) => seq($._load_statement_head, optional($.set_clause)),
+    set_statement: ($) => seq(keyword('SET'), choice($._set_transaction_body, commaSep1($._set_item))),
+    _set_item: ($) => choice($._charset_clause, $._set_names_item, $.variable_assignment),
+    variable_assignment: ($) =>
       choice(
-        seq(field('variable', $.user_variable), choice('=', ':='), field('value', scopedHid($, sp, '_expression'))),
-        seq($._sysvar_assignment_lhs, field('value', scopedHid($, sp, '_set_value')))
+        seq(field('variable', $.user_variable), choice('=', ':='), field('value', $._expression)),
+        seq($._sysvar_assignment_lhs, field('value', $._set_value))
       ),
-    [k('_set_value')]: ($) =>
+    _set_value: ($) =>
       choice(
-        scopedHid($, sp, '_expression'),
+        $._expression,
         keyword('DEFAULT'),
         keyword('ON'),
         keyword('ALL'),
@@ -1275,28 +974,24 @@ function buildScopedUtilityRules(sp) {
         keyword('ROW'),
         keyword('SYSTEM')
       ),
-    [k('_show_non_limit_body')]: ($) =>
+    _show_non_limit_body: ($) =>
       choice(
-        seq($._show_like_or_where_head, optional(scopedHid($, sp, '_like_or_where'))),
-        seq($._show_index_head, optional(scopedVis($, sp, 'where_clause'))),
+        seq($._show_like_or_where_head, optional($._like_or_where)),
+        seq($._show_index_head, optional($.where_clause)),
         $._static_show_body
       ),
-    [k('_like_or_where')]: ($) => choice(seq(keyword('LIKE'), $.string_literal), scopedVis($, sp, 'where_clause')),
-    [k('purge_statement')]: ($) =>
+    _like_or_where: ($) => choice(seq(keyword('LIKE'), $.string_literal), $.where_clause),
+    purge_statement: ($) =>
       seq(
         keywords('PURGE BINARY LOGS'),
-        choice(seq(keyword('TO'), $.string_literal), seq(keyword('BEFORE'), scopedHid($, sp, '_expression')))
+        choice(seq(keyword('TO'), $.string_literal), seq(keyword('BEFORE'), $._expression))
       ),
-    [k('kill_statement')]: ($) =>
-      seq(keyword('KILL'), optional(choice(keyword('CONNECTION'), keyword('QUERY'))), scopedHid($, sp, '_expression')),
-    [k('call_statement')]: ($) =>
-      seq(
-        keyword('CALL'),
-        field('procedure', $.qualified_name),
-        optional(seq('(', commaSep(scopedHid($, sp, '_expression')), ')'))
-      ),
-    [k('do_statement')]: ($) => seq(keyword('DO'), commaSep1(scopedHid($, sp, '_expression'))),
-    [k('_handler_read_head')]: ($) =>
+    kill_statement: ($) =>
+      seq(keyword('KILL'), optional(choice(keyword('CONNECTION'), keyword('QUERY'))), $._expression),
+    call_statement: ($) =>
+      seq(keyword('CALL'), field('procedure', $.qualified_name), optional(seq('(', commaSep($._expression), ')'))),
+    do_statement: ($) => seq(keyword('DO'), commaSep1($._expression)),
+    _handler_read_head: ($) =>
       seq(
         keyword('READ'),
         choice(
@@ -1309,258 +1004,126 @@ function buildScopedUtilityRules(sp) {
               keyword('NEXT'),
               keyword('PREV'),
               keyword('LAST'),
-              seq(choice('=', '<=', '>=', '<', '>'), '(', commaSep1(scopedHid($, sp, '_expression')), ')')
+              seq(choice('=', '<=', '>=', '<', '>'), '(', commaSep1($._expression), ')')
             )
           )
         ),
-        optional(scopedVis($, sp, 'where_clause'))
+        optional($.where_clause)
       ),
-  };
-}
 
-/**
- * @param {boolean} sp
- * @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>}
- */
-function buildScopedClauseRules(sp) {
-  const k = (/** @type {string} */ n) => scopedKey(sp, n);
-  return {
-    [k('values_statement')]: ($) =>
-      seq(keyword('VALUES'), commaSep1(alias(scopedHid($, sp, '_values_row_constructor'), $.row_constructor))),
-    [k('_values_row_constructor')]: ($) =>
-      seq(keyword('ROW'), '(', commaSep(choice(scopedHid($, sp, '_expression'), keyword('DEFAULT'))), ')'),
-    [k('result_column')]: ($) => seq(field('value', scopedHid($, sp, '_expression')), optional($._column_alias)),
-    [k('json_table')]: ($) =>
-      seq(
-        keyword('JSON_TABLE'),
-        '(',
-        field('source', scopedHid($, sp, '_expression')),
-        ',',
-        $._json_table_tail,
-        ')',
-        $._table_alias
-      ),
-    [k('join_constraint')]: ($) =>
-      choice(
-        seq(keyword('ON'), field('condition', scopedHid($, sp, '_expression'))),
-        seq(keyword('USING'), $.column_list)
-      ),
-    [k('where_clause')]: ($) => seq(keyword('WHERE'), field('condition', scopedHid($, sp, '_expression'))),
-    [k('group_by_clause')]: ($) =>
+    values_statement: ($) => seq(keyword('VALUES'), commaSep1(alias($._values_row_constructor, $.row_constructor))),
+    _values_row_constructor: ($) => seq(keyword('ROW'), '(', commaSep(choice($._expression, keyword('DEFAULT'))), ')'),
+    result_column: ($) => seq(field('value', $._expression), optional($._column_alias)),
+    json_table: ($) =>
+      seq(keyword('JSON_TABLE'), '(', field('source', $._expression), ',', $._json_table_tail, ')', $._table_alias),
+    join_constraint: ($) =>
+      choice(seq(keyword('ON'), field('condition', $._expression)), seq(keyword('USING'), $.column_list)),
+    where_clause: ($) => seq(keyword('WHERE'), field('condition', $._expression)),
+    group_by_clause: ($) =>
       seq(
         keywords('GROUP BY'),
         choice(
-          seq(commaSep1(scopedHid($, sp, '_expression')), optional(keywords('WITH ROLLUP'))),
-          seq(choice(keyword('CUBE'), $._rollup_func_head), '(', commaSep1(scopedHid($, sp, '_expression')), ')')
+          seq(commaSep1($._expression), optional(keywords('WITH ROLLUP'))),
+          seq(choice(keyword('CUBE'), $._rollup_func_head), '(', commaSep1($._expression), ')')
         )
       ),
-    [k('having_clause')]: ($) => seq(keyword('HAVING'), field('condition', scopedHid($, sp, '_expression'))),
-    [k('window_clause')]: ($) => seq(keyword('WINDOW'), commaSep1(scopedVis($, sp, 'named_window'))),
-    [k('qualify_clause')]: ($) => seq(keyword('QUALIFY'), field('condition', scopedHid($, sp, '_expression'))),
-    [k('named_window')]: ($) =>
-      seq(field('name', $._identifier), keyword('AS'), '(', optional(scopedVis($, sp, 'window_definition')), ')'),
-    [k('window_definition')]: ($) =>
+    having_clause: ($) => seq(keyword('HAVING'), field('condition', $._expression)),
+    window_clause: ($) => seq(keyword('WINDOW'), commaSep1($.named_window)),
+    qualify_clause: ($) => seq(keyword('QUALIFY'), field('condition', $._expression)),
+    named_window: ($) => seq(field('name', $._identifier), keyword('AS'), '(', optional($.window_definition), ')'),
+    window_definition: ($) =>
+      choice(seq(field('base', $._identifier), optional($._window_specification)), $._window_specification),
+    _window_specification: ($) =>
       choice(
-        seq(field('base', $._identifier), optional(scopedHid($, sp, '_window_specification'))),
-        scopedHid($, sp, '_window_specification')
+        seq($.partition_by_clause, optional($.order_by_clause), optional($.frame_clause)),
+        seq($.order_by_clause, optional($.frame_clause)),
+        $.frame_clause
       ),
-    [k('_window_specification')]: ($) =>
+    partition_by_clause: ($) => seq(keywords('PARTITION BY'), commaSep1($._expression)),
+    frame_clause: ($) =>
+      seq(
+        choice(keyword('ROWS'), keyword('RANGE')),
+        choice($.frame_bound, seq(keyword('BETWEEN'), $.frame_bound, keyword('AND'), $.frame_bound))
+      ),
+    frame_bound: ($) =>
       choice(
+        keywords('UNBOUNDED PRECEDING'),
+        keywords('UNBOUNDED FOLLOWING'),
+        keywords('CURRENT ROW'),
         seq(
-          scopedVis($, sp, 'partition_by_clause'),
-          optional(scopedVis($, sp, 'order_by_clause')),
-          optional(scopedVis($, sp, 'frame_clause'))
-        ),
-        seq(scopedVis($, sp, 'order_by_clause'), optional(scopedVis($, sp, 'frame_clause'))),
-        scopedVis($, sp, 'frame_clause')
-      ),
-    [k('partition_by_clause')]: ($) => seq(keywords('PARTITION BY'), commaSep1(scopedHid($, sp, '_expression'))),
-    [k('frame_clause')]: ($) => {
-      const unboundedPre = alias($._frame_unbounded_preceding, $.frame_bound);
-      const unboundedFol = alias($._frame_unbounded_following, $.frame_bound);
-      const currentRow = alias($._frame_current_row, $.frame_bound);
-      const extent = (/** @type {RuleOrLiteral} */ pre, /** @type {RuleOrLiteral} */ fol) =>
-        choice(
-          unboundedPre,
-          currentRow,
-          pre,
-          seq(
-            keyword('BETWEEN'),
-            choice(
-              seq(choice(unboundedPre, pre), keyword('AND'), choice(pre, currentRow, fol, unboundedFol)),
-              seq(currentRow, keyword('AND'), choice(currentRow, fol, unboundedFol)),
-              seq(fol, keyword('AND'), choice(fol, unboundedFol))
-            )
-          )
-        );
-      return choice(
-        seq(
-          keyword('ROWS'),
-          extent(alias($._rows_frame_preceding, $.frame_bound), alias($._rows_frame_following, $.frame_bound))
-        ),
-        seq(
-          keyword('RANGE'),
-          extent(
-            alias(scopedHid($, sp, '_range_frame_preceding'), $.frame_bound),
-            alias(scopedHid($, sp, '_range_frame_following'), $.frame_bound)
-          )
+          choice($.numeric_literal, $.placeholder, $.interval_expression),
+          choice(keyword('PRECEDING'), keyword('FOLLOWING'))
         )
-      );
-    },
-    [k('_range_frame_offset')]: ($) =>
-      choice(
-        $.numeric_literal,
-        $.placeholder,
-        alias(scopedHid($, sp, '_frame_interval_expression'), $.interval_expression),
-        seq($._overflow_int_literal, $._unreachable)
       ),
-    [k('_range_frame_preceding')]: ($) => seq(scopedHid($, sp, '_range_frame_offset'), keyword('PRECEDING')),
-    [k('_range_frame_following')]: ($) => seq(scopedHid($, sp, '_range_frame_offset'), keyword('FOLLOWING')),
-    [k('order_by_clause')]: ($) => seq(keywords('ORDER BY'), commaSep1(scopedVis($, sp, 'ordering_term'))),
-    [k('ordering_term')]: ($) =>
-      seq(field('value', scopedHid($, sp, '_expression')), optional(choice(keyword('ASC'), keyword('DESC')))),
-    [k('insert_values_row')]: ($) =>
-      seq('(', commaSep(choice(scopedHid($, sp, '_expression'), keyword('DEFAULT'))), ')'),
-    [k('on_duplicate_key_update_clause')]: ($) =>
-      seq(keywords('ON DUPLICATE KEY UPDATE'), commaSep1(scopedVis($, sp, 'assignment'))),
-    [k('set_clause')]: ($) => seq(keyword('SET'), commaSep1(scopedVis($, sp, 'assignment'))),
-    [k('assignment')]: ($) =>
+    order_by_clause: ($) => seq(keywords('ORDER BY'), commaSep1($.ordering_term)),
+    ordering_term: ($) => seq(field('value', $._expression), optional(choice(keyword('ASC'), keyword('DESC')))),
+    insert_values_row: ($) => seq('(', commaSep(choice($._expression, keyword('DEFAULT'))), ')'),
+    on_duplicate_key_update_clause: ($) => seq(keywords('ON DUPLICATE KEY UPDATE'), commaSep1($.assignment)),
+    set_clause: ($) => seq(keyword('SET'), commaSep1($.assignment)),
+    assignment: ($) =>
       seq(
         field('left', $.column_reference),
         choice('=', ':='),
-        field('right', choice(scopedHid($, sp, '_expression'), keyword('DEFAULT')))
+        field('right', choice($._expression, keyword('DEFAULT')))
       ),
-  };
-}
 
-/**
- * @param {boolean} sp
- * @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>}
- */
-function buildScopedExpressionRules(sp) {
-  const k = (/** @type {string} */ n) => scopedKey(sp, n);
-  const boolPri = (/** @type {GrammarSymbols<string>} */ $) =>
-    choice(scopedHid($, sp, '_non_subquery_bool_pri'), scopedHid($, sp, '_wrapped_subquery_expression'));
-  const predicate = (/** @type {GrammarSymbols<string>} */ $) =>
-    choice(scopedHid($, sp, '_non_subquery_predicate'), scopedHid($, sp, '_wrapped_subquery_expression'));
-  const bitExpr = (/** @type {GrammarSymbols<string>} */ $) =>
-    choice(scopedHid($, sp, '_non_subquery_bit_expr'), scopedHid($, sp, '_wrapped_subquery_expression'));
-  const simpleExpr = (/** @type {GrammarSymbols<string>} */ $) =>
-    choice(scopedHid($, sp, '_non_subquery_simple_expr'), scopedHid($, sp, '_wrapped_subquery_expression'));
-  return {
-    [k('row_constructor')]: ($) =>
-      seq(keyword('ROW'), '(', scopedHid($, sp, '_expression'), ',', commaSep1(scopedHid($, sp, '_expression')), ')'),
-    [k('_expression')]: ($) =>
-      choice(scopedHid($, sp, '_non_subquery_expression'), scopedHid($, sp, '_wrapped_subquery_expression')),
-    [k('_wrapped_subquery_expression')]: ($) =>
-      choice(scopedHid($, sp, '_no_limit_wrapped_subquery'), scopedHid($, sp, '_has_limit_wrapped_subquery')),
-    [k('_no_limit_wrapped_subquery')]: ($) =>
-      choice(scopedHid($, sp, '_no_limit_subquery_or_parens'), scopedHid($, sp, '_no_limit_plus_or_odbc_subquery')),
-    [k('_no_limit_subquery_or_parens')]: ($) =>
+    row_constructor: ($) => seq(keyword('ROW'), '(', $._expression, ',', commaSep1($._expression), ')'),
+    _expression: ($) =>
+      choice($._bool_pri, $.is_expression, alias($._not_expression, $.unary_expression), $.binary_expression),
+    _not_expression: ($) =>
+      prec.right(PREC.NOT, seq(field('operator', keyword('NOT')), field('operand', $._expression))),
+    binary_expression: ($) => logicalBinaryRule($._expression),
+    is_expression: ($) => isBoolRule($, $._bool_pri),
+    _bool_pri: ($) =>
       choice(
-        scopedVis($, sp, 'subquery'),
-        alias(scopedHid($, sp, '_no_limit_subquery_parens'), $.parenthesized_expression)
+        $._predicate,
+        alias($._is_null_expression, $.is_expression),
+        alias($._compare_binary_expression, $.binary_expression),
+        $.quantified_comparison_expression
       ),
-    [k('_no_limit_subquery_parens')]: ($) => seq('(', scopedHid($, sp, '_no_limit_subquery_or_parens'), ')'),
-    [k('_no_limit_plus_or_odbc_subquery')]: ($) =>
-      choice(
-        alias(scopedHid($, sp, '_no_limit_unary_plus_subquery'), $.unary_expression),
-        alias(scopedHid($, sp, '_no_limit_odbc_subquery'), $.odbc_escape_expression),
-        alias(scopedHid($, sp, '_no_limit_plus_or_odbc_parens'), $.parenthesized_expression)
-      ),
-    [k('_no_limit_unary_plus_subquery')]: ($) =>
-      prec.right(
-        PREC.UNARY,
-        seq(field('operator', '+'), field('operand', scopedHid($, sp, '_no_limit_wrapped_subquery')))
-      ),
-    [k('_no_limit_odbc_subquery')]: ($) =>
-      seq('{', field('type', $._identifier), field('value', scopedHid($, sp, '_no_limit_wrapped_subquery')), '}'),
-    [k('_no_limit_plus_or_odbc_parens')]: ($) => seq('(', scopedHid($, sp, '_no_limit_plus_or_odbc_subquery'), ')'),
-    [k('_has_limit_wrapped_subquery')]: ($) =>
-      choice(
-        alias(scopedHid($, sp, '_has_limit_subquery'), $.subquery),
-        alias(scopedHid($, sp, '_has_limit_subquery_parens'), $.parenthesized_expression),
-        alias(scopedHid($, sp, '_has_limit_unary_plus_subquery'), $.unary_expression),
-        alias(scopedHid($, sp, '_has_limit_odbc_subquery'), $.odbc_escape_expression)
-      ),
-    [k('_has_limit_subquery_parens')]: ($) => seq('(', scopedHid($, sp, '_has_limit_wrapped_subquery'), ')'),
-    [k('_has_limit_unary_plus_subquery')]: ($) =>
-      prec.right(
-        PREC.UNARY,
-        seq(field('operator', '+'), field('operand', scopedHid($, sp, '_has_limit_wrapped_subquery')))
-      ),
-    [k('_has_limit_odbc_subquery')]: ($) =>
-      seq('{', field('type', $._identifier), field('value', scopedHid($, sp, '_has_limit_wrapped_subquery')), '}'),
-    [k('_non_subquery_expression')]: ($) =>
-      choice(
-        scopedHid($, sp, '_non_subquery_bool_pri'),
-        scopedVis($, sp, 'is_expression'),
-        alias(scopedHid($, sp, '_not_expression'), $.unary_expression),
-        scopedVis($, sp, 'binary_expression')
-      ),
-    [k('_not_expression')]: ($) =>
-      prec.right(PREC.NOT, seq(field('operator', keyword('NOT')), field('operand', scopedHid($, sp, '_expression')))),
-    [k('binary_expression')]: ($) => logicalBinaryRule(scopedHid($, sp, '_expression')),
-    [k('is_expression')]: ($) => isBoolRule($, boolPri($)),
-    [k('_non_subquery_bool_pri')]: ($) =>
-      choice(
-        scopedHid($, sp, '_non_subquery_predicate'),
-        alias(scopedHid($, sp, '_is_null_expression'), $.is_expression),
-        alias(scopedHid($, sp, '_compare_binary_expression'), $.binary_expression),
-        scopedVis($, sp, 'quantified_comparison_expression')
-      ),
-    [k('_is_null_expression')]: ($) => isNullRule($, boolPri($)),
-    [k('_compare_binary_expression')]: ($) => compareBinaryRule(boolPri($), predicate($)),
-    [k('quantified_comparison_expression')]: ($) =>
+    _is_null_expression: ($) => isNullRule($, $._bool_pri),
+    _compare_binary_expression: ($) => compareBinaryRule($._bool_pri, $._predicate),
+    quantified_comparison_expression: ($) =>
       prec.left(
         PREC.COMPARE,
         seq(
-          field('left', boolPri($)),
+          field('left', $._bool_pri),
           field('operator', choice('=', '>=', '>', '<=', '<', '<>', '!=')),
           field('quantifier', choice(keyword('ANY'), keyword('SOME'), keyword('ALL'))),
           '(',
-          alias(scopedHid($, sp, '_no_limit_select_no_into'), $.select_statement),
+          alias($._subquery_select, $.select_statement),
           ')'
         )
       ),
-    [k('_non_subquery_predicate')]: ($) =>
+    _predicate: ($) =>
       choice(
-        scopedHid($, sp, '_non_subquery_bit_expr'),
-        scopedVis($, sp, 'in_expression'),
-        scopedVis($, sp, 'member_of_expression'),
-        scopedVis($, sp, 'between_expression'),
-        scopedVis($, sp, 'like_expression'),
-        alias(scopedHid($, sp, '_predicate_binary_expression'), $.binary_expression)
+        $._bit_expr,
+        $.in_expression,
+        $.member_of_expression,
+        $.between_expression,
+        $.like_expression,
+        alias($._predicate_binary_expression, $.binary_expression)
       ),
-    [k('_predicate_binary_expression')]: ($) => predicateBinaryRule(bitExpr($)),
-    [k('like_expression')]: ($) => likeRule(bitExpr($), simpleExpr($)),
-    [k('between_expression')]: ($) => betweenRule(bitExpr($), predicate($)),
-    [k('in_expression')]: ($) =>
+    _predicate_binary_expression: ($) => predicateBinaryRule($._bit_expr),
+    like_expression: ($) => likeRule($._bit_expr, $._simple_expr),
+    between_expression: ($) => betweenRule($._bit_expr, $._predicate),
+    in_expression: ($) =>
       prec.left(
         PREC.PREDICATE,
         seq(
-          field('value', bitExpr($)),
+          field('value', $._bit_expr),
           optional(keyword('NOT')),
           keyword('IN'),
           '(',
-          choice(
-            alias(scopedHid($, sp, '_no_limit_select_no_into'), $.select_statement),
-            scopedHid($, sp, '_no_limit_plus_or_odbc_subquery'),
-            scopedHid($, sp, '_non_subquery_expression'),
-            seq(scopedHid($, sp, '_expression'), ',', commaSep1(scopedHid($, sp, '_expression')))
-          ),
+          choice(alias($._subquery_select, $.select_statement), commaSep1($._expression)),
           ')'
         )
       ),
-    [k('member_of_expression')]: ($) => memberOfRule(bitExpr($), simpleExpr($)),
-    [k('_non_subquery_bit_expr')]: ($) =>
-      choice(
-        scopedHid($, sp, '_non_subquery_simple_expr'),
-        alias(scopedHid($, sp, '_bit_binary_expression'), $.binary_expression)
-      ),
-    [k('_bit_binary_expression')]: ($) => bitBinaryRule(bitExpr($), scopedVis($, sp, 'interval_expression')),
-    [k('_non_subquery_parens')]: ($) => seq('(', scopedHid($, sp, '_non_subquery_expression'), ')'),
-    [k('_non_subquery_simple_expr')]: ($) =>
+    member_of_expression: ($) => memberOfRule($._bit_expr, $._simple_expr),
+    _bit_expr: ($) => choice($._simple_expr, alias($._bit_binary_expression, $.binary_expression)),
+    _bit_binary_expression: ($) => bitBinaryRule($._bit_expr, $.interval_expression),
+    parenthesized_expression: ($) => seq('(', $._expression, ')'),
+    _simple_expr: ($) =>
       choice(
         $._literal,
         $.column_reference,
@@ -1568,108 +1131,89 @@ function buildScopedExpressionRules(sp) {
         $.system_variable,
         $.placeholder,
         $.current_time_expression,
-        alias(scopedHid($, sp, '_non_subquery_parens'), $.parenthesized_expression),
-        scopedVis($, sp, 'row_value'),
-        scopedVis($, sp, 'row_constructor'),
-        scopedVis($, sp, 'exists_expression'),
-        scopedVis($, sp, 'function_call'),
-        scopedVis($, sp, 'cast_expression'),
-        scopedVis($, sp, 'convert_expression'),
-        scopedVis($, sp, 'match_expression'),
-        scopedVis($, sp, 'case_expression'),
-        scopedVis($, sp, 'odbc_escape_expression'),
-        scopedVis($, sp, 'assignment_expression'),
-        scopedVis($, sp, 'unary_expression'),
-        scopedVis($, sp, 'collate_expression'),
-        alias(scopedHid($, sp, '_interval_plus_expression'), $.binary_expression),
+        $.parenthesized_expression,
+        $.row_value,
+        $.row_constructor,
+        $.subquery,
+        $.exists_expression,
+        $.function_call,
+        $.cast_expression,
+        $.convert_expression,
+        $.match_expression,
+        $.case_expression,
+        $.odbc_escape_expression,
+        $.assignment_expression,
+        $.unary_expression,
+        $.collate_expression,
+        alias($._interval_plus_expression, $.binary_expression),
         alias($._json_binary_expression, $.binary_expression)
       ),
-    [k('_interval_plus_expression')]: ($) =>
-      intervalPlusRule(scopedVis($, sp, 'interval_expression'), scopedHid($, sp, '_expression')),
-    [k('assignment_expression')]: ($) =>
-      prec.right(
-        PREC.ASSIGN,
-        seq(field('left', $.user_variable), ':=', field('right', scopedHid($, sp, '_expression')))
-      ),
-    [k('unary_expression')]: ($) =>
+    _interval_plus_expression: ($) => intervalPlusRule($.interval_expression, $._expression),
+    assignment_expression: ($) =>
+      prec.right(PREC.ASSIGN, seq(field('left', $.user_variable), ':=', field('right', $._expression))),
+    unary_expression: ($) =>
       choice(
-        prec.right(PREC.UNARY, seq(field('operator', choice('-', '~')), field('operand', simpleExpr($)))),
-        prec.right(
-          PREC.UNARY,
-          seq(field('operator', '+'), field('operand', scopedHid($, sp, '_non_subquery_simple_expr')))
-        ),
-        prec.right(PREC.BANG, seq(field('operator', '!'), field('operand', simpleExpr($)))),
-        prec.right(PREC.BINARY, seq(field('operator', keyword('BINARY')), field('operand', simpleExpr($))))
+        prec.right(PREC.UNARY, seq(field('operator', choice('-', '+', '~')), field('operand', $._simple_expr))),
+        prec.right(PREC.BANG, seq(field('operator', '!'), field('operand', $._simple_expr))),
+        prec.right(PREC.BINARY, seq(field('operator', keyword('BINARY')), field('operand', $._simple_expr)))
       ),
-    [k('collate_expression')]: ($) =>
+    collate_expression: ($) =>
       prec.left(
         PREC.COLLATE,
-        seq(field('value', simpleExpr($)), keyword('COLLATE'), field('collation', $._identifier_or_string))
+        seq(field('value', $._simple_expr), keyword('COLLATE'), field('collation', $._identifier_or_string))
       ),
-    [k('interval_expression')]: ($) =>
-      seq(
-        keyword('INTERVAL'),
-        field('value', prec(PREC.INTERVAL, scopedHid($, sp, '_expression'))),
-        field('unit', $.interval_unit)
-      ),
-    [k('row_value')]: ($) =>
-      prec(-1, seq('(', scopedHid($, sp, '_expression'), ',', commaSep1(scopedHid($, sp, '_expression')), ')')),
-    [k('subquery')]: ($) => seq('(', alias(scopedHid($, sp, '_no_limit_select_no_into'), $.select_statement), ')'),
-    [k('_has_limit_subquery')]: ($) =>
-      seq('(', alias(scopedHid($, sp, '_has_limit_select_no_into'), $.select_statement), ')'),
-    [k('exists_expression')]: ($) =>
-      seq(keyword('EXISTS'), '(', alias(scopedHid($, sp, '_subquery_select'), $.select_statement), ')'),
-    [k('function_call')]: ($) =>
+    interval_expression: ($) =>
+      seq(keyword('INTERVAL'), field('value', prec(PREC.INTERVAL, $._expression)), field('unit', $.interval_unit)),
+    row_value: ($) => prec(-1, seq('(', $._expression, ',', commaSep1($._expression), ')')),
+    subquery: ($) => seq('(', alias($._subquery_select, $.select_statement), ')'),
+    exists_expression: ($) => seq(keyword('EXISTS'), '(', alias($._subquery_select, $.select_statement), ')'),
+    function_call: ($) =>
       choice(
-        scopedHid($, sp, '_scalar_function_call'),
-        scopedHid($, sp, '_non_window_distinct_aggregate_call'),
-        seq(scopedHid($, sp, '_aggregate_function_call'), optional(scopedVis($, sp, 'over_clause'))),
-        scopedHid($, sp, '_window_function_call')
+        $._scalar_function_call,
+        $._non_window_distinct_aggregate_call,
+        seq($._aggregate_function_call, optional($.over_clause)),
+        $._window_function_call
       ),
-    [k('_scalar_function_call')]: ($) =>
+    _scalar_function_call: ($) =>
       choice(
-        ...pureScalarFunctionAlternatives($, $._function_name, scopedHid($, sp, '_expression'), bitExpr($)),
-        ...dateIntervalFunctionAlternatives(
-          $,
-          scopedHid($, sp, '_expression'),
-          scopedVis($, sp, 'interval_expression')
-        ),
+        ...pureScalarFunctionAlternatives($, $._function_name, $._expression, $._bit_expr),
+        ...dateIntervalFunctionAlternatives($, $._expression, $.interval_expression),
         seq(field('name', alias($._sysdate_func_name, $.identifier)), '(', optional($._fsp_literal), ')'),
         seq(
           field('name', alias($._group_concat_func_name, $.identifier)),
           '(',
           optional($._distinct_keyword),
-          commaSep1(scopedHid($, sp, '_expression')),
-          optional(scopedVis($, sp, 'order_by_clause')),
+          commaSep1($._expression),
+          optional($.order_by_clause),
           optional(seq(keyword('SEPARATOR'), $._text_string)),
           ')'
         )
       ),
-    [k('_non_window_distinct_aggregate_call')]: ($) =>
+    _non_window_distinct_aggregate_call: ($) =>
       choice(
         seq(
           field('name', alias($._count_func_name, $.identifier)),
           '(',
           $._distinct_keyword,
-          commaSep1(scopedHid($, sp, '_expression')),
+          commaSep1($._expression),
           ')'
         ),
         seq(
           field('name', choice(alias(keyword('AVG'), $.identifier), alias($._sum_func_name, $.identifier))),
           '(',
           $._distinct_keyword,
-          scopedHid($, sp, '_expression'),
+          $._expression,
           ')'
         )
       ),
-    [k('_aggregate_function_call')]: ($) =>
+    _aggregate_function_call: ($) =>
       choice(
         seq(
           field('name', alias($._count_func_name, $.identifier)),
           '(',
           choice(
             seq(optional(keyword('ALL')), alias('*', $.all_columns)),
-            seq(optional(keyword('ALL')), scopedHid($, sp, '_expression'))
+            seq(optional(keyword('ALL')), $._expression)
           ),
           ')'
         ),
@@ -1677,7 +1221,7 @@ function buildScopedExpressionRules(sp) {
           field('name', alias($._window_distinct_agg_func_name, $.identifier)),
           '(',
           optional(choice($._distinct_keyword, keyword('ALL'))),
-          scopedHid($, sp, '_expression'),
+          $._expression,
           ')'
         ),
         seq(
@@ -1691,43 +1235,37 @@ function buildScopedExpressionRules(sp) {
           ),
           '(',
           optional(keyword('ALL')),
-          scopedHid($, sp, '_expression'),
+          $._expression,
           ')'
         ),
         seq(
           field('name', alias($._json_objectagg_func_name, $.identifier)),
           '(',
           optional(keyword('ALL')),
-          scopedHid($, sp, '_expression'),
+          $._expression,
           ',',
           optional(keyword('ALL')),
-          scopedHid($, sp, '_expression'),
+          $._expression,
           ')'
         )
       ),
-    [k('_window_function_call')]: ($) =>
+    _window_function_call: ($) =>
       choice(
         seq(
           field('name', choice(...ZERO_ARG_WINDOW_NAMES.map((word) => alias(keyword(word), $.identifier)))),
           '(',
           ')',
-          scopedVis($, sp, 'over_clause')
+          $.over_clause
         ),
-        seq(
-          field('name', alias(keyword('NTILE'), $.identifier)),
-          '(',
-          scopedHid($, sp, '_positive_stable_integer'),
-          ')',
-          scopedVis($, sp, 'over_clause')
-        ),
+        seq(field('name', alias(keyword('NTILE'), $.identifier)), '(', $._stable_integer, ')', $.over_clause),
         seq(
           field('name', choice(alias(keyword('LEAD'), $.identifier), alias(keyword('LAG'), $.identifier))),
           '(',
-          scopedHid($, sp, '_expression'),
-          optional(seq(',', scopedHid($, sp, '_stable_integer'), optional(seq(',', scopedHid($, sp, '_expression'))))),
+          $._expression,
+          optional(seq(',', $._stable_integer, optional(seq(',', $._expression)))),
           ')',
           optional($._null_treatment),
-          scopedVis($, sp, 'over_clause')
+          $.over_clause
         ),
         seq(
           field(
@@ -1735,53 +1273,41 @@ function buildScopedExpressionRules(sp) {
             choice(alias(keyword('FIRST_VALUE'), $.identifier), alias(keyword('LAST_VALUE'), $.identifier))
           ),
           '(',
-          scopedHid($, sp, '_expression'),
+          $._expression,
           ')',
           optional($._null_treatment),
-          scopedVis($, sp, 'over_clause')
+          $.over_clause
         ),
         seq(
           field('name', alias(keyword('NTH_VALUE'), $.identifier)),
           '(',
-          scopedHid($, sp, '_expression'),
+          $._expression,
           ',',
-          scopedHid($, sp, '_positive_stable_integer'),
+          $._simple_expr,
           ')',
-          optional(keywords('FROM FIRST')),
+          optional(seq(keyword('FROM'), choice(keyword('FIRST'), keyword('LAST')))),
           optional($._null_treatment),
-          scopedVis($, sp, 'over_clause')
+          $.over_clause
         )
       ),
-    [k('_stable_integer')]: ($) =>
+    _stable_integer: ($) =>
       choice(
-        alias($._uint64_literal, $.numeric_literal),
+        $._int_only_literal,
         $.placeholder,
         $.user_variable,
-        alias($._sp_declared_ident_ref, $.column_reference),
-        seq(choice($._overflow_int_literal, $._decimal_literal, $._float_literal), $._unreachable)
+        alias(field('name', $._identifier), $.column_reference)
       ),
-    [k('_positive_stable_integer')]: ($) =>
-      choice(
-        alias($._nonzero_uint64_literal, $.numeric_literal),
-        $.placeholder,
-        $.user_variable,
-        alias($._sp_declared_ident_ref, $.column_reference),
-        seq(choice($._zero_int_literal, $._overflow_int_literal, $._decimal_literal, $._float_literal), $._unreachable)
-      ),
-    [k('over_clause')]: ($) =>
-      seq(
-        keyword('OVER'),
-        choice(seq('(', optional(scopedVis($, sp, 'window_definition')), ')'), field('window', $._identifier))
-      ),
-    [k('cast_expression')]: ($) => castExpressionRule($, scopedHid($, sp, '_expression')),
-    [k('convert_expression')]: ($) => convertExpressionRule($, scopedHid($, sp, '_expression')),
-    [k('match_expression')]: ($) =>
+    over_clause: ($) =>
+      seq(keyword('OVER'), choice(seq('(', optional($.window_definition), ')'), field('window', $._identifier))),
+    cast_expression: ($) => castExpressionRule($, $._expression),
+    convert_expression: ($) => convertExpressionRule($, $._expression),
+    match_expression: ($) =>
       seq(
         keyword('MATCH'),
         choice(seq('(', commaSep1($.column_reference), ')'), commaSep1($.column_reference)),
         keyword('AGAINST'),
         '(',
-        field('pattern', bitExpr($)),
+        field('pattern', $._bit_expr),
         optional(
           choice(
             seq(keywords('IN NATURAL LANGUAGE MODE'), optional(keywords('WITH QUERY EXPANSION'))),
@@ -1791,113 +1317,9 @@ function buildScopedExpressionRules(sp) {
         ),
         ')'
       ),
-    [k('odbc_escape_expression')]: ($) =>
-      seq('{', field('type', $._identifier), field('value', scopedHid($, sp, '_non_subquery_expression')), '}'),
-    [k('case_expression')]: ($) => caseExpressionRule(scopedHid($, sp, '_expression'), scopedVis($, sp, 'when_clause')),
-    [k('when_clause')]: ($) => whenClauseRule(scopedHid($, sp, '_expression')),
-  };
-}
-
-/**
- * @param {boolean} sp
- * @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>}
- */
-function buildConstFrameExpressionRules(sp) {
-  const k = (/** @type {string} */ n) => scopedKey(sp, n);
-  const expr = (/** @type {GrammarSymbols<string>} */ $) => scopedHid($, sp, '_const_expr');
-  const boolPri = (/** @type {GrammarSymbols<string>} */ $) => scopedHid($, sp, '_const_bool_pri');
-  const predicate = (/** @type {GrammarSymbols<string>} */ $) => scopedHid($, sp, '_const_predicate');
-  const bitExpr = (/** @type {GrammarSymbols<string>} */ $) => scopedHid($, sp, '_const_bit_expr');
-  const simpleExpr = (/** @type {GrammarSymbols<string>} */ $) => scopedHid($, sp, '_const_simple_expr');
-  const interval = (/** @type {GrammarSymbols<string>} */ $) =>
-    alias(scopedHid($, sp, '_frame_interval_expression'), $.interval_expression);
-  return {
-    [k('_frame_interval_expression')]: ($) =>
-      seq(keyword('INTERVAL'), field('value', prec(PREC.INTERVAL, expr($))), field('unit', $.interval_unit)),
-    [k('_const_expr')]: ($) =>
-      choice(
-        boolPri($),
-        alias(scopedHid($, sp, '_const_is_bool'), $.is_expression),
-        alias(scopedHid($, sp, '_const_not'), $.unary_expression),
-        alias(scopedHid($, sp, '_const_logic_bin'), $.binary_expression)
-      ),
-    [k('_const_not')]: ($) => prec.right(PREC.NOT, seq(field('operator', keyword('NOT')), field('operand', expr($)))),
-    [k('_const_logic_bin')]: ($) => logicalBinaryRule(expr($)),
-    [k('_const_is_bool')]: ($) => isBoolRule($, boolPri($)),
-    [k('_const_bool_pri')]: ($) =>
-      choice(
-        predicate($),
-        alias(scopedHid($, sp, '_const_is_null'), $.is_expression),
-        alias(scopedHid($, sp, '_const_cmp_bin'), $.binary_expression)
-      ),
-    [k('_const_is_null')]: ($) => isNullRule($, boolPri($)),
-    [k('_const_cmp_bin')]: ($) => compareBinaryRule(boolPri($), predicate($)),
-    [k('_const_predicate')]: ($) =>
-      choice(
-        bitExpr($),
-        alias(scopedHid($, sp, '_const_in'), $.in_expression),
-        alias(scopedHid($, sp, '_const_member_of'), $.member_of_expression),
-        alias(scopedHid($, sp, '_const_between'), $.between_expression),
-        alias(scopedHid($, sp, '_const_like'), $.like_expression),
-        alias(scopedHid($, sp, '_const_pred_bin'), $.binary_expression)
-      ),
-    [k('_const_pred_bin')]: ($) => predicateBinaryRule(bitExpr($)),
-    [k('_const_in')]: ($) =>
-      prec.left(
-        PREC.PREDICATE,
-        seq(field('value', bitExpr($)), optional(keyword('NOT')), keyword('IN'), '(', commaSep1(expr($)), ')')
-      ),
-    [k('_const_member_of')]: ($) => memberOfRule(bitExpr($), simpleExpr($)),
-    [k('_const_between')]: ($) => betweenRule(bitExpr($), predicate($)),
-    [k('_const_like')]: ($) => likeRule(bitExpr($), simpleExpr($)),
-    [k('_const_bit_expr')]: ($) =>
-      choice(simpleExpr($), alias(scopedHid($, sp, '_const_bit_bin'), $.binary_expression)),
-    [k('_const_bit_bin')]: ($) => bitBinaryRule(bitExpr($), interval($)),
-    [k('_const_simple_expr')]: ($) =>
-      choice(
-        $._literal,
-        alias($._sp_declared_ident_ref, $.column_reference),
-        $.user_variable,
-        $.system_variable,
-        $.placeholder,
-        $.current_time_expression,
-        alias(scopedHid($, sp, '_const_parens'), $.parenthesized_expression),
-        alias(scopedHid($, sp, '_const_row_value'), $.row_value),
-        alias(scopedHid($, sp, '_const_row_constructor'), $.row_constructor),
-        alias(scopedHid($, sp, '_const_func_call'), $.function_call),
-        alias(scopedHid($, sp, '_const_cast'), $.cast_expression),
-        alias(scopedHid($, sp, '_const_convert'), $.convert_expression),
-        alias(scopedHid($, sp, '_const_case'), $.case_expression),
-        alias(scopedHid($, sp, '_const_odbc'), $.odbc_escape_expression),
-        alias(scopedHid($, sp, '_const_unary'), $.unary_expression),
-        alias(scopedHid($, sp, '_const_collate'), $.collate_expression),
-        alias(scopedHid($, sp, '_const_interval_plus'), $.binary_expression)
-      ),
-    [k('_const_interval_plus')]: ($) => intervalPlusRule(interval($), expr($)),
-    [k('_const_parens')]: ($) => seq('(', expr($), ')'),
-    [k('_const_row_value')]: ($) => prec(-1, seq('(', expr($), ',', commaSep1(expr($)), ')')),
-    [k('_const_row_constructor')]: ($) => seq(keyword('ROW'), '(', expr($), ',', commaSep1(expr($)), ')'),
-    [k('_const_func_call')]: ($) =>
-      choice(
-        ...pureScalarFunctionAlternatives($, $._const_function_name, expr($), bitExpr($)),
-        ...dateIntervalFunctionAlternatives($, expr($), interval($))
-      ),
-    [k('_const_cast')]: ($) => castExpressionRule($, expr($)),
-    [k('_const_convert')]: ($) => convertExpressionRule($, expr($)),
-    [k('_const_case')]: ($) => caseExpressionRule(expr($), alias(scopedHid($, sp, '_const_when'), $.when_clause)),
-    [k('_const_when')]: ($) => whenClauseRule(expr($)),
-    [k('_const_odbc')]: ($) => seq('{', field('type', $._identifier), field('value', expr($)), '}'),
-    [k('_const_unary')]: ($) =>
-      choice(
-        prec.right(PREC.UNARY, seq(field('operator', choice('-', '+', '~')), field('operand', simpleExpr($)))),
-        prec.right(PREC.BANG, seq(field('operator', '!'), field('operand', simpleExpr($)))),
-        prec.right(PREC.BINARY, seq(field('operator', keyword('BINARY')), field('operand', simpleExpr($))))
-      ),
-    [k('_const_collate')]: ($) =>
-      prec.left(
-        PREC.COLLATE,
-        seq(field('value', simpleExpr($)), keyword('COLLATE'), field('collation', $._identifier_or_string))
-      ),
+    odbc_escape_expression: ($) => seq('{', field('type', $._identifier), field('value', $._expression), '}'),
+    case_expression: ($) => caseExpressionRule($._expression, $.when_clause),
+    when_clause: ($) => whenClauseRule($._expression),
   };
 }
 
@@ -2144,7 +1566,7 @@ function pureScalarFunctionAlternatives($, funcName, expr, bitExpr) {
       expr,
       optional(
         choice(
-          seq(keyword('AS'), choice(charSym(), keyword('BINARY')), '(', $._positive_real_ulong_num, ')'),
+          seq(keyword('AS'), choice(charSym(), keyword('BINARY')), '(', $._real_ulong_num, ')'),
           seq(',', $._ulong_num, ',', $._ulong_num, ',', $._ulong_num)
         )
       ),
@@ -2209,127 +1631,62 @@ function whenClauseRule(expr) {
   return seq(keyword('WHEN'), field('condition', expr), keyword('THEN'), field('result', expr));
 }
 
-/**
- * @param {boolean} sp
- * @param {string} name
- */
-function scopedKey(sp, name) {
-  return sp ? (name.startsWith('_') ? `_sp${name}` : `_sp_${name}`) : name;
-}
-
-/**
- * @param {GrammarSymbols<string>} $
- * @param {boolean} sp
- * @param {string} name
- */
-function scopedVis($, sp, name) {
-  return sp ? alias($[`_sp_${name}`], $[name]) : $[name];
-}
-
-/**
- * @param {GrammarSymbols<string>} $
- * @param {boolean} sp
- * @param {string} name
- */
-function scopedHid($, sp, name) {
-  return $[sp ? `_sp${name}` : name];
-}
-
 /** @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>} */
-function buildTlsOptionRules() {
-  const attrs = ['CIPHER', 'ISSUER', 'SUBJECT'];
-  /** @type {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>} */
-  const out = {};
-  for (let mask = 1; mask < 1 << attrs.length; mask++) {
-    out[`_tls_opts_${mask}`] = ($) => {
-      /** @type {RuleOrLiteral[]} */
-      const alts = [];
-      for (let i = 0; i < attrs.length; i++) {
-        if (!(mask & (1 << i))) continue;
-        const head = seq(keyword(attrs[i]), alias($._string_segment, $.string_literal));
-        const rem = mask & ~(1 << i);
-        alts.push(rem ? choice(head, seq(head, optional(keyword('AND')), $[`_tls_opts_${rem}`])) : head);
-      }
-      return alts.length === 1 ? alts[0] : choice(...alts);
-    };
-  }
-  return out;
-}
-
-/**
- * @param {boolean} allowReturn
- * @returns {Record<string, ($: GrammarSymbols<string>) => RuleOrLiteral>}
- */
-function buildRoutineBodyRules(allowReturn) {
-  const p = allowReturn ? '_fn' : '';
-  const k = (/** @type {string} */ n) => (allowReturn ? (n.startsWith('_') ? `_fn${n}` : `_fn_${n}`) : n);
-  const vis = (/** @type {GrammarSymbols<string>} */ $, /** @type {string} */ n) =>
-    allowReturn ? alias($[`_fn_${n}`], $[n]) : $[n];
-  const hid = (/** @type {GrammarSymbols<string>} */ $, /** @type {string} */ n) => $[`${p}${n}`];
+function buildRoutineBodyRules() {
   return {
-    [k('_routine_statement')]: ($) =>
+    _routine_statement: ($) =>
       choice(
-        vis($, 'compound_statement'),
-        vis($, 'if_statement'),
-        vis($, 'case_statement'),
-        vis($, 'while_statement'),
-        vis($, 'repeat_statement'),
-        vis($, 'loop_statement'),
-        ...(allowReturn ? [$.return_statement] : []),
+        $.compound_statement,
+        $.if_statement,
+        $.case_statement,
+        $.while_statement,
+        $.repeat_statement,
+        $.loop_statement,
+        $.return_statement,
         $._sp_leaf_statement
       ),
-    [k('compound_statement')]: ($) =>
-      seq(
-        $._compound_head,
-        optional(hid($, '_sp_decl_phase1')),
-        optional(hid($, '_routine_statement_list')),
-        $._compound_tail
-      ),
-    [k('_sp_decl_phase1')]: ($) =>
+    compound_statement: ($) =>
+      seq($._compound_head, optional($._sp_decl_phase1), optional($._routine_statement_list), $._compound_tail),
+    _sp_decl_phase1: ($) =>
       choice(
-        seq($._sp_var_or_cond_decl, optional(hid($, '_sp_decl_phase1'))),
-        seq($._sp_cursor_decl, optional(hid($, '_sp_decl_phase2'))),
-        hid($, '_sp_decl_phase3')
+        seq($._sp_var_or_cond_decl, optional($._sp_decl_phase1)),
+        seq($._sp_cursor_decl, optional($._sp_decl_phase2)),
+        $._sp_decl_phase3
       ),
-    [k('_sp_decl_phase2')]: ($) =>
-      choice(seq($._sp_cursor_decl, optional(hid($, '_sp_decl_phase2'))), hid($, '_sp_decl_phase3')),
-    [k('_sp_decl_phase3')]: ($) => repeat1(hid($, '_sp_handler_decl')),
-    [k('_sp_handler_decl')]: ($) =>
-      seq(alias(hid($, '_declare_handler_statement'), $.declare_statement), ';', $._sp_handler_barrier_pop),
-    [k('_declare_handler_statement')]: ($) => seq($._declare_handler_head, hid($, '_routine_statement')),
-    [k('_routine_statement_list')]: ($) => repeat1(seq(hid($, '_routine_statement'), ';')),
-    [k('if_statement')]: ($) =>
+    _sp_decl_phase2: ($) => choice(seq($._sp_cursor_decl, optional($._sp_decl_phase2)), $._sp_decl_phase3),
+    _sp_decl_phase3: ($) => repeat1($._sp_handler_decl),
+    _sp_handler_decl: ($) => seq(alias($._declare_handler_statement, $.declare_statement), ';'),
+    _declare_handler_statement: ($) => seq($._declare_handler_head, $._routine_statement),
+    _routine_statement_list: ($) => repeat1(seq($._routine_statement, ';')),
+    if_statement: ($) =>
       seq(
         $._if_head,
-        hid($, '_routine_statement_list'),
-        repeat(seq($._elseif_head, hid($, '_routine_statement_list'))),
-        optional(seq(keyword('ELSE'), hid($, '_routine_statement_list'))),
+        $._routine_statement_list,
+        repeat(seq($._elseif_head, $._routine_statement_list)),
+        optional(seq(keyword('ELSE'), $._routine_statement_list)),
         keywords('END IF')
       ),
-    [k('case_statement')]: ($) =>
+    case_statement: ($) =>
       seq(
         $._case_head,
-        repeat1(seq($._case_when_head, hid($, '_routine_statement_list'))),
-        optional(seq(keyword('ELSE'), hid($, '_routine_statement_list'))),
+        repeat1(seq($._case_when_head, $._routine_statement_list)),
+        optional(seq(keyword('ELSE'), $._routine_statement_list)),
         keywords('END CASE')
       ),
-    [k('while_statement')]: ($) => seq($._while_head, hid($, '_routine_statement_list'), $._while_tail),
-    [k('repeat_statement')]: ($) => seq($._repeat_head, hid($, '_routine_statement_list'), $._repeat_tail),
-    [k('loop_statement')]: ($) => seq($._loop_head, hid($, '_routine_statement_list'), $._loop_tail),
+    while_statement: ($) => seq($._while_head, $._routine_statement_list, $._while_tail),
+    repeat_statement: ($) => seq($._repeat_head, $._routine_statement_list, $._repeat_tail),
+    loop_statement: ($) => seq($._loop_head, $._routine_statement_list, $._loop_tail),
   };
 }
 
 /** @param {GrammarSymbols<string>} $ */
 function lblHead($) {
-  return seq($._sp_capture_label, field('label', $._label_identifier), ':');
+  return seq(field('label', $._label_identifier), ':');
 }
 
 /** @param {GrammarSymbols<string>} $ */
 function endLbl($) {
-  return choice(
-    seq($._sp_match_end_label, field('end_label', $._label_identifier), $._sp_label_pop),
-    $._sp_label_pop_no_end
-  );
+  return optional(field('end_label', $._label_identifier));
 }
 
 export default grammar({
@@ -2347,7 +1704,6 @@ export default grammar({
     $.charset_introducer,
     $._binary_charset_introducer,
     $._quoted_hex_literal,
-    $._nonzero_quoted_hex_literal,
     $._quoted_bit_literal,
     $.user_variable,
     $._sys_var_read_scope,
@@ -2360,17 +1716,6 @@ export default grammar({
     $._sys_var_lvalue_segment,
     $._sys_var_dot_prefix,
     $._sys_var_dot_seg,
-    $._bit_width_literal,
-    $._year_width_literal,
-    $._fsp_int_literal,
-    $._zero_only_tok,
-    $._one_only_tok,
-    $._real_zero_or_one_tok,
-    $._key_algo_tok,
-    $._binlog_ext_tok,
-    $._uint16_tok,
-    $._nonzero_uint16_tok,
-    $._uint32_tok,
     $._now_func_name,
     $._curtime_func_name,
     $._sysdate_func_name,
@@ -2389,37 +1734,11 @@ export default grammar({
     $._extract_func_name,
     $._position_func_name,
     $._rollup_func_head,
-    $._explain_format_json,
-    $._explain_format_other,
     $.quoted_identifier,
-    $._const_quoted_identifier,
     $._digit_identifier,
     $._host_name,
     $._statement_terminator,
     $._end_of_input,
-    $._sqlstate_literal,
-    $._source_password_literal,
-    $._uuid_string_literal,
-    $._signal_first_item_name,
-    $._signal_next_item_name,
-    $._sp_routine_reset,
-    $._sp_scope_push,
-    $._sp_scope_pop,
-    $._sp_capture_first_ident,
-    $._sp_capture_next_ident,
-    $._sp_commit_vars,
-    $._sp_capture_label,
-    $._sp_activate_block_label,
-    $._sp_activate_loop_label,
-    $._sp_match_end_label,
-    $._sp_label_pop,
-    $._sp_label_pop_no_end,
-    $._sp_handler_barrier_push,
-    $._sp_handler_barrier_pop,
-    $._sp_check_leave_label,
-    $._sp_check_iterate_label,
-    $._sp_local_ident,
-    $._sp_local_quoted_ident,
     $._illegal_token,
     '.',
     $._dot_context,
@@ -2430,10 +1749,7 @@ export default grammar({
 
   reserved: {
     global: () => reservedPatterns(),
-    function_name: () => [
-      ...reservedPatterns([...SPECIAL_FUNCTION_NAMES, ...TEMPORAL_LITERAL_KEYWORDS]),
-      NONCONSTANT_FUNCTION_PATTERN(),
-    ],
+    function_name: () => reservedPatterns([...SPECIAL_FUNCTION_NAMES, ...TEMPORAL_LITERAL_KEYWORDS]),
     role: () => reservedPatterns(RESTRICTED_ROLE_KEYWORDS),
     label: () => reservedPatterns(RESTRICTED_LABEL_KEYWORDS),
     lvalue: () => reservedPatterns(RESTRICTED_LVALUE_KEYWORDS),
@@ -2449,8 +1765,7 @@ export default grammar({
     [$.partition_by_clause_ddl],
     [$.group_by_clause],
     [$.check_constraint_body],
-    [$._no_limit_select_no_into, $._no_limit_parenthesized_query],
-    [$._has_limit_select_no_into, $._has_limit_parenthesized_query],
+    [$._inner_select_no_into, $._inner_parenthesized_query],
   ],
 
   rules: {
@@ -2480,7 +1795,7 @@ export default grammar({
     // Queries & SELECT
     // =========================================================================
 
-    ...buildScopedRules(false),
+    ...buildQueryAndExpressionRules(),
 
     _union_or_except_operator: ($) =>
       seq(choice(keyword('UNION'), keyword('EXCEPT')), optional(choice(keyword('ALL'), $._distinct_keyword))),
@@ -2722,13 +2037,7 @@ export default grammar({
 
     _signed_num_literal: ($) => seq(field('operator', choice('+', '-')), field('operand', $.numeric_literal)),
 
-    _limit_value: ($) =>
-      choice(
-        alias($._uint64_literal, $.numeric_literal),
-        $.placeholder,
-        $._sp_declared_ident,
-        seq(choice($._overflow_int_literal, $._decimal_literal, $._float_literal), $._unreachable)
-      ),
+    _limit_value: ($) => choice($._int_only_literal, $.placeholder, $._identifier),
 
     locking_clause: ($) =>
       choice(
@@ -2797,29 +2106,10 @@ export default grammar({
         keyword('ALTER'),
         choice(keyword('DATABASE'), keyword('SCHEMA')),
         optional(field('name', $._identifier)),
-        choice(
-          seq(repeat1($.database_option), optional(choice($._db_read_only_on_tail, $._db_read_only_off_tail))),
-          $._db_read_only_on_tail,
-          $._db_read_only_off_tail
-        )
+        repeat1(choice($.database_option, alias($._db_read_only_option, $.database_option)))
       ),
 
-    _db_read_only_on_tail: ($) =>
-      seq(
-        alias($._db_read_only_on, $.database_option),
-        repeat(choice($.database_option, alias($._db_read_only_on, $.database_option)))
-      ),
-
-    _db_read_only_off_tail: ($) =>
-      seq(
-        alias($._db_read_only_off, $.database_option),
-        repeat(choice($.database_option, alias($._db_read_only_off, $.database_option)))
-      ),
-
-    _db_read_only_on: ($) => seq(keywords('READ ONLY'), optionalEq(alias($._one_only_tok, $.numeric_literal))),
-
-    _db_read_only_off: ($) =>
-      seq(keywords('READ ONLY'), optionalEq(choice(keyword('DEFAULT'), alias($._zero_only_tok, $.numeric_literal)))),
+    _db_read_only_option: ($) => seq(keywords('READ ONLY'), optionalEq($._ternary_option)),
 
     drop_database_statement: ($) =>
       seq(
@@ -3015,7 +2305,7 @@ export default grammar({
         seq(keyword('SECONDARY_ENGINE'), optionalEq(choice(keyword('NULL'), $._identifier_or_string))),
         seq(keyword('AUTO_INCREMENT'), optionalEq($.numeric_literal)),
         seq(keyword('AUTOEXTEND_SIZE'), optionalEq($._identifier_or_number)),
-        seq(keyword('AVG_ROW_LENGTH'), optionalEq(alias($._uint32_tok, $.numeric_literal))),
+        seq(keyword('AVG_ROW_LENGTH'), optionalEq($._ulong_num)),
         seq(optional(keyword('DEFAULT')), $._charset_clause),
         seq(choice(keyword('CHECKSUM'), keyword('TABLE_CHECKSUM')), optionalEq($._ulong_num)),
         seq(optional(keyword('DEFAULT')), keyword('COLLATE'), optionalEq($._collation_name)),
@@ -3028,7 +2318,7 @@ export default grammar({
         seq(keyword('ENGINE_ATTRIBUTE'), optionalEq($.string_literal)),
         seq(keyword('SECONDARY_ENGINE_ATTRIBUTE'), optionalEq($.string_literal)),
         seq(keyword('INSERT_METHOD'), optionalEq(choice(keyword('NO'), keyword('FIRST'), keyword('LAST')))),
-        seq(keyword('KEY_BLOCK_SIZE'), optionalEq(alias($._uint16_tok, $.numeric_literal))),
+        seq(keyword('KEY_BLOCK_SIZE'), optionalEq($._ulong_num)),
         seq(keyword('MAX_ROWS'), optionalEq($.numeric_literal)),
         seq(keyword('MIN_ROWS'), optionalEq($.numeric_literal)),
         seq(
@@ -3049,17 +2339,14 @@ export default grammar({
             )
           )
         ),
-        seq(
-          keyword('STATS_SAMPLE_PAGES'),
-          optionalEq(choice(keyword('DEFAULT'), alias($._nonzero_uint16_tok, $.numeric_literal)))
-        ),
+        seq(keyword('STATS_SAMPLE_PAGES'), optionalEq(choice(keyword('DEFAULT'), $._ulong_num))),
         seq(keyword('TABLESPACE'), optionalEq($._identifier)),
         seq(keyword('STORAGE'), choice(keyword('DISK'), keyword('MEMORY'))),
         seq(keyword('UNION'), optionalEq(seq('(', commaSep($.qualified_name), ')'))),
         keywords('START TRANSACTION')
       ),
 
-    _ternary_option: ($) => choice(keyword('DEFAULT'), $._zero_or_one_literal),
+    _ternary_option: ($) => choice(keyword('DEFAULT'), $._ulong_num),
 
     _char_sym: () => charSym(),
 
@@ -3084,12 +2371,12 @@ export default grammar({
             choice(seq('(', $._expression, ')'), seq(columnsSym(), '(', commaSep1($._identifier), ')'))
           )
         ),
-        optional(seq(keyword('PARTITIONS'), $._positive_real_ulong_num)),
+        optional(seq(keyword('PARTITIONS'), $._real_ulong_num)),
         optional(
           seq(
             keywords('SUBPARTITION BY'),
             choice(seq(optional(keyword('LINEAR')), keyword('HASH'), '(', $._expression, ')'), $._key_partition_spec),
-            optional(seq(keyword('SUBPARTITIONS'), $._positive_real_ulong_num))
+            optional(seq(keyword('SUBPARTITIONS'), $._real_ulong_num))
           )
         ),
         optional(seq('(', commaSep1($.partition_definition), ')'))
@@ -3099,7 +2386,7 @@ export default grammar({
       seq(
         optional(keyword('LINEAR')),
         keyword('KEY'),
-        optional(seq(keyword('ALGORITHM'), '=', alias($._key_algo_tok, $.numeric_literal))),
+        optional(seq(keyword('ALGORITHM'), '=', $._real_ulong_num)),
         '(',
         commaSep($._identifier),
         ')'
@@ -3142,11 +2429,17 @@ export default grammar({
         seq(keyword('COMMENT'), optionalEq(alias($._string_segment, $.string_literal)))
       ),
 
+    _int_only_literal: ($) =>
+      choice(
+        alias($._integer_literal, $.numeric_literal),
+        seq(choice($._decimal_literal, $._float_literal), $._unreachable)
+      ),
+
     _real_ulong_num: ($) =>
       choice(
-        alias($._uint64_literal, $.numeric_literal),
+        alias($._integer_literal, $.numeric_literal),
         alias($._bare_hex_literal, $.hex_literal),
-        seq(choice($._overflow_int_literal, $._decimal_literal, $._float_literal), $._unreachable)
+        seq(choice($._decimal_literal, $._float_literal), $._unreachable)
       ),
 
     // =========================================================================
@@ -3157,7 +2450,7 @@ export default grammar({
       prec.right(
         choice(
           // Numeric & bit types
-          seq(keyword('BIT'), optional($._bit_field_length)),
+          seq(keyword('BIT'), optional($._field_length)),
           seq(
             choice(
               keyword('TINYINT'),
@@ -3195,7 +2488,7 @@ export default grammar({
             choice(keyword('TIME'), keyword('DATETIME'), keyword('TIMESTAMP')),
             optional(seq('(', $._fsp_literal, ')'))
           ),
-          seq(keyword('YEAR'), optional($._year_field_length), optional($._field_options)),
+          seq(keyword('YEAR'), optional($._field_length), optional($._field_options)),
           // String & binary types
           seq(
             choice(
@@ -3254,25 +2547,15 @@ export default grammar({
       seq(
         '(',
         choice(
-          alias(choice($._uint64_literal, $._overflow_int_literal, $._decimal_literal), $.numeric_literal),
+          alias(choice($._integer_literal, $._decimal_literal), $.numeric_literal),
           seq($._float_literal, $._unreachable)
         ),
         ')'
       ),
 
-    _bit_field_length: ($) => seq('(', alias($._bit_width_literal, $.numeric_literal), ')'),
+    _fsp_literal: ($) => $._int_only_literal,
 
-    _year_field_length: ($) => seq('(', alias($._year_width_literal, $.numeric_literal), ')'),
-
-    _fsp_literal: ($) => alias($._fsp_int_literal, $.numeric_literal),
-
-    _uint_length_literal: ($) =>
-      choice(
-        alias($._uint64_literal, $.numeric_literal),
-        seq(choice($._overflow_int_literal, $._decimal_literal, $._float_literal), $._unreachable)
-      ),
-
-    _real_precision: ($) => seq('(', $._uint_length_literal, ',', $._uint_length_literal, ')'),
+    _real_precision: ($) => seq('(', $._int_only_literal, ',', $._int_only_literal, ')'),
 
     _float_options: ($) => choice($._field_length, $._real_precision),
 
@@ -3337,10 +2620,7 @@ export default grammar({
           keywords('ADD PARTITION'),
           optional($._binlog_modifier),
           optional(
-            choice(
-              seq('(', commaSep1($.partition_definition), ')'),
-              seq(keyword('PARTITIONS'), $._positive_real_ulong_num)
-            )
+            choice(seq('(', commaSep1($.partition_definition), ')'), seq(keyword('PARTITIONS'), $._real_ulong_num))
           )
         ),
         seq(keywords('DROP PARTITION'), commaSep1($._identifier)),
@@ -3603,7 +2883,6 @@ export default grammar({
         keyword('CREATE'),
         optional($.definer_clause),
         keyword('TRIGGER'),
-        $._sp_routine_reset,
         optional($.if_not_exists),
         field('name', $.qualified_name),
         choice(keyword('BEFORE'), keyword('AFTER')),
@@ -3626,7 +2905,6 @@ export default grammar({
         optional($.if_not_exists),
         field('name', $.qualified_name),
         '(',
-        $._sp_routine_reset,
         commaSep($.procedure_parameter),
         ')',
         repeat($.routine_characteristic),
@@ -3634,13 +2912,7 @@ export default grammar({
       ),
 
     procedure_parameter: ($) =>
-      seq(
-        optional(choice(keyword('IN'), keyword('OUT'), keyword('INOUT'))),
-        $._sp_capture_first_ident,
-        field('name', $._identifier),
-        $._sp_commit_vars,
-        $.data_type
-      ),
+      seq(optional(choice(keyword('IN'), keyword('OUT'), keyword('INOUT'))), field('name', $._identifier), $.data_type),
 
     create_function_statement: ($) =>
       choice(
@@ -3651,13 +2923,12 @@ export default grammar({
           optional($.if_not_exists),
           field('name', $.qualified_name),
           '(',
-          $._sp_routine_reset,
           commaSep($.function_parameter),
           ')',
           keyword('RETURNS'),
           $.data_type,
           repeat($.routine_characteristic),
-          $._fn_routine_statement
+          $._routine_statement
         ),
         $._create_udf_statement
       ),
@@ -3675,8 +2946,7 @@ export default grammar({
         field('soname', $.string_literal)
       ),
 
-    function_parameter: ($) =>
-      seq($._sp_capture_first_ident, field('name', $._identifier), $._sp_commit_vars, $.data_type),
+    function_parameter: ($) => seq(field('name', $._identifier), $.data_type),
 
     routine_characteristic: ($) =>
       choice(
@@ -3718,7 +2988,6 @@ export default grammar({
         optional($._event_status),
         optional(seq(keyword('COMMENT'), $.string_literal)),
         keyword('DO'),
-        $._sp_routine_reset,
         $._routine_statement
       ),
 
@@ -3726,12 +2995,10 @@ export default grammar({
       seq(
         $._alter_event_head,
         choice(
-          seq($._alter_event_options_no_do, optional(seq(keyword('DO'), $._sp_routine_reset, $._routine_statement))),
-          seq(keyword('DO'), $._sp_routine_reset, $._routine_statement)
+          seq($._alter_event_options_no_do, optional(seq(keyword('DO'), $._routine_statement))),
+          seq(keyword('DO'), $._routine_statement)
         )
       ),
-
-    _sp_alter_event_statement: ($) => seq($._alter_event_head, $._alter_event_options_no_do),
 
     _alter_event_head: ($) =>
       seq(keyword('ALTER'), optional($.definer_clause), keyword('EVENT'), field('name', $.qualified_name)),
@@ -4025,20 +3292,18 @@ export default grammar({
         )
       ),
 
-    ...buildRoutineBodyRules(false),
-    ...buildRoutineBodyRules(true),
+    ...buildRoutineBodyRules(),
 
-    _compound_head: ($) => seq(optional(lblHead($)), keyword('BEGIN'), $._sp_activate_block_label, $._sp_scope_push),
+    _compound_head: ($) => seq(optional(lblHead($)), keyword('BEGIN')),
 
-    _compound_tail: ($) => seq(keyword('END'), $._sp_scope_pop, endLbl($)),
+    _compound_tail: ($) => seq(keyword('END'), endLbl($)),
 
     _declare_handler_head: ($) =>
       seq(
         keyword('DECLARE'),
         choice(keyword('CONTINUE'), keyword('EXIT')),
         keywords('HANDLER FOR'),
-        commaSep1($._handler_condition_value),
-        $._sp_handler_barrier_push
+        commaSep1($._handler_condition_value)
       ),
 
     _if_head: ($) => seq(keyword('IF'), field('condition', $._expression), keyword('THEN')),
@@ -4049,22 +3314,15 @@ export default grammar({
 
     _case_when_head: ($) => seq(keyword('WHEN'), $._expression, keyword('THEN')),
 
-    _while_head: ($) =>
-      seq(
-        optional(lblHead($)),
-        keyword('WHILE'),
-        $._sp_activate_loop_label,
-        field('condition', $._expression),
-        keyword('DO')
-      ),
+    _while_head: ($) => seq(optional(lblHead($)), keyword('WHILE'), field('condition', $._expression), keyword('DO')),
 
     _while_tail: ($) => seq(keywords('END WHILE'), endLbl($)),
 
-    _repeat_head: ($) => seq(optional(lblHead($)), keyword('REPEAT'), $._sp_activate_loop_label),
+    _repeat_head: ($) => seq(optional(lblHead($)), keyword('REPEAT')),
 
     _repeat_tail: ($) => seq(keyword('UNTIL'), field('condition', $._expression), keywords('END REPEAT'), endLbl($)),
 
-    _loop_head: ($) => seq(optional(lblHead($)), keyword('LOOP'), $._sp_activate_loop_label),
+    _loop_head: ($) => seq(optional(lblHead($)), keyword('LOOP')),
 
     _loop_tail: ($) => seq(keywords('END LOOP'), endLbl($)),
 
@@ -4076,14 +3334,14 @@ export default grammar({
         $.fetch_statement,
         $.close_statement,
         $.get_diagnostics_statement,
-        alias($._sp_signal_statement, $.signal_statement),
-        alias($._sp_resignal_statement, $.resignal_statement),
-        ...commonStatements($, true)
+        $.signal_statement,
+        $.resignal_statement,
+        ...commonStatements($)
       ),
 
     _sp_var_or_cond_decl: ($) =>
       choice(
-        seq(alias($._declare_var_statement, $.declare_statement), ';', $._sp_commit_vars),
+        seq(alias($._declare_var_statement, $.declare_statement), ';'),
         seq(alias($._declare_condition_statement, $.declare_statement), ';')
       ),
 
@@ -4092,16 +3350,14 @@ export default grammar({
     _declare_condition_statement: ($) =>
       seq(
         keyword('DECLARE'),
-        $._sp_capture_first_ident,
         field('condition', $._identifier),
         keywords('CONDITION FOR'),
-        choice($._sqlstate_clause, $._sp_condition_number)
+        choice($._sqlstate_clause, $._int_only_literal)
       ),
 
     _declare_cursor_statement: ($) =>
       seq(
         keyword('DECLARE'),
-        $._sp_capture_first_ident,
         field('cursor', $._identifier),
         keywords('CURSOR FOR'),
         alias($._select_no_into, $.select_statement)
@@ -4110,9 +3366,7 @@ export default grammar({
     _declare_var_statement: ($) =>
       seq(
         keyword('DECLARE'),
-        $._sp_capture_first_ident,
-        $._identifier,
-        repeat(seq(',', $._sp_capture_next_ident, $._identifier)),
+        commaSep1($._identifier),
         $.data_type,
         optional(seq(keyword('DEFAULT'), field('value', $._expression)))
       ),
@@ -4123,19 +3377,13 @@ export default grammar({
         keyword('SQLEXCEPTION'),
         keyword('SQLWARNING'),
         keywords('NOT FOUND'),
-        $._sp_condition_number,
+        $._int_only_literal,
         $._identifier
       ),
 
-    _sp_condition_number: ($) =>
-      choice(
-        alias($._nonzero_uint64_literal, $.numeric_literal),
-        seq(choice($._zero_int_literal, $._overflow_int_literal, $._decimal_literal, $._float_literal), $._unreachable)
-      ),
+    leave_statement: ($) => seq(keyword('LEAVE'), field('label', $._label_identifier)),
 
-    leave_statement: ($) => seq(keyword('LEAVE'), $._sp_check_leave_label, field('label', $._label_identifier)),
-
-    iterate_statement: ($) => seq(keyword('ITERATE'), $._sp_check_iterate_label, field('label', $._label_identifier)),
+    iterate_statement: ($) => seq(keyword('ITERATE'), field('label', $._label_identifier)),
 
     return_statement: ($) => seq(keyword('RETURN'), field('value', $._expression)),
 
@@ -4147,36 +3395,28 @@ export default grammar({
         optional(seq(optional(keyword('NEXT')), keyword('FROM'))),
         field('cursor', $._identifier),
         keyword('INTO'),
-        commaSep1($._sp_declared_ident)
+        commaSep1($._identifier)
       ),
 
     close_statement: ($) => seq(keyword('CLOSE'), field('cursor', $._identifier)),
 
-    signal_statement: ($) => seq(keyword('SIGNAL'), $._sqlstate_clause, optional($._signal_set_clause)),
-
-    resignal_statement: ($) => seq(keyword('RESIGNAL'), optional($._sqlstate_clause), optional($._signal_set_clause)),
-
-    _sp_signal_statement: ($) =>
+    signal_statement: ($) =>
       seq(keyword('SIGNAL'), choice($._sqlstate_clause, $._identifier), optional($._signal_set_clause)),
 
-    _sp_resignal_statement: ($) =>
+    resignal_statement: ($) =>
       seq(keyword('RESIGNAL'), optional(choice($._sqlstate_clause, $._identifier)), optional($._signal_set_clause)),
 
     _sqlstate_clause: ($) =>
-      seq(keyword('SQLSTATE'), optional(keyword('VALUE')), alias($._sqlstate_literal, $.string_literal)),
+      seq(keyword('SQLSTATE'), optional(keyword('VALUE')), alias($._string_segment, $.string_literal)),
 
-    _signal_set_clause: ($) =>
-      seq(
-        keyword('SET'),
-        alias($._first_signal_information_item, $.signal_information_item),
-        repeat(seq(',', $.signal_information_item))
-      ),
-
-    _first_signal_information_item: ($) =>
-      seq(field('name', alias($._signal_first_item_name, $.identifier)), '=', field('value', $._signal_allowed_expr)),
+    _signal_set_clause: ($) => seq(keyword('SET'), commaSep1($.signal_information_item)),
 
     signal_information_item: ($) =>
-      seq(field('name', alias($._signal_next_item_name, $.identifier)), '=', field('value', $._signal_allowed_expr)),
+      seq(
+        field('name', choice(...SIGNAL_CONDITION_ITEMS.map((word) => alias(keyword(word), $.identifier)))),
+        '=',
+        field('value', $._signal_allowed_expr)
+      ),
 
     _signal_allowed_expr: ($) => choice($._literal, $.user_variable, $.system_variable, $.column_reference),
 
@@ -4192,13 +3432,11 @@ export default grammar({
         optional(choice(keyword('CURRENT'), keyword('STACKED'))),
         keyword('DIAGNOSTICS'),
         choice(
-          commaSep1(
-            seq(choice($._sp_declared_ident, $.user_variable), '=', choice(keyword('NUMBER'), keyword('ROW_COUNT')))
-          ),
+          commaSep1(seq(choice($._identifier, $.user_variable), '=', choice(keyword('NUMBER'), keyword('ROW_COUNT')))),
           seq(
             keyword('CONDITION'),
             $._signal_allowed_expr,
-            commaSep1(seq(choice($._sp_declared_ident, $.user_variable), '=', $._diagnostics_condition_item_name))
+            commaSep1(seq(choice($._identifier, $.user_variable), '=', $._diagnostics_condition_item_name))
           )
         )
       ),
@@ -4220,19 +3458,10 @@ export default grammar({
 
     _transaction_access_mode: () => choice(keywords('READ WRITE'), keywords('READ ONLY')),
 
-    start_transaction_statement: ($) => seq(keywords('START TRANSACTION'), optional($._start_transaction_options)),
-
-    _start_transaction_options: ($) =>
-      choice(
-        seq(keywords('WITH CONSISTENT SNAPSHOT'), optional(seq(',', $._start_transaction_options))),
-        seq(
-          keywords('READ ONLY'),
-          repeat(seq(',', choice(keywords('WITH CONSISTENT SNAPSHOT'), keywords('READ ONLY'))))
-        ),
-        seq(
-          keywords('READ WRITE'),
-          repeat(seq(',', choice(keywords('WITH CONSISTENT SNAPSHOT'), keywords('READ WRITE'))))
-        )
+    start_transaction_statement: ($) =>
+      seq(
+        keywords('START TRANSACTION'),
+        optional(commaSep1(choice(keywords('WITH CONSISTENT SNAPSHOT'), $._transaction_access_mode)))
       ),
 
     begin_statement: () => seq(keyword('BEGIN'), optional(keyword('WORK'))),
@@ -4354,11 +3583,11 @@ export default grammar({
           $._ulong_num
         ),
         seq(choice(keyword('SOURCE_LOG_POS'), keyword('SOURCE_HEARTBEAT_PERIOD')), '=', $.numeric_literal),
-        seq(keyword('REQUIRE_ROW_FORMAT'), '=', $._zero_or_one_literal),
+        seq(keyword('REQUIRE_ROW_FORMAT'), '=', $._ulong_num),
         seq(
           token(choice(...['SOURCE_CONNECTION_AUTO_FAILOVER', 'GTID_ONLY'].map(keywordPattern))),
           '=',
-          alias($._real_zero_or_one_tok, $.numeric_literal)
+          $._real_ulong_num
         ),
         seq(keyword('SOURCE_TLS_CIPHERSUITES'), '=', choice(alias($._string_segment, $.string_literal), $.null)),
         seq(keyword('PRIVILEGE_CHECKS_USER'), '=', choice($.null, alias($._privilege_check_account, $.account_name))),
@@ -4368,17 +3597,15 @@ export default grammar({
           '=',
           choice(keyword('ON'), keyword('OFF'), token(choice(...['STREAM', 'GENERATE'].map(keywordPattern))))
         ),
-        seq(keyword('SOURCE_PASSWORD'), '=', alias($._source_password_literal, $.string_literal)),
+        seq(keyword('SOURCE_PASSWORD'), '=', alias($._string_segment, $.string_literal)),
         seq(
           keyword('ASSIGN_GTIDS_TO_ANONYMOUS_TRANSACTIONS'),
           '=',
-          choice(keyword('OFF'), keyword('LOCAL'), alias($._uuid_string_literal, $.string_literal))
+          choice(keyword('OFF'), keyword('LOCAL'), alias($._string_segment, $.string_literal))
         )
       ),
 
     _ulong_num: ($) => choice($.numeric_literal, alias($._bare_hex_literal, $.hex_literal)),
-
-    _zero_or_one_literal: ($) => alias(choice($._zero_only_tok, $._one_only_tok), $.numeric_literal),
 
     _privilege_check_account: ($) =>
       seq(field('user', choice($._identifier, alias($._string_segment, $.string_literal))), optional($._account_host)),
@@ -4576,20 +3803,15 @@ export default grammar({
 
     _explain_cmd: () => choice(keyword('EXPLAIN'), keyword('DESCRIBE'), keyword('DESC')),
 
-    _explain_query_only_option: ($) =>
+    _explain_options: ($) =>
       choice(
         seq(keyword('ANALYZE'), optional($._explain_format)),
-        seq(
-          keyword('FORMAT'),
-          '=',
-          choice($._explain_format_json, prec(1, $._illegal)),
-          keyword('INTO'),
-          field('into', $.user_variable)
-        )
+        seq($._explain_format, optional(seq(keyword('INTO'), field('into', $.user_variable)))),
+        seq(keyword('INTO'), field('into', $.user_variable))
       ),
 
     _explain_format: ($) =>
-      seq(keyword('FORMAT'), '=', choice($._explain_format_json, $._explain_format_other, prec(1, $._illegal))),
+      seq(keyword('FORMAT'), '=', choice($._identifier, alias($._string_segment, $.string_literal))),
 
     _explain_for_schema: ($) =>
       seq(
@@ -4598,15 +3820,7 @@ export default grammar({
         field('schema', choice($._identifier, alias($._string_segment, $.string_literal)))
       ),
 
-    _explain_for_connection: ($) =>
-      seq(
-        keywords('FOR CONNECTION'),
-        choice(
-          alias($._uint64_literal, $.numeric_literal),
-          $.hex_literal,
-          seq(choice($._overflow_int_literal, $._decimal_literal, $._float_literal), $._unreachable)
-        )
-      ),
+    _explain_for_connection: ($) => seq(keywords('FOR CONNECTION'), choice($._int_only_literal, $.hex_literal)),
 
     // =========================================================================
     // Users, Roles, Privileges
@@ -4800,9 +4014,18 @@ export default grammar({
       ),
 
     _require_clause: ($) =>
-      seq(keyword('REQUIRE'), choice(keyword('NONE'), keyword('SSL'), keyword('X509'), $._tls_opts_7)),
+      seq(
+        keyword('REQUIRE'),
+        choice(
+          keyword('NONE'),
+          keyword('SSL'),
+          keyword('X509'),
+          seq($._tls_option, repeat(seq(optional(keyword('AND')), $._tls_option)))
+        )
+      ),
 
-    ...buildTlsOptionRules(),
+    _tls_option: ($) =>
+      seq(choice(keyword('CIPHER'), keyword('ISSUER'), keyword('SUBJECT')), alias($._string_segment, $.string_literal)),
 
     _resource_options: ($) =>
       seq(
@@ -5066,7 +4289,7 @@ export default grammar({
                 choice(
                   seq(
                     commaSep1($._identifier),
-                    optional(seq(keyword('WITH'), $._histogram_buckets_literal, keyword('BUCKETS'))),
+                    optional(seq(keyword('WITH'), $._int_only_literal, keyword('BUCKETS'))),
                     optional(seq(choice(keyword('MANUAL'), keyword('AUTO')), keyword('UPDATE')))
                   ),
                   seq($._identifier, keywords('USING DATA'), alias($._string_segment, $.string_literal))
@@ -5127,10 +4350,7 @@ export default grammar({
       seq(
         keyword('RESET'),
         choice(
-          seq(
-            keywords('BINARY LOGS AND GTIDS'),
-            optional(seq(keyword('TO'), alias($._binlog_ext_tok, $.numeric_literal)))
-          ),
+          seq(keywords('BINARY LOGS AND GTIDS'), optional(seq(keyword('TO'), $._real_ulong_num))),
           seq(keyword('REPLICA'), optional(keyword('ALL')), optional(seq(keywords('FOR CHANNEL'), $.string_literal))),
           seq(keyword('PERSIST'), optional(seq(optional($.if_exists), $._persisted_variable_ident)))
         )
@@ -5214,22 +4434,6 @@ export default grammar({
             keyword('UTC_TIMESTAMP')
           ),
           optional(seq('(', optional($._fsp_literal), ')'))
-        )
-      ),
-
-    _positive_real_ulong_num: ($) =>
-      choice(
-        alias($._nonzero_uint64_literal, $.numeric_literal),
-        alias($._nonzero_bare_hex_literal, $.hex_literal),
-        seq(
-          choice(
-            $._zero_int_literal,
-            token(prec(1, /0x0+/)),
-            $._overflow_int_literal,
-            $._decimal_literal,
-            $._float_literal
-          ),
-          $._unreachable
         )
       ),
 
@@ -5372,33 +4576,7 @@ export default grammar({
         seq('(', commaSep1(choice($.column_reference, $.user_variable)), ')')
       ),
 
-    _load_ignore_lines: ($) => seq(keyword('IGNORE'), $._mysql_num_literal, choice(keyword('LINES'), keyword('ROWS'))),
-
-    _histogram_buckets_literal: ($) =>
-      choice(
-        alias($._histogram_buckets_int_literal, $.numeric_literal),
-        seq(
-          choice(
-            $._zero_int_literal,
-            $._above_1024_int32_literal,
-            $._above_int32_uint64_literal,
-            $._overflow_int_literal,
-            $._decimal_literal,
-            $._float_literal
-          ),
-          $._unreachable
-        )
-      ),
-
-    _mysql_num_literal: ($) =>
-      choice(
-        alias($._zero_int_literal, $.numeric_literal),
-        alias($._nonzero_int32_literal, $.numeric_literal),
-        seq(
-          choice($._above_int32_uint64_literal, $._overflow_int_literal, $._decimal_literal, $._float_literal),
-          $._unreachable
-        )
-      ),
+    _load_ignore_lines: ($) => seq(keyword('IGNORE'), $._int_only_literal, choice(keyword('LINES'), keyword('ROWS'))),
 
     _static_show_body: ($) =>
       choice(
@@ -5448,28 +4626,6 @@ export default grammar({
         keyword('REPLICAS')
       ),
 
-    _frame_unbounded_preceding: () => keywords('UNBOUNDED PRECEDING'),
-
-    _frame_unbounded_following: () => keywords('UNBOUNDED FOLLOWING'),
-
-    _frame_current_row: () => keywords('CURRENT ROW'),
-
-    _rows_frame_offset: ($) =>
-      choice(
-        alias($._uint64_literal, $.numeric_literal),
-        $.placeholder,
-        seq(choice($._overflow_int_literal, $._decimal_literal, $._float_literal), $._unreachable)
-      ),
-
-    _rows_frame_preceding: ($) => seq($._rows_frame_offset, keyword('PRECEDING')),
-
-    _rows_frame_following: ($) => seq($._rows_frame_offset, keyword('FOLLOWING')),
-
-    _sp_declared_ident: ($) =>
-      choice(alias($._sp_local_ident, $.identifier), alias($._sp_local_quoted_ident, $.quoted_identifier)),
-
-    _sp_declared_ident_ref: ($) => field('name', $._sp_declared_ident),
-
     _null_treatment: () => keywords('RESPECT NULLS'),
 
     _function_name: ($) =>
@@ -5478,19 +4634,7 @@ export default grammar({
         alias($._digit_identifier, $.identifier),
         $.quoted_identifier,
         seq(field('schema', $._identifier), '.', field('function', $._dot_identifier)),
-        ...[...RESERVED_FUNCTION_NAMES, ...TEMPORAL_LITERAL_KEYWORDS].map((word) => alias(keyword(word), $.identifier)),
-        alias(NONCONSTANT_FUNCTION_PATTERN(), $.identifier)
-      ),
-
-    _const_function_name: ($) =>
-      choice(
-        reserved('function_name', $.identifier),
-        alias($._digit_identifier, $.identifier),
-        alias($._const_quoted_identifier, $.quoted_identifier),
-        seq(field('schema', $._identifier), '.', field('function', $._dot_identifier)),
-        ...[...CONST_RESERVED_FUNCTION_NAMES, ...TEMPORAL_LITERAL_KEYWORDS].map((word) =>
-          alias(keyword(word), $.identifier)
-        )
+        ...[...RESERVED_FUNCTION_NAMES, ...TEMPORAL_LITERAL_KEYWORDS].map((word) => alias(keyword(word), $.identifier))
       ),
 
     _datetime_cast_type: ($) => seq(keyword('DATETIME'), optional(seq('(', $._fsp_literal, ')'))),
@@ -5566,7 +4710,6 @@ export default grammar({
         alias($._digit_identifier, $.identifier),
         $.quoted_identifier,
         ...SPECIAL_FUNCTION_NAMES.map((word) => alias(keyword(word), $.identifier)),
-        alias(NONCONSTANT_FUNCTION_PATTERN(), $.identifier),
         ...TEMPORAL_LITERAL_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier)))
       ),
 
@@ -5576,7 +4719,6 @@ export default grammar({
         alias($._digit_identifier, $.identifier),
         $.quoted_identifier,
         ...SPECIAL_FUNCTION_NAMES.map((word) => alias(keyword(word), $.identifier)),
-        alias(NONCONSTANT_FUNCTION_PATTERN(), $.identifier),
         ...TEMPORAL_LITERAL_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier)))
       ),
 
@@ -5586,7 +4728,6 @@ export default grammar({
         alias($._digit_identifier, $.identifier),
         $.quoted_identifier,
         ...SPECIAL_FUNCTION_NAMES.map((word) => alias(keyword(word), $.identifier)),
-        alias(NONCONSTANT_FUNCTION_PATTERN(), $.identifier),
         ...TEMPORAL_LITERAL_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier)))
       ),
 
@@ -5596,7 +4737,6 @@ export default grammar({
         alias($._digit_identifier, $.identifier),
         $.quoted_identifier,
         ...SPECIAL_FUNCTION_NAMES.map((word) => alias(keyword(word), $.identifier)),
-        alias(NONCONSTANT_FUNCTION_PATTERN(), $.identifier),
         ...TEMPORAL_LITERAL_KEYWORDS.map((word) => prec(-1, alias(keyword(word), $.identifier)))
       ),
 
@@ -5611,41 +4751,9 @@ export default grammar({
 
     boolean_literal: () => choice(keyword('TRUE'), keyword('FALSE')),
 
-    numeric_literal: ($) => choice($._uint64_literal, $._overflow_int_literal, $._decimal_literal, $._float_literal),
+    numeric_literal: ($) => choice($._integer_literal, $._decimal_literal, $._float_literal),
 
-    _uint64_literal: ($) => choice($._zero_int_literal, $._nonzero_uint64_literal),
-
-    _zero_int_literal: () => token(prec(1, /0+/)),
-
-    _nonzero_uint64_literal: ($) => choice($._nonzero_int32_literal, $._above_int32_uint64_literal),
-
-    _nonzero_int32_literal: ($) => choice($._histogram_buckets_int_literal, $._above_1024_int32_literal),
-
-    _histogram_buckets_int_literal: () => token(prec(1, /0*(?:[1-9][0-9]{0,2}|10(?:[01][0-9]|2[0-4]))/)),
-
-    _above_1024_int32_literal: () =>
-      token(
-        prec(
-          1,
-          /0*(?:10(?:2[5-9]|[3-9][0-9])|1[1-9][0-9]{2}|[2-9][0-9]{3}|[1-9][0-9]{4,8}|1[0-9]{9}|2(?:0[0-9]{8}|1(?:[0-3][0-9]{7}|4(?:[0-6][0-9]{6}|7(?:[0-3][0-9]{5}|4(?:[0-7][0-9]{4}|8(?:[0-2][0-9]{3}|3(?:[0-5][0-9]{2}|6(?:[0-3][0-9]|4[0-7])))))))))/
-        )
-      ),
-
-    _above_int32_uint64_literal: () =>
-      token(
-        prec(
-          1,
-          /0*(?:2(?:[2-9][0-9]{8}|1(?:[5-9][0-9]{7}|4(?:[89][0-9]{6}|7(?:[5-9][0-9]{5}|4(?:9[0-9]{4}|8(?:[4-9][0-9]{3}|3(?:[7-9][0-9]{2}|6(?:[5-9][0-9]|4[89]))))))))|[3-9][0-9]{9}|[1-9][0-9]{10,18}|1(?:[0-7][0-9]{18}|8(?:[0-3][0-9]{17}|4(?:[0-3][0-9]{16}|4(?:[0-5][0-9]{15}|6(?:[0-6][0-9]{14}|7(?:[0-3][0-9]{13}|4(?:[0-3][0-9]{12}|40(?:[0-6][0-9]{10}|7(?:[0-2][0-9]{9}|3(?:[0-6][0-9]{8}|70(?:[0-8][0-9]{6}|9(?:[0-4][0-9]{5}|5(?:[0-4][0-9]{4}|5(?:0[0-9]{3}|1(?:[0-5][0-9]{2}|6(?:0[0-9]|1[0-5])))))))))))))))))/
-        )
-      ),
-
-    _overflow_int_literal: () =>
-      token(
-        prec(
-          1,
-          /0*(?:[1-9][0-9]{20}[0-9]*|[2-9][0-9]{19}|1(?:9[0-9]{18}|8(?:[5-9][0-9]{17}|4(?:[5-9][0-9]{16}|4(?:[7-9][0-9]{15}|6(?:[89][0-9]{14}|7(?:[5-9][0-9]{13}|4(?:[5-9][0-9]{12}|4(?:[1-9][0-9]{11}|0(?:[89][0-9]{10}|7(?:[4-9][0-9]{9}|3(?:[89][0-9]{8}|7(?:[1-9][0-9]{7}|09(?:[6-9][0-9]{5}|5(?:[6-9][0-9]{4}|5(?:[2-9][0-9]{3}|1(?:[7-9][0-9]{2}|6(?:[2-9][0-9]|1[6-9]))))))))))))))))))/
-        )
-      ),
+    _integer_literal: () => token(prec(1, /[0-9]+/)),
 
     _decimal_literal: () => token(prec(1, /[0-9]+\.[0-9]*|\.[0-9]+/)),
 
@@ -5684,9 +4792,6 @@ export default grammar({
     _introduced_hex_literal: ($) => seq($.charset_introducer, $._bare_hex_literal),
 
     _bare_hex_literal: ($) => choice($._quoted_hex_literal, token(prec(1, /0x[0-9a-fA-F]+/))),
-
-    _nonzero_bare_hex_literal: ($) =>
-      choice($._nonzero_quoted_hex_literal, token(prec(1, /0x0*[1-9a-fA-F][0-9a-fA-F]*/))),
 
     bit_literal: ($) => seq(optional($._any_charset_introducer), $._bare_bit_literal),
 

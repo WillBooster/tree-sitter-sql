@@ -33,6 +33,7 @@ GRANT SELECT, UPDATE (code, ratio) ON TABLE accounts TO app_user WITH GRANT OPTI
 
 (source_file
   (grant_statement
+    (identifier)
     (column_list
       (identifier)
       (identifier))
@@ -43,6 +44,7 @@ GRANT SELECT, UPDATE (code, ratio) ON TABLE accounts TO app_user WITH GRANT OPTI
     (identifier)
     (identifier))
   (revoke_statement
+    (identifier)
     (column_list
       (identifier))
     (qualified_name
@@ -571,17 +573,21 @@ SECURITY LABEL ON VIEW active_users IS NULL;
 
 (source_file
   (grant_statement
+    (identifier)
     (qualified_name
       (identifier))
     (identifier))
   (grant_statement
     (identifier)
+    (identifier)
     (identifier))
   (grant_statement
+    (identifier)
     (qualified_name
       (identifier))
     (identifier))
   (alter_default_privileges_statement
+    (identifier)
     (identifier)
     (identifier))
   (comment_statement

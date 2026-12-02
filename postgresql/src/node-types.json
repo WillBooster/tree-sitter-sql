@@ -615,6 +615,10 @@
       "required": false,
       "types": [
         {
+          "type": "column_list",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },
@@ -1309,7 +1313,15 @@
       "required": false,
       "types": [
         {
+          "type": "bit_string_literal",
+          "named": true
+        },
+        {
           "type": "boolean_literal",
+          "named": true
+        },
+        {
+          "type": "current_value",
           "named": true
         },
         {
@@ -1318,6 +1330,14 @@
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "null",
+          "named": true
+        },
+        {
+          "type": "numeric_literal",
           "named": true
         },
         {
@@ -1334,6 +1354,10 @@
         },
         {
           "type": "type_name",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
           "named": true
         }
       ]
@@ -11492,6 +11516,10 @@
           "named": true
         },
         {
+          "type": "type_name",
+          "named": true
+        },
+        {
           "type": "unary_expression",
           "named": true
         }
@@ -16868,6 +16896,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -17141,6 +17173,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "identifier",
+          "named": true
+        },
         {
           "type": "index_element",
           "named": true
@@ -23483,10 +23519,6 @@
     "named": false
   },
   {
-    "type": "BYPASSRLS",
-    "named": false
-  },
-  {
     "type": "CACHE",
     "named": false
   },
@@ -23607,10 +23639,6 @@
     "named": false
   },
   {
-    "type": "CONNECT",
-    "named": false
-  },
-  {
     "type": "CONNECTION",
     "named": false
   },
@@ -23644,14 +23672,6 @@
   },
   {
     "type": "CREATE",
-    "named": false
-  },
-  {
-    "type": "CREATEDB",
-    "named": false
-  },
-  {
-    "type": "CREATEROLE",
     "named": false
   },
   {
@@ -24019,10 +24039,6 @@
     "named": false
   },
   {
-    "type": "HASH",
-    "named": false
-  },
-  {
     "type": "HAVING",
     "named": false
   },
@@ -24279,10 +24295,6 @@
     "named": false
   },
   {
-    "type": "LIST",
-    "named": false
-  },
-  {
     "type": "LISTEN",
     "named": false
   },
@@ -24316,14 +24328,6 @@
   },
   {
     "type": "LOGGED",
-    "named": false
-  },
-  {
-    "type": "LOGIN",
-    "named": false
-  },
-  {
-    "type": "MAINTAIN",
     "named": false
   },
   {
@@ -24364,10 +24368,6 @@
   },
   {
     "type": "MODE",
-    "named": false
-  },
-  {
-    "type": "MODULUS",
     "named": false
   },
   {
@@ -24431,31 +24431,7 @@
     "named": false
   },
   {
-    "type": "NOBYPASSRLS",
-    "named": false
-  },
-  {
-    "type": "NOCREATEDB",
-    "named": false
-  },
-  {
-    "type": "NOCREATEROLE",
-    "named": false
-  },
-  {
-    "type": "NOINHERIT",
-    "named": false
-  },
-  {
-    "type": "NOLOGIN",
-    "named": false
-  },
-  {
     "type": "NONE",
-    "named": false
-  },
-  {
-    "type": "NOREPLICATION",
     "named": false
   },
   {
@@ -24464,10 +24440,6 @@
   },
   {
     "type": "NORMALIZED",
-    "named": false
-  },
-  {
-    "type": "NOSUPERUSER",
     "named": false
   },
   {
@@ -24771,10 +24743,6 @@
     "named": false
   },
   {
-    "type": "REMAINDER",
-    "named": false
-  },
-  {
     "type": "RENAME",
     "named": false
   },
@@ -24788,10 +24756,6 @@
   },
   {
     "type": "REPLICA",
-    "named": false
-  },
-  {
-    "type": "REPLICATION",
     "named": false
   },
   {
@@ -25039,10 +25003,6 @@
     "named": false
   },
   {
-    "type": "SUPERUSER",
-    "named": false
-  },
-  {
     "type": "SUPPORT",
     "named": false
   },
@@ -25208,10 +25168,6 @@
   },
   {
     "type": "UPDATE",
-    "named": false
-  },
-  {
-    "type": "USAGE",
     "named": false
   },
   {

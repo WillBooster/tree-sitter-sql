@@ -115,6 +115,7 @@ CREATE TABLE events (id BIGINT, created_at DATE, payload JSONB, LIKE event_templ
       (qualified_name
         (identifier)))
     (partition_by_spec
+      (identifier)
       (index_element
         (identifier))))
   (create_table_statement
@@ -129,6 +130,7 @@ CREATE TABLE events (id BIGINT, created_at DATE, payload JSONB, LIKE event_templ
       (string_literal)
       (string_literal))
     (partition_by_spec
+      (identifier)
       (index_element
         (identifier))))
   (create_table_statement
@@ -291,7 +293,9 @@ ALTER TABLE IF EXISTS ONLY accounts ADD COLUMN IF NOT EXISTS note TEXT, DROP COL
     (qualified_name
       (identifier))
     (partition_bound_spec
+      (identifier)
       (numeric_literal)
+      (identifier)
       (numeric_literal)))
   (alter_table_statement
     (qualified_name
@@ -1073,10 +1077,13 @@ ALTER SERVER srv OPTIONS (ADD 'a', SET 'b', DROP 'c', ADD host 'd', DROP port); 
         (foreign_key_action))))
   (create_role_statement
     (identifier)
+    (identifier)
+    (identifier)
     (string_literal)
     (numeric_literal)
     (identifier))
   (alter_role_statement
+    (identifier)
     (identifier)
     (string_literal)))
 
@@ -1280,11 +1287,12 @@ ALTER SERVER srv_null VERSION NULL OPTIONS (SET host 'db2');
     (column_definition
       (identifier)
       (type_name
-        (numeric_literal)))
+        (string_literal)))
     (column_definition
       (identifier)
       (type_name
-        (numeric_literal)))
+        (column_reference
+          (quoted_identifier))))
     (column_definition
       (identifier)
       (type_name
@@ -1293,7 +1301,7 @@ ALTER SERVER srv_null VERSION NULL OPTIONS (SET host 'db2');
       (identifier)
       (type_name
         (identifier)
-        (numeric_literal)))
+        (string_literal)))
     (column_definition
       (identifier)
       (type_name
@@ -1374,21 +1382,21 @@ DROP INDEX CONCURRENTLY IF EXISTS idx_one RESTRICT;
     (column_definition
       (identifier)
       (type_name
+        (string_literal)))
+    (column_definition
+      (identifier)
+      (type_name
+        (identifier)
+        (string_literal)))
+    (column_definition
+      (identifier)
+      (type_name
         (numeric_literal)))
     (column_definition
       (identifier)
       (type_name
         (identifier)
-        (numeric_literal)))
-    (column_definition
-      (identifier)
-      (type_name
-        (numeric_literal)))
-    (column_definition
-      (identifier)
-      (type_name
-        (identifier)
-        (numeric_literal)))
+        (string_literal)))
     (column_definition
       (identifier)
       (type_name
@@ -1402,8 +1410,8 @@ DROP INDEX CONCURRENTLY IF EXISTS idx_one RESTRICT;
     (column_definition
       (identifier)
       (type_name
-        (numeric_literal)
-        (numeric_literal)))
+        (string_literal)
+        (string_literal)))
     (column_definition
       (identifier)
       (type_name
@@ -1580,7 +1588,8 @@ ALTER DEFAULT PRIVILEGES GRANT "select" ON TABLES TO public;
     (type_name
       (identifier))
     (quoted_identifier)
-    (quoted_identifier))
+    (type_name
+      (quoted_identifier)))
   (grant_statement
     (quoted_identifier)
     (quoted_identifier)

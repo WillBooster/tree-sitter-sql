@@ -25,29 +25,22 @@ helpers in `common/common.mjs`:
 | [MySQL](https://dev.mysql.com/doc/refman/8.4/en/sql-statements.html) 8.4                     | `mysql/`      | `tree-sitter-mysql.wasm`      | `LANGUAGE_MYSQL`, `MYSQL_NODE_TYPES`           | `mysql`       |
 | [Oracle Database](https://docs.oracle.com/en/database/oracle/oracle-database/23/sqlrf/) 23ai | `oracle/`     | `tree-sitter-oracle.wasm`     | `LANGUAGE_ORACLE`, `ORACLE_NODE_TYPES`         | `oracle`      |
 
-- `sqlite` follows SQLite's own grammar (`src/parse.y`) and tokenizer (`src/tokenize.c`) in its default build. Input
-  that SQLite rejects as a syntax error, an unrecognized token, or incomplete input yields `ERROR` or `MISSING` nodes,
-  except for `OVER` as an alias without `AS` before `WINDOW` after a non-call closing parenthesis (such as
-  `SELECT (1) OVER WINDOW w AS ()`), a NUL character (which ends input for SQLite's C parser but is an error here), and
-  invalid UTF-8/UTF-16. Semantic or parser-action checks beyond `parse.y` are enforced only where they shape a single
-  clause.
-- `postgresql` follows PostgreSQL 18's lexer, parser (`gram.y` / `scan.l`), and documented SQL syntax, including
-  operator precedence, keyword categories, nested block comments, dollar-quoted strings (`$$...$$` and `$tag$...$tag$`),
-  C-escape and Unicode-escape strings and identifiers, numeric radix and underscore-separated literals, and user-defined
-  operators. Client `psql` meta-commands (`\c`, `\i`) yield syntax errors, while database-dependent catalog, type, and
-  execution errors are out of scope.
-- `mysql` follows MySQL 8.4's lexer, parser (`sql_yacc.yy` / `sql_lex.cc`), and documented SQL syntax in its default SQL
-  mode, including DDL, DML, queries, stored programs (`CREATE PROCEDURE`, `CREATE FUNCTION`, `CREATE TRIGGER`,
-  `CREATE EVENT`), backslash-escaped and charset-prefixed strings, whitespace-bound `-- ` and `#` comments, executable
-  versioned comments (`/*! ... */` and `/*!50700 ... */`), `@` user and `@@` system variables, and 17-level operator
-  precedence. Client `mysql` directives (`DELIMITER`, `SOURCE`) yield syntax errors, while database-dependent catalog,
-  compilation, and execution errors are out of scope.
+All four grammars reject what each server's parser grammar and lexer reject (unrecognized tokens, incomplete input,
+syntax errors, raw NUL bytes, and client CLI directives) plus single-clause shape checks. Semantic, compile-time, scope,
+label, numeric-range, limit, catalog, and cross-clause errors are accepted without `ERROR` nodes:
+
+- `sqlite` follows SQLite's parser (`src/parse.y`) and tokenizer (`src/tokenize.c`) in its default build, except for
+  `OVER` as an alias without `AS` before `WINDOW` after a non-call closing parenthesis (such as
+  `SELECT (1) OVER WINDOW w AS ()`), a NUL character (which ends input for SQLite's C parser), and invalid UTF-8/UTF-16.
+- `postgresql` follows PostgreSQL 18's parser (`gram.y`) and lexer (`scan.l`). Client `psql` meta-commands (`\c`, `\i`)
+  yield syntax errors.
+- `mysql` follows MySQL 8.4's parser (`sql_yacc.yy`) and lexer (`sql_lex.cc`) in its default SQL mode, including stored
+  programs (`CREATE PROCEDURE`, `CREATE FUNCTION`, `CREATE TRIGGER`, `CREATE EVENT`) and executable versioned comments
+  (`/*! ... */` and `/*!50700 ... */`). Client `mysql` directives (`DELIMITER`, `SOURCE`) yield syntax errors.
 - `oracle` follows Oracle Database 23ai's documented SQL and embedded PL/SQL syntax (`CREATE TRIGGER`, `CREATE FUNCTION`,
   `CREATE PROCEDURE`, `CREATE PACKAGE`, `CREATE TYPE`, anonymous `DECLARE`/`BEGIN` blocks, and inline `WITH` functions
-  and procedures), hierarchical queries (`START WITH` / `CONNECT BY`), `(+)` outer joins, `PIVOT` / `UNPIVOT`,
-  `MATCH_RECOGNIZE`, `MODEL`, multi-table `INSERT ALL`/`FIRST`, `MERGE`, and alternative-quoted literals (`q'[...]'`,
-  `nq'<...>'`). Client SQL*Plus directives (`REM`, `SET`, `CONNECT`, `PROMPT`, `SPOOL`, `@`, standalone `/`) yield syntax
-  errors, while database-dependent catalog, compilation, and execution errors are out of scope.
+  and procedures). Client SQL*Plus directives (`REM`, `SET`, `CONNECT`, `PROMPT`, `SPOOL`, `@`, standalone `/`) yield
+  syntax errors.
 
 ## Support Scope
 
@@ -147,6 +140,3 @@ cargo test
   raw NUL byte cases in `test/corpus/<dialect>/null-characters.txt` for `.github/workflows/robustness.yml`.
 - Run `script/parse-examples` without `--check` to refresh `script/known-failures/<dialect>.txt` after a grammar change
   or moved commit pin alters a list. Confirm every listed file is also rejected by that dialect's SQL parser.
-- Check accepted and rejected statements against each dialect's target lexer, parser, and documented syntax so valid SQL
-  parses without errors and syntax errors yield `ERROR` or `MISSING` nodes. Database-dependent compilation, catalog, and
-  execution errors are out of scope.
