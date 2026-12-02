@@ -11790,10 +11790,6 @@
       "required": false,
       "types": [
         {
-          "type": "annotations_clause",
-          "named": true
-        },
-        {
           "type": "bind_variable",
           "named": true
         },

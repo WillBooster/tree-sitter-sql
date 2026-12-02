@@ -7720,38 +7720,46 @@ export default grammar({
       seq(
         keyword('CREATE'),
         optional($._or_replace),
-        optional(seq(keyword('AND'), keyword('COMPILE'))),
         keyword('MLE'),
         choice(
           seq(
             keyword('MODULE'),
             optionalIfNotExists($),
             field('name', $.object_name),
-            repeat(
-              choice(
-                $.annotations_clause,
-                seq(keyword('SHARING'), '=', choice(keyword('METADATA'), keyword('NONE'))),
-                seq(keyword('LANGUAGE'), $._name),
-                seq(keyword('VERSION'), $.string_literal),
-                seq(keyword('METADATA'), choice($.string_literal, $._java_using_clause))
-              )
-            ),
-            choice(
-              $._java_using_clause,
-              seq(keyword('AS'), choice(alias($._mle_source_body, $.mle_source), $._illegal))
-            )
+            keyword('LANGUAGE'),
+            $._name,
+            optional(seq(keyword('VERSION'), $.string_literal)),
+            choice($._mle_using_clause, seq(keyword('AS'), choice(alias($._mle_source_body, $.mle_source), $._illegal)))
           ),
           seq(keyword('ENV'), optionalIfNotExists($), field('name', $.object_name), optional($._open_ddl_clause_tail))
+        )
+      ),
+
+    _mle_using_clause: ($) =>
+      seq(
+        keyword('USING'),
+        choice(
+          seq(keyword('BFILE'), '(', $._name, ',', $.string_literal, ')'),
+          seq(
+            choice(keyword('CLOB'), keyword('BLOB'), keyword('BFILE')),
+            alias($._subquery_statement, $.select_statement)
+          )
         )
       ),
 
     alter_mle_statement: ($) =>
       seq(
         keywords('ALTER MLE'),
-        choice(keyword('MODULE'), keyword('ENV')),
-        optionalIfExists($),
-        field('name', $.object_name),
-        choice(seq(keywords('SET METADATA'), choice($.string_literal, $._java_using_clause)), $._open_ddl_clause_tail)
+        choice(
+          seq(
+            keyword('MODULE'),
+            optionalIfExists($),
+            field('name', $.object_name),
+            keywords('SET METADATA USING CLOB'),
+            alias($._subquery_statement, $.select_statement)
+          ),
+          seq(keyword('ENV'), optionalIfExists($), field('name', $.object_name), $._open_ddl_clause_tail)
+        )
       ),
 
     create_edition_statement: ($) =>
