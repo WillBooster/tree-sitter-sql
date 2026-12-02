@@ -25760,6 +25760,22 @@
             "named": false
           },
           {
+            "type": "NOCHECK",
+            "named": false
+          },
+          {
+            "type": "NODELETE",
+            "named": false
+          },
+          {
+            "type": "NOINSERT",
+            "named": false
+          },
+          {
+            "type": "NOUPDATE",
+            "named": false
+          },
+          {
             "type": "NULL",
             "named": false
           },
@@ -26048,6 +26064,10 @@
         },
         {
           "type": "select_statement",
+          "named": true
+        },
+        {
+          "type": "string_literal",
           "named": true
         }
       ]
@@ -49280,6 +49300,10 @@
     "named": false
   },
   {
+    "type": "FLEX",
+    "named": false
+  },
+  {
     "type": "FLEXIBLE",
     "named": false
   },
@@ -50156,6 +50180,10 @@
     "named": false
   },
   {
+    "type": "NOCHECK",
+    "named": false
+  },
+  {
     "type": "NOCOMPRESS",
     "named": false
   },
@@ -50168,6 +50196,10 @@
     "named": false
   },
   {
+    "type": "NODELETE",
+    "named": false
+  },
+  {
     "type": "NOENTITYESCAPING",
     "named": false
   },
@@ -50177,6 +50209,10 @@
   },
   {
     "type": "NOFORCE",
+    "named": false
+  },
+  {
+    "type": "NOINSERT",
     "named": false
   },
   {
@@ -50273,6 +50309,10 @@
   },
   {
     "type": "NOTIFICATION",
+    "named": false
+  },
+  {
+    "type": "NOUPDATE",
     "named": false
   },
   {

@@ -1273,7 +1273,8 @@ function buildJsonExpressionRules(k, ref, pub, def) {
                 '(',
                 alias($._subquery_statement, $.select_statement),
                 optional($._duality_with_annotations),
-                ')'
+                ')',
+                optional($._duality_column_tags)
               ),
             ]),
         seq(
@@ -1282,11 +1283,13 @@ function buildJsonExpressionRules(k, ref, pub, def) {
             field('key', choice(ref($, '_expression'), alias(keyword('KEY'), $.identifier)))
           ),
           choice(keyword('VALUE'), ':'),
-          ref($, '_json_object_val_tail')
+          ref($, '_json_object_val_tail'),
+          ...(isPlsql ? [] : [optional($._duality_column_tags)])
         ),
         seq(
           field('value', choice(ref($, '_expression'), alias(keyword('KEY'), $.identifier))),
-          optional(keywords('FORMAT JSON'))
+          optional(keywords('FORMAT JSON')),
+          ...(isPlsql ? [] : [optional(seq(keyword('AS'), keyword('FLEX'))), optional($._duality_column_tags)])
         )
       )
     ),
@@ -1302,7 +1305,10 @@ function buildJsonExpressionRules(k, ref, pub, def) {
     [
       k('_json_object_val_tail'),
       /** @param {GrammarSymbols<string>} $ */ ($) =>
-        seq(field('value', ref($, '_json_nested_value')), optional(keywords('FORMAT JSON'))),
+        choice(
+          ...(isPlsql ? [] : [seq(keywords('GENERATED USING'), optional(keyword('PATH')), $.string_literal)]),
+          seq(field('value', ref($, '_json_nested_value')), optional(keywords('FORMAT JSON')))
+        ),
     ],
     def('json_constructor_expression', ($) =>
       seq(
@@ -4903,12 +4909,37 @@ export default grammar({
             seq(
               choice(
                 seq(optional(keyword('NO')), keyword('INSERT')),
-                seq(optional(keyword('NO')), keyword('UPDATE'), optional($.column_list)),
-                seq(optional(keyword('NO')), keyword('DELETE')),
+                keyword('NOINSERT'),
                 seq(
-                  optional(keyword('NO')),
-                  keyword('CHECK'),
-                  optional(seq('(', commaSep1(choice(keyword('ETAG'), $._name)), ')'))
+                  choice(seq(optional(keyword('NO')), keyword('UPDATE')), keyword('NOUPDATE')),
+                  optional($.column_list)
+                ),
+                seq(optional(keyword('NO')), keyword('DELETE')),
+                keyword('NODELETE'),
+                seq(
+                  choice(seq(optional(keyword('NO')), keyword('CHECK')), keyword('NOCHECK')),
+                  optional(choice(keyword('ETAG'), seq('(', commaSep1(choice(keyword('ETAG'), $._name)), ')')))
+                )
+              ),
+              optional(',')
+            )
+          )
+        )
+      ),
+
+    _duality_column_tags: () =>
+      prec.right(
+        seq(
+          keyword('WITH'),
+          repeat1(
+            seq(
+              choice(
+                keyword('UPDATE'),
+                keyword('NOUPDATE'),
+                seq(keyword('NO'), keyword('UPDATE')),
+                seq(
+                  choice(keyword('CHECK'), keyword('NOCHECK'), seq(keyword('NO'), keyword('CHECK'))),
+                  optional(keyword('ETAG'))
                 )
               ),
               optional(',')
