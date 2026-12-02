@@ -18,6 +18,7 @@ enum TokenType {
   BIND_VARIABLE,
   PKG_SPEC_HEAD,
   JAVA_SOURCE_BODY,
+  MLE_SOURCE_BODY,
 };
 
 static bool is_digit(int32_t c) { return c >= '0' && c <= '9'; }
@@ -488,6 +489,87 @@ static bool scan_java_source_body(TSLexer *lexer, const bool *valid_symbols) {
   return emit_illegal(lexer, valid_symbols);
 }
 
+static const char *const SQL_STMT_HEADS[] = {
+  "ALTER", "ANALYZE", "ASSOCIATE", "AUDIT", "BEGIN", "CALL", "COMMENT", "COMMIT",
+  "CREATE", "DECLARE", "DISASSOCIATE", "DROP", "EXPLAIN", "FLASHBACK", "GRANT",
+  "INSERT", "LOCK", "MERGE", "NOAUDIT", "PURGE", "RENAME", "REVOKE", "ROLLBACK",
+  "SAVEPOINT", "SELECT", "TRUNCATE", "UPDATE", NULL,
+};
+
+static bool is_mle_end_after_semi(TSLexer *lexer) {
+  while (!at_eof(lexer)) {
+    if (!skip_java_trivia(lexer)) return false;
+    if (lexer->lookahead != '-') break;
+    advance(lexer);
+    if (lexer->lookahead != '-') return false;
+    while (!at_eof(lexer) && lexer->lookahead != '\n') advance(lexer);
+  }
+  return at_eof(lexer) || peek_ascii_keyword_in(lexer, SQL_STMT_HEADS);
+}
+
+static bool advance_mle_unit(TSLexer *lexer, int *depth, bool *saw_content) {
+  int32_t c = lexer->lookahead;
+  if (is_space(c)) return advance(lexer), true;
+  if (c == '/') {
+    bool was_comment = false;
+    if (!skip_java_slash(lexer, &was_comment)) return false;
+    if (!was_comment) *saw_content = true;
+    return true;
+  }
+  *saw_content = true;
+  if (c == '"' || c == '\'' || c == '`') return skip_java_quoted(lexer, c);
+  if (c == '{' || c == '(' || c == '[') return advance(lexer), (*depth)++, true;
+  if (c == '}' || c == ')' || c == ']') {
+    if (*depth == 0) return false;
+    advance(lexer);
+    (*depth)--;
+  } else {
+    advance(lexer);
+  }
+  return true;
+}
+
+static bool check_mle_top_boundary(TSLexer *lexer, int32_t prev) {
+  lexer->mark_end(lexer);
+  if (prev == ';') {
+    advance(lexer);
+    return is_mle_end_after_semi(lexer);
+  }
+  if (!skip_java_trivia(lexer)) return false;
+  if (at_eof(lexer)) return true;
+  if (lexer->lookahead == ';') {
+    advance(lexer);
+    return is_mle_end_after_semi(lexer);
+  }
+  return peek_ascii_keyword_in(lexer, SQL_STMT_HEADS);
+}
+
+static int step_mle_source_body(TSLexer *lexer, int *depth, bool *saw_content) {
+  if (*depth == 0 && *saw_content && lexer->lookahead == ';') {
+    return check_mle_top_boundary(lexer, ';') ? 1 : 0;
+  }
+  int32_t c = lexer->lookahead;
+  if (!advance_mle_unit(lexer, depth, saw_content)) return -1;
+  return (c == '}' && *depth == 0 && check_mle_top_boundary(lexer, '}')) ? 1 : 0;
+}
+
+static bool scan_mle_source_body(TSLexer *lexer, const bool *valid_symbols) {
+  if (at_eof(lexer) || lexer->lookahead == ';') return false;
+  int depth = 0;
+  bool saw_content = false;
+  while (!at_eof(lexer)) {
+    int step = step_mle_source_body(lexer, &depth, &saw_content);
+    if (step < 0) return emit_illegal(lexer, valid_symbols);
+    if (step > 0) return (lexer->result_symbol = MLE_SOURCE_BODY), true;
+  }
+  if (saw_content && depth == 0) {
+    lexer->mark_end(lexer);
+    lexer->result_symbol = MLE_SOURCE_BODY;
+    return true;
+  }
+  return emit_illegal(lexer, valid_symbols);
+}
+
 static bool scan_number_or_bind(TSLexer *lexer, const bool *valid_symbols, int32_t c) {
   if (c == '.') {
     advance(lexer);
@@ -542,6 +624,9 @@ bool tree_sitter_oracle_external_scanner_scan(void *payload, TSLexer *lexer, con
   lexer->mark_end(lexer);
   if (!valid_symbols[ERROR_SENTINEL] && valid_symbols[JAVA_SOURCE_BODY]) {
     return scan_java_source_body(lexer, valid_symbols);
+  }
+  if (!valid_symbols[ERROR_SENTINEL] && valid_symbols[MLE_SOURCE_BODY]) {
+    return scan_mle_source_body(lexer, valid_symbols);
   }
   bool peeked_op = false;
   bool result = false;

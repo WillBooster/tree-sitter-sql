@@ -2716,6 +2716,10 @@
           "named": true
         },
         {
+          "type": "select_statement",
+          "named": true
+        },
+        {
           "type": "size_literal",
           "named": true
         },
@@ -11786,6 +11790,10 @@
       "required": false,
       "types": [
         {
+          "type": "annotations_clause",
+          "named": true
+        },
+        {
           "type": "bind_variable",
           "named": true
         },
@@ -11798,11 +11806,19 @@
           "named": true
         },
         {
+          "type": "mle_source",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
           "named": true
         },
         {
           "type": "quoted_identifier",
+          "named": true
+        },
+        {
+          "type": "select_statement",
           "named": true
         },
         {
@@ -51746,6 +51762,10 @@
   },
   {
     "type": "java_source",
+    "named": true
+  },
+  {
+    "type": "mle_source",
     "named": true
   },
   {

@@ -1934,6 +1934,7 @@ export default grammar({
     $.bind_variable,
     $._pkg_spec_head,
     $._java_source_body,
+    $._mle_source_body,
   ],
 
   word: ($) => $.identifier,
@@ -7719,9 +7720,24 @@ export default grammar({
       seq(
         keyword('CREATE'),
         optional($._or_replace),
+        optional(seq(keyword('AND'), keyword('COMPILE'))),
         keyword('MLE'),
         choice(
-          seq(keyword('MODULE'), optionalIfNotExists($), field('name', $.object_name), $._open_ddl_clause_tail),
+          seq(
+            keyword('MODULE'),
+            optionalIfNotExists($),
+            field('name', $.object_name),
+            repeat(
+              choice(
+                $.annotations_clause,
+                seq(keyword('SHARING'), '=', choice(keyword('METADATA'), keyword('NONE'))),
+                seq(keyword('LANGUAGE'), $._name),
+                seq(keyword('VERSION'), $.string_literal),
+                seq(keyword('METADATA'), choice($.string_literal, $._java_using_clause))
+              )
+            ),
+            choice($._java_using_clause, seq(keyword('AS'), alias($._mle_source_body, $.mle_source)))
+          ),
           seq(keyword('ENV'), optionalIfNotExists($), field('name', $.object_name), optional($._open_ddl_clause_tail))
         )
       ),
@@ -7732,7 +7748,7 @@ export default grammar({
         choice(keyword('MODULE'), keyword('ENV')),
         optionalIfExists($),
         field('name', $.object_name),
-        $._open_ddl_clause_tail
+        choice(seq(keywords('SET METADATA'), choice($.string_literal, $._java_using_clause)), $._open_ddl_clause_tail)
       ),
 
     create_edition_statement: ($) =>
