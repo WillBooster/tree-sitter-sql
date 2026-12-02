@@ -1060,6 +1060,10 @@
       "required": true,
       "types": [
         {
+          "type": "hex_literal",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
           "named": true
         },
@@ -1310,6 +1314,10 @@
       "types": [
         {
           "type": "account_name",
+          "named": true
+        },
+        {
+          "type": "hex_literal",
           "named": true
         },
         {
@@ -4069,6 +4077,10 @@
           "named": true
         },
         {
+          "type": "hex_literal",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
           "named": true
         },
@@ -6685,6 +6697,10 @@
       "required": true,
       "types": [
         {
+          "type": "hex_literal",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
           "named": true
         },
@@ -7281,6 +7297,10 @@
       "types": [
         {
           "type": "account_name",
+          "named": true
+        },
+        {
+          "type": "hex_literal",
           "named": true
         },
         {
@@ -21988,6 +22008,10 @@
   },
   {
     "type": "TABLESPACE",
+    "named": false
+  },
+  {
+    "type": "TABLE_CHECKSUM",
     "named": false
   },
   {

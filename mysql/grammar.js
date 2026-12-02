@@ -2128,7 +2128,7 @@ function pureScalarFunctionAlternatives($, funcName, expr, bitExpr) {
       optional(
         choice(
           seq(keyword('AS'), choice(keyword('CHAR'), keyword('BINARY')), '(', $._positive_real_ulong_num, ')'),
-          seq(',', $.numeric_literal, ',', $.numeric_literal, ',', $.numeric_literal)
+          seq(',', $._ulong_num, ',', $._ulong_num, ',', $._ulong_num)
         )
       ),
       ')'
@@ -3002,13 +3002,13 @@ export default grammar({
         seq(keyword('AUTOEXTEND_SIZE'), optionalEq($._identifier_or_number)),
         seq(keyword('AVG_ROW_LENGTH'), optionalEq(alias($._uint32_tok, $.numeric_literal))),
         seq(optional(keyword('DEFAULT')), $._charset_clause),
-        seq(keyword('CHECKSUM'), optionalEq($.numeric_literal)),
+        seq(choice(keyword('CHECKSUM'), keyword('TABLE_CHECKSUM')), optionalEq($._ulong_num)),
         seq(optional(keyword('DEFAULT')), keyword('COLLATE'), optionalEq($._collation_name)),
         seq(keyword('COMMENT'), optionalEq($.string_literal)),
         seq(keyword('COMPRESSION'), optionalEq($.string_literal)),
         seq(keyword('CONNECTION'), optionalEq($.string_literal)),
         seq(choice(keyword('DATA'), keyword('INDEX')), keyword('DIRECTORY'), optionalEq($.string_literal)),
-        seq(keyword('DELAY_KEY_WRITE'), optionalEq($.numeric_literal)),
+        seq(keyword('DELAY_KEY_WRITE'), optionalEq($._ulong_num)),
         seq(keyword('ENCRYPTION'), optionalEq($.string_literal)),
         seq(keyword('ENGINE_ATTRIBUTE'), optionalEq($.string_literal)),
         seq(keyword('SECONDARY_ENGINE_ATTRIBUTE'), optionalEq($.string_literal)),
@@ -3949,7 +3949,7 @@ export default grammar({
           ),
           $.string_literal
         ),
-        seq(keyword('PORT'), $.numeric_literal)
+        seq(keyword('PORT'), $._ulong_num)
       ),
 
     drop_server_statement: ($) =>
@@ -4293,7 +4293,7 @@ export default grammar({
         )
       ),
 
-    _xid: ($) => seq($._xid_string, optional(seq(',', $._xid_string, optional(seq(',', $.numeric_literal))))),
+    _xid: ($) => seq($._xid_string, optional(seq(',', $._xid_string, optional(seq(',', $._ulong_num))))),
 
     _xid_string: ($) => choice($.string_literal, $.hex_literal, $.bit_literal),
 
@@ -4492,7 +4492,7 @@ export default grammar({
             keywords('INSTANCE FROM'),
             $.account_name,
             ':',
-            $.numeric_literal,
+            $._ulong_num,
             keywords('IDENTIFIED BY'),
             $.string_literal,
             optional(seq(keywords('DATA DIRECTORY'), optionalEq($.string_literal))),
@@ -4745,7 +4745,7 @@ export default grammar({
               keyword('MAX_CONNECTIONS_PER_HOUR'),
               keyword('MAX_USER_CONNECTIONS')
             ),
-            $.numeric_literal
+            $._ulong_num
           )
         )
       ),
@@ -4755,14 +4755,14 @@ export default grammar({
         seq(
           keywords('PASSWORD EXPIRE'),
           optional(
-            choice(keyword('DEFAULT'), keyword('NEVER'), seq(keyword('INTERVAL'), $.numeric_literal, keyword('DAY')))
+            choice(keyword('DEFAULT'), keyword('NEVER'), seq(keyword('INTERVAL'), $._real_ulong_num, keyword('DAY')))
           )
         ),
-        seq(keywords('PASSWORD HISTORY'), choice(keyword('DEFAULT'), $.numeric_literal)),
-        seq(keywords('PASSWORD REUSE INTERVAL'), choice(keyword('DEFAULT'), seq($.numeric_literal, keyword('DAY')))),
+        seq(keywords('PASSWORD HISTORY'), choice(keyword('DEFAULT'), $._real_ulong_num)),
+        seq(keywords('PASSWORD REUSE INTERVAL'), choice(keyword('DEFAULT'), seq($._real_ulong_num, keyword('DAY')))),
         seq(keywords('PASSWORD REQUIRE CURRENT'), optional(choice(keyword('DEFAULT'), keyword('OPTIONAL')))),
-        seq(keyword('FAILED_LOGIN_ATTEMPTS'), $.numeric_literal),
-        seq(keyword('PASSWORD_LOCK_TIME'), choice($.numeric_literal, keyword('UNBOUNDED'))),
+        seq(keyword('FAILED_LOGIN_ATTEMPTS'), $._real_ulong_num),
+        seq(keyword('PASSWORD_LOCK_TIME'), choice($._real_ulong_num, keyword('UNBOUNDED'))),
         seq(keyword('ACCOUNT'), choice(keyword('LOCK'), keyword('UNLOCK'))),
         seq(keyword('COMMENT'), $.string_literal),
         seq(keyword('ATTRIBUTE'), $.string_literal)

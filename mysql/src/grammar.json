@@ -9947,7 +9947,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "numeric_literal"
+                          "name": "_ulong_num"
                         },
                         {
                           "type": "STRING",
@@ -9955,7 +9955,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "numeric_literal"
+                          "name": "_ulong_num"
                         },
                         {
                           "type": "STRING",
@@ -9963,7 +9963,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "numeric_literal"
+                          "name": "_ulong_num"
                         }
                       ]
                     }
@@ -14252,7 +14252,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "numeric_literal"
+                          "name": "_ulong_num"
                         },
                         {
                           "type": "STRING",
@@ -14260,7 +14260,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "numeric_literal"
+                          "name": "_ulong_num"
                         },
                         {
                           "type": "STRING",
@@ -14268,7 +14268,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "numeric_literal"
+                          "name": "_ulong_num"
                         }
                       ]
                     }
@@ -21046,13 +21046,27 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Cc][Hh][Ee][Cc][Kk][Ss][Uu][Mm]"
-              },
-              "named": false,
-              "value": "CHECKSUM"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Cc][Hh][Ee][Cc][Kk][Ss][Uu][Mm]"
+                  },
+                  "named": false,
+                  "value": "CHECKSUM"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Tt][Aa][Bb][Ll][Ee]_[Cc][Hh][Ee][Cc][Kk][Ss][Uu][Mm]"
+                  },
+                  "named": false,
+                  "value": "TABLE_CHECKSUM"
+                }
+              ]
             },
             {
               "type": "SEQ",
@@ -21071,7 +21085,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "numeric_literal"
+                  "name": "_ulong_num"
                 }
               ]
             }
@@ -21321,7 +21335,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "numeric_literal"
+                  "name": "_ulong_num"
                 }
               ]
             }
@@ -31873,7 +31887,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "numeric_literal"
+              "name": "_ulong_num"
             }
           ]
         }
@@ -37658,7 +37672,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "numeric_literal"
+                          "name": "_ulong_num"
                         }
                       ]
                     },
@@ -39767,7 +39781,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "numeric_literal"
+                  "name": "_ulong_num"
                 },
                 {
                   "type": "SEQ",
@@ -43541,7 +43555,7 @@
               },
               {
                 "type": "SYMBOL",
-                "name": "numeric_literal"
+                "name": "_ulong_num"
               }
             ]
           }
@@ -43615,7 +43629,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "numeric_literal"
+                          "name": "_real_ulong_num"
                         },
                         {
                           "type": "ALIAS",
@@ -43677,7 +43691,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "numeric_literal"
+                  "name": "_real_ulong_num"
                 }
               ]
             }
@@ -43735,7 +43749,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "numeric_literal"
+                      "name": "_real_ulong_num"
                     },
                     {
                       "type": "ALIAS",
@@ -43834,7 +43848,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "numeric_literal"
+              "name": "_real_ulong_num"
             }
           ]
         },
@@ -43855,7 +43869,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "numeric_literal"
+                  "name": "_real_ulong_num"
                 },
                 {
                   "type": "ALIAS",
