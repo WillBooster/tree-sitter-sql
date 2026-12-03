@@ -545,3 +545,57 @@ SELECT a FROM t PARTITION (p1), u PARTITION FOR (2020) x;
             (expression_list
               (numeric_literal)))
           (identifier))))))
+
+================================================================================
+Sampled and flashback tables, and aliases named like table suffixes
+:language(oracle)
+================================================================================
+
+SELECT * FROM sales PARTITION (p) SAMPLE BLOCK (10) SEED (42) s, t AS OF TIMESTAMP (SYSTIMESTAMP - 1);
+SELECT a FROM t sample, u partition WHERE 1 = 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_item)
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))
+          (partition_extension
+            (expression_list
+              (column_reference
+                (identifier))))
+          (sample_clause
+            (numeric_literal)
+            (numeric_literal))
+          (identifier))
+        (table_reference
+          (object_name
+            (identifier))
+          (flashback_query_clause
+            (parenthesized_expression
+              (binary_expression
+                (column_reference
+                  (identifier))
+                (numeric_literal))))))))
+  (select_statement
+    (select_core
+      (select_item
+        (column_reference
+          (identifier)))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))
+          (identifier))
+        (table_reference
+          (object_name
+            (identifier))
+          (identifier)))
+      (where_clause
+        (binary_expression
+          (numeric_literal)
+          (numeric_literal))))))

@@ -3790,6 +3790,109 @@
     }
   },
   {
+    "type": "flashback_query_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "at_time_zone_expression",
+          "named": true
+        },
+        {
+          "type": "between_expression",
+          "named": true
+        },
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "bind_variable",
+          "named": true
+        },
+        {
+          "type": "boolean_literal",
+          "named": true
+        },
+        {
+          "type": "case_expression",
+          "named": true
+        },
+        {
+          "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "cursor_attribute",
+          "named": true
+        },
+        {
+          "type": "exists_expression",
+          "named": true
+        },
+        {
+          "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "interval_literal",
+          "named": true
+        },
+        {
+          "type": "is_expression",
+          "named": true
+        },
+        {
+          "type": "like_expression",
+          "named": true
+        },
+        {
+          "type": "member_expression",
+          "named": true
+        },
+        {
+          "type": "null",
+          "named": true
+        },
+        {
+          "type": "numeric_literal",
+          "named": true
+        },
+        {
+          "type": "outer_join_column",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "string_literal",
+          "named": true
+        },
+        {
+          "type": "subquery",
+          "named": true
+        },
+        {
+          "type": "typed_literal",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "for_update_clause",
     "named": true,
     "fields": {},
@@ -7159,6 +7262,109 @@
     }
   },
   {
+    "type": "sample_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "at_time_zone_expression",
+          "named": true
+        },
+        {
+          "type": "between_expression",
+          "named": true
+        },
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "bind_variable",
+          "named": true
+        },
+        {
+          "type": "boolean_literal",
+          "named": true
+        },
+        {
+          "type": "case_expression",
+          "named": true
+        },
+        {
+          "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "cursor_attribute",
+          "named": true
+        },
+        {
+          "type": "exists_expression",
+          "named": true
+        },
+        {
+          "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "interval_literal",
+          "named": true
+        },
+        {
+          "type": "is_expression",
+          "named": true
+        },
+        {
+          "type": "like_expression",
+          "named": true
+        },
+        {
+          "type": "member_expression",
+          "named": true
+        },
+        {
+          "type": "null",
+          "named": true
+        },
+        {
+          "type": "numeric_literal",
+          "named": true
+        },
+        {
+          "type": "outer_join_column",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "string_literal",
+          "named": true
+        },
+        {
+          "type": "subquery",
+          "named": true
+        },
+        {
+          "type": "typed_literal",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "select_core",
     "named": true,
     "fields": {},
@@ -7777,6 +7983,10 @@
       "required": false,
       "types": [
         {
+          "type": "flashback_query_clause",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },
@@ -7786,6 +7996,10 @@
         },
         {
           "type": "quoted_identifier",
+          "named": true
+        },
+        {
+          "type": "sample_clause",
           "named": true
         }
       ]
@@ -9145,6 +9359,10 @@
     "named": false
   },
   {
+    "type": "BLOCK",
+    "named": false
+  },
+  {
     "type": "BODY",
     "named": false
   },
@@ -9745,6 +9963,10 @@
     "named": false
   },
   {
+    "type": "SAMPLE",
+    "named": false
+  },
+  {
     "type": "SAVE",
     "named": false
   },
@@ -9753,7 +9975,15 @@
     "named": false
   },
   {
+    "type": "SCN",
+    "named": false
+  },
+  {
     "type": "SECOND",
+    "named": false
+  },
+  {
+    "type": "SEED",
     "named": false
   },
   {
@@ -9822,6 +10052,10 @@
   },
   {
     "type": "TIME",
+    "named": false
+  },
+  {
+    "type": "TIMESTAMP",
     "named": false
   },
   {

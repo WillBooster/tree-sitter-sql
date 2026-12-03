@@ -331,11 +331,35 @@ export default grammar({
         field('table', $.object_name),
         optional(seq('@', $._dotted_name)),
         optional($.partition_extension),
-        optional($._alias)
+        optional($.sample_clause),
+        optional($.flashback_query_clause),
+        optional(choice($._alias, $._keyword_alias))
       ),
 
+    sample_clause: ($) =>
+      seq(
+        keyword('SAMPLE'),
+        optional(keyword('BLOCK')),
+        parens($._expression),
+        optional(seq(keyword('SEED'), parens($._expression)))
+      ),
+
+    flashback_query_clause: ($) => seq(keywords('AS OF'), choice(keyword('TIMESTAMP'), keyword('SCN')), $._expression),
+
+    // A table alias named like a table suffix keyword; the token after it tells the two apart.
+    _keyword_alias: ($) =>
+      field(
+        'alias',
+        choice(
+          alias(keyword('SAMPLE'), $.identifier),
+          alias(keyword('PARTITION'), $.identifier),
+          alias(keyword('SUBPARTITION'), $.identifier)
+        )
+      ),
+
+    // `t PARTITION FOR` reads FOR as part of the partition extension, not FOR UPDATE after an alias.
     partition_extension: ($) =>
-      seq(choice(keyword('PARTITION'), keyword('SUBPARTITION')), optional(keyword('FOR')), $.expression_list),
+      prec(1, seq(choice(keyword('PARTITION'), keyword('SUBPARTITION')), optional(keyword('FOR')), $.expression_list)),
 
     _table_call: ($) =>
       seq(field('function', choice(alias(keyword('TABLE'), $.identifier), $.object_name)), $.argument_list),
