@@ -2177,3 +2177,21 @@ SELECT x::timestamp with time zone FROM t;
         (table_reference
           (qualified_name
             (identifier)))))))
+
+================================================================================
+ALTER CONSTRAINT
+:language(postgresql)
+================================================================================
+
+ALTER TABLE measurements ALTER CONSTRAINT fk DEFERRABLE INITIALLY DEFERRED;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (alter_table_statement
+    (qualified_name
+      (identifier))
+    (alter_constraint
+      (identifier)
+      (deferrable_clause)
+      (deferrable_clause))))

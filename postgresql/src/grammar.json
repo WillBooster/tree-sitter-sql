@@ -4437,6 +4437,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "alter_constraint"
+        },
+        {
+          "type": "SYMBOL",
           "name": "rename_action"
         },
         {
@@ -4447,6 +4451,58 @@
           },
           "named": true,
           "value": "generic_action"
+        }
+      ]
+    },
+    "alter_constraint": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Aa][Ll][Tt][Ee][Rr]"
+              },
+              "named": false,
+              "value": "ALTER"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Cc][Oo][Nn][Ss][Tt][Rr][Aa][Ii][Nn][Tt]"
+              },
+              "named": false,
+              "value": "CONSTRAINT"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_name"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "deferrable_clause"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_generic_word"
+              }
+            ]
+          }
         }
       ]
     },

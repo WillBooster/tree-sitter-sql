@@ -583,9 +583,13 @@ export default grammar({
         $.drop_column,
         $.drop_constraint,
         $.alter_column,
+        $.alter_constraint,
         $.rename_action,
         alias($._word_action, $.generic_action)
       ),
+
+    alter_constraint: ($) =>
+      seq(keywords('ALTER CONSTRAINT'), field('name', $._name), repeat(choice($.deferrable_clause, $._generic_word))),
 
     _word_action: ($) => seq($._generic_word, repeat($._generic_token)),
 

@@ -422,6 +422,40 @@
     }
   },
   {
+    "type": "alter_constraint",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "quoted_identifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "deferrable_clause",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "alter_table_statement",
     "named": true,
     "fields": {
@@ -450,6 +484,10 @@
         },
         {
           "type": "alter_column",
+          "named": true
+        },
+        {
+          "type": "alter_constraint",
           "named": true
         },
         {
