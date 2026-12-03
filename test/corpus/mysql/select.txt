@@ -81,11 +81,12 @@ SELECT blob_col FROM t LIMIT 1 INTO DUMPFILE '/tmp/blob.bin';
       (string_literal))))
 
 ================================================================================
-VALUES rows as a derived table
+VALUES rows as a derived table, a common table expression, and a subquery
 :language(mysql)
 ================================================================================
 
 SELECT g.name FROM (VALUES ROW('Novel', 'Literature'), ROW('Essay', 'History')) AS g (name, section) JOIN section s ON s.name = g.section;
+WITH lookup (id) AS (VALUES ROW(1), ROW(2)) SELECT id FROM items WHERE id IN (VALUES ROW(3), ROW(8));
 
 --------------------------------------------------------------------------------
 
@@ -98,13 +99,13 @@ SELECT g.name FROM (VALUES ROW('Novel', 'Literature'), ROW('Essay', 'History')) 
           (identifier)))
       (from_clause
         (derived_table
-          (values_clause
-            (row
-              (string_literal)
-              (string_literal))
-            (row
-              (string_literal)
-              (string_literal)))
+          (parenthesized_query
+            (select_statement
+              (table_value_constructor
+                (string_literal)
+                (string_literal)
+                (string_literal)
+                (string_literal))))
           (identifier)
           (column_list
             (identifier)
@@ -121,7 +122,34 @@ SELECT g.name FROM (VALUES ROW('Novel', 'Literature'), ROW('Essay', 'History')) 
               (identifier))
             (column_reference
               (identifier)
-              (identifier))))))))
+              (identifier)))))))
+  (select_statement
+    (with_clause
+      (common_table_expression
+        (identifier)
+        (column_list
+          (identifier))
+        (select_statement
+          (table_value_constructor
+            (numeric_literal)
+            (numeric_literal)))))
+    (select_core
+      (result_column
+        (column_reference
+          (identifier)))
+      (from_clause
+        (table
+          (qualified_name
+            (identifier))))
+      (where_clause
+        (in_expression
+          (column_reference
+            (identifier))
+          (subquery
+            (select_statement
+              (table_value_constructor
+                (numeric_literal)
+                (numeric_literal)))))))))
 
 ================================================================================
 Joins, partitions, index hints, and LATERAL derived tables
@@ -488,14 +516,12 @@ TABLE users;
 --------------------------------------------------------------------------------
 
 (source_file
-  (generic_statement
-    (identifier)
-    (identifier)
-    (numeric_literal)
-    (string_literal)
-    (identifier)
-    (numeric_literal)
-    (string_literal))
+  (select_statement
+    (table_value_constructor
+      (numeric_literal)
+      (string_literal)
+      (numeric_literal)
+      (string_literal)))
   (generic_statement
     (identifier)
     (identifier)))

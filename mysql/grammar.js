@@ -732,7 +732,7 @@ export default grammar({
 
     values_clause: ($) => seq(choice(keyword('VALUES'), keyword('VALUE')), commaSep1($.row)),
 
-    row: ($) => seq(optional(keyword('ROW')), '(', commaSep($._value), ')'),
+    row: ($) => prec(1, seq(optional(keyword('ROW')), '(', commaSep($._value), ')')),
 
     // A value to insert or assign, which may be DEFAULT, the column's default.
     _value: ($) => choice($._expression, alias(keyword('DEFAULT'), $.default)),
@@ -791,7 +791,11 @@ export default grammar({
     common_table_expression: ($) =>
       seq(field('name', $._name), optional($.column_list), keyword('AS'), '(', $.select_statement, ')'),
 
-    _query: ($) => choice($.select_core, $.parenthesized_query, $.compound_query),
+    _query: ($) => choice($.select_core, $.parenthesized_query, $.compound_query, $.table_value_constructor),
+
+    // `VALUES ROW(...), ...` as a query, whose rows need ROW, unlike the rows of INSERT.
+    table_value_constructor: ($) =>
+      prec.right(seq(keyword('VALUES'), commaSep1(seq(keyword('ROW'), '(', commaSep($._value), ')')))),
 
     parenthesized_query: ($) => seq('(', $.select_statement, ')'),
 
@@ -933,15 +937,7 @@ export default grammar({
 
     // `((SELECT ...))` in a FROM clause is a derived table in parentheses.
     derived_table: ($) =>
-      prec(
-        1,
-        seq(
-          optional(keyword('LATERAL')),
-          choice($.parenthesized_query, seq('(', $.values_clause, ')')),
-          optional($._alias),
-          optional($.column_list)
-        )
-      ),
+      prec(1, seq(optional(keyword('LATERAL')), $.parenthesized_query, optional($._alias), optional($.column_list))),
 
     // A table function such as JSON_TABLE, whose arguments are not structured.
     table_function: ($) => seq(field('name', $.qualified_name), $._generic_group, optional($._alias)),
