@@ -1337,7 +1337,7 @@ export default grammar({
         '(',
         optional(
           choice(
-            '*',
+            seq('*', optional($._argument_tail)),
             $.select_statement,
             seq(
               optional(choice(keyword('DISTINCT'), keyword('UNIQUE'), keyword('ALL'))),
@@ -1352,8 +1352,7 @@ export default grammar({
     argument: ($) =>
       choice(
         seq(field('name', $._name), '=>', field('value', $._expression)),
-        seq($._expression, optional($._argument_tail)),
-        $.all_columns,
+        seq(choice($._expression, $.all_columns), optional($._argument_tail)),
         // An operation of JSON_TRANSFORM, such as `SET '$.a' = 1`, which starts with a reserved word.
         prec.right(
           seq(

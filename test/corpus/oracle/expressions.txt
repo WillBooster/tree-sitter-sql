@@ -1425,6 +1425,7 @@ JSON_TRANSFORM operations
 ================================================================================
 
 SELECT JSON_TRANSFORM(payload, REMOVE '$.active', SET '$.state' = 'done', RENAME '$.n' = 'name') FROM t;
+SELECT JSON_OBJECT(* RETURNING JSON), JSON_OBJECT(e.* RETURNING CLOB) FROM employees e;
 
 --------------------------------------------------------------------------------
 
@@ -1452,4 +1453,28 @@ SELECT JSON_TRANSFORM(payload, REMOVE '$.active', SET '$.state' = 'done', RENAME
       (from_clause
         (table_reference
           (object_name
-            (identifier)))))))
+            (identifier))))))
+  (select_statement
+    (select_core
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (identifier)
+            (identifier))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (all_columns
+                (identifier))
+              (identifier)
+              (identifier)))))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))
+          (identifier))))))
