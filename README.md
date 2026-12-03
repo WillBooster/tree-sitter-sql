@@ -27,9 +27,11 @@ helpers in `common/common.mjs`:
 
 `sqlite` rejects what SQLite's parser grammar and tokenizer reject, plus single-clause shape checks; semantic,
 compile-time, scope, label, numeric-range, limit, catalog, and cross-clause errors are accepted without `ERROR` nodes.
-The other three grammars favor size and speed: they accept a superset of each server's syntax, give structured trees to
-the statements common in application code, and parse any other statement as a `generic_statement` of words, literals,
-operators, and parenthesized groups up to the next statement terminator:
+The other three grammars favor size and speed over completeness: they target the SQL found in application code and
+schema scripts, give structured trees to its common statements, and parse any other statement as a `generic_statement`
+of words, literals, operators, and parenthesized groups up to the next statement terminator. Rarely written clauses
+inside structured statements (such as Oracle's MODEL, MATCH_RECOGNIZE, and PIVOT, or PostgreSQL's SQL/JSON and XML
+constructors) yield `ERROR` nodes, and some invalid input parses without them:
 
 - `sqlite` follows SQLite's parser (`src/parse.y`) and tokenizer (`src/tokenize.c`) in its default build, except for
   `OVER` as an alias without `AS` before `WINDOW` after a non-call closing parenthesis (such as
