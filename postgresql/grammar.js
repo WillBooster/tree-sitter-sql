@@ -742,7 +742,8 @@ export default grammar({
     _query: ($) => choice($.select_clause, $.values_clause, $.table_query, $.parenthesized_select, $.compound_query),
 
     // `TABLE t`, short for `SELECT * FROM t`.
-    table_query: ($) => seq(keyword('TABLE'), field('table', $.qualified_name)),
+    table_query: ($) =>
+      seq(keyword('TABLE'), optional(keyword('ONLY')), field('table', $.qualified_name), optional('*')),
 
     parenthesized_select: ($) => parens($.select_statement),
 

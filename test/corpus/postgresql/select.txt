@@ -462,18 +462,19 @@ VALUES (1, 'a'), (2, 'b') ORDER BY 1 LIMIT 1; TABLE ONLY my_table ORDER BY 1; TA
         (numeric_literal)))
     (limit_clause
       (numeric_literal)))
-  (generic_statement
-    (identifier)
-    (identifier)
-    (identifier)
-    (identifier)
-    (identifier)
-    (numeric_literal))
-  (generic_statement
-    (identifier)
-    (identifier)
-    (identifier)
-    (numeric_literal)))
+  (select_statement
+    (table_query
+      (qualified_name
+        (identifier)))
+    (order_by_clause
+      (ordering_term
+        (numeric_literal))))
+  (select_statement
+    (table_query
+      (qualified_name
+        (identifier)))
+    (limit_clause
+      (numeric_literal))))
 
 ================================================================================
 WITH RECURSIVE materialized CTE
