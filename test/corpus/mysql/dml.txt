@@ -500,3 +500,37 @@ INSERT INTO o VALUES (1, DEFAULT);
       (row
         (numeric_literal)
         (default)))))
+
+================================================================================
+Assignments to columns named like variable scopes
+:language(mysql)
+================================================================================
+
+UPDATE session SET session.expires_at = NOW() WHERE id = 5;
+INSERT INTO t SET session = 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (update_statement
+    (table
+      (qualified_name
+        (identifier)))
+    (assignment
+      (column_reference
+        (identifier)
+        (identifier))
+      (function_call
+        (identifier)))
+    (where_clause
+      (binary_expression
+        (column_reference
+          (identifier))
+        (numeric_literal))))
+  (insert_statement
+    (qualified_name
+      (identifier))
+    (assignment
+      (column_reference
+        (identifier))
+      (numeric_literal))))

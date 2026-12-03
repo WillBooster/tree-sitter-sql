@@ -4825,8 +4825,13 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "SYMBOL",
-                  "name": "assignment"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_scoped_assignment"
+                  },
+                  "named": true,
+                  "value": "assignment"
                 },
                 {
                   "type": "REPEAT",
@@ -4838,8 +4843,13 @@
                         "value": ","
                       },
                       {
-                        "type": "SYMBOL",
-                        "name": "assignment"
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_scoped_assignment"
+                        },
+                        "named": true,
+                        "value": "assignment"
                       }
                     ]
                   }
@@ -5473,6 +5483,68 @@
       ]
     },
     "assignment": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "left",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "column_reference"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "variable"
+              }
+            ]
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "="
+            },
+            {
+              "type": "STRING",
+              "value": ":="
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "right",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_value"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Oo][Nn]"
+                  },
+                  "named": false,
+                  "value": "ON"
+                },
+                "named": true,
+                "value": "identifier"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "_scoped_assignment": {
       "type": "SEQ",
       "members": [
         {

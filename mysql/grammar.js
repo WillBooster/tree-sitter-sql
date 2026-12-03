@@ -176,6 +176,13 @@ const labeled = ($, body) =>
   seq(optional(seq(field('label', $._name), ':')), body, optional(field('end_label', $._name)));
 
 /** @param {GrammarSymbols<string>} $ */
+const assignmentParts = ($) => [
+  field('left', choice($.column_reference, $.variable)),
+  choice('=', ':='),
+  field('right', choice($._value, alias(keyword('ON'), $.identifier))),
+];
+
+/** @param {GrammarSymbols<string>} $ */
 const statementList = ($) => repeat1(seq($._body_statement, ';'));
 
 export default grammar({
@@ -649,7 +656,7 @@ export default grammar({
       seq(
         keyword('SET'),
         choice(
-          commaSep1($.assignment),
+          commaSep1(alias($._scoped_assignment, $.assignment)),
           seq(
             optional($._variable_scope),
             choice(
@@ -694,13 +701,11 @@ export default grammar({
     // A value to insert or assign, which may be DEFAULT, the column's default.
     _value: ($) => choice($._expression, alias(keyword('DEFAULT'), $.default)),
 
-    assignment: ($) =>
-      seq(
-        optional($._variable_scope),
-        field('left', choice($.column_reference, $.variable)),
-        choice('=', ':='),
-        field('right', choice($._value, alias(keyword('ON'), $.identifier)))
-      ),
+    assignment: ($) => seq(...assignmentParts($)),
+
+    // Only SET statements take a variable scope, so a column or table named session or global can be assigned to in
+    // data manipulation.
+    _scoped_assignment: ($) => seq(optional($._variable_scope), ...assignmentParts($)),
 
     update_statement: ($) =>
       seq(
