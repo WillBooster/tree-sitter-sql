@@ -834,11 +834,12 @@ export default grammar({
         optional($.tablesample_clause)
       ),
 
-    // `ROWS FROM` is one token, so that a table named rows still parses.
+    // `ROWS FROM (` is one token, so that a table named rows, even with an alias starting with `from`, still parses.
     rows_from: ($) =>
       seq(
-        alias(token(seq(keywordPattern('ROWS'), /\s+/, keywordPattern('FROM'))), 'ROWS FROM'),
-        parens(commaSep1(seq($.function_call, optional(seq(keyword('AS'), $.column_definition_list)))))
+        alias(token(seq(keywordPattern('ROWS'), /\s+/, keywordPattern('FROM'), /\s*\(/)), 'ROWS FROM ('),
+        commaSep1(seq($.function_call, optional(seq(keyword('AS'), $.column_definition_list)))),
+        ')'
       ),
 
     tablesample_clause: ($) =>

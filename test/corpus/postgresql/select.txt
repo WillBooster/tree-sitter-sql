@@ -858,7 +858,7 @@ ROWS FROM with ordinality
 :language(postgresql)
 ================================================================================
 
-SELECT 1 FROM ROWS FROM (jsonb_to_recordset(d."Tags") AS (name text, value text)) WITH ORDINALITY AS t, rows;
+SELECT 1 FROM ROWS FROM (jsonb_to_recordset(d."Tags") AS (name text, value text)) WITH ORDINALITY AS t, rows from_source;
 
 --------------------------------------------------------------------------------
 
@@ -886,4 +886,5 @@ SELECT 1 FROM ROWS FROM (jsonb_to_recordset(d."Tags") AS (name text, value text)
         (identifier)
         (table_reference
           (qualified_name
-            (identifier)))))))
+            (identifier)))
+        (identifier)))))

@@ -9554,7 +9554,7 @@
     "named": false
   },
   {
-    "type": "ROWS FROM",
+    "type": "ROWS FROM (",
     "named": false
   },
   {
