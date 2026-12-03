@@ -1152,3 +1152,27 @@ CREATE OR REPLACE TYPE t OID '19A57209ECB73F91E03400400B40BBE3' AS OBJECT (a NUM
     (token_group
       (identifier)
       (identifier))))
+
+================================================================================
+Inquiry directives
+:language(oracle)
+================================================================================
+
+CREATE OR REPLACE PROCEDURE log_execution IS BEGIN logger.log($$PLSQL_UNIT); END;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_subprogram_statement
+    (object_name
+      (identifier))
+    (block
+      (call_statement
+        (function_call
+          (column_reference
+            (identifier)
+            (identifier))
+          (argument_list
+            (argument
+              (inquiry_directive))))))))

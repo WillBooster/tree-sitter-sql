@@ -9854,6 +9854,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "inquiry_directive"
+        },
+        {
+          "type": "SYMBOL",
           "name": "parenthesized_expression"
         },
         {
@@ -9869,6 +9873,10 @@
           "name": "case_expression"
         }
       ]
+    },
+    "inquiry_directive": {
+      "type": "PATTERN",
+      "value": "\\$\\$[A-Za-z_][A-Za-z0-9_$#]*"
     },
     "unary_expression": {
       "type": "CHOICE",

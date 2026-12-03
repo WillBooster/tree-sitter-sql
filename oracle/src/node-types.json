@@ -268,6 +268,10 @@
             "named": true
           },
           {
+            "type": "inquiry_directive",
+            "named": true
+          },
+          {
             "type": "interval_literal",
             "named": true
           },
@@ -376,6 +380,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -571,6 +579,10 @@
             "named": true
           },
           {
+            "type": "inquiry_directive",
+            "named": true
+          },
+          {
             "type": "interval_literal",
             "named": true
           },
@@ -701,6 +713,10 @@
             "named": true
           },
           {
+            "type": "inquiry_directive",
+            "named": true
+          },
+          {
             "type": "interval_literal",
             "named": true
           },
@@ -806,6 +822,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -916,6 +936,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -1020,6 +1044,10 @@
           },
           {
             "type": "in_expression",
+            "named": true
+          },
+          {
+            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -1196,6 +1224,10 @@
           },
           {
             "type": "in_expression",
+            "named": true
+          },
+          {
+            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -1462,6 +1494,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -1578,6 +1614,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -1727,6 +1767,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -1864,6 +1908,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -3175,6 +3223,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "insert_statement",
           "named": true
         },
@@ -3507,6 +3559,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -3633,6 +3689,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -3744,6 +3804,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -3851,6 +3915,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -3955,6 +4023,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -4069,6 +4141,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -4173,6 +4249,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -4292,6 +4372,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -4594,6 +4678,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -4701,6 +4789,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -4805,6 +4897,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -4985,6 +5081,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "insert_statement",
           "named": true
         },
@@ -5137,6 +5237,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -5308,6 +5412,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -5450,6 +5558,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -5558,6 +5670,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -5683,6 +5799,10 @@
           },
           {
             "type": "in_expression",
+            "named": true
+          },
+          {
+            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -5907,6 +6027,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -6067,6 +6191,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -6339,6 +6467,10 @@
             "named": true
           },
           {
+            "type": "inquiry_directive",
+            "named": true
+          },
+          {
             "type": "interval_literal",
             "named": true
           },
@@ -6602,6 +6734,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -6706,6 +6842,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -6832,6 +6972,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -6977,6 +7121,10 @@
           },
           {
             "type": "in_expression",
+            "named": true
+          },
+          {
+            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -7127,6 +7275,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -7246,6 +7398,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -7459,6 +7615,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -7566,6 +7726,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -7670,6 +7834,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -7830,6 +7998,10 @@
           },
           {
             "type": "in_expression",
+            "named": true
+          },
+          {
+            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -8244,6 +8416,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -8737,6 +8913,10 @@
             "named": true
           },
           {
+            "type": "inquiry_directive",
+            "named": true
+          },
+          {
             "type": "interval_literal",
             "named": true
           },
@@ -8963,6 +9143,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -9091,6 +9275,10 @@
           },
           {
             "type": "in_expression",
+            "named": true
+          },
+          {
+            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -9254,6 +9442,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "insert_statement",
           "named": true
         },
@@ -9405,6 +9597,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "interval_literal",
           "named": true
         },
@@ -9513,6 +9709,10 @@
         },
         {
           "type": "in_expression",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -10584,6 +10784,10 @@
   },
   {
     "type": "identifier",
+    "named": true
+  },
+  {
+    "type": "inquiry_directive",
     "named": true
   },
   {

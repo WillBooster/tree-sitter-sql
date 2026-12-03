@@ -1206,11 +1206,15 @@ export default grammar({
         $.boolean_literal,
         $.null,
         $.bind_variable,
+        $.inquiry_directive,
         $.parenthesized_expression,
         $.subquery,
         $.exists_expression,
         $.case_expression
       ),
+
+    // A PL/SQL inquiry directive such as `$$PLSQL_UNIT`.
+    inquiry_directive: () => /\$\$[A-Za-z_][A-Za-z0-9_$#]*/,
 
     unary_expression: ($) =>
       choice(
