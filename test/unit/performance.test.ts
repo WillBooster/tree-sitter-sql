@@ -72,11 +72,21 @@ const DialectSuites: Record<string, DialectChecks> = {
       [
         'unfinished CASE with custom operators',
         (count) => `SELECT CASE ${"'x' ! FETCH REFERENCES ! ".repeat(count)}`,
-        200,
-        2000,
+        10_000,
+        100_000,
       ],
-      ['repeated prefix NOT before reserved keyword', (count) => `SELECT ${'NOT LATERAL '.repeat(count)}`, 500, 5000],
-      ['unfinished CREATE VIEW with line comments', (count) => `CREATE VIEW v (${'a--x\n'.repeat(count)}`, 500, 5000],
+      [
+        'repeated prefix NOT before reserved keyword',
+        (count) => `SELECT ${'NOT LATERAL '.repeat(count)}`,
+        50_000,
+        500_000,
+      ],
+      [
+        'unfinished CREATE VIEW with line comments',
+        (count) => `CREATE VIEW v (${'a--x\n'.repeat(count)}`,
+        100_000,
+        1_000_000,
+      ],
     ],
   },
   sqlite: {

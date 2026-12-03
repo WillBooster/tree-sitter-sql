@@ -10,7 +10,7 @@ export const ExpectedTrees = {
   },
   postgresql: {
     source: 'SELECT $tag$hi $tag$::text[];\n',
-    tree: '(source_file (select_statement (select_core (result_column value: (cast_expression value: (string_literal) type: (type_name (identifier)))))))',
+    tree: '(source_file (select_statement (select_clause (select_target value: (cast_expression value: (string_literal) type: (type_name (identifier)))))))',
   },
   sqlite: {
     source: 'PRAGMA journal_mode = WAL;\n',

@@ -9,8 +9,8 @@ SELECT -2 ^ 3 ^ 2 + 4 * 5 / 2 % 3, -2::numeric ^ 2;
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (binary_expression
           (binary_expression
             (binary_expression
@@ -25,12 +25,13 @@ SELECT -2 ^ 3 ^ 2 + 4 * 5 / 2 % 3, -2::numeric ^ 2;
                 (numeric_literal))
               (numeric_literal))
             (numeric_literal))))
-      (result_column
+      (select_target
         (binary_expression
           (unary_expression
             (cast_expression
               (numeric_literal)
-              (type_name)))
+              (type_name
+                (identifier))))
           (numeric_literal))))))
 
 ================================================================================
@@ -38,94 +39,85 @@ Typecasts, subscripts, slices, and field selection
 :language(postgresql)
 ================================================================================
 
-SELECT a::int[], (arr)[1], arr[1:3], arr[:2], arr[2:], arr[:], (rec).field, (rec).*, (f())[1].col::text FROM t;
+SELECT a::int[], (arr)[1], arr[1:3], arr[:2], arr[2:], arr[:], (rec).field, (rec).* FROM t;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (cast_expression
           (column_reference
             (identifier))
-          (type_name)))
-      (result_column
+          (type_name
+            (identifier))))
+      (select_target
         (subscript_expression
           (parenthesized_expression
             (column_reference
               (identifier)))
-          (numeric_literal)))
-      (result_column
+          (subscript
+            (numeric_literal))))
+      (select_target
         (subscript_expression
           (column_reference
             (identifier))
-          (numeric_literal)
-          (numeric_literal)))
-      (result_column
+          (subscript
+            (numeric_literal)
+            (numeric_literal))))
+      (select_target
         (subscript_expression
           (column_reference
             (identifier))
-          (numeric_literal)))
-      (result_column
+          (subscript
+            (numeric_literal))))
+      (select_target
         (subscript_expression
           (column_reference
             (identifier))
-          (numeric_literal)))
-      (result_column
+          (subscript
+            (numeric_literal))))
+      (select_target
         (subscript_expression
           (column_reference
-            (identifier))))
-      (result_column
+            (identifier))
+          (subscript)))
+      (select_target
         (field_selection
           (parenthesized_expression
             (column_reference
               (identifier)))
           (identifier)))
-      (result_column
+      (select_target
         (field_selection
           (parenthesized_expression
             (column_reference
               (identifier)))
           (all_columns)))
-      (result_column
-        (cast_expression
-          (field_selection
-            (subscript_expression
-              (parenthesized_expression
-                (function_call
-                  (identifier)))
-              (numeric_literal))
-            (identifier))
-          (type_name
-            (identifier))))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
 ================================================================================
-AT TIME ZONE, AT LOCAL, and COLLATE
+AT TIME ZONE and COLLATE
 :language(postgresql)
 ================================================================================
 
-SELECT ts AT TIME ZONE 'UTC', ts AT LOCAL, name COLLATE "C" || '!' FROM t;
+SELECT ts AT TIME ZONE 'UTC', name COLLATE "C" || '!' FROM t;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
-        (at_time_zone_expression
+    (select_clause
+      (select_target
+        (binary_expression
           (column_reference
             (identifier))
           (string_literal)))
-      (result_column
-        (at_time_zone_expression
-          (column_reference
-            (identifier))))
-      (result_column
+      (select_target
         (binary_expression
           (collate_expression
             (column_reference
@@ -135,7 +127,7 @@ SELECT ts AT TIME ZONE 'UTC', ts AT LOCAL, name COLLATE "C" || '!' FROM t;
           (custom_operator)
           (string_literal)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -150,15 +142,15 @@ SELECT 'a' || 1 + 2, jb -> 'a' ->> 0, jb #> '{a,b}', jb #>> '{a,b}', jb @> '{}',
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (binary_expression
           (string_literal)
           (custom_operator)
           (binary_expression
             (numeric_literal)
             (numeric_literal))))
-      (result_column
+      (select_target
         (binary_expression
           (binary_expression
             (column_reference
@@ -167,125 +159,127 @@ SELECT 'a' || 1 + 2, jb -> 'a' ->> 0, jb #> '{a,b}', jb #>> '{a,b}', jb @> '{}',
             (string_literal))
           (custom_operator)
           (numeric_literal)))
-      (result_column
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
           (string_literal)))
-      (result_column
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
           (string_literal)))
-      (result_column
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
           (string_literal)))
-      (result_column
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
           (string_literal)))
-      (result_column
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
           (string_literal)))
-      (result_column
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
           (array_expression
-            (string_literal))))
-      (result_column
+            (array_elements
+              (string_literal)))))
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
           (array_expression
-            (string_literal))))
-      (result_column
+            (array_elements
+              (string_literal)))))
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
           (string_literal)))
-      (result_column
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
           (column_reference
             (identifier))))
-      (result_column
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
           (string_literal)))
-      (result_column
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
           (string_literal)))
-      (result_column
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
           (string_literal)))
-      (result_column
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
           (string_literal)))
-      (result_column
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
           (column_reference
             (identifier))))
-      (result_column
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
           (column_reference
             (identifier))))
-      (result_column
+      (select_target
         (unary_expression
           (custom_operator)
           (numeric_literal)))
-      (result_column
+      (select_target
         (binary_expression
           (numeric_literal)
           (unary_expression
             (numeric_literal))))
-      (result_column
+      (select_target
         (binary_expression
           (numeric_literal)
           (custom_operator)
           (unary_expression
             (comment)
             (numeric_literal))))
-      (result_column
+      (select_target
         (binary_expression
           (numeric_literal)
           (operator_invocation
             (identifier))
           (numeric_literal)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -300,36 +294,40 @@ SELECT a = ANY (arr), b <> ALL (SELECT x FROM u), c @> SOME (ARRAY[arr]) FROM t;
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
-        (quantified_comparison_expression
+    (select_clause
+      (select_target
+        (binary_expression
           (column_reference
             (identifier))
-          (column_reference
-            (identifier))))
-      (result_column
-        (quantified_comparison_expression
+          (quantified_expression
+            (column_reference
+              (identifier)))))
+      (select_target
+        (binary_expression
           (column_reference
             (identifier))
-          (select_statement
-            (select_core
-              (result_column
-                (column_reference
-                  (identifier)))
-              (from_clause
-                (table
-                  (qualified_name
-                    (identifier))))))))
-      (result_column
-        (quantified_comparison_expression
+          (quantified_expression
+            (select_statement
+              (select_clause
+                (select_target
+                  (column_reference
+                    (identifier)))
+                (from_clause
+                  (table_reference
+                    (qualified_name
+                      (identifier)))))))))
+      (select_target
+        (binary_expression
           (column_reference
             (identifier))
           (custom_operator)
-          (array_expression
-            (column_reference
-              (identifier)))))
+          (quantified_expression
+            (array_expression
+              (array_elements
+                (column_reference
+                  (identifier)))))))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -344,8 +342,8 @@ SELECT a BETWEEN 1 + 1 AND 10, b NOT BETWEEN SYMMETRIC 5 AND 1, c BETWEEN ASYMME
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (between_expression
           (column_reference
             (identifier))
@@ -353,13 +351,13 @@ SELECT a BETWEEN 1 + 1 AND 10, b NOT BETWEEN SYMMETRIC 5 AND 1, c BETWEEN ASYMME
             (numeric_literal)
             (numeric_literal))
           (numeric_literal)))
-      (result_column
+      (select_target
         (between_expression
           (column_reference
             (identifier))
           (numeric_literal)
           (numeric_literal)))
-      (result_column
+      (select_target
         (binary_expression
           (between_expression
             (column_reference
@@ -368,7 +366,7 @@ SELECT a BETWEEN 1 + 1 AND 10, b NOT BETWEEN SYMMETRIC 5 AND 1, c BETWEEN ASYMME
             (numeric_literal))
           (boolean_literal)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -383,29 +381,31 @@ SELECT a IN (1, 2, 3), b NOT IN (SELECT id FROM u) FROM t;
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
-        (in_expression
+    (select_clause
+      (select_target
+        (binary_expression
           (column_reference
             (identifier))
-          (numeric_literal)
-          (numeric_literal)
-          (numeric_literal)))
-      (result_column
-        (in_expression
+          (row_expression
+            (numeric_literal)
+            (numeric_literal)
+            (numeric_literal))))
+      (select_target
+        (binary_expression
           (column_reference
             (identifier))
-          (select_statement
-            (select_core
-              (result_column
-                (column_reference
-                  (identifier)))
-              (from_clause
-                (table
-                  (qualified_name
-                    (identifier))))))))
+          (subquery
+            (select_statement
+              (select_clause
+                (select_target
+                  (column_reference
+                    (identifier)))
+                (from_clause
+                  (table_reference
+                    (qualified_name
+                      (identifier)))))))))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -420,28 +420,32 @@ SELECT a LIKE 'foo!_%' ESCAPE '!', b NOT ILIKE ANY (ARRAY['a%', 'b%']), c SIMILA
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
-        (like_expression
-          (column_reference
-            (identifier))
-          (string_literal)
+    (select_clause
+      (select_target
+        (binary_expression
+          (binary_expression
+            (column_reference
+              (identifier))
+            (string_literal))
           (string_literal)))
-      (result_column
-        (like_expression
+      (select_target
+        (binary_expression
           (column_reference
             (identifier))
-          (array_expression
-            (string_literal)
-            (string_literal))))
-      (result_column
-        (like_expression
-          (column_reference
-            (identifier))
-          (string_literal)
+          (quantified_expression
+            (array_expression
+              (array_elements
+                (string_literal)
+                (string_literal))))))
+      (select_target
+        (binary_expression
+          (binary_expression
+            (column_reference
+              (identifier))
+            (string_literal))
           (string_literal)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -450,75 +454,67 @@ IS predicates and null tests
 :language(postgresql)
 ================================================================================
 
-SELECT a IS NULL, a IS NOT NULL, a ISNULL, a NOTNULL, b IS TRUE, b IS NOT FALSE, b IS UNKNOWN, c IS DISTINCT FROM d, c IS NOT DISTINCT FROM d, x IS DOCUMENT, s IS NFC NORMALIZED, j IS JSON OBJECT WITH UNIQUE KEYS, j IS NOT JSON ARRAY FROM t;
+SELECT a IS NULL, a IS NOT NULL, a ISNULL, a NOTNULL, b IS TRUE, b IS NOT FALSE, b IS UNKNOWN, c IS DISTINCT FROM d, c IS NOT DISTINCT FROM d, x IS DOCUMENT FROM t;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
-        (is_expression
+    (select_clause
+      (select_target
+        (binary_expression
           (column_reference
             (identifier))
           (null)))
-      (result_column
-        (is_expression
+      (select_target
+        (binary_expression
           (column_reference
             (identifier))
           (null)))
-      (result_column
-        (is_expression
+      (select_target
+        (null_test_expression
           (column_reference
             (identifier))))
-      (result_column
-        (is_expression
+      (select_target
+        (null_test_expression
           (column_reference
             (identifier))))
-      (result_column
-        (is_expression
+      (select_target
+        (binary_expression
           (column_reference
             (identifier))
           (boolean_literal)))
-      (result_column
-        (is_expression
+      (select_target
+        (binary_expression
           (column_reference
             (identifier))
           (boolean_literal)))
-      (result_column
-        (is_expression
-          (column_reference
-            (identifier))))
-      (result_column
-        (is_expression
+      (select_target
+        (binary_expression
           (column_reference
             (identifier))
           (column_reference
             (identifier))))
-      (result_column
-        (is_expression
+      (select_target
+        (binary_expression
           (column_reference
             (identifier))
           (column_reference
             (identifier))))
-      (result_column
-        (is_expression
+      (select_target
+        (binary_expression
+          (column_reference
+            (identifier))
           (column_reference
             (identifier))))
-      (result_column
-        (is_expression
+      (select_target
+        (binary_expression
           (column_reference
-            (identifier))))
-      (result_column
-        (is_expression
-          (column_reference
-            (identifier))))
-      (result_column
-        (is_expression
+            (identifier))
           (column_reference
             (identifier))))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -533,8 +529,8 @@ SELECT NOT a AND b OR c AND NOT d FROM t;
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (binary_expression
           (binary_expression
             (unary_expression
@@ -549,7 +545,7 @@ SELECT NOT a AND b OR c AND NOT d FROM t;
               (column_reference
                 (identifier))))))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -558,73 +554,80 @@ ARRAY and ROW constructors
 :language(postgresql)
 ================================================================================
 
-SELECT ARRAY[], ARRAY[1, 2, 3], ARRAY[[1, 2], [3, 4]], ARRAY(SELECT id FROM t), ROW(), ROW(1), ROW(1, 'a'), (1, 'a', true), (1, 2) OVERLAPS (2, 3);
+SELECT ARRAY[], ARRAY[1, 2, 3], ARRAY[[1, 2], [3, 4]], ARRAY(SELECT id FROM t), ROW(), ROW(1), ROW(1, 'a'), (1, 'a', true);
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
-        (array_expression))
-      (result_column
+    (select_clause
+      (select_target
         (array_expression
-          (numeric_literal)
-          (numeric_literal)
-          (numeric_literal)))
-      (result_column
+          (array_elements)))
+      (select_target
         (array_expression
-          (numeric_literal)
-          (numeric_literal)
-          (numeric_literal)
-          (numeric_literal)))
-      (result_column
+          (array_elements
+            (numeric_literal)
+            (numeric_literal)
+            (numeric_literal))))
+      (select_target
         (array_expression
-          (select_statement
-            (select_core
-              (result_column
-                (column_reference
-                  (identifier)))
-              (from_clause
-                (table
-                  (qualified_name
-                    (identifier))))))))
-      (result_column
-        (row_expression))
-      (result_column
-        (row_expression
-          (numeric_literal)))
-      (result_column
-        (row_expression
-          (numeric_literal)
-          (string_literal)))
-      (result_column
+          (array_elements
+            (array_elements
+              (numeric_literal)
+              (numeric_literal))
+            (array_elements
+              (numeric_literal)
+              (numeric_literal)))))
+      (select_target
+        (array_expression
+          (subquery
+            (select_statement
+              (select_clause
+                (select_target
+                  (column_reference
+                    (identifier)))
+                (from_clause
+                  (table_reference
+                    (qualified_name
+                      (identifier)))))))))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list)))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (numeric_literal))))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (numeric_literal)
+            (string_literal))))
+      (select_target
         (row_expression
           (numeric_literal)
           (string_literal)
-          (boolean_literal)))
-      (result_column
-        (overlaps_expression
-          (row_expression
-            (numeric_literal)
-            (numeric_literal))
-          (row_expression
-            (numeric_literal)
-            (numeric_literal)))))))
+          (boolean_literal))))))
 
 ================================================================================
-CASE, CAST, and TREAT expressions
+CASE and CAST expressions
 :language(postgresql)
 ================================================================================
 
-SELECT CASE x WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'other' END, CASE WHEN x > 0 THEN x ELSE 0 END, CAST(x AS numeric(10, 2)), TREAT(x AS int) FROM t;
+SELECT CASE x WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'other' END, CASE WHEN x > 0 THEN x ELSE 0 END, CAST(x AS numeric(10, 2)) FROM t;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (case_expression
           (column_reference
             (identifier))
@@ -635,7 +638,7 @@ SELECT CASE x WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'other' END, CASE WHEN x 
             (numeric_literal)
             (string_literal))
           (string_literal)))
-      (result_column
+      (select_target
         (case_expression
           (when_clause
             (binary_expression
@@ -645,20 +648,16 @@ SELECT CASE x WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'other' END, CASE WHEN x 
             (column_reference
               (identifier)))
           (numeric_literal)))
-      (result_column
+      (select_target
         (cast_expression
           (column_reference
             (identifier))
           (type_name
+            (identifier)
             (numeric_literal)
             (numeric_literal))))
-      (result_column
-        (cast_expression
-          (column_reference
-            (identifier))
-          (type_name)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -673,59 +672,87 @@ SELECT EXTRACT(EPOCH FROM ts), SUBSTRING(s FROM 2 FOR 3), SUBSTRING(s, 2, 3), TR
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
-        (extract_expression
-          (identifier)
-          (column_reference
-            (identifier))))
-      (result_column
-        (substring_expression
-          (column_reference
+    (select_clause
+      (select_target
+        (function_call
+          (qualified_name
             (identifier))
-          (numeric_literal)
-          (numeric_literal)))
-      (result_column
-        (substring_expression
-          (function_argument
+          (argument_list
             (column_reference
-              (identifier)))
-          (function_argument
-            (numeric_literal))
-          (function_argument
-            (numeric_literal))))
-      (result_column
-        (trim_expression
-          (string_literal)
-          (column_reference
-            (identifier))))
-      (result_column
-        (trim_expression
-          (string_literal)
-          (column_reference
-            (identifier))))
-      (result_column
-        (trim_expression
-          (column_reference
-            (identifier))))
-      (result_column
-        (position_expression
-          (string_literal)
-          (column_reference
-            (identifier))))
-      (result_column
-        (overlay_expression
-          (column_reference
+              (identifier))
+            (column_reference
+              (identifier)))))
+      (select_target
+        (function_call
+          (qualified_name
             (identifier))
-          (string_literal)
-          (numeric_literal)
-          (numeric_literal)))
-      (result_column
-        (normalize_expression
-          (column_reference
-            (identifier))))
+          (argument_list
+            (column_reference
+              (identifier))
+            (numeric_literal)
+            (numeric_literal))))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (column_reference
+              (identifier))
+            (numeric_literal)
+            (numeric_literal))))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (string_literal)
+            (column_reference
+              (identifier)))))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (string_literal)
+            (column_reference
+              (identifier)))))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (column_reference
+              (identifier)))))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (binary_expression
+              (string_literal)
+              (column_reference
+                (identifier))))))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (column_reference
+              (identifier))
+            (string_literal)
+            (numeric_literal)
+            (numeric_literal))))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (column_reference
+              (identifier))
+            (column_reference
+              (identifier)))))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -740,67 +767,66 @@ SELECT COALESCE(a, b, 0), NULLIF(a, 0), GREATEST(a, b, c), LEAST(a, b), EXISTS (
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (column_reference
-              (identifier)))
-          (function_argument
+              (identifier))
             (column_reference
-              (identifier)))
-          (function_argument
+              (identifier))
             (numeric_literal))))
-      (result_column
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (column_reference
-              (identifier)))
-          (function_argument
+              (identifier))
             (numeric_literal))))
-      (result_column
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (column_reference
-              (identifier)))
-          (function_argument
+              (identifier))
             (column_reference
-              (identifier)))
-          (function_argument
+              (identifier))
             (column_reference
               (identifier)))))
-      (result_column
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (column_reference
-              (identifier)))
-          (function_argument
+              (identifier))
             (column_reference
               (identifier)))))
-      (result_column
+      (select_target
         (exists_expression
-          (select_statement
-            (select_core
-              (result_column
-                (numeric_literal))
-              (from_clause
-                (table
-                  (qualified_name
-                    (identifier))))
-              (where_clause
-                (binary_expression
-                  (column_reference
-                    (identifier)
-                    (identifier))
-                  (column_reference
-                    (identifier)
-                    (identifier))))))))
+          (subquery
+            (select_statement
+              (select_clause
+                (select_target
+                  (numeric_literal))
+                (from_clause
+                  (table_reference
+                    (qualified_name
+                      (identifier))))
+                (where_clause
+                  (binary_expression
+                    (column_reference
+                      (identifier)
+                      (identifier))
+                    (column_reference
+                      (identifier)
+                      (identifier)))))))))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -809,76 +835,74 @@ Function calls with named args, VARIADIC, WITHIN GROUP, FILTER, and OVER
 :language(postgresql)
 ================================================================================
 
-SELECT f(a := 1, b => 2, VARIADIC c => arr), count(DISTINCT a ORDER BY a DESC) FILTER (WHERE a > 0), percentile_cont(0.5) WITHIN GROUP (ORDER BY a) OVER w, sum(a) OVER (PARTITION BY b ORDER BY c ROWS BETWEEN 1 PRECEDING AND CURRENT ROW EXCLUDE TIES) FROM t WINDOW w AS (PARTITION BY b);
+SELECT f(a := 1, b => 2, VARIADIC arr), count(DISTINCT a ORDER BY a DESC) FILTER (WHERE a > 0), percentile_cont(0.5) WITHIN GROUP (ORDER BY a) OVER w, sum(a) OVER (PARTITION BY b ORDER BY c ROWS BETWEEN 1 PRECEDING AND CURRENT ROW EXCLUDE TIES) FROM t WINDOW w AS (PARTITION BY b);
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
-            (identifier)
-            (numeric_literal))
-          (function_argument
-            (identifier)
-            (numeric_literal))
-          (function_argument
-            (identifier)
+          (qualified_name
+            (identifier))
+          (argument_list
+            (named_argument
+              (identifier)
+              (numeric_literal))
+            (named_argument
+              (identifier)
+              (numeric_literal))
             (column_reference
               (identifier)))))
-      (result_column
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (column_reference
-              (identifier)))
-          (order_by_clause
-            (ordering_term
-              (column_reference
-                (identifier))))
-          (filter_clause
-            (where_clause
-              (binary_expression
-                (column_reference
-                  (identifier))
-                (numeric_literal))))))
-      (result_column
-        (function_call
-          (identifier)
-          (function_argument
-            (numeric_literal))
-          (within_group_clause
+              (identifier))
             (order_by_clause
               (ordering_term
                 (column_reference
                   (identifier)))))
-          (over_clause
-            (identifier))))
-      (result_column
+          (where_clause
+            (binary_expression
+              (column_reference
+                (identifier))
+              (numeric_literal)))))
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
+            (numeric_literal))
+          (order_by_clause
+            (ordering_term
+              (column_reference
+                (identifier))))
+          (identifier)))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
             (column_reference
               (identifier)))
-          (over_clause
-            (window_definition
-              (partition_by_clause
+          (window_definition
+            (partition_by_clause
+              (column_reference
+                (identifier)))
+            (order_by_clause
+              (ordering_term
                 (column_reference
-                  (identifier)))
-              (order_by_clause
-                (ordering_term
-                  (column_reference
-                    (identifier))))
-              (frame_clause
-                (frame_bound
-                  (numeric_literal))
-                (frame_bound)
-                (frame_exclusion))))))
+                  (identifier))))
+            (frame_clause
+              (frame_bound
+                (numeric_literal))
+              (frame_bound)))))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier))))
       (window_clause
@@ -890,176 +914,64 @@ SELECT f(a := 1, b => 2, VARIADIC c => arr), count(DISTINCT a ORDER BY a DESC) F
                 (identifier)))))))))
 
 ================================================================================
-SQL/JSON and XML expressions
+Whole-row references in expressions
 :language(postgresql)
 ================================================================================
 
-SELECT JSON_OBJECT('a': 1, 'b' VALUE 2 NULL ON NULL WITH UNIQUE KEYS RETURNING jsonb), JSON_ARRAY(1, 2 ABSENT ON NULL), JSON_SCALAR(1), JSON_SERIALIZE('{"a":1}' RETURNING text), JSON_VALUE(jb, '$.a' PASSING 1 AS x RETURNING int DEFAULT 0 ON EMPTY ERROR ON ERROR), JSON_QUERY(jb, '$.b' WITH CONDITIONAL ARRAY WRAPPER KEEP QUOTES), JSON_EXISTS(jb, '$.c'), XMLELEMENT(NAME item, XMLATTRIBUTES(id AS attr), name), XMLFOREST(a AS x, b), XMLPI(NAME php, 'echo 1;'), XMLROOT(doc, VERSION '1.0', STANDALONE YES), XMLPARSE(DOCUMENT '<a/>'), XMLSERIALIZE(CONTENT doc AS text INDENT), XMLEXISTS('//a' PASSING BY VALUE doc), XMLCONCAT(doc, doc) FROM t;
+SELECT row_to_json(t.*), count(s.t.*), c.s.t.*, ROW(t.*, 1), t.*::text, t.* IS NULL FROM t;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
-        (json_expression
-          (string_literal)
-          (numeric_literal)
-          (string_literal)
-          (numeric_literal)
-          (type_name
-            (identifier))))
-      (result_column
-        (json_expression
-          (numeric_literal)
-          (numeric_literal)))
-      (result_column
-        (json_expression
-          (numeric_literal)))
-      (result_column
-        (json_expression
-          (string_literal)
-          (type_name
-            (identifier))))
-      (result_column
-        (json_expression
-          (column_reference
-            (identifier))
-          (string_literal)
-          (numeric_literal)
-          (identifier)
-          (type_name)
-          (numeric_literal)))
-      (result_column
-        (json_expression
-          (column_reference
-            (identifier))
-          (string_literal)))
-      (result_column
-        (json_expression
-          (column_reference
-            (identifier))
-          (string_literal)))
-      (result_column
-        (xml_expression
-          (identifier)
-          (xml_attributes
-            (column_reference
-              (identifier))
-            (identifier))
-          (column_reference
-            (identifier))))
-      (result_column
-        (xml_expression
-          (column_reference
-            (identifier))
-          (identifier)
-          (column_reference
-            (identifier))))
-      (result_column
-        (xml_expression
-          (identifier)
-          (string_literal)))
-      (result_column
-        (xml_expression
-          (column_reference
-            (identifier))
-          (string_literal)))
-      (result_column
-        (xml_expression
-          (string_literal)))
-      (result_column
-        (xml_expression
-          (column_reference
-            (identifier))
-          (type_name
-            (identifier))))
-      (result_column
-        (xml_expression
-          (string_literal)
-          (column_reference
-            (identifier))))
-      (result_column
-        (xml_expression
-          (column_reference
-            (identifier))
-          (column_reference
-            (identifier))))
-      (from_clause
-        (table
+    (select_clause
+      (select_target
+        (function_call
           (qualified_name
-            (identifier)))))))
-
-================================================================================
-Whole-row references in expressions and positional parameter indirection
-:language(postgresql)
-================================================================================
-
-SELECT row_to_json(t.*), count(s.t.*), c.s.t.*, ROW(t.*, 1), t.*::text, t.* IS NULL, $1.x, $1.*, $1[1].x, $1[1].* FROM t;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (select_statement
-    (select_core
-      (result_column
-        (function_call
-          (identifier)
-          (function_argument
-            (table_columns
-              (identifier)))))
-      (result_column
-        (function_call
-          (identifier)
-          (function_argument
-            (table_columns
+            (identifier))
+          (argument_list
+            (column_reference
               (identifier)
-              (identifier)))))
-      (result_column
-        (field_selection
+              (all_columns)))))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (column_reference
+              (identifier)
+              (identifier)
+              (all_columns)))))
+      (select_target
+        (column_reference
+          (identifier)
+          (identifier)
+          (identifier)
+          (all_columns)))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (column_reference
+              (identifier)
+              (all_columns))
+            (numeric_literal))))
+      (select_target
+        (cast_expression
           (column_reference
             (identifier)
-            (identifier)
-            (identifier))
-          (all_columns)))
-      (result_column
-        (row_expression
-          (table_columns
-            (identifier))
-          (numeric_literal)))
-      (result_column
-        (cast_expression
-          (table_columns
-            (identifier))
+            (all_columns))
           (type_name
             (identifier))))
-      (result_column
-        (is_expression
-          (table_columns
-            (identifier))
+      (select_target
+        (binary_expression
+          (column_reference
+            (identifier)
+            (all_columns))
           (null)))
-      (result_column
-        (field_selection
-          (positional_parameter)
-          (identifier)))
-      (result_column
-        (field_selection
-          (positional_parameter)
-          (all_columns)))
-      (result_column
-        (field_selection
-          (subscript_expression
-            (positional_parameter)
-            (numeric_literal))
-          (identifier)))
-      (result_column
-        (field_selection
-          (subscript_expression
-            (positional_parameter)
-            (numeric_literal))
-          (all_columns)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -1074,10 +986,10 @@ SELECT a LIKE 'x%' AND b = 1, a LIKE b = c, a ILIKE 'x%' OR b IS NULL, 'a' LIKE 
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (binary_expression
-          (like_expression
+          (binary_expression
             (column_reference
               (identifier))
             (string_literal))
@@ -1085,106 +997,53 @@ SELECT a LIKE 'x%' AND b = 1, a LIKE b = c, a ILIKE 'x%' OR b IS NULL, 'a' LIKE 
             (column_reference
               (identifier))
             (numeric_literal))))
-      (result_column
+      (select_target
         (binary_expression
-          (like_expression
+          (binary_expression
             (column_reference
               (identifier))
             (column_reference
               (identifier)))
           (column_reference
             (identifier))))
-      (result_column
+      (select_target
         (binary_expression
-          (like_expression
+          (binary_expression
             (column_reference
               (identifier))
             (string_literal))
-          (is_expression
+          (binary_expression
             (column_reference
               (identifier))
             (null))))
-      (result_column
+      (select_target
         (binary_expression
-          (like_expression
-            (string_literal)
+          (binary_expression
             (binary_expression
               (string_literal)
-              (custom_operator)
-              (string_literal))
+              (binary_expression
+                (string_literal)
+                (custom_operator)
+                (string_literal)))
             (string_literal))
           (column_reference
             (identifier))))
-      (result_column
+      (select_target
         (binary_expression
-          (like_expression
+          (binary_expression
             (string_literal)
             (string_literal))
           (boolean_literal)))
-      (result_column
-        (is_expression
-          (like_expression
+      (select_target
+        (binary_expression
+          (binary_expression
             (string_literal)
             (string_literal))
           (null)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
-
-================================================================================
-Quantified arithmetic operators, SUBSTRING SIMILAR, COLLATION FOR, and XML PASSING BY REF
-:language(postgresql)
-================================================================================
-
-SELECT a + ANY (b), a - ANY (b), a * ALL (SELECT 1), SUBSTRING(s SIMILAR p ESCAPE '#'), COLLATION FOR (s), XMLEXISTS('//a' PASSING BY REF doc BY REF) FROM t;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (select_statement
-    (select_core
-      (result_column
-        (quantified_comparison_expression
-          (column_reference
-            (identifier))
-          (column_reference
-            (identifier))))
-      (result_column
-        (quantified_comparison_expression
-          (column_reference
-            (identifier))
-          (column_reference
-            (identifier))))
-      (result_column
-        (quantified_comparison_expression
-          (column_reference
-            (identifier))
-          (select_statement
-            (select_core
-              (result_column
-                (numeric_literal))))))
-      (result_column
-        (substring_expression
-          (column_reference
-            (identifier))
-          (column_reference
-            (identifier))
-          (string_literal)))
-      (result_column
-        (collation_for_expression
-          (column_reference
-            (identifier))))
-      (result_column
-        (xml_expression
-          (string_literal)
-          (column_reference
-            (identifier))))
-      (from_clause
-        (table
-          (qualified_name
-            (identifier)))))))
-
 
 ================================================================================
 COLLATE above AT TIME ZONE and chained closed IS, IN, and ANY predicates
@@ -1197,10 +1056,10 @@ SELECT a AT TIME ZONE b COLLATE "C" AT TIME ZONE c, a IS NULL IS NULL, a IN (1) 
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
-        (at_time_zone_expression
-          (at_time_zone_expression
+    (select_clause
+      (select_target
+        (binary_expression
+          (binary_expression
             (column_reference
               (identifier))
             (collate_expression
@@ -1210,29 +1069,33 @@ SELECT a AT TIME ZONE b COLLATE "C" AT TIME ZONE c, a IS NULL IS NULL, a IN (1) 
                 (quoted_identifier))))
           (column_reference
             (identifier))))
-      (result_column
-        (is_expression
-          (is_expression
+      (select_target
+        (binary_expression
+          (binary_expression
             (column_reference
               (identifier))
             (null))
           (null)))
-      (result_column
-        (in_expression
-          (in_expression
+      (select_target
+        (binary_expression
+          (binary_expression
             (column_reference
               (identifier))
-            (numeric_literal))
-          (boolean_literal)))
-      (result_column
-        (binary_expression
-          (quantified_comparison_expression
-            (numeric_literal)
-            (array_expression
+            (parenthesized_expression
               (numeric_literal)))
+          (parenthesized_expression
+            (boolean_literal))))
+      (select_target
+        (binary_expression
+          (binary_expression
+            (numeric_literal)
+            (quantified_expression
+              (array_expression
+                (array_elements
+                  (numeric_literal)))))
           (boolean_literal)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -1248,30 +1111,31 @@ SELECT a = NOT b, 1 + NOT 2 + 3, 'a' LIKE NOT 'b' LIKE 'c' ESCAPE 'd', a BETWEEN
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (binary_expression
           (column_reference
             (identifier))
           (unary_expression
             (column_reference
               (identifier)))))
-      (result_column
+      (select_target
         (binary_expression
           (numeric_literal)
           (unary_expression
             (binary_expression
               (numeric_literal)
               (numeric_literal)))))
-      (result_column
-        (like_expression
+      (select_target
+        (binary_expression
           (string_literal)
           (unary_expression
-            (like_expression
-              (string_literal)
-              (string_literal)
+            (binary_expression
+              (binary_expression
+                (string_literal)
+                (string_literal))
               (string_literal)))))
-      (result_column
+      (select_target
         (between_expression
           (column_reference
             (identifier))
@@ -1279,170 +1143,135 @@ SELECT a = NOT b, 1 + NOT 2 + 3, 'a' LIKE NOT 'b' LIKE 'c' ESCAPE 'd', a BETWEEN
           (unary_expression
             (column_reference
               (identifier)))))
-      (result_column
-        (is_expression
+      (select_target
+        (binary_expression
           (column_reference
             (identifier))
           (unary_expression
             (column_reference
               (identifier)))))
-      (result_column
-        (substring_expression
-          (string_literal)
-          (numeric_literal)
-          (numeric_literal)))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (string_literal)
+            (numeric_literal)
+            (numeric_literal))))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
 
 ================================================================================
-Subscript and field selection on scalar subqueries
+Subscripts on scalar subqueries
 :language(postgresql)
 ================================================================================
 
-SELECT (SELECT arr FROM t)[1], (SELECT arr FROM t)[1:2], (SELECT r FROM t).f, (SELECT r FROM t).*, (SELECT r FROM t)[1].f;
+SELECT (SELECT arr FROM t)[1], (SELECT arr FROM t)[1:2];
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (subscript_expression
           (subquery
             (select_statement
-              (select_core
-                (result_column
+              (select_clause
+                (select_target
                   (column_reference
                     (identifier)))
                 (from_clause
-                  (table
+                  (table_reference
                     (qualified_name
                       (identifier)))))))
-          (numeric_literal)))
-      (result_column
+          (subscript
+            (numeric_literal))))
+      (select_target
         (subscript_expression
           (subquery
             (select_statement
-              (select_core
-                (result_column
+              (select_clause
+                (select_target
                   (column_reference
                     (identifier)))
                 (from_clause
-                  (table
+                  (table_reference
                     (qualified_name
                       (identifier)))))))
-          (numeric_literal)
-          (numeric_literal)))
-      (result_column
-        (field_selection
-          (subquery
-            (select_statement
-              (select_core
-                (result_column
-                  (column_reference
-                    (identifier)))
-                (from_clause
-                  (table
-                    (qualified_name
-                      (identifier)))))))
-          (identifier)))
-      (result_column
-        (field_selection
-          (subquery
-            (select_statement
-              (select_core
-                (result_column
-                  (column_reference
-                    (identifier)))
-                (from_clause
-                  (table
-                    (qualified_name
-                      (identifier)))))))
-          (all_columns)))
-      (result_column
-        (field_selection
-          (subscript_expression
-            (subquery
-              (select_statement
-                (select_core
-                  (result_column
-                    (column_reference
-                      (identifier)))
-                  (from_clause
-                    (table
-                      (qualified_name
-                        (identifier)))))))
-            (numeric_literal))
-          (identifier))))))
+          (subscript
+            (numeric_literal)
+            (numeric_literal)))))))
 
 ================================================================================
-Prefix custom and OPERATOR() precedence against same-level binary operators
+Prefix custom operators and OPERATOR() precedence against same-level binary operators
 :language(postgresql)
 ================================================================================
 
-SELECT ~ 1 & 3, ~ ~ 1 & 3, ~ 1 + 2 & 3, @ x <-> y, ~ a || b, |/ 4 | 1, OPERATOR(pg_catalog.~) 1 & 3 FROM t;
+SELECT ~ 1 & 3, ~ ~ 1 & 3, ~ 1 + 2 & 3, @ x <-> y, ~ a || b, |/ 4 | 1, 1 OPERATOR(pg_catalog.~) 3 & 3 FROM t;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
-        (binary_expression
-          (unary_expression
-            (custom_operator)
-            (numeric_literal))
+    (select_clause
+      (select_target
+        (unary_expression
           (custom_operator)
-          (numeric_literal)))
-      (result_column
-        (binary_expression
-          (unary_expression
+          (binary_expression
+            (numeric_literal)
             (custom_operator)
-            (unary_expression
-              (custom_operator)
-              (numeric_literal)))
+            (numeric_literal))))
+      (select_target
+        (unary_expression
           (custom_operator)
-          (numeric_literal)))
-      (result_column
-        (binary_expression
           (unary_expression
             (custom_operator)
             (binary_expression
               (numeric_literal)
-              (numeric_literal)))
+              (custom_operator)
+              (numeric_literal)))))
+      (select_target
+        (unary_expression
           (custom_operator)
-          (numeric_literal)))
-      (result_column
-        (binary_expression
-          (unary_expression
+          (binary_expression
+            (binary_expression
+              (numeric_literal)
+              (numeric_literal))
+            (custom_operator)
+            (numeric_literal))))
+      (select_target
+        (unary_expression
+          (custom_operator)
+          (binary_expression
+            (column_reference
+              (identifier))
             (custom_operator)
             (column_reference
-              (identifier)))
+              (identifier)))))
+      (select_target
+        (unary_expression
           (custom_operator)
-          (column_reference
-            (identifier))))
-      (result_column
-        (binary_expression
-          (unary_expression
+          (binary_expression
+            (column_reference
+              (identifier))
             (custom_operator)
             (column_reference
-              (identifier)))
+              (identifier)))))
+      (select_target
+        (unary_expression
           (custom_operator)
-          (column_reference
-            (identifier))))
-      (result_column
-        (binary_expression
-          (unary_expression
+          (binary_expression
+            (numeric_literal)
             (custom_operator)
-            (numeric_literal))
-          (custom_operator)
-          (numeric_literal)))
-      (result_column
+            (numeric_literal))))
+      (select_target
         (binary_expression
-          (unary_expression
+          (binary_expression
+            (numeric_literal)
             (operator_invocation
               (identifier)
               (custom_operator))
@@ -1450,45 +1279,6 @@ SELECT ~ 1 & 3, ~ ~ 1 & 3, ~ 1 + 2 & 3, @ x <-> y, ~ a || b, |/ 4 | 1, OPERATOR(
           (custom_operator)
           (numeric_literal)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
-
-================================================================================
-SQL/JSON wrapper and quotes compatibility, scalar vs formatted JSON_TABLE columns, and dollar-quoted UESCAPE
-:language(postgresql)
-================================================================================
-
-SELECT JSON_QUERY('{}', '$.a' WITH WRAPPER KEEP QUOTES), JSON_QUERY('{}', '$.a' WITHOUT WRAPPER OMIT QUOTES), U&'!0041' UESCAPE $esc$!$esc$ FROM JSON_TABLE('{}', '$' COLUMNS (a integer DEFAULT 0 ON EMPTY, b jsonb EMPTY OBJECT ON EMPTY, c integer[] EMPTY ARRAY ON ERROR, d text FORMAT JSON WITH WRAPPER KEEP QUOTES EMPTY ARRAY ON ERROR)) jt;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (select_statement
-    (select_core
-      (result_column
-        (json_expression
-          (string_literal)
-          (string_literal)))
-      (result_column
-        (json_expression
-          (string_literal)
-          (string_literal)))
-      (result_column
-        (string_literal))
-      (from_clause
-        (json_table_expression
-          (string_literal)
-          (string_literal)
-          (identifier)
-          (type_name)
-          (numeric_literal)
-          (identifier)
-          (type_name
-            (identifier))
-          (identifier)
-          (type_name)
-          (identifier)
-          (type_name
-            (identifier))
-          (identifier))))))

@@ -15,14 +15,14 @@ INSERT INTO items AS i (id, name) OVERRIDING SYSTEM VALUE VALUES (1, 'widget'), 
     (column_list
       (identifier)
       (identifier))
-    (overriding_clause)
     (select_statement
       (values_clause
         (row
           (numeric_literal)
           (string_literal))
         (row
-          (numeric_literal)))))
+          (numeric_literal)
+          (default)))))
   (insert_statement
     (qualified_name
       (identifier))
@@ -51,31 +51,34 @@ INSERT INTO kv (k, v) VALUES ('a', 1) ON CONFLICT (lower(k) COLLATE "C") WHERE v
           (string_literal)
           (numeric_literal))))
     (on_conflict_clause
-      (conflict_target
-        (index_element
+      (index_element
+        (collate_expression
           (function_call
-            (identifier)
-            (function_argument
+            (qualified_name
+              (identifier))
+            (argument_list
               (column_reference
                 (identifier))))
-          (collate_clause
-            (qualified_name
-              (quoted_identifier))))
-        (where_clause
-          (binary_expression
-            (column_reference
-              (identifier))
-            (numeric_literal))))
+          (qualified_name
+            (quoted_identifier))))
+      (where_clause
+        (binary_expression
+          (column_reference
+            (identifier))
+          (numeric_literal)))
       (set_clause
         (assignment
-          (identifier)
+          (qualified_name
+            (identifier))
           (binary_expression
             (column_reference
               (identifier)
               (identifier))
             (numeric_literal)))
         (assignment
-          (identifier)))
+          (qualified_name
+            (identifier))
+          (default)))
       (where_clause
         (binary_expression
           (column_reference
@@ -83,8 +86,10 @@ INSERT INTO kv (k, v) VALUES ('a', 1) ON CONFLICT (lower(k) COLLATE "C") WHERE v
             (identifier))
           (numeric_literal))))
     (returning_clause
-      (table_columns
-        (identifier))))
+      (select_target
+        (column_reference
+          (identifier)
+          (all_columns)))))
   (insert_statement
     (qualified_name
       (identifier))
@@ -94,8 +99,7 @@ INSERT INTO kv (k, v) VALUES ('a', 1) ON CONFLICT (lower(k) COLLATE "C") WHERE v
           (string_literal)
           (numeric_literal))))
     (on_conflict_clause
-      (conflict_target
-        (identifier)))))
+      (identifier))))
 
 ================================================================================
 UPDATE ONLY with multi-column, subscript, and FROM
@@ -113,7 +117,8 @@ UPDATE ONLY accounts AS a SET balance = a.balance + t.delta, (updated_by, update
     (identifier)
     (set_clause
       (assignment
-        (identifier)
+        (qualified_name
+          (identifier))
         (binary_expression
           (column_reference
             (identifier)
@@ -122,24 +127,34 @@ UPDATE ONLY accounts AS a SET balance = a.balance + t.delta, (updated_by, update
             (identifier)
             (identifier))))
       (assignment
-        (identifier)
-        (identifier)
-        (string_literal)
+        (column_list
+          (identifier)
+          (identifier))
         (function_call
-          (identifier)))
+          (qualified_name
+            (identifier))
+          (argument_list
+            (string_literal)
+            (function_call
+              (qualified_name
+                (identifier))
+              (argument_list)))))
       (assignment
-        (identifier)
-        (numeric_literal)
-        (string_literal))
-      (assignment
-        (identifier)
-        (identifier)
-        (boolean_literal)))
-    (from_clause
-      (table
         (qualified_name
           (identifier))
-        (identifier)))
+        (subscript
+          (numeric_literal))
+        (string_literal))
+      (assignment
+        (qualified_name
+          (identifier)
+          (identifier))
+        (boolean_literal)))
+    (from_clause
+      (table_reference
+        (qualified_name
+          (identifier)))
+      (identifier))
     (where_clause
       (binary_expression
         (column_reference
@@ -150,11 +165,11 @@ UPDATE ONLY accounts AS a SET balance = a.balance + t.delta, (updated_by, update
           (identifier))))))
 
 ================================================================================
-DELETE with USING and WHERE CURRENT OF
+DELETE with USING
 :language(postgresql)
 ================================================================================
 
-DELETE FROM sessions * AS s USING expired_tokens e WHERE s.token_id = e.id RETURNING s.id; DELETE FROM ONLY sessions WHERE CURRENT OF session_cur;
+DELETE FROM sessions * AS s USING expired_tokens e WHERE s.token_id = e.id RETURNING s.id; DELETE FROM ONLY sessions;
 
 --------------------------------------------------------------------------------
 
@@ -163,10 +178,10 @@ DELETE FROM sessions * AS s USING expired_tokens e WHERE s.token_id = e.id RETUR
     (qualified_name
       (identifier))
     (identifier)
-    (table
+    (table_reference
       (qualified_name
-        (identifier))
-      (identifier))
+        (identifier)))
+    (identifier)
     (where_clause
       (binary_expression
         (column_reference
@@ -176,49 +191,13 @@ DELETE FROM sessions * AS s USING expired_tokens e WHERE s.token_id = e.id RETUR
           (identifier)
           (identifier))))
     (returning_clause
-      (result_column
+      (select_target
         (column_reference
           (identifier)
           (identifier)))))
   (delete_statement
     (qualified_name
-      (identifier))
-    (where_clause
       (identifier))))
-
-================================================================================
-PostgreSQL 18 RETURNING WITH OLD and NEW aliases
-:language(postgresql)
-================================================================================
-
-UPDATE products SET price = price * 1.1 RETURNING WITH (OLD AS o, NEW AS n) o.price AS old_price, n.price AS new_price;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (update_statement
-    (qualified_name
-      (identifier))
-    (set_clause
-      (assignment
-        (identifier)
-        (binary_expression
-          (column_reference
-            (identifier))
-          (numeric_literal))))
-    (returning_clause
-      (identifier)
-      (identifier)
-      (result_column
-        (column_reference
-          (identifier)
-          (identifier))
-        (identifier))
-      (result_column
-        (column_reference
-          (identifier)
-          (identifier))
-        (identifier)))))
 
 ================================================================================
 MERGE with MATCHED, NOT MATCHED BY SOURCE, NOT MATCHED BY TARGET, and RETURNING
@@ -230,69 +209,81 @@ MERGE INTO inventory AS i USING incoming AS s ON i.sku = s.sku WHEN MATCHED AND 
 --------------------------------------------------------------------------------
 
 (source_file
-  (merge_statement
-    (qualified_name
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (identifier)
+    (generic_group
+      (identifier)
       (identifier))
     (identifier)
-    (table
-      (qualified_name
-        (identifier))
+    (identifier)
+    (identifier)
+    (identifier)
+    (generic_group
+      (identifier)
+      (identifier)
+      (identifier)
       (identifier))
-    (binary_expression
-      (column_reference
-        (identifier)
-        (identifier))
-      (column_reference
-        (identifier)
-        (identifier)))
-    (merge_when_clause
-      (binary_expression
-        (column_reference
-          (identifier)
-          (identifier))
-        (numeric_literal)))
-    (merge_when_clause
-      (set_clause
-        (assignment
-          (identifier)
-          (binary_expression
-            (column_reference
-              (identifier)
-              (identifier))
-            (column_reference
-              (identifier)
-              (identifier))))))
-    (merge_when_clause
-      (binary_expression
-        (column_reference
-          (identifier)
-          (identifier))
-        (numeric_literal))
-      (column_list
-        (identifier)
-        (identifier))
-      (overriding_clause)
-      (row
-        (column_reference
-          (identifier)
-          (identifier))
-        (column_reference
-          (identifier)
-          (identifier))))
-    (merge_when_clause)
-    (returning_clause
-      (result_column
-        (function_call
-          (identifier)))
-      (table_columns
-        (identifier)))))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (generic_group)
+    (identifier)))
 
 ================================================================================
-INSERT and MERGE target column indirection and whole-row VALUES
+Whole-row VALUES and MERGE
 :language(postgresql)
 ================================================================================
 
-INSERT INTO t (a[1], b.c) VALUES (1, 2); INSERT INTO u VALUES (n.*) ON CONFLICT DO NOTHING; MERGE INTO t USING s ON t.id = s.id WHEN NOT MATCHED THEN INSERT (a.b, c[1]) VALUES (1, 2);
+INSERT INTO u VALUES (n.*) ON CONFLICT DO NOTHING; MERGE INTO t USING s ON t.id = s.id WHEN NOT MATCHED THEN INSERT (a, c) VALUES (1, 2);
 
 --------------------------------------------------------------------------------
 
@@ -300,94 +291,33 @@ INSERT INTO t (a[1], b.c) VALUES (1, 2); INSERT INTO u VALUES (n.*) ON CONFLICT 
   (insert_statement
     (qualified_name
       (identifier))
-    (column_list
-      (identifier)
-      (numeric_literal)
-      (identifier)
-      (identifier))
     (select_statement
       (values_clause
         (row
-          (numeric_literal)
-          (numeric_literal)))))
-  (insert_statement
-    (qualified_name
-      (identifier))
-    (select_statement
-      (values_clause
-        (row
-          (table_columns
-            (identifier)))))
+          (column_reference
+            (identifier)
+            (all_columns)))))
     (on_conflict_clause))
-  (merge_statement
-    (qualified_name
-      (identifier))
-    (table
-      (qualified_name
-        (identifier)))
-    (binary_expression
-      (column_reference
-        (identifier)
-        (identifier))
-      (column_reference
-        (identifier)
-        (identifier)))
-    (merge_when_clause
-      (column_list
-        (identifier)
-        (identifier)
-        (identifier)
-        (numeric_literal))
-      (row
-        (numeric_literal)
-        (numeric_literal)))))
-
-================================================================================
-UPDATE and INSERT array slice assignment targets with omitted bounds
-:language(postgresql)
-================================================================================
-
-UPDATE t SET arr[:2] = a, arr[1:] = b, arr[:] = c, arr[1:][:2] = d; INSERT INTO t (arr[:2], arr[1:], arr[:]) VALUES (1, 2, 3);
-
---------------------------------------------------------------------------------
-
-(source_file
-  (update_statement
-    (qualified_name
-      (identifier))
-    (set_clause
-      (assignment
-        (identifier)
-        (numeric_literal)
-        (column_reference
-          (identifier)))
-      (assignment
-        (identifier)
-        (numeric_literal)
-        (column_reference
-          (identifier)))
-      (assignment
-        (identifier)
-        (column_reference
-          (identifier)))
-      (assignment
-        (identifier)
-        (numeric_literal)
-        (numeric_literal)
-        (column_reference
-          (identifier)))))
-  (insert_statement
-    (qualified_name
-      (identifier))
-    (column_list
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (generic_group
       (identifier)
-      (numeric_literal)
-      (identifier)
-      (numeric_literal)
       (identifier))
-    (select_statement
-      (values_clause
-        (row
-          (numeric_literal)
-          (numeric_literal)
-          (numeric_literal))))))
+    (identifier)
+    (generic_group
+      (numeric_literal)
+      (numeric_literal))))

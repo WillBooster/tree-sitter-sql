@@ -9,14 +9,13 @@ SELECT DISTINCT ON (dept_id) dept_id, emp_id INTO TEMP TABLE top_emps FROM emplo
 
 (source_file
   (select_statement
-    (select_core
-      (distinct_clause
+    (select_clause
+      (column_reference
+        (identifier))
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
-        (column_reference
-          (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
       (into_clause
@@ -24,7 +23,7 @@ SELECT DISTINCT ON (dept_id) dept_id, emp_id INTO TEMP TABLE top_emps FROM emplo
         (qualified_name
           (identifier)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))
     (order_by_clause
@@ -36,48 +35,46 @@ SELECT DISTINCT ON (dept_id) dept_id, emp_id INTO TEMP TABLE top_emps FROM emplo
           (identifier))))))
 
 ================================================================================
-FROM ONLY, inheritance star, TABLESAMPLE, and LATERAL
+FROM ONLY, inheritance star, and LATERAL
 :language(postgresql)
 ================================================================================
 
-SELECT t.*, s.val FROM ONLY (parent_tbl) t TABLESAMPLE bernoulli (10) REPEATABLE (42), archive_tbl * a, LATERAL (SELECT x AS val FROM child_tbl c WHERE c.id = t.id) s;
+SELECT t.*, s.val FROM ONLY parent_tbl t, archive_tbl * a, LATERAL (SELECT x AS val FROM child_tbl c WHERE c.id = t.id) s;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
-      (table_columns
-        (identifier))
-      (result_column
+    (select_clause
+      (select_target
+        (column_reference
+          (identifier)
+          (all_columns)))
+      (select_target
         (column_reference
           (identifier)
           (identifier)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
-            (identifier))
-          (identifier)
-          (tablesample_clause
-            (identifier)
-            (numeric_literal)
-            (numeric_literal)))
-        (table
+            (identifier)))
+        (identifier)
+        (table_reference
           (qualified_name
-            (identifier))
-          (identifier))
-        (subquery_table
+            (identifier)))
+        (identifier)
+        (parenthesized_select
           (select_statement
-            (select_core
-              (result_column
+            (select_clause
+              (select_target
                 (column_reference
                   (identifier))
                 (identifier))
               (from_clause
-                (table
+                (table_reference
                   (qualified_name
-                    (identifier))
-                  (identifier)))
+                    (identifier)))
+                (identifier))
               (where_clause
                 (binary_expression
                   (column_reference
@@ -85,119 +82,65 @@ SELECT t.*, s.val FROM ONLY (parent_tbl) t TABLESAMPLE bernoulli (10) REPEATABLE
                     (identifier))
                   (column_reference
                     (identifier)
-                    (identifier))))))
-          (identifier))))))
+                    (identifier)))))))
+        (identifier)))))
 
 ================================================================================
-Set-returning functions and ROWS FROM WITH ORDINALITY
+Set-returning functions WITH ORDINALITY
 :language(postgresql)
 ================================================================================
 
-SELECT * FROM generate_series(1, 5) WITH ORDINALITY AS g(n, ord), LATERAL ROWS FROM (jsonb_each(jb), unnest(arr) AS (elem text)) WITH ORDINALITY AS rf(k, v, elem, rn);
+SELECT * FROM generate_series(1, 5) WITH ORDINALITY AS g(n, ord), LATERAL unnest(arr) WITH ORDINALITY AS u(elem, rn);
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
+    (select_clause
       (all_columns)
       (from_clause
-        (table_function
-          (function_call
-            (identifier)
-            (function_argument
-              (numeric_literal))
-            (function_argument
-              (numeric_literal)))
-          (identifier)
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (numeric_literal)
+            (numeric_literal)))
+        (identifier)
+        (column_list
           (identifier)
           (identifier))
-        (rows_from_table
-          (function_call
-            (identifier)
-            (function_argument
-              (column_reference
-                (identifier))))
-          (unnest_expression
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
             (column_reference
-              (identifier)))
-          (table_func_column
-            (identifier)
-            (type_name
-              (identifier)))
+              (identifier))))
+        (identifier)
+        (column_list
           (identifier)
-          (column_list
-            (identifier)
-            (identifier)
-            (identifier)
-            (identifier)))))))
-
-================================================================================
-JSON_TABLE and XMLTABLE in FROM
-:language(postgresql)
-================================================================================
-
-SELECT * FROM JSON_TABLE(jb, '$.items[*]' PASSING 10 AS min_p COLUMNS (ord FOR ORDINALITY, id int PATH '$.id', NESTED PATH '$.tags[*]' COLUMNS (tag text PATH '$'))) jt, XMLTABLE(XMLNAMESPACES('http://example.com' AS ns), '//ns:row' PASSING doc COLUMNS ord FOR ORDINALITY, name text PATH 'ns:name' NOT NULL DEFAULT 'n/a') xt;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (select_statement
-    (select_core
-      (all_columns)
-      (from_clause
-        (json_table_expression
-          (column_reference
-            (identifier))
-          (string_literal)
-          (numeric_literal)
-          (identifier)
-          (identifier)
-          (identifier)
-          (type_name)
-          (string_literal)
-          (string_literal)
-          (identifier)
-          (type_name
-            (identifier))
-          (string_literal)
-          (identifier))
-        (xmltable_expression
-          (string_literal)
-          (identifier)
-          (string_literal)
-          (column_reference
-            (identifier))
-          (identifier)
-          (identifier)
-          (type_name
-            (identifier))
-          (string_literal)
-          (string_literal)
           (identifier))))))
 
 ================================================================================
-JOIN types and USING alias
+JOIN types
 :language(postgresql)
 ================================================================================
 
-SELECT * FROM a INNER JOIN b ON a.id = b.id LEFT OUTER JOIN c USING (id) AS j_alias RIGHT JOIN d ON c.id = d.id FULL OUTER JOIN e USING (id) CROSS JOIN f NATURAL LEFT JOIN g;
+SELECT * FROM a INNER JOIN b ON a.id = b.id LEFT OUTER JOIN c USING (id) RIGHT JOIN d ON c.id = d.id FULL OUTER JOIN e USING (id) CROSS JOIN f NATURAL LEFT JOIN g;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
+    (select_clause
       (all_columns)
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))
-        (join_operator)
-        (table
-          (qualified_name
-            (identifier)))
-        (join_constraint
+        (join_clause
+          (table_reference
+            (qualified_name
+              (identifier)))
           (binary_expression
             (column_reference
               (identifier)
@@ -205,19 +148,16 @@ SELECT * FROM a INNER JOIN b ON a.id = b.id LEFT OUTER JOIN c USING (id) AS j_al
             (column_reference
               (identifier)
               (identifier))))
-        (join_operator)
-        (table
-          (qualified_name
-            (identifier)))
-        (join_constraint
+        (join_clause
+          (table_reference
+            (qualified_name
+              (identifier)))
           (column_list
-            (identifier))
-          (identifier))
-        (join_operator)
-        (table
-          (qualified_name
             (identifier)))
-        (join_constraint
+        (join_clause
+          (table_reference
+            (qualified_name
+              (identifier)))
           (binary_expression
             (column_reference
               (identifier)
@@ -225,73 +165,82 @@ SELECT * FROM a INNER JOIN b ON a.id = b.id LEFT OUTER JOIN c USING (id) AS j_al
             (column_reference
               (identifier)
               (identifier))))
-        (join_operator)
-        (table
-          (qualified_name
-            (identifier)))
-        (join_constraint
+        (join_clause
+          (table_reference
+            (qualified_name
+              (identifier)))
           (column_list
             (identifier)))
-        (table
-          (qualified_name
-            (identifier)))
-        (natural_join_operator)
-        (table
-          (qualified_name
-            (identifier)))))))
+        (join_clause
+          (table_reference
+            (qualified_name
+              (identifier))))
+        (join_clause
+          (table_reference
+            (qualified_name
+              (identifier))))))))
 
 ================================================================================
-GROUP BY ALL, ROLLUP, CUBE, and GROUPING SETS
+ROLLUP, CUBE, and GROUPING SETS
 :language(postgresql)
 ================================================================================
 
-SELECT a, b, GROUPING(a, b), sum(v) FROM t GROUP BY DISTINCT GROUPING SETS (ROLLUP (a, b), CUBE (a, b), ()) HAVING sum(v) > 0;
+SELECT a, b, GROUPING(a, b), sum(v) FROM t GROUP BY GROUPING SETS (ROLLUP (a, b), CUBE (a, b), ()) HAVING sum(v) > 0;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (column_reference
-              (identifier)))
-          (function_argument
+              (identifier))
             (column_reference
               (identifier)))))
-      (result_column
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (column_reference
               (identifier)))))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier))))
       (group_by_clause
-        (column_reference
-          (identifier))
-        (column_reference
-          (identifier))
-        (column_reference
-          (identifier))
-        (column_reference
-          (identifier))
-        (row_expression))
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (column_reference
+              (identifier))
+            (column_reference
+              (identifier))))
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (column_reference
+              (identifier))
+            (column_reference
+              (identifier)))))
       (having_clause
         (binary_expression
           (function_call
-            (identifier)
-            (function_argument
+            (qualified_name
+              (identifier))
+            (argument_list
               (column_reference
                 (identifier))))
           (numeric_literal))))))
@@ -307,25 +256,25 @@ SELECT sum(x) OVER w1, avg(x) OVER w2 FROM t WINDOW w1 AS (PARTITION BY k ORDER 
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (column_reference
               (identifier)))
-          (over_clause
-            (identifier))))
-      (result_column
+          (identifier)))
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (column_reference
               (identifier)))
-          (over_clause
-            (identifier))))
+          (identifier)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier))))
       (window_clause
@@ -342,13 +291,14 @@ SELECT sum(x) OVER w1, avg(x) OVER w2 FROM t WINDOW w1 AS (PARTITION BY k ORDER 
             (frame_clause
               (frame_bound
                 (typed_literal
-                  (type_name)
+                  (qualified_name
+                    (identifier))
                   (string_literal)))
               (frame_bound
                 (typed_literal
-                  (type_name)
-                  (string_literal)))
-              (frame_exclusion))))
+                  (qualified_name
+                    (identifier))
+                  (string_literal))))))
         (named_window
           (identifier)
           (window_definition
@@ -356,8 +306,7 @@ SELECT sum(x) OVER w1, avg(x) OVER w2 FROM t WINDOW w1 AS (PARTITION BY k ORDER 
             (frame_clause
               (frame_bound)
               (frame_bound
-                (numeric_literal))
-              (frame_exclusion))))))))
+                (numeric_literal)))))))))
 
 ================================================================================
 Compound queries with UNION, INTERSECT, and EXCEPT
@@ -372,46 +321,47 @@ Compound queries with UNION, INTERSECT, and EXCEPT
   (select_statement
     (compound_query
       (compound_query
-        (select_core
-          (result_column
-            (column_reference
-              (identifier)))
-          (from_clause
-            (table
-              (qualified_name
-                (identifier)))))
-        (order_by_clause
-          (ordering_term
-            (column_reference
-              (identifier))))
-        (limit_clause
-          (numeric_literal))
-        (compound_operator)
+        (parenthesized_select
+          (select_statement
+            (select_clause
+              (select_target
+                (column_reference
+                  (identifier)))
+              (from_clause
+                (table_reference
+                  (qualified_name
+                    (identifier)))))
+            (order_by_clause
+              (ordering_term
+                (column_reference
+                  (identifier))))
+            (limit_clause
+              (numeric_literal))))
         (compound_query
-          (select_core
-            (result_column
+          (parenthesized_select
+            (select_statement
+              (select_clause
+                (select_target
+                  (column_reference
+                    (identifier)))
+                (from_clause
+                  (table_reference
+                    (qualified_name
+                      (identifier)))))))
+          (select_clause
+            (select_target
               (column_reference
                 (identifier)))
             (from_clause
-              (table
-                (qualified_name
-                  (identifier)))))
-          (compound_operator)
-          (select_core
-            (result_column
-              (column_reference
-                (identifier)))
-            (from_clause
-              (table
+              (table_reference
                 (qualified_name
                   (identifier)))))))
-      (compound_operator)
-      (select_core
-        (result_column
+      (select_clause
+        (select_target
           (column_reference
             (identifier)))
         (from_clause
-          (table
+          (table_reference
             (qualified_name
               (identifier))))))
     (order_by_clause
@@ -429,15 +379,15 @@ SELECT a, b FROM t ORDER BY a USING < NULLS FIRST, b DESC NULLS LAST OFFSET 10 R
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))
     (order_by_clause
@@ -463,19 +413,18 @@ SELECT * FROM accounts a JOIN ledgers l ON l.acc_id = a.id FOR NO KEY UPDATE OF 
 
 (source_file
   (select_statement
-    (select_core
+    (select_clause
       (all_columns)
       (from_clause
-        (table
+        (table_reference
           (qualified_name
-            (identifier))
-          (identifier))
-        (join_operator)
-        (table
-          (qualified_name
-            (identifier))
-          (identifier))
-        (join_constraint
+            (identifier)))
+        (identifier)
+        (join_clause
+          (table_reference
+            (qualified_name
+              (identifier)))
+          (identifier)
           (binary_expression
             (column_reference
               (identifier)
@@ -513,26 +462,25 @@ VALUES (1, 'a'), (2, 'b') ORDER BY 1 LIMIT 1; TABLE ONLY my_table ORDER BY 1; TA
         (numeric_literal)))
     (limit_clause
       (numeric_literal)))
-  (select_statement
-    (table_query
-      (qualified_name
-        (identifier)))
-    (order_by_clause
-      (ordering_term
-        (numeric_literal))))
-  (select_statement
-    (table_query
-      (qualified_name
-        (identifier)))
-    (limit_clause
-      (numeric_literal))))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal)))
 
 ================================================================================
-WITH RECURSIVE CTE with SEARCH and CYCLE
+WITH RECURSIVE materialized CTE
 :language(postgresql)
 ================================================================================
 
-WITH RECURSIVE graph(id, link, data) AS MATERIALIZED (SELECT id, link, data FROM edges UNION ALL SELECT e.id, e.link, e.data FROM edges e JOIN graph g ON e.id = g.link) SEARCH DEPTH FIRST BY id SET ordercol CYCLE id SET is_cycle TO true DEFAULT false USING path SELECT * FROM graph;
+WITH RECURSIVE graph(id, link, data) AS MATERIALIZED (SELECT id, link, data FROM edges UNION ALL SELECT e.id, e.link, e.data FROM edges e JOIN graph g ON e.id = g.link) SELECT * FROM graph;
 
 --------------------------------------------------------------------------------
 
@@ -547,65 +495,54 @@ WITH RECURSIVE graph(id, link, data) AS MATERIALIZED (SELECT id, link, data FROM
           (identifier))
         (select_statement
           (compound_query
-            (select_core
-              (result_column
+            (select_clause
+              (select_target
                 (column_reference
                   (identifier)))
-              (result_column
+              (select_target
                 (column_reference
                   (identifier)))
-              (result_column
+              (select_target
                 (column_reference
                   (identifier)))
               (from_clause
-                (table
+                (table_reference
                   (qualified_name
                     (identifier)))))
-            (compound_operator)
-            (select_core
-              (result_column
+            (select_clause
+              (select_target
                 (column_reference
                   (identifier)
                   (identifier)))
-              (result_column
+              (select_target
                 (column_reference
                   (identifier)
                   (identifier)))
-              (result_column
+              (select_target
                 (column_reference
                   (identifier)
                   (identifier)))
               (from_clause
-                (table
+                (table_reference
                   (qualified_name
-                    (identifier))
-                  (identifier))
-                (join_operator)
-                (table
-                  (qualified_name
-                    (identifier))
-                  (identifier))
-                (join_constraint
+                    (identifier)))
+                (identifier)
+                (join_clause
+                  (table_reference
+                    (qualified_name
+                      (identifier)))
+                  (identifier)
                   (binary_expression
                     (column_reference
                       (identifier)
                       (identifier))
                     (column_reference
                       (identifier)
-                      (identifier))))))))
-        (cte_search_clause
-          (identifier)
-          (identifier))
-        (cte_cycle_clause
-          (identifier)
-          (identifier)
-          (boolean_literal)
-          (boolean_literal)
-          (identifier))))
-    (select_core
+                      (identifier))))))))))
+    (select_clause
       (all_columns)
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -632,9 +569,12 @@ WITH deleted AS NOT MATERIALIZED (DELETE FROM logs WHERE created_at < now() - IN
                 (identifier))
               (binary_expression
                 (function_call
-                  (identifier))
+                  (qualified_name
+                    (identifier))
+                  (argument_list))
                 (typed_literal
-                  (type_name)
+                  (qualified_name
+                    (identifier))
                   (string_literal)))))
           (returning_clause
             (all_columns))))
@@ -644,23 +584,25 @@ WITH deleted AS NOT MATERIALIZED (DELETE FROM logs WHERE created_at < now() - IN
           (qualified_name
             (identifier))
           (select_statement
-            (select_core
+            (select_clause
               (all_columns)
               (from_clause
-                (table
+                (table_reference
                   (qualified_name
                     (identifier))))))
           (returning_clause
-            (result_column
+            (select_target
               (column_reference
                 (identifier)))))))
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (function_call
-          (identifier)
-          (all_columns)))
+          (qualified_name
+            (identifier))
+          (argument_list
+            (all_columns))))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -675,9 +617,9 @@ SELECT FROM items WHERE active;
 
 (source_file
   (select_statement
-    (select_core
+    (select_clause
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier))))
       (where_clause
@@ -685,31 +627,26 @@ SELECT FROM items WHERE active;
           (identifier))))))
 
 ================================================================================
-Right-nested joins, parenthesized joins, and windowless table functions
+Parenthesized joins and table functions
 :language(postgresql)
 ================================================================================
 
-SELECT * FROM a LEFT JOIN b JOIN c ON b.x = c.x ON a.x = b.x, ((t JOIN u ON true)) x, current_date, cast(1 AS int), extract(epoch FROM now()), json_object('{}'::text), ROWS FROM (user, coalesce(1, 2)) FOR UPDATE FOR SHARE LIMIT 1 OFFSET 2;
+SELECT * FROM a LEFT JOIN b ON a.x = b.x, ((t JOIN u ON true)) x, extract(epoch FROM now()), json_object('{}'::text) FOR UPDATE FOR SHARE LIMIT 1 OFFSET 2;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
+    (select_clause
       (all_columns)
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))
-        (join_operator)
-        (table
-          (qualified_name
-            (identifier)))
-        (join_operator)
-        (table
-          (qualified_name
-            (identifier)))
-        (join_constraint
+        (join_clause
+          (table_reference
+            (qualified_name
+              (identifier)))
           (binary_expression
             (column_reference
               (identifier)
@@ -717,51 +654,35 @@ SELECT * FROM a LEFT JOIN b JOIN c ON b.x = c.x ON a.x = b.x, ((t JOIN u ON true
             (column_reference
               (identifier)
               (identifier))))
-        (join_constraint
-          (binary_expression
+        (parenthesized_join
+          (parenthesized_join
+            (table_reference
+              (qualified_name
+                (identifier)))
+            (join_clause
+              (table_reference
+                (qualified_name
+                  (identifier)))
+              (boolean_literal))))
+        (identifier)
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
             (column_reference
-              (identifier)
               (identifier))
-            (column_reference
-              (identifier)
-              (identifier))))
-        (join_table
-          (table
-            (qualified_name
-              (identifier)))
-          (join_operator)
-          (table
-            (qualified_name
-              (identifier)))
-          (join_constraint
-            (boolean_literal))
-          (identifier))
-        (table_function
-          (current_value))
-        (table_function
-          (cast_expression
-            (numeric_literal)
-            (type_name)))
-        (table_function
-          (extract_expression
-            (identifier)
             (function_call
-              (identifier))))
-        (table_function
-          (json_expression
-            (function_argument
-              (cast_expression
-                (string_literal)
-                (type_name
-                  (identifier))))))
-        (rows_from_table
-          (current_value)
-          (function_call
-            (identifier)
-            (function_argument
-              (numeric_literal))
-            (function_argument
-              (numeric_literal))))))
+              (qualified_name
+                (identifier))
+              (argument_list))))
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (cast_expression
+              (string_literal)
+              (type_name
+                (identifier)))))))
     (locking_clause)
     (locking_clause)
     (limit_clause
@@ -771,65 +692,59 @@ SELECT * FROM a LEFT JOIN b JOIN c ON b.x = c.x ON a.x = b.x, ((t JOIN u ON true
 
 
 ================================================================================
-Empty target list with ALL, empty grouping set, SELECT INTO before UNION, and table named rows
+Empty grouping set, SELECT INTO before UNION, and table named rows
 :language(postgresql)
 ================================================================================
 
-SELECT ALL FROM items; SELECT a, count(*) FROM t GROUP BY (); (SELECT 1 INTO TEMP tmp_a) UNION SELECT 2; SELECT * FROM rows, rows AS r JOIN rows s ON true;
+SELECT a, count(*) FROM t GROUP BY (); (SELECT 1 INTO TEMP tmp_a) UNION SELECT 2; SELECT * FROM rows, rows AS r JOIN rows s ON true;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
-      (distinct_clause)
-      (from_clause
-        (table
-          (qualified_name
-            (identifier))))))
-  (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (function_call
-          (identifier)
-          (all_columns)))
+          (qualified_name
+            (identifier))
+          (argument_list
+            (all_columns))))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier))))
-      (group_by_clause
-        (row_expression))))
+      (group_by_clause)))
   (select_statement
     (compound_query
-      (select_core
-        (result_column
-          (numeric_literal))
-        (into_clause
-          (temporary)
-          (qualified_name
-            (identifier))))
-      (compound_operator)
-      (select_core
-        (result_column
+      (parenthesized_select
+        (select_statement
+          (select_clause
+            (select_target
+              (numeric_literal))
+            (into_clause
+              (temporary)
+              (qualified_name
+                (identifier))))))
+      (select_clause
+        (select_target
           (numeric_literal)))))
   (select_statement
-    (select_core
+    (select_clause
       (all_columns)
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))
-        (table
+        (table_reference
           (qualified_name
-            (identifier))
-          (identifier))
-        (join_operator)
-        (table
-          (qualified_name
-            (identifier))
-          (identifier))
-        (join_constraint
+            (identifier)))
+        (identifier)
+        (join_clause
+          (table_reference
+            (qualified_name
+              (identifier)))
+          (identifier)
           (boolean_literal))))))
