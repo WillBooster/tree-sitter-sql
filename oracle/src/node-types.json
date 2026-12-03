@@ -1197,6 +1197,14 @@
             "named": false
           },
           {
+            "type": "MEMBER OF",
+            "named": false
+          },
+          {
+            "type": "MULTISET",
+            "named": false
+          },
+          {
             "type": "OR",
             "named": false
           },
@@ -4907,12 +4915,116 @@
           {
             "type": "argument_list",
             "named": true
+          },
+          {
+            "type": "at_time_zone_expression",
+            "named": true
+          },
+          {
+            "type": "between_expression",
+            "named": true
+          },
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "bind_variable",
+            "named": true
+          },
+          {
+            "type": "boolean_literal",
+            "named": true
+          },
+          {
+            "type": "case_expression",
+            "named": true
+          },
+          {
+            "type": "collate_expression",
+            "named": true
+          },
+          {
+            "type": "column_reference",
+            "named": true
+          },
+          {
+            "type": "conditional_compilation",
+            "named": true
+          },
+          {
+            "type": "cursor_attribute",
+            "named": true
+          },
+          {
+            "type": "exists_expression",
+            "named": true
+          },
+          {
+            "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "in_expression",
+            "named": true
+          },
+          {
+            "type": "inquiry_directive",
+            "named": true
+          },
+          {
+            "type": "interval_literal",
+            "named": true
+          },
+          {
+            "type": "is_expression",
+            "named": true
+          },
+          {
+            "type": "like_expression",
+            "named": true
+          },
+          {
+            "type": "member_expression",
+            "named": true
+          },
+          {
+            "type": "null",
+            "named": true
+          },
+          {
+            "type": "numeric_literal",
+            "named": true
+          },
+          {
+            "type": "outer_join_column",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "string_literal",
+            "named": true
+          },
+          {
+            "type": "subquery",
+            "named": true
+          },
+          {
+            "type": "typed_literal",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
           }
         ]
       },
       "function": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "column_reference",
@@ -11099,6 +11211,10 @@
     "named": false
   },
   {
+    "type": "MEMBER OF",
+    "named": false
+  },
+  {
     "type": "MERGE",
     "named": false
   },
@@ -11112,6 +11228,10 @@
   },
   {
     "type": "MONTH",
+    "named": false
+  },
+  {
+    "type": "MULTISET",
     "named": false
   },
   {
@@ -11364,6 +11484,10 @@
   },
   {
     "type": "SET",
+    "named": false
+  },
+  {
+    "type": "SET (",
     "named": false
   },
   {

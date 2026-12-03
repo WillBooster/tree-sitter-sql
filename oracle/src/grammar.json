@@ -10354,6 +10354,15 @@
           "name": "function_call"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_set_call"
+          },
+          "named": true,
+          "value": "function_call"
+        },
+        {
           "type": "SYMBOL",
           "name": "member_expression"
         },
@@ -10720,6 +10729,178 @@
                       "name": "quantified_expression"
                     }
                   ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_LEFT",
+          "value": 4,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "left",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SEQ",
+                              "members": [
+                                {
+                                  "type": "PATTERN",
+                                  "value": "[Nn][Oo][Tt]"
+                                },
+                                {
+                                  "type": "PATTERN",
+                                  "value": "\\s+"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "PATTERN",
+                          "value": "[Mm][Ee][Mm][Bb][Ee][Rr]"
+                        },
+                        {
+                          "type": "PATTERN",
+                          "value": "\\s+"
+                        },
+                        {
+                          "type": "PATTERN",
+                          "value": "[Oo][Ff]"
+                        }
+                      ]
+                    }
+                  },
+                  "named": false,
+                  "value": "MEMBER OF"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "right",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_LEFT",
+          "value": 5,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "left",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "PATTERN",
+                          "value": "[Mm][Uu][Ll][Tt][Ii][Ss][Ee][Tt]"
+                        },
+                        {
+                          "type": "PATTERN",
+                          "value": "\\s+"
+                        },
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "PATTERN",
+                              "value": "[Uu][Nn][Ii][Oo][Nn]"
+                            },
+                            {
+                              "type": "PATTERN",
+                              "value": "[Ii][Nn][Tt][Ee][Rr][Ss][Ee][Cc][Tt]"
+                            },
+                            {
+                              "type": "PATTERN",
+                              "value": "[Ee][Xx][Cc][Ee][Pp][Tt]"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SEQ",
+                              "members": [
+                                {
+                                  "type": "PATTERN",
+                                  "value": "\\s+"
+                                },
+                                {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "PATTERN",
+                                      "value": "[Aa][Ll][Ll]"
+                                    },
+                                    {
+                                      "type": "PATTERN",
+                                      "value": "[Dd][Ii][Ss][Tt][Ii][Nn][Cc][Tt]"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "named": false,
+                  "value": "MULTISET"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "right",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
                 }
               }
             ]
@@ -11610,6 +11791,44 @@
           }
         ]
       }
+    },
+    "_set_call": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "TOKEN",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "PATTERN",
+                  "value": "[Ss][Ee][Tt]"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "\\s*\\("
+                }
+              ]
+            }
+          },
+          "named": false,
+          "value": "SET ("
+        },
+        {
+          "type": "FIELD",
+          "name": "arguments",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_expression"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
     },
     "function_call": {
       "type": "PREC",

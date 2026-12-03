@@ -1293,6 +1293,7 @@ export default grammar({
       choice(
         $.column_reference,
         $.function_call,
+        alias($._set_call, $.function_call),
         $.member_expression,
         $.cursor_attribute,
         $.outer_join_column,
@@ -1353,6 +1354,33 @@ export default grammar({
             field('left', $._expression),
             field('operator', choice('=', '!=', '<>', '^=', '~=', '<', '<=', '>', '>=')),
             field('right', choice($._expression, $.quantified_expression))
+          )
+        ),
+        // A collection membership test and the MULTISET operators of PL/SQL, each one token so that MEMBER and
+        // MULTISET stay names elsewhere.
+        binary(
+          PREC.COMPARISON,
+          $._expression,
+          alias(
+            token(
+              seq(optional(seq(keywordPattern('NOT'), /\s+/)), keywordPattern('MEMBER'), /\s+/, keywordPattern('OF'))
+            ),
+            'MEMBER OF'
+          )
+        ),
+        binary(
+          PREC.ADDITIVE,
+          $._expression,
+          alias(
+            token(
+              seq(
+                keywordPattern('MULTISET'),
+                /\s+/,
+                choice(keywordPattern('UNION'), keywordPattern('INTERSECT'), keywordPattern('EXCEPT')),
+                optional(seq(/\s+/, choice(keywordPattern('ALL'), keywordPattern('DISTINCT'))))
+              )
+            ),
+            'MULTISET'
           )
         ),
         binary(PREC.ADDITIVE, $._expression, choice('+', '-', '||')),
@@ -1453,6 +1481,10 @@ export default grammar({
 
     // Calls also cover collection elements, object constructors, and the special forms of built-in functions, whose
     // keyword-separated arguments are kept as tokens after the leading expression of each argument.
+    // The SET function of a nested table; its name and parenthesis are one token, so that SET stays a keyword elsewhere.
+    _set_call: ($) =>
+      seq(alias(token(seq(keywordPattern('SET'), /\s*\(/)), 'SET ('), field('arguments', $._expression), ')'),
+
     function_call: ($) =>
       prec(
         PREC.POSTFIX,

@@ -1320,3 +1320,42 @@ CREATE JSON RELATIONAL DUALITY VIEW students_v AS SELECT JSON{'_id': s.id, 'cour
     (identifier)
     (identifier)
     (identifier)))
+
+================================================================================
+PL/SQL collection membership, MULTISET operators, and SET
+:language(oracle)
+================================================================================
+
+BEGIN
+  names := names MULTISET UNION ALL extra;
+  names := SET(names);
+  IF 'SYS' NOT MEMBER OF names THEN
+    NULL;
+  END IF;
+END;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (anonymous_block
+    (block
+      (assignment_statement
+        (column_reference
+          (identifier))
+        (binary_expression
+          (column_reference
+            (identifier))
+          (column_reference
+            (identifier))))
+      (assignment_statement
+        (column_reference
+          (identifier))
+        (function_call
+          (column_reference
+            (identifier))))
+      (if_statement
+        (binary_expression
+          (string_literal)
+          (column_reference
+            (identifier)))
+        (null_statement)))))
