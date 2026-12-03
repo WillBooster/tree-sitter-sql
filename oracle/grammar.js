@@ -141,7 +141,13 @@ export default grammar({
 
   supertypes: ($) => [$._statement],
 
-  conflicts: ($) => [[$._insert_into], [$.create_table_statement], [$.table_reference], [$._table_primary]],
+  conflicts: ($) => [
+    [$._insert_into],
+    [$.create_table_statement],
+    [$.table_reference],
+    [$._table_primary],
+    [$.select_item],
+  ],
 
   rules: {
     source_file: ($) => seq(repeat(choice(seq($._statement, ';'), $._plsql_unit, ';', '/')), optional($._statement)),
@@ -352,7 +358,15 @@ export default grammar({
       choice(
         '*',
         $.all_columns,
-        seq(field('value', $._expression), optional(seq(optional(keyword('AS')), field('alias', $._name))))
+        seq(
+          field('value', $._expression),
+          optional(
+            choice(
+              seq(optional(keyword('AS')), field('alias', $._name)),
+              field('alias', alias(keyword('LOG'), $.identifier))
+            )
+          )
+        )
       ),
 
     all_columns: ($) => seq($._dotted_name, '.', '*'),

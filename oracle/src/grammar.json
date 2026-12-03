@@ -1421,22 +1421,35 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "SEQ",
+                  "type": "CHOICE",
                   "members": [
                     {
-                      "type": "CHOICE",
+                      "type": "SEQ",
                       "members": [
                         {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Aa][Ss]"
-                          },
-                          "named": false,
-                          "value": "AS"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "PATTERN",
+                                "value": "[Aa][Ss]"
+                              },
+                              "named": false,
+                              "value": "AS"
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
                         },
                         {
-                          "type": "BLANK"
+                          "type": "FIELD",
+                          "name": "alias",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_name"
+                          }
                         }
                       ]
                     },
@@ -1444,8 +1457,18 @@
                       "type": "FIELD",
                       "name": "alias",
                       "content": {
-                        "type": "SYMBOL",
-                        "name": "_name"
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Ll][Oo][Gg]"
+                          },
+                          "named": false,
+                          "value": "LOG"
+                        },
+                        "named": true,
+                        "value": "identifier"
                       }
                     }
                   ]
@@ -12565,6 +12588,9 @@
     ],
     [
       "_table_primary"
+    ],
+    [
+      "select_item"
     ]
   ],
   "precedences": [],

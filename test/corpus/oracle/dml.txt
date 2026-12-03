@@ -632,7 +632,7 @@ UPDATE remote_orders@warehouse.example.com SET processed = 1;
         (numeric_literal)))))
 
 ================================================================================
-DML target and query sources aliased log
+DML target, query sources, and result columns aliased log
 :language(oracle)
 ================================================================================
 
@@ -640,6 +640,7 @@ DELETE FROM audit_log log WHERE log.id = 1;
 INSERT INTO log_archive SELECT log.id FROM audit_log log WHERE log.archived = 1;
 INSERT INTO log_archive SELECT log.id FROM (SELECT id FROM audit_log) log;
 INSERT INTO log_archive SELECT log.id FROM TABLE(pending_logs()) log;
+INSERT INTO log_archive SELECT id log FROM audit_log LOG ERRORS INTO err$_log_archive;
 
 --------------------------------------------------------------------------------
 
@@ -713,4 +714,20 @@ INSERT INTO log_archive SELECT log.id FROM TABLE(pending_logs()) log;
                   (column_reference
                     (identifier))
                   (argument_list)))))
-          (identifier))))))
+          (identifier)))))
+  (insert_statement
+    (object_name
+      (identifier))
+    (select_statement
+      (select_core
+        (select_item
+          (column_reference
+            (identifier))
+          (identifier))
+        (from_clause
+          (table_reference
+            (object_name
+              (identifier))))))
+    (error_logging_clause
+      (identifier)
+      (identifier))))
