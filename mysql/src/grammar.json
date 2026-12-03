@@ -3393,6 +3393,24 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Cc][Oo][Ll][Ll][Aa][Tt][Ee]"
+                      },
+                      "named": false,
+                      "value": "COLLATE"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_collation"
+                    }
+                  ]
                 }
               ]
             }

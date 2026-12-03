@@ -547,7 +547,8 @@ export default grammar({
             choice(
               word($),
               $._type_arguments,
-              seq(keyword('SET'), choice(word($), $.quoted_identifier, $.string_literal))
+              seq(keyword('SET'), choice(word($), $.quoted_identifier, $.string_literal)),
+              seq(keyword('COLLATE'), $._collation)
             )
           )
         )
