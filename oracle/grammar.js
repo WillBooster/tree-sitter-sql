@@ -599,6 +599,7 @@ export default grammar({
             keyword('NULL'),
             keyword('VISIBLE'),
             keyword('INVISIBLE'),
+            keyword('ENCRYPT'),
             keywords('PRIMARY KEY'),
             keyword('UNIQUE'),
             $.references_clause,

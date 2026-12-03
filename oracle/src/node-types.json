@@ -9910,6 +9910,10 @@
     "named": false
   },
   {
+    "type": "ENCRYPT",
+    "named": false
+  },
+  {
     "type": "END",
     "named": false
   },

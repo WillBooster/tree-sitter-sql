@@ -4496,6 +4496,15 @@
                 "value": "INVISIBLE"
               },
               {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Ee][Nn][Cc][Rr][Yy][Pp][Tt]"
+                },
+                "named": false,
+                "value": "ENCRYPT"
+              },
+              {
                 "type": "SEQ",
                 "members": [
                   {
