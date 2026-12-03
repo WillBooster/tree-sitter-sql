@@ -1199,8 +1199,8 @@ export default grammar({
           // A NUL character is illegal even inside a comment.
           // oxlint-disable-next-line no-control-regex -- excludes NUL.
           /#[^\n\u0000]*/,
-          // oxlint-disable-next-line no-control-regex -- `--` starts a comment only before white space or a control character.
           // A newline right after `--` ends the comment.
+          // oxlint-disable-next-line no-control-regex -- `--` starts a comment only before white space or a control character.
           /--(\n|[\u0001-\u0009\u000B-\u0020\u007F][^\n\u0000]*)/,
           // A block comment, except one starting with `/*!`, which MySQL executes.
           // oxlint-disable-next-line no-control-regex -- excludes NUL.
