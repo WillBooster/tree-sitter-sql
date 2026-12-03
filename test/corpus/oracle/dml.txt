@@ -551,3 +551,45 @@ END;
                     (identifier)))))))))))
 
 
+
+================================================================================
+Partition-extended DML targets and invisible columns
+:language(oracle)
+================================================================================
+
+DELETE FROM t PARTITION (p1);
+UPDATE t PARTITION (p1) SET a = 1;
+CREATE TABLE u (b VARCHAR2(10) INVISIBLE);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (delete_statement
+    (object_name
+      (identifier))
+    (partition_extension
+      (expression_list
+        (column_reference
+          (identifier)))))
+  (update_statement
+    (object_name
+      (identifier))
+    (partition_extension
+      (expression_list
+        (column_reference
+          (identifier))))
+    (set_clause
+      (assignment
+        (column_reference
+          (identifier))
+        (numeric_literal))))
+  (create_table_statement
+    (object_name
+      (identifier))
+    (table_element_list
+      (column_definition
+        (identifier)
+        (type_name
+          (identifier)
+          (type_arguments
+            (numeric_literal)))))))

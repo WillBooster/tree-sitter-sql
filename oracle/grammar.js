@@ -329,13 +329,12 @@ export default grammar({
       seq(
         field('table', $.object_name),
         optional(seq('@', $._dotted_name)),
-        optional(
-          choice(
-            seq(choice(keyword('PARTITION'), keyword('SUBPARTITION')), optional(keyword('FOR')), $.expression_list)
-          )
-        ),
+        optional($.partition_extension),
         optional($._alias)
       ),
+
+    partition_extension: ($) =>
+      seq(choice(keyword('PARTITION'), keyword('SUBPARTITION')), optional(keyword('FOR')), $.expression_list),
 
     _table_call: ($) =>
       seq(field('function', choice(alias(keyword('TABLE'), $.identifier), $.object_name)), $.argument_list),
@@ -475,7 +474,12 @@ export default grammar({
         optional($.error_logging_clause)
       ),
 
-    _dml_target: ($) => choice($.object_name, $.subquery, alias($._table_collection, $.function_call)),
+    _dml_target: ($) =>
+      choice(
+        seq($.object_name, optional($.partition_extension)),
+        $.subquery,
+        alias($._table_collection, $.function_call)
+      ),
 
     _table_collection: ($) => seq(field('function', alias(keyword('TABLE'), $.identifier)), $.argument_list),
 
@@ -561,6 +565,8 @@ export default grammar({
             seq(keyword('CONSTRAINT'), $._name),
             keywords('NOT NULL'),
             keyword('NULL'),
+            keyword('VISIBLE'),
+            keyword('INVISIBLE'),
             keywords('PRIMARY KEY'),
             keyword('UNIQUE'),
             $.references_clause,

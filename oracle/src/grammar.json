@@ -1427,58 +1427,8 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Pp][Aa][Rr][Tt][Ii][Tt][Ii][Oo][Nn]"
-                          },
-                          "named": false,
-                          "value": "PARTITION"
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Ss][Uu][Bb][Pp][Aa][Rr][Tt][Ii][Tt][Ii][Oo][Nn]"
-                          },
-                          "named": false,
-                          "value": "SUBPARTITION"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Ff][Oo][Rr]"
-                          },
-                          "named": false,
-                          "value": "FOR"
-                        },
-                        {
-                          "type": "BLANK"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "expression_list"
-                    }
-                  ]
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "partition_extension"
             },
             {
               "type": "BLANK"
@@ -1496,6 +1446,55 @@
               "type": "BLANK"
             }
           ]
+        }
+      ]
+    },
+    "partition_extension": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Pp][Aa][Rr][Tt][Ii][Tt][Ii][Oo][Nn]"
+              },
+              "named": false,
+              "value": "PARTITION"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ss][Uu][Bb][Pp][Aa][Rr][Tt][Ii][Tt][Ii][Oo][Nn]"
+              },
+              "named": false,
+              "value": "SUBPARTITION"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ff][Oo][Rr]"
+              },
+              "named": false,
+              "value": "FOR"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "expression_list"
         }
       ]
     },
@@ -3270,8 +3269,25 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "object_name"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "object_name"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "partition_extension"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "SYMBOL",
@@ -4191,6 +4207,24 @@
                 },
                 "named": false,
                 "value": "NULL"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Vv][Ii][Ss][Ii][Bb][Ll][Ee]"
+                },
+                "named": false,
+                "value": "VISIBLE"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Ii][Nn][Vv][Ii][Ss][Ii][Bb][Ll][Ee]"
+                },
+                "named": false,
+                "value": "INVISIBLE"
               },
               {
                 "type": "SEQ",

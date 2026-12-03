@@ -135,7 +135,6 @@ PARALLEL 4;
           (column_reference
             (identifier))
           (numeric_literal))
-        (identifier)
         (identifier))
       (table_constraint
         (identifier)

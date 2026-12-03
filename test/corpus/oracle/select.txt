@@ -534,12 +534,14 @@ SELECT a FROM t PARTITION (p1), u PARTITION FOR (2020) x;
         (table_reference
           (object_name
             (identifier))
-          (expression_list
-            (column_reference
-              (identifier))))
+          (partition_extension
+            (expression_list
+              (column_reference
+                (identifier)))))
         (table_reference
           (object_name
             (identifier))
-          (expression_list
-            (numeric_literal))
+          (partition_extension
+            (expression_list
+              (numeric_literal)))
           (identifier))))))

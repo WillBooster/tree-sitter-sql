@@ -2649,7 +2649,7 @@
         ]
       },
       "table": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -2658,6 +2658,10 @@
           },
           {
             "type": "object_name",
+            "named": true
+          },
+          {
+            "type": "partition_extension",
             "named": true
           },
           {
@@ -4843,6 +4847,10 @@
             "named": true
           },
           {
+            "type": "partition_extension",
+            "named": true
+          },
+          {
             "type": "subquery",
             "named": true
           }
@@ -5943,7 +5951,7 @@
         ]
       },
       "table": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -5952,6 +5960,10 @@
           },
           {
             "type": "object_name",
+            "named": true
+          },
+          {
+            "type": "partition_extension",
             "named": true
           },
           {
@@ -6644,6 +6656,21 @@
         },
         {
           "type": "unary_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "partition_extension",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "expression_list",
           "named": true
         }
       ]
@@ -7680,11 +7707,11 @@
       "required": false,
       "types": [
         {
-          "type": "expression_list",
+          "type": "identifier",
           "named": true
         },
         {
-          "type": "identifier",
+          "type": "partition_extension",
           "named": true
         },
         {
@@ -8139,7 +8166,7 @@
         ]
       },
       "table": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -8148,6 +8175,10 @@
           },
           {
             "type": "object_name",
+            "named": true
+          },
+          {
+            "type": "partition_extension",
             "named": true
           },
           {
@@ -9352,6 +9383,10 @@
     "named": false
   },
   {
+    "type": "INVISIBLE",
+    "named": false
+  },
+  {
     "type": "IS",
     "named": false
   },
@@ -9753,6 +9788,10 @@
   },
   {
     "type": "VIEW",
+    "named": false
+  },
+  {
+    "type": "VISIBLE",
     "named": false
   },
   {
