@@ -661,7 +661,7 @@ Recursive WITH with SEARCH and CYCLE
 :language(oracle)
 ================================================================================
 
-WITH t (id, parent) AS (SELECT id, parent FROM n UNION ALL SELECT n.id, n.parent FROM n JOIN t ON n.parent = t.id) SEARCH DEPTH FIRST BY id SET ord CYCLE id SET is_cycle TO 'Y' DEFAULT 'N' SELECT * FROM t ORDER BY ord;
+WITH t (id, parent) AS (SELECT id, parent FROM n UNION ALL SELECT n.id, n.parent FROM n JOIN t ON n.parent = t.id) SEARCH DEPTH FIRST BY id SET ord CYCLE id SET is_cycle TO 1 DEFAULT 0 SELECT * FROM t ORDER BY ord;
 
 --------------------------------------------------------------------------------
 
@@ -718,8 +718,8 @@ WITH t (id, parent) AS (SELECT id, parent FROM n UNION ALL SELECT n.id, n.parent
         (cycle_clause
           (identifier)
           (identifier)
-          (string_literal)
-          (string_literal))))
+          (numeric_literal)
+          (numeric_literal))))
     (select_core
       (select_item)
       (from_clause

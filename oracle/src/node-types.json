@@ -3041,6 +3041,10 @@
           "named": true
         },
         {
+          "type": "numeric_literal",
+          "named": true
+        },
+        {
           "type": "quoted_identifier",
           "named": true
         },

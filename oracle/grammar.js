@@ -307,10 +307,12 @@ export default grammar({
         keyword('SET'),
         $._name,
         keyword('TO'),
-        $.string_literal,
+        $._cycle_value,
         keyword('DEFAULT'),
-        $.string_literal
+        $._cycle_value
       ),
+
+    _cycle_value: ($) => choice($.string_literal, $.numeric_literal),
 
     _query: ($) => choice($.select_core, $.compound_query, prec(1, $.subquery)),
 

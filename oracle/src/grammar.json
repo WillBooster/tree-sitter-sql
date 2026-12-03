@@ -1097,7 +1097,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "string_literal"
+          "name": "_cycle_value"
         },
         {
           "type": "ALIAS",
@@ -1110,7 +1110,20 @@
         },
         {
           "type": "SYMBOL",
+          "name": "_cycle_value"
+        }
+      ]
+    },
+    "_cycle_value": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
           "name": "string_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "numeric_literal"
         }
       ]
     },
