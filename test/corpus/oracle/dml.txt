@@ -624,3 +624,24 @@ UPDATE remote_orders@warehouse.example.com SET processed = 1;
         (column_reference
           (identifier))
         (numeric_literal)))))
+
+================================================================================
+DML target aliased log
+:language(oracle)
+================================================================================
+
+DELETE FROM audit_log log WHERE log.id = 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (delete_statement
+    (object_name
+      (identifier))
+    (identifier)
+    (where_clause
+      (binary_expression
+        (column_reference
+          (identifier)
+          (identifier))
+        (numeric_literal)))))

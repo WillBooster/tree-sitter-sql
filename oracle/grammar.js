@@ -467,7 +467,7 @@ export default grammar({
       ),
 
     _insert_into: ($) =>
-      seq(keyword('INTO'), field('table', $._dml_target), optional($._alias), optional($.column_list)),
+      seq(keyword('INTO'), field('table', $._dml_target), optional($._dml_alias), optional($.column_list)),
 
     _insert_target: ($) => seq($._insert_into, optional($.values_clause)),
 
@@ -480,7 +480,7 @@ export default grammar({
       seq(
         keyword('UPDATE'),
         field('table', $._dml_target),
-        optional($._alias),
+        optional($._dml_alias),
         $.set_clause,
         optional($.from_clause),
         optional($._dml_where),
@@ -503,12 +503,15 @@ export default grammar({
         keyword('DELETE'),
         optional(keyword('FROM')),
         field('table', $._dml_target),
-        optional($._alias),
+        optional($._dml_alias),
         optional($.from_clause),
         optional($._dml_where),
         optional($.returning_clause),
         optional($.error_logging_clause)
       ),
+
+    // A DML target may have the alias log, which the token after it tells from LOG ERRORS.
+    _dml_alias: ($) => choice($._alias, field('alias', alias(keyword('LOG'), $.identifier))),
 
     _dml_target: ($) =>
       choice(
@@ -536,7 +539,7 @@ export default grammar({
       seq(
         keywords('MERGE INTO'),
         field('table', $._dml_target),
-        optional($._alias),
+        optional($._dml_alias),
         keyword('USING'),
         field('source', $._table_primary),
         keyword('ON'),
