@@ -6739,7 +6739,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_literal"
+                  "name": "_expression"
                 },
                 {
                   "type": "ALIAS",
@@ -6752,7 +6752,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_literal"
+                  "name": "_expression"
                 }
               ]
             },

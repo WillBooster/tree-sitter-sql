@@ -791,7 +791,7 @@ export default grammar({
         commaSep1($._name),
         keyword('SET'),
         $._name,
-        optional(seq(keyword('TO'), $._literal, keyword('DEFAULT'), $._literal)),
+        optional(seq(keyword('TO'), $._expression, keyword('DEFAULT'), $._expression)),
         keyword('USING'),
         $._name
       ),
