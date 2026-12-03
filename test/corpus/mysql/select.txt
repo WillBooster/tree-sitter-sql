@@ -262,13 +262,14 @@ SELECT * FROM ((SELECT 1)) AS q (c);
     (select_core
       (all_columns)
       (from_clause
-        (join_group
-          (derived_table
-            (parenthesized_query
-              (select_statement
-                (select_core
-                  (result_column
-                    (numeric_literal))))))
+        (derived_table
+          (parenthesized_query
+            (select_statement
+              (parenthesized_query
+                (select_statement
+                  (select_core
+                    (result_column
+                      (numeric_literal)))))))
           (identifier)
           (column_list
             (identifier)))))))

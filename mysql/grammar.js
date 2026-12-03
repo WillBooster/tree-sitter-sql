@@ -947,15 +947,14 @@ export default grammar({
         ')'
       ),
 
-    // `((SELECT ...))` in a FROM clause is a derived table in parentheses.
+    // MySQL requires the alias, which tells `((SELECT ...)) AS t` from a parenthesized join group.
     derived_table: ($) =>
-      prec(1, seq(optional(keyword('LATERAL')), $.parenthesized_query, optional($._alias), optional($.column_list))),
+      prec(1, seq(optional(keyword('LATERAL')), $.parenthesized_query, $._alias, optional($.column_list))),
 
     // A table function such as JSON_TABLE, whose arguments are not structured.
     table_function: ($) => seq(field('name', $.qualified_name), $._generic_group, optional($._alias)),
 
-    // The alias of a derived table in extra parentheses, such as `((SELECT 1)) AS t`, follows the outer ones.
-    join_group: ($) => seq('(', $._table_references, ')', optional(seq($._alias, optional($.column_list)))),
+    join_group: ($) => seq('(', $._table_references, ')'),
 
     where_clause: ($) => seq(keyword('WHERE'), field('condition', $._expression)),
 
