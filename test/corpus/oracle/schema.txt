@@ -1730,3 +1730,28 @@ ALTER MATERIALIZED VIEW mv REFRESH FAST ON COMMIT;
     (identifier)
     (identifier)
     (identifier)))
+
+================================================================================
+Editionable editioning views
+:language(oracle)
+================================================================================
+
+CREATE OR REPLACE FORCE EDITIONABLE EDITIONING VIEW emp_v (id) AS SELECT employee_id FROM employees WITH READ ONLY;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_view_statement
+    (object_name
+      (identifier))
+    (column_list
+      (identifier))
+    (select_statement
+      (select_core
+        (select_item
+          (column_reference
+            (identifier)))
+        (from_clause
+          (table_reference
+            (object_name
+              (identifier))))))))
