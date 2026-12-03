@@ -1200,11 +1200,14 @@ export default grammar({
     comment: () =>
       token(
         choice(
-          /#[^\n]*/,
+          // A NUL character is illegal even inside a comment.
+          // oxlint-disable-next-line no-control-regex -- excludes NUL.
+          /#[^\n\u0000]*/,
           // oxlint-disable-next-line no-control-regex -- `--` starts a comment only before white space or a control character.
-          /--[\u0001-\u0020\u007F][^\n]*/,
+          /--[\u0001-\u0020\u007F][^\n\u0000]*/,
           // A block comment, except one starting with `/*!`, which MySQL executes.
-          /\/\*(\*|[^!*][^*]*\*)(\*|[^*/][^*]*\*)*\//
+          // oxlint-disable-next-line no-control-regex -- excludes NUL.
+          /\/\*(\*|[^!*\u0000][^*\u0000]*\*)(\*|[^*/\u0000][^*\u0000]*\*)*\//
         )
       ),
 

@@ -1,12 +1,12 @@
 // A dialect-distinctive source and the tree it parses to with each grammar.
 export const ExpectedTrees = {
   mysql: {
-    source: "FLUSH RELAY LOGS FOR CHANNEL 'r';\n",
-    tree: '(source_file (flush_statement (string_literal)))',
+    source: 'INSERT INTO t VALUES (1) ON DUPLICATE KEY UPDATE `a` = 2;\n',
+    tree: '(source_file (insert_statement table: (qualified_name name: (identifier)) (values_clause (row (numeric_literal))) (assignment left: (column_reference name: (quoted_identifier)) right: (numeric_literal))))',
   },
   oracle: {
     source: "SELECT q'[hi]' FROM dual CONNECT BY PRIOR a = b;\n",
-    tree: '(source_file (select_statement (select_core (select_list (select_item value: (string_literal))) (from_clause (table_reference name: (object_name name: (identifier)))) (hierarchical_query_clause connect_by: (binary_expression left: (unary_expression operand: (identifier)) right: (identifier))))))',
+    tree: '(source_file (select_statement (select_core (select_item value: (string_literal)) (from_clause (table_reference table: (object_name (identifier)))) (hierarchical_clause (binary_expression left: (unary_expression operand: (column_reference (identifier))) right: (column_reference (identifier)))))))',
   },
   postgresql: {
     source: 'SELECT $tag$hi $tag$::text[];\n',

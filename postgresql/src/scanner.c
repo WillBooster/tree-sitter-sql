@@ -29,6 +29,9 @@ typedef Array(int32_t) CharArray;
 
 static bool at_eof(TSLexer *lexer) { return lexer->lookahead == 0 && lexer->eof(lexer); }
 
+// PostgreSQL reads its input as a C string, so a NUL character is illegal even inside a string, identifier, or comment.
+static bool at_nul(TSLexer *lexer) { return lexer->lookahead == 0; }
+
 static void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
 
 static bool is_space(int32_t c) { return c > 0 && c <= ' ' && strchr(" \t\n\r\f\v", c) != NULL; }
@@ -61,13 +64,13 @@ static bool emit(TSLexer *lexer, const bool *valid_symbols, enum TokenType symbo
 }
 
 static void skip_line_comment(TSLexer *lexer) {
-  while (!at_eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r') advance(lexer);
+  while (!at_nul(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r') advance(lexer);
 }
 
 // Block comments nest.
 static bool skip_block_comment(TSLexer *lexer) {
   unsigned depth = 1;
-  while (!at_eof(lexer)) {
+  while (!at_nul(lexer)) {
     int32_t c = lexer->lookahead;
     advance(lexer);
     if (c == '/' && lexer->lookahead == '*') {
@@ -104,13 +107,13 @@ static bool scan_quote_continuation(TSLexer *lexer) {
 static bool scan_quoted(TSLexer *lexer, int32_t quote, bool backslash_escapes) {
   advance(lexer);
   bool closed = false;
-  while (!closed && !at_eof(lexer)) {
+  while (!closed && !at_nul(lexer)) {
     int32_t c = lexer->lookahead;
     advance(lexer);
     if (c == quote) {
       if (lexer->lookahead != quote) closed = true;
       else advance(lexer);
-    } else if (backslash_escapes && c == '\\' && !at_eof(lexer)) {
+    } else if (backslash_escapes && c == '\\' && !at_nul(lexer)) {
       advance(lexer);
     }
   }
@@ -146,7 +149,7 @@ static bool scan_dollar_string(TSLexer *lexer) {
   bool ok = false;
   if (lexer->lookahead == '$') {
     advance(lexer);
-    while (!ok && !at_eof(lexer)) {
+    while (!ok && !at_nul(lexer)) {
       int32_t c = lexer->lookahead;
       advance(lexer);
       ok = c == '$' && scan_dollar_close(lexer, &tag);
