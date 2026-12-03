@@ -46,8 +46,8 @@ and WHERE CURRENT OF) yield `ERROR` nodes, and some invalid input parses without
 - `mysql` targets MySQL 8.4 scripts and dumps in the default SQL mode. Queries, data manipulation, table and index
   definitions, views, and stored programs (procedures, functions, triggers, events, and compound statements) are
   structured. Executable versioned comments (`/*! ... */`) are read as SQL. The `mysql` client's `DELIMITER` command is not
-  supported: a script that changes the statement delimiter yields syntax errors, except `DELIMITER ;;` (which
-  `mysqldump --routines` writes), whose `;;` also reads as `;` followed by an empty statement.
+  supported: a script that changes the statement delimiter yields syntax errors, unless the new delimiter consists of
+  semicolons only (such as the `;;` that `mysqldump --routines` writes), which also read as `;` and empty statements.
 - `oracle` targets Oracle Database 23ai SQL and PL/SQL as found in application code. Queries, DML (including RETURNING
   INTO and LOG ERRORS), CREATE/ALTER TABLE, CREATE INDEX/VIEW, DROP, COMMENT ON, and PL/SQL blocks, subprograms,
   packages, triggers, and type bodies are structured. Storage, partitioning, and constraint-state clauses and the
