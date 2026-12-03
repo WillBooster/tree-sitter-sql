@@ -351,3 +351,21 @@ SELECT --1, 5--2, - -1;
             (numeric_literal)))))))
 
 
+
+================================================================================
+Comments gated to future versions
+:language(mysql)
+================================================================================
+
+/*!999999\- enable the sandbox mode */
+SELECT /*!90000 future_option */ 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (select_statement
+    (select_core
+      (comment)
+      (result_column
+        (numeric_literal)))))

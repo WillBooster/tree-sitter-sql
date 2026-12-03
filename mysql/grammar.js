@@ -1300,7 +1300,11 @@ export default grammar({
           /--(\n|[\u0001-\u0009\u000B-\u0020\u007F][^\n\u0000]*)/,
           // A block comment, except one starting with `/*!`, which MySQL executes.
           // oxlint-disable-next-line no-control-regex -- excludes NUL.
-          /\/\*(\*|[^!*\u0000][^*\u0000]*\*)(\*|[^*/\u0000][^*\u0000]*\*)*\//
+          /\/\*(\*|[^!*\u0000][^*\u0000]*\*)(\*|[^*/\u0000][^*\u0000]*\*)*\//,
+          // A `/*!` comment gated to a version above 9.0, which MySQL 8.4 skips, such as the `/*!999999\- enable the
+          // sandbox mode */` line that MariaDB's dump tools wrote.
+          // oxlint-disable-next-line no-control-regex -- excludes NUL.
+          /\/\*!(9[0-9]{4}|[1-9][0-9]{5})[^*\u0000]*\*+([^*/\u0000][^*\u0000]*\*+)*\//
         )
       ),
 
