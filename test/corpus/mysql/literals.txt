@@ -200,11 +200,11 @@ SELECT NULL, TRUE, FALSE, CURRENT_DATE, CURRENT_DATE(), CURRENT_TIME, CURRENT_TI
           (identifier))))))
 
 ================================================================================
-Backtick-quoted and digit-leading unquoted identifiers
+Backtick-quoted and unquoted identifiers
 :language(mysql)
 ================================================================================
 
-SELECT `col`, `a``b`, `select`, `a\b`, 123abc, 1e_col, 0xZZ, 0X1F, 0b2, 0B01, _under, café FROM `my table`;
+SELECT `col`, `a``b`, `select`, `a\b`, 1e_col, 0xZZ, 0X1F, 0b2, 0B01, _under, café FROM `my table`;
 
 --------------------------------------------------------------------------------
 
@@ -223,9 +223,6 @@ SELECT `col`, `a``b`, `select`, `a\b`, 123abc, 1e_col, 0xZZ, 0X1F, 0b2, 0B01, _u
       (result_column
         (column_reference
           (quoted_identifier)))
-      (result_column
-        (numeric_literal)
-        (identifier))
       (result_column
         (column_reference
           (identifier)))

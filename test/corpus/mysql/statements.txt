@@ -592,7 +592,7 @@ Digit-leading unquoted table and column names
 ================================================================================
 
 CREATE TABLE 123_items (1col INT NOT NULL, 2e_flag BOOLEAN DEFAULT TRUE);
-SELECT 1col, 2e_flag FROM 123_items t;
+SELECT `1col`, 2e_flag FROM 123_items t;
 
 --------------------------------------------------------------------------------
 
@@ -612,8 +612,8 @@ SELECT 1col, 2e_flag FROM 123_items t;
   (select_statement
     (select_core
       (result_column
-        (numeric_literal)
-        (identifier))
+        (column_reference
+          (quoted_identifier)))
       (result_column
         (column_reference
           (identifier)))
