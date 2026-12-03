@@ -1241,3 +1241,28 @@ END;
           (inquiry_directive)
           (numeric_literal)
           (identifier))))))
+
+================================================================================
+Function implemented by a type
+:language(oracle)
+================================================================================
+
+CREATE FUNCTION second_max(input NUMBER) RETURN NUMBER PARALLEL_ENABLE AGGREGATE USING second_max_impl;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_subprogram_statement
+    (object_name
+      (identifier))
+    (parameter_list
+      (parameter
+        (identifier)
+        (type_name
+          (identifier))))
+    (type_name
+      (identifier))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)))

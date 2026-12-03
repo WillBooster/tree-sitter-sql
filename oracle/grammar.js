@@ -950,7 +950,13 @@ export default grammar({
     label: ($) => seq('<<', $._name, '>>'),
 
     create_subprogram_statement: ($) =>
-      seq(keyword('CREATE'), orReplace($), optional($._editionable), $._subprogram_definition),
+      seq(
+        keyword('CREATE'),
+        orReplace($),
+        optional($._editionable),
+        // A heading alone names its implementation, as in `AGGREGATE USING type`.
+        choice($._subprogram_definition, seq($._subprogram_heading, ';'))
+      ),
 
     _subprogram_definition: ($) => seq($._subprogram_heading, $._subprogram_body),
 
