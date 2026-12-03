@@ -4842,6 +4842,77 @@
             "type": "SEQ",
             "members": [
               {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Aa][Dd][Dd]"
+                    },
+                    "named": false,
+                    "value": "ADD"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Mm][Oo][Dd][Ii][Ff][Yy]"
+                    },
+                    "named": false,
+                    "value": "MODIFY"
+                  }
+                ]
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Pp][Aa][Rr][Tt][Ii][Tt][Ii][Oo][Nn]"
+                    },
+                    "named": false,
+                    "value": "PARTITION"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Ss][Uu][Bb][Pp][Aa][Rr][Tt][Ii][Tt][Ii][Oo][Nn]"
+                    },
+                    "named": false,
+                    "value": "SUBPARTITION"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Ss][Uu][Pp][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Aa][Ll]"
+                    },
+                    "named": false,
+                    "value": "SUPPLEMENTAL"
+                  }
+                ]
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_token"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 0,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
                 "type": "ALIAS",
                 "content": {
                   "type": "PATTERN",
@@ -10327,6 +10398,10 @@
                 {
                   "type": "SYMBOL",
                   "name": "cursor_attribute"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "function_call"
                 }
               ]
             }

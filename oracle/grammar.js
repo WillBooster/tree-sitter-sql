@@ -626,6 +626,14 @@ export default grammar({
           choice(keyword('ADD'), keyword('MODIFY')),
           choice($.column_definition, $.table_constraint, $.table_element_list)
         ),
+        // Partition maintenance and supplemental logging, kept as tokens.
+        prec.right(
+          seq(
+            choice(keyword('ADD'), keyword('MODIFY')),
+            choice(keyword('PARTITION'), keyword('SUBPARTITION'), keyword('SUPPLEMENTAL')),
+            repeat($._token)
+          )
+        ),
         // A change of constraint state or LOB storage.
         prec.right(
           seq(
@@ -1261,7 +1269,7 @@ export default grammar({
       prec(
         PREC.POSTFIX,
         seq(
-          field('function', choice($.column_reference, $.member_expression, $.cursor_attribute)),
+          field('function', choice($.column_reference, $.member_expression, $.cursor_attribute, $.function_call)),
           field('arguments', $.argument_list),
           repeat($._call_suffix)
         )

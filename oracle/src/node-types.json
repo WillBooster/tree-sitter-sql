@@ -4100,6 +4100,10 @@
             "named": true
           },
           {
+            "type": "function_call",
+            "named": true
+          },
+          {
             "type": "identifier",
             "named": true
           },
@@ -9794,6 +9798,10 @@
   },
   {
     "type": "SUBTYPE",
+    "named": false
+  },
+  {
+    "type": "SUPPLEMENTAL",
     "named": false
   },
   {

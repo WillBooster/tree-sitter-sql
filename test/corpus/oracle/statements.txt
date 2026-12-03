@@ -1000,3 +1000,57 @@ ALTER TABLE t RENAME PARTITION p1 TO p2;
       (identifier))
     (identifier)
     (identifier)))
+
+================================================================================
+Nested collection subscripts and partition maintenance
+:language(oracle)
+================================================================================
+
+BEGIN v := m(k)(j); arr(i)(j) := 1; END;
+/
+ALTER TABLE sales ADD PARTITION p202607 VALUES LESS THAN (DATE '2026-08-01');
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (anonymous_block
+    (block
+      (assignment_statement
+        (column_reference
+          (identifier))
+        (function_call
+          (function_call
+            (column_reference
+              (identifier))
+            (argument_list
+              (argument
+                (column_reference
+                  (identifier)))))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))))))
+      (assignment_statement
+        (function_call
+          (function_call
+            (column_reference
+              (identifier))
+            (argument_list
+              (argument
+                (column_reference
+                  (identifier)))))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier)))))
+        (numeric_literal))))
+  (alter_table_statement
+    (object_name
+      (identifier))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (token_group
+      (identifier)
+      (string_literal))))
