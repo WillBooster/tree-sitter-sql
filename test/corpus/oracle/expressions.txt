@@ -1426,6 +1426,7 @@ JSON_TRANSFORM operations
 
 SELECT JSON_TRANSFORM(payload, REMOVE '$.active', SET '$.state' = 'done', RENAME '$.n' = 'name') FROM t;
 SELECT JSON_OBJECT(* RETURNING JSON), JSON_OBJECT(e.* RETURNING CLOB) FROM employees e;
+SELECT XMLELEMENT(NAME "Order", XMLATTRIBUTES(o.id AS "id")) FROM orders o;
 
 --------------------------------------------------------------------------------
 
@@ -1473,6 +1474,33 @@ SELECT JSON_OBJECT(* RETURNING JSON), JSON_OBJECT(e.* RETURNING CLOB) FROM emplo
                 (identifier))
               (identifier)
               (identifier)))))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))
+          (identifier)))))
+  (select_statement
+    (select_core
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
+              (quoted_identifier))
+            (argument
+              (function_call
+                (column_reference
+                  (identifier))
+                (argument_list
+                  (argument
+                    (column_reference
+                      (identifier)
+                      (identifier))
+                    (identifier)
+                    (quoted_identifier))))))))
       (from_clause
         (table_reference
           (object_name
