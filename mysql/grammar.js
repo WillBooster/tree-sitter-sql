@@ -1065,7 +1065,12 @@ export default grammar({
               seq(keyword('FROM'), $._expression, optional(seq(keyword('FOR'), $._expression))),
               seq(keyword('FOR'), $._expression),
               // The clauses of JSON functions, such as `RETURNING type`, `DEFAULT 0 ON EMPTY`, and `ERROR ON ERROR`.
-              prec.right(seq(word($), repeat($._generic_element)))
+              prec.right(
+                seq(
+                  choice(keyword('RETURNING'), keyword('DEFAULT'), keyword('NULL'), keyword('ERROR')),
+                  repeat($._generic_element)
+                )
+              )
             )
           )
         ),

@@ -9177,12 +9177,45 @@
                         "type": "SEQ",
                         "members": [
                           {
-                            "type": "RESERVED",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "identifier"
-                            },
-                            "context_name": "none"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "PATTERN",
+                                  "value": "[Rr][Ee][Tt][Uu][Rr][Nn][Ii][Nn][Gg]"
+                                },
+                                "named": false,
+                                "value": "RETURNING"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "PATTERN",
+                                  "value": "[Dd][Ee][Ff][Aa][Uu][Ll][Tt]"
+                                },
+                                "named": false,
+                                "value": "DEFAULT"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "PATTERN",
+                                  "value": "[Nn][Uu][Ll][Ll]"
+                                },
+                                "named": false,
+                                "value": "NULL"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "PATTERN",
+                                  "value": "[Ee][Rr][Rr][Oo][Rr]"
+                                },
+                                "named": false,
+                                "value": "ERROR"
+                              }
+                            ]
                           },
                           {
                             "type": "REPEAT",

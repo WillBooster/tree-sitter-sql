@@ -7618,6 +7618,10 @@
     "named": false
   },
   {
+    "type": "ERROR",
+    "named": false
+  },
+  {
     "type": "ESCAPE",
     "named": false
   },
@@ -7975,6 +7979,10 @@
   },
   {
     "type": "RETURN",
+    "named": false
+  },
+  {
+    "type": "RETURNING",
     "named": false
   },
   {
