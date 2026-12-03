@@ -369,6 +369,8 @@ BEGIN
 
   <<done_label>>
   DELETE FROM staging WHERE expired = 1;
+  <<commit_batch>>
+  COMMIT WORK;
   RETURN;
 END gen_rows;
 
@@ -445,6 +447,10 @@ END gen_rows;
             (column_reference
               (identifier))
             (numeric_literal))))
+      (label
+        (identifier))
+      (generic_statement
+        (identifier))
       (return_statement)
       (identifier))))
 

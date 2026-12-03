@@ -8688,15 +8688,6 @@
               "name": "_labeled_statement"
             }
           ]
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_transaction_statement"
-          },
-          "named": true,
-          "value": "generic_statement"
         }
       ]
     },
@@ -8715,6 +8706,15 @@
               "value": ";"
             }
           ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_transaction_statement"
+          },
+          "named": true,
+          "value": "generic_statement"
         },
         {
           "type": "SYMBOL",
