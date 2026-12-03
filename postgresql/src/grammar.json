@@ -2559,6 +2559,44 @@
           "type": "SEQ",
           "members": [
             {
+              "type": "SYMBOL",
+              "name": "_name"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": ","
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_name"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "_insert_column_list": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
               "type": "CHOICE",
               "members": [
                 {
@@ -5208,8 +5246,13 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "column_list"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_insert_column_list"
+              },
+              "named": true,
+              "value": "column_list"
             },
             {
               "type": "BLANK"
@@ -8613,13 +8656,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ee][Xx][Ii][Ss][Tt][Ss]"
-            },
-            "named": false,
-            "value": "EXISTS"
+            "type": "SYMBOL",
+            "name": "_exists_column_reference"
           },
           "named": true,
           "value": "column_reference"
@@ -9193,6 +9231,45 @@
           "value": ")"
         }
       ]
+    },
+    "_exists_column_reference": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ee][Xx][Ii][Ss][Tt][Ss]"
+              },
+              "named": false,
+              "value": "EXISTS"
+            },
+            "named": true,
+            "value": "identifier"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "."
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_label"
+                }
+              ]
+            }
+          }
+        ]
+      }
     },
     "exists_expression": {
       "type": "SEQ",

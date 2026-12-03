@@ -411,8 +411,11 @@ export default grammar({
 
     foreign_key_constraint: ($) => seq(keywords('FOREIGN KEY'), $.column_list, $.references_clause),
 
-    // VALUES is not reserved, so a column may be named values, even first in an INSERT column list.
-    column_list: ($) => parens(commaSep1(choice($._name, alias(keyword('VALUES'), $.identifier)))),
+    column_list: ($) => parens(commaSep1($._name)),
+
+    // VALUES is not reserved, so a column may be named values, even first in an INSERT column list, where VALUES would
+    // otherwise start a parenthesized source query.
+    _insert_column_list: ($) => parens(commaSep1(choice($._name, alias(keyword('VALUES'), $.identifier)))),
 
     create_index_statement: ($) =>
       seq(
@@ -656,7 +659,7 @@ export default grammar({
     insert_statement: ($) =>
       seq(
         $._insert_head,
-        optional($.column_list),
+        optional(alias($._insert_column_list, $.column_list)),
         optional(seq(keyword('OVERRIDING'), choice(keyword('SYSTEM'), keyword('USER')), keyword('VALUE'))),
         choice(keywords('DEFAULT VALUES'), $.select_statement),
         optional($.on_conflict_clause),
@@ -942,8 +945,8 @@ export default grammar({
         $.row_expression,
         $.subquery,
         $.exists_expression,
-        // EXISTS is not reserved, so a column may be named exists.
-        alias(keyword('EXISTS'), $.column_reference),
+        // EXISTS is not reserved, so a column or table may be named exists.
+        alias($._exists_column_reference, $.column_reference),
         $.array_expression,
         $.quantified_expression,
         $.function_call,
@@ -1034,6 +1037,9 @@ export default grammar({
     row_expression: ($) => seq('(', $._expression, ',', commaSep1($._expression), ')'),
 
     subquery: ($) => parens($.select_statement),
+
+    _exists_column_reference: ($) =>
+      prec.right(seq(alias(keyword('EXISTS'), $.identifier), repeat(seq('.', $._label)))),
 
     exists_expression: ($) => seq(keyword('EXISTS'), $.subquery),
 
