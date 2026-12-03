@@ -25,6 +25,15 @@
                 ]
               },
               {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_delimiter_reset"
+                },
+                "named": true,
+                "value": "generic_statement"
+              },
+              {
                 "type": "STRING",
                 "value": ";"
               }
@@ -42,6 +51,24 @@
               "type": "BLANK"
             }
           ]
+        }
+      ]
+    },
+    "_delimiter_reset": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Dd][Ee][Ll][Ii][Mm][Ii][Tt][Ee][Rr]"
+          },
+          "named": false,
+          "value": "DELIMITER"
+        },
+        {
+          "type": "STRING",
+          "value": ";"
         }
       ]
     },

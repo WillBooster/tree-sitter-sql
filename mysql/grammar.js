@@ -200,7 +200,16 @@ export default grammar({
   supertypes: ($) => [$._statement],
 
   rules: {
-    source_file: ($) => seq(repeat(choice(seq($._statement, ';'), ';')), optional($._statement)),
+    source_file: ($) =>
+      seq(
+        repeat(choice(seq($._statement, ';'), alias($._delimiter_reset, $.generic_statement), ';')),
+        optional($._statement)
+      ),
+
+    // The `mysql` client's DELIMITER command is not supported: only `DELIMITER ;`, which keeps the default delimiter,
+    // parses, so a script that changes the delimiter yields an error there instead of reading the following statements
+    // into a generic statement.
+    _delimiter_reset: () => seq(keyword('DELIMITER'), ';'),
 
     _statement: ($) =>
       choice(
