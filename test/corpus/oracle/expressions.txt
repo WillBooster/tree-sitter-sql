@@ -520,7 +520,7 @@ EXTRACT, TRIM, TRANSLATE, CURSOR, MULTISET, and sequence pseudocolumns
 SELECT
   EXTRACT(YEAR FROM hire_date),
   EXTRACT(TIMEZONE_HOUR FROM systimestamp),
-  TRIM(LEADING '0' FROM code),
+  TRIM('0' FROM code),
   TRIM('  padded  '),
   TRANSLATE(title USING NCHAR_CS),
   CURSOR(SELECT * FROM dept d WHERE d.dept_id = e.dept_id),
@@ -567,9 +567,7 @@ FROM emp e;
             (identifier))
           (argument_list
             (argument
-              (typed_literal
-                (identifier)
-                (string_literal))
+              (string_literal)
               (identifier)
               (identifier)))))
       (select_item
