@@ -120,6 +120,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
           "named": true
         },
@@ -160,6 +164,10 @@
       "types": [
         {
           "type": "block",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -467,6 +475,10 @@
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -1315,6 +1327,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "delete_statement",
           "named": true
         },
@@ -2154,6 +2170,53 @@
     }
   },
   {
+    "type": "conditional_compilation",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "bind_variable",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
+          "type": "numeric_literal",
+          "named": true
+        },
+        {
+          "type": "quoted_identifier",
+          "named": true
+        },
+        {
+          "type": "size_literal",
+          "named": true
+        },
+        {
+          "type": "string_literal",
+          "named": true
+        },
+        {
+          "type": "token_group",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "create_index_statement",
     "named": true,
     "fields": {
@@ -2192,6 +2255,10 @@
         },
         {
           "type": "if_not_exists",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -2279,6 +2346,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_declaration",
           "named": true
         },
@@ -2328,6 +2399,10 @@
         },
         {
           "type": "if_statement",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -2459,6 +2534,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_declaration",
           "named": true
         },
@@ -2472,6 +2551,10 @@
         },
         {
           "type": "if_not_exists",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -2553,6 +2636,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
           "named": true
         },
@@ -2611,6 +2698,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_declaration",
           "named": true
         },
@@ -2624,6 +2715,10 @@
         },
         {
           "type": "if_not_exists",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -2705,6 +2800,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
           "named": true
         },
@@ -2760,6 +2859,10 @@
         },
         {
           "type": "if_not_exists",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -2985,6 +3088,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
           "named": true
         },
@@ -3033,6 +3140,10 @@
         },
         {
           "type": "close_statement",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -3172,6 +3283,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -3398,6 +3513,10 @@
         },
         {
           "type": "close_statement",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -4580,6 +4699,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
           "named": true
         },
@@ -5022,6 +5145,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -6142,6 +6269,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -6329,6 +6460,10 @@
         },
         {
           "type": "if_not_exists",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -7472,6 +7607,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
           "named": true
         },
@@ -8198,6 +8337,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
           "named": true
         },
@@ -8262,6 +8405,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_declaration",
           "named": true
         },
@@ -8275,6 +8422,10 @@
         },
         {
           "type": "if_not_exists",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -8589,6 +8740,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "delete_statement",
           "named": true
         },
@@ -8692,6 +8847,10 @@
           "named": true
         },
         {
+          "type": "inquiry_directive",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
           "named": true
         },
@@ -8728,6 +8887,10 @@
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -8782,6 +8945,10 @@
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -9391,6 +9558,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {

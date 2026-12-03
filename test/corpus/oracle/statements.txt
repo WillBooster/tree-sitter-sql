@@ -1176,3 +1176,39 @@ CREATE OR REPLACE PROCEDURE log_execution IS BEGIN logger.log($$PLSQL_UNIT); END
           (argument_list
             (argument
               (inquiry_directive))))))))
+
+================================================================================
+Conditional compilation kept as tokens
+:language(oracle)
+================================================================================
+
+DECLARE
+  $IF DBMS_DB_VERSION.VERSION >= 18 $THEN n PLS_INTEGER := 1; $ELSE n PLS_INTEGER := 2; $END
+BEGIN
+  $IF $$debug $THEN logger.log($$PLSQL_UNIT); $END
+  NULL;
+END;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (anonymous_block
+    (conditional_compilation
+      (identifier)
+      (identifier)
+      (numeric_literal)
+      (identifier)
+      (identifier)
+      (numeric_literal)
+      (identifier)
+      (identifier)
+      (numeric_literal))
+    (block
+      (conditional_compilation
+        (inquiry_directive)
+        (identifier)
+        (identifier)
+        (token_group
+          (inquiry_directive)))
+      (null_statement))))

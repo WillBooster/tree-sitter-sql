@@ -207,6 +207,7 @@ export default grammar({
         $.numeric_literal,
         $.size_literal,
         $.bind_variable,
+        $.inquiry_directive,
         $.token_group,
         '=',
         '!=',
@@ -966,6 +967,7 @@ export default grammar({
 
     _declaration: ($) =>
       choice(
+        $.conditional_compilation,
         $.variable_declaration,
         $.exception_declaration,
         $.cursor_declaration,
@@ -1014,6 +1016,7 @@ export default grammar({
 
     _plsql_statement: ($) =>
       choice(
+        $.conditional_compilation,
         seq(repeat1($.label), $._labeled_statement),
         $._labeled_statement,
         seq($._dml_statement, ';'),
@@ -1211,6 +1214,16 @@ export default grammar({
         $.subquery,
         $.exists_expression,
         $.case_expression
+      ),
+
+    // A `$IF ... $THEN ... $ELSE ... $END` block of declarations or statements, kept as tokens.
+    conditional_compilation: ($) =>
+      seq(
+        /\$[Ii][Ff]/,
+        repeat(
+          choice($._token, ';', /\$([Tt][Hh][Ee][Nn]|[Ee][Ll][Ss][Ee]|[Ee][Ll][Ss][Ii][Ff])/, $.conditional_compilation)
+        ),
+        /\$[Ee][Nn][Dd]/
       ),
 
     // A PL/SQL inquiry directive such as `$$PLSQL_UNIT`.

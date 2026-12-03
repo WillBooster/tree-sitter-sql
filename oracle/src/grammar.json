@@ -413,6 +413,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "inquiry_directive"
+        },
+        {
+          "type": "SYMBOL",
           "name": "token_group"
         },
         {
@@ -7869,6 +7873,10 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "conditional_compilation"
+        },
+        {
+          "type": "SYMBOL",
           "name": "variable_declaration"
         },
         {
@@ -8259,6 +8267,10 @@
     "_plsql_statement": {
       "type": "CHOICE",
       "members": [
+        {
+          "type": "SYMBOL",
+          "name": "conditional_compilation"
+        },
         {
           "type": "SEQ",
           "members": [
@@ -9871,6 +9883,43 @@
         {
           "type": "SYMBOL",
           "name": "case_expression"
+        }
+      ]
+    },
+    "conditional_compilation": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "PATTERN",
+          "value": "\\$[Ii][Ff]"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_token"
+              },
+              {
+                "type": "STRING",
+                "value": ";"
+              },
+              {
+                "type": "PATTERN",
+                "value": "\\$([Tt][Hh][Ee][Nn]|[Ee][Ll][Ss][Ee]|[Ee][Ll][Ss][Ii][Ff])"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "conditional_compilation"
+              }
+            ]
+          }
+        },
+        {
+          "type": "PATTERN",
+          "value": "\\$[Ee][Nn][Dd]"
         }
       ]
     },
