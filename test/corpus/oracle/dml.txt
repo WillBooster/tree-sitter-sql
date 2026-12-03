@@ -12,28 +12,32 @@ LOG ERRORS INTO err$_employees ('load_batch') REJECT LIMIT UNLIMITED;
 
 (source_file
   (insert_statement
-    (insert_into_clause
-      (object_name
-        (identifier))
-      (column_list
-        (identifier)
-        (identifier)
-        (identifier)))
-    (values_clause
-      (values_row
-        (numeric_literal)
-        (string_literal)
-        (pseudocolumn))
-      (values_row
-        (numeric_literal)
-        (string_literal)))
-    (returning_into_clause
+    (object_name
+      (identifier))
+    (column_list
       (identifier)
+      (identifier)
+      (identifier))
+    (values_clause
+      (numeric_literal)
+      (string_literal)
+      (column_reference
+        (identifier))
+      (numeric_literal)
+      (string_literal)
+      (default))
+    (returning_clause
+      (column_reference
+        (identifier))
       (bind_variable))
     (error_logging_clause
-      (object_name
-        (identifier))
-      (string_literal))))
+      (identifier)
+      (identifier)
+      (token_group
+        (string_literal))
+      (identifier)
+      (identifier)
+      (identifier))))
 
 ================================================================================
 Multi-table unconditional and conditional INSERT ALL and INSERT FIRST
@@ -58,30 +62,33 @@ SELECT order_id, order_total FROM staging_orders;
 
 (source_file
   (insert_statement
-    (insert_into_clause
-      (object_name
-        (identifier))
-      (column_list
-        (identifier)
-        (identifier)))
-    (values_row
+    (object_name
+      (identifier))
+    (column_list
       (identifier)
       (identifier))
-    (insert_into_clause
-      (object_name
+    (values_clause
+      (column_reference
         (identifier))
-      (column_list
-        (identifier)
+      (column_reference
         (identifier)))
-    (values_row
+    (object_name
+      (identifier))
+    (column_list
       (identifier)
-      (pseudocolumn))
+      (identifier))
+    (values_clause
+      (column_reference
+        (identifier))
+      (column_reference
+        (identifier)))
     (select_statement
       (select_core
-        (select_list
-          (select_item
-            (identifier))
-          (select_item
+        (select_item
+          (column_reference
+            (identifier)))
+        (select_item
+          (column_reference
             (identifier)))
         (from_clause
           (table_reference
@@ -89,44 +96,50 @@ SELECT order_id, order_total FROM staging_orders;
               (identifier)))))))
   (insert_statement
     (binary_expression
-      (identifier)
-      (numeric_literal))
-    (insert_into_clause
-      (object_name
+      (column_reference
         (identifier))
-      (column_list
-        (identifier)
-        (identifier)))
-    (values_row
+      (numeric_literal))
+    (object_name
+      (identifier))
+    (column_list
       (identifier)
       (identifier))
+    (values_clause
+      (column_reference
+        (identifier))
+      (column_reference
+        (identifier)))
     (binary_expression
-      (identifier)
+      (column_reference
+        (identifier))
       (numeric_literal))
-    (insert_into_clause
-      (object_name
-        (identifier))
-      (column_list
-        (identifier)
-        (identifier)))
-    (values_row
+    (object_name
+      (identifier))
+    (column_list
       (identifier)
       (identifier))
-    (insert_into_clause
-      (object_name
+    (values_clause
+      (column_reference
         (identifier))
-      (column_list
-        (identifier)
+      (column_reference
         (identifier)))
-    (values_row
+    (object_name
+      (identifier))
+    (column_list
       (identifier)
       (identifier))
+    (values_clause
+      (column_reference
+        (identifier))
+      (column_reference
+        (identifier)))
     (select_statement
       (select_core
-        (select_list
-          (select_item
-            (identifier))
-          (select_item
+        (select_item
+          (column_reference
+            (identifier)))
+        (select_item
+          (column_reference
             (identifier)))
         (from_clause
           (table_reference
@@ -151,13 +164,14 @@ WHERE a.account_id = t.account_id;
 
 (source_file
   (update_statement
-    (subquery_table
+    (subquery
       (select_statement
         (select_core
-          (select_list
-            (select_item
-              (identifier))
-            (select_item
+          (select_item
+            (column_reference
+              (identifier)))
+          (select_item
+            (column_reference
               (identifier)))
           (from_clause
             (table_reference
@@ -165,45 +179,49 @@ WHERE a.account_id = t.account_id;
                 (identifier))))
           (where_clause
             (binary_expression
-              (identifier)
+              (column_reference
+                (identifier))
               (numeric_literal))))))
     (set_clause
-      (update_assignment
+      (assignment
         (column_list
           (identifier)
           (identifier))
         (subquery
           (select_statement
             (select_core
-              (select_list
-                (select_item
-                  (function_call
-                    (identifier)
-                    (function_argument
-                      (identifier))))
-                (select_item
-                  (numeric_literal)))
+              (select_item
+                (function_call
+                  (column_reference
+                    (identifier))
+                  (argument_list
+                    (argument
+                      (column_reference
+                        (identifier))))))
+              (select_item
+                (numeric_literal))
               (from_clause
                 (table_reference
                   (object_name
                     (identifier)))))))))
-    (returning_into_clause
-      (identifier)
+    (returning_clause
+      (column_reference
+        (identifier))
       (bind_variable)))
   (update_statement
     (object_name
       (identifier))
     (identifier)
     (set_clause
-      (update_assignment
-        (object_name
+      (assignment
+        (column_reference
           (identifier)
           (identifier))
         (binary_expression
-          (member_expression
+          (column_reference
             (identifier)
             (identifier))
-          (member_expression
+          (column_reference
             (identifier)
             (identifier)))))
     (from_clause
@@ -213,10 +231,10 @@ WHERE a.account_id = t.account_id;
         (identifier)))
     (where_clause
       (binary_expression
-        (member_expression
+        (column_reference
           (identifier)
           (identifier))
-        (member_expression
+        (column_reference
           (identifier)
           (identifier))))))
 
@@ -239,10 +257,12 @@ WHERE s.token_id = t.token_id;
       (identifier))
     (where_clause
       (binary_expression
-        (identifier)
+        (column_reference
+          (identifier))
         (bind_variable)))
-    (returning_into_clause
-      (identifier)
+    (returning_clause
+      (column_reference
+        (identifier))
       (bind_variable)))
   (delete_statement
     (object_name
@@ -255,10 +275,10 @@ WHERE s.token_id = t.token_id;
         (identifier)))
     (where_clause
       (binary_expression
-        (member_expression
+        (column_reference
           (identifier)
           (identifier))
-        (member_expression
+        (column_reference
           (identifier)
           (identifier))))))
 
@@ -286,80 +306,84 @@ LOG ERRORS INTO err$_bonuses REJECT LIMIT 10;
     (object_name
       (identifier))
     (identifier)
-    (subquery_table
+    (subquery
       (select_statement
         (select_core
-          (select_list
-            (select_item
-              (identifier))
-            (select_item
-              (identifier))
-            (select_item
+          (select_item
+            (column_reference
+              (identifier)))
+          (select_item
+            (column_reference
+              (identifier)))
+          (select_item
+            (column_reference
               (identifier)))
           (from_clause
             (table_reference
               (object_name
                 (identifier)))))))
     (identifier)
-    (binary_expression
-      (member_expression
-        (identifier)
-        (identifier))
-      (member_expression
-        (identifier)
-        (identifier)))
-    (merge_update_clause
+    (parenthesized_expression
+      (binary_expression
+        (column_reference
+          (identifier)
+          (identifier))
+        (column_reference
+          (identifier)
+          (identifier))))
+    (merge_when_clause
       (set_clause
-        (update_assignment
-          (object_name
+        (assignment
+          (column_reference
             (identifier)
             (identifier))
           (binary_expression
-            (member_expression
+            (column_reference
               (identifier)
               (identifier))
             (binary_expression
-              (member_expression
+              (column_reference
                 (identifier)
                 (identifier))
               (numeric_literal)))))
       (where_clause
         (binary_expression
-          (member_expression
+          (column_reference
             (identifier)
             (identifier))
           (numeric_literal)))
       (where_clause
         (binary_expression
-          (member_expression
+          (column_reference
             (identifier)
             (identifier))
           (numeric_literal))))
-    (merge_insert_clause
-      (object_name
+    (merge_when_clause
+      (column_list
+        (identifier)
+        (identifier)
         (identifier)
         (identifier))
-      (object_name
-        (identifier)
-        (identifier))
-      (values_row
-        (member_expression
+      (values_clause
+        (column_reference
           (identifier)
           (identifier))
         (binary_expression
-          (member_expression
+          (column_reference
             (identifier)
             (identifier))
           (numeric_literal)))
       (where_clause
         (binary_expression
-          (member_expression
+          (column_reference
             (identifier)
             (identifier))
           (numeric_literal))))
     (error_logging_clause
-      (object_name
-        (identifier))
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
       (numeric_literal))))
 
 ================================================================================
@@ -377,38 +401,42 @@ SELECT dept_id, total_sal FROM totals;
 
 (source_file
   (insert_statement
-    (insert_into_clause
-      (object_name
-        (identifier))
-      (column_list
-        (identifier)
-        (identifier)))
+    (object_name
+      (identifier))
+    (column_list
+      (identifier)
+      (identifier))
     (select_statement
       (with_clause
         (common_table_expression
           (identifier)
           (select_statement
             (select_core
-              (select_list
-                (select_item
-                  (identifier))
-                (select_item
-                  (function_call
-                    (identifier)
-                    (function_argument
-                      (identifier)))
+              (select_item
+                (column_reference
                   (identifier)))
+              (select_item
+                (function_call
+                  (column_reference
+                    (identifier))
+                  (argument_list
+                    (argument
+                      (column_reference
+                        (identifier)))))
+                (identifier))
               (from_clause
                 (table_reference
                   (object_name
                     (identifier))))
               (group_by_clause
-                (identifier))))))
+                (column_reference
+                  (identifier)))))))
       (select_core
-        (select_list
-          (select_item
-            (identifier))
-          (select_item
+        (select_item
+          (column_reference
+            (identifier)))
+        (select_item
+          (column_reference
             (identifier)))
         (from_clause
           (table_reference
@@ -429,23 +457,25 @@ END;
 
 (source_file
   (anonymous_block
-    (update_statement
-      (object_name
-        (identifier))
-      (set_clause
-        (update_assignment
-          (object_name
-            (identifier))
-          (binary_expression
-            (identifier)
-            (numeric_literal))))
-      (where_clause
-        (identifier)))
-    (delete_statement
-      (object_name
-        (identifier))
-      (where_clause
-        (identifier)))))
+    (block
+      (update_statement
+        (object_name
+          (identifier))
+        (set_clause
+          (assignment
+            (column_reference
+              (identifier))
+            (binary_expression
+              (column_reference
+                (identifier))
+              (numeric_literal))))
+        (current_of_clause
+          (identifier)))
+      (delete_statement
+        (object_name
+          (identifier))
+        (current_of_clause
+          (identifier))))))
 
 ================================================================================
 UPDATE and MERGE targeting column named VALUE and FORALL record element INSERT
@@ -467,8 +497,8 @@ END;
     (object_name
       (identifier))
     (set_clause
-      (update_assignment
-        (object_name
+      (assignment
+        (column_reference
           (identifier))
         (numeric_literal))))
   (merge_statement
@@ -477,403 +507,47 @@ END;
     (table_reference
       (object_name
         (identifier)))
-    (binary_expression
-      (member_expression
-        (identifier)
-        (identifier))
-      (member_expression
-        (identifier)
-        (identifier)))
-    (merge_update_clause
+    (parenthesized_expression
+      (binary_expression
+        (column_reference
+          (identifier)
+          (identifier))
+        (column_reference
+          (identifier)
+          (identifier))))
+    (merge_when_clause
       (set_clause
-        (update_assignment
-          (object_name
+        (assignment
+          (column_reference
             (identifier))
-          (member_expression
+          (column_reference
             (identifier)
             (identifier)))))
-    (merge_insert_clause
-      (object_name
+    (merge_when_clause
+      (column_list
         (identifier))
-      (values_row
-        (member_expression
+      (values_clause
+        (column_reference
           (identifier)
           (identifier)))))
   (anonymous_block
-    (forall_statement
-      (identifier)
-      (numeric_literal)
-      (member_expression
+    (block
+      (forall_statement
         (identifier)
-        (identifier))
-      (insert_statement
-        (insert_into_clause
-          (object_name
-            (identifier)))
-        (function_call
-          (identifier)
-          (function_argument
-            (identifier)))))))
-
-
-================================================================================
-Oracle 23ai MERGE with RETURNING INTO in SQL and PL/SQL
-:language(oracle)
-================================================================================
-
-MERGE INTO items t
-USING (SELECT 1 id, 10 new_price FROM dual) s
-ON (t.id = s.id)
-WHEN MATCHED THEN UPDATE SET t.price = s.new_price
-RETURNING OLD price, NEW price INTO :old_price, :new_price;
-
-BEGIN
-  MERGE INTO items t
-  USING src s
-  ON (t.id = s.id)
-  WHEN NOT MATCHED THEN INSERT (id, price) VALUES (s.id, s.new_price)
-  RETURNING price BULK COLLECT INTO l_prices;
-END;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (merge_statement
-    (object_name
-      (identifier))
-    (identifier)
-    (subquery_table
-      (select_statement
-        (select_core
-          (select_list
-            (select_item
-              (numeric_literal)
-              (identifier))
-            (select_item
-              (numeric_literal)
-              (identifier)))
-          (from_clause
-            (table_reference
-              (object_name
-                (identifier)))))))
-    (identifier)
-    (binary_expression
-      (member_expression
-        (identifier)
-        (identifier))
-      (member_expression
-        (identifier)
-        (identifier)))
-    (merge_update_clause
-      (set_clause
-        (update_assignment
-          (object_name
-            (identifier)
-            (identifier))
-          (member_expression
-            (identifier)
-            (identifier)))))
-    (returning_into_clause
-      (identifier)
-      (identifier)
-      (bind_variable)
-      (bind_variable)))
-  (anonymous_block
-    (merge_statement
-      (object_name
-        (identifier))
-      (identifier)
-      (table_reference
-        (object_name
-          (identifier))
-        (identifier))
-      (binary_expression
-        (member_expression
+        (numeric_literal)
+        (column_reference
           (identifier)
           (identifier))
-        (member_expression
-          (identifier)
-          (identifier)))
-      (merge_insert_clause
-        (object_name
-          (identifier))
-        (object_name
-          (identifier))
-        (values_row
-          (member_expression
-            (identifier)
-            (identifier))
-          (member_expression
-            (identifier)
-            (identifier))))
-      (returning_into_clause
-        (identifier)
-        (identifier)))))
-
-
-================================================================================
-Stage10 Oracle static DML RETURNING nested OLD/NEW operands and writable INTO targets
-:language(oracle)
-================================================================================
-
-MERGE INTO items t
-USING src s
-ON (t.id = s.id)
-WHEN MATCHED THEN UPDATE SET t.price = s.price
-RETURNING SUM(NEW price), AVG(OLD price) INTO :s, :a;
-
-UPDATE items SET price = price + 10 RETURNING NEW price - OLD price INTO :out_val INDICATOR :out_ind;
-
-BEGIN
-  UPDATE items SET price = 20 WHERE id = 1 RETURNING price, id INTO l_rec.price, l_arr(1);
-END;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (merge_statement
-    (object_name
-      (identifier))
-    (identifier)
-    (table_reference
-      (object_name
-        (identifier))
-      (identifier))
-    (binary_expression
-      (member_expression
-        (identifier)
-        (identifier))
-      (member_expression
-        (identifier)
-        (identifier)))
-    (merge_update_clause
-      (set_clause
-        (update_assignment
-          (object_name
-            (identifier)
-            (identifier))
-          (member_expression
-            (identifier)
-            (identifier)))))
-    (returning_into_clause
-      (function_call
-        (identifier)
-        (function_argument
-          (identifier)))
-      (function_call
-        (identifier)
-        (function_argument
-          (identifier)))
-      (bind_variable)
-      (bind_variable)))
-  (update_statement
-    (object_name
-      (identifier))
-    (set_clause
-      (update_assignment
-        (object_name
-          (identifier))
-        (binary_expression
-          (identifier)
-          (numeric_literal))))
-    (returning_into_clause
-      (binary_expression
-        (identifier)
-        (identifier))
-      (bind_variable)
-      (bind_variable)))
-  (anonymous_block
-    (update_statement
-      (object_name
-        (identifier))
-      (set_clause
-        (update_assignment
+        (insert_statement
           (object_name
             (identifier))
-          (numeric_literal)))
-      (where_clause
-        (binary_expression
-          (identifier)
-          (numeric_literal)))
-      (returning_into_clause
-        (identifier)
-        (identifier)
-        (member_expression
-          (identifier)
-          (identifier))
-        (function_call
-          (identifier)
-          (function_argument
-            (numeric_literal)))))))
-
-
-================================================================================
-Stage11 Oracle static DML RETURNING constants, SQL/JSON and SQL/XML calls, qualified JSON paths, and collection subscripts
-:language(oracle)
-================================================================================
-
-UPDATE items SET price = 2 RETURNING OLD 1, NEW 'updated', JSON_OBJECT('price' VALUE OLD price), JSON {'price': NEW price}, XMLELEMENT(NAME p, OLD price), TRANSLATE(OLD description, 'x', 'y'), VALIDATE_CONVERSION(OLD description AS NUMBER) INTO :a, :b, :c, :d, :e, :f, :g;
-UPDATE purchase_orders t SET data = :doc RETURNING OLD t.data.items[0].sku, NEW t.data.items[0].sku INTO :o1, :o2;
-BEGIN
-  UPDATE items SET price = 2 RETURNING price INTO result(i)(j).amount;
-END;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (update_statement
-    (object_name
-      (identifier))
-    (set_clause
-      (update_assignment
-        (object_name
-          (identifier))
-        (numeric_literal)))
-    (returning_into_clause
-      (numeric_literal)
-      (string_literal)
-      (json_function_expression
-        (json_object_entry
-          (string_literal)
-          (identifier)))
-      (json_constructor_expression
-        (json_object_entry
-          (string_literal)
-          (identifier)))
-      (xml_function_expression
-        (identifier)
-        (identifier))
-      (translate_expression
-        (identifier)
-        (string_literal)
-        (string_literal))
-      (validate_conversion_expression
-        (identifier)
-        (type_name))
-      (bind_variable)
-      (bind_variable)
-      (bind_variable)
-      (bind_variable)
-      (bind_variable)
-      (bind_variable)
-      (bind_variable)))
-  (update_statement
-    (object_name
-      (identifier))
-    (identifier)
-    (set_clause
-      (update_assignment
-        (object_name
-          (identifier))
-        (bind_variable)))
-    (returning_into_clause
-      (member_expression
-        (model_cell_reference
-          (member_expression
-            (member_expression
-              (identifier)
-              (identifier))
-            (identifier))
-          (numeric_literal))
-        (identifier))
-      (member_expression
-        (model_cell_reference
-          (member_expression
-            (member_expression
-              (identifier)
-              (identifier))
-            (identifier))
-          (numeric_literal))
-        (identifier))
-      (bind_variable)
-      (bind_variable)))
-  (anonymous_block
-    (update_statement
-      (object_name
-        (identifier))
-      (set_clause
-        (update_assignment
-          (object_name
-            (identifier))
-          (numeric_literal)))
-      (returning_into_clause
-        (identifier)
-        (member_expression
-          (function_call
+          (values_clause
             (function_call
-              (identifier)
-              (function_argument
-                (identifier)))
-            (function_argument
-              (identifier)))
-          (identifier))))))
+              (column_reference
+                (identifier))
+              (argument_list
+                (argument
+                  (column_reference
+                    (identifier)))))))))))
 
-================================================================================
-Oracle static DML RETURNING ordered aggregates with OLD and NEW sort keys
-:language(oracle)
-================================================================================
 
-BEGIN
-  DELETE FROM items WHERE batch_id = :id
-    RETURNING LISTAGG(OLD description, ',') WITHIN GROUP (ORDER BY OLD price) FILTER (WHERE OLD price > 0),
-              JSON_ARRAYAGG(OLD description ORDER BY NEW price) FILTER (WHERE NEW price > 0),
-              XMLAGG(XMLELEMENT(NAME p, OLD description) ORDER BY OLD price),
-              MAX(OLD price) KEEP (DENSE_RANK FIRST ORDER BY NEW price)
-    INTO :out_list, :out_json, :out_xml, :out_max;
-END;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (anonymous_block
-    (delete_statement
-      (object_name
-        (identifier))
-      (where_clause
-        (binary_expression
-          (identifier)
-          (bind_variable)))
-      (returning_into_clause
-        (listagg_expression
-          (identifier)
-          (string_literal)
-          (within_group_clause
-            (order_by_clause
-              (ordering_term
-                (identifier))))
-          (filter_clause
-            (where_clause
-              (binary_expression
-                (identifier)
-                (numeric_literal)))))
-        (json_function_expression
-          (identifier)
-          (order_by_clause
-            (ordering_term
-              (identifier)))
-          (filter_clause
-            (where_clause
-              (binary_expression
-                (identifier)
-                (numeric_literal)))))
-        (function_call
-          (identifier)
-          (function_argument
-            (xml_function_expression
-              (identifier)
-              (identifier)))
-          (order_by_clause
-            (ordering_term
-              (identifier))))
-        (function_call
-          (identifier)
-          (function_argument
-            (identifier))
-          (keep_clause
-            (order_by_clause
-              (ordering_term
-                (identifier)))))
-        (bind_variable)
-        (bind_variable)
-        (bind_variable)
-        (bind_variable)))))

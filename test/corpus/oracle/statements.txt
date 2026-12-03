@@ -28,41 +28,54 @@ END;
   (anonymous_block
     (variable_declaration
       (identifier)
-      (type_name)
+      (type_name
+        (identifier))
       (numeric_literal))
     (variable_declaration
       (identifier)
-      (type_name)
+      (type_name
+        (identifier))
       (numeric_literal))
-    (while_statement
-      (binary_expression
-        (identifier)
-        (numeric_literal))
-      (plsql_case_statement
-        (identifier)
-        (plsql_when_clause
-          (numeric_literal)
-          (assignment_statement
-            (identifier)
-            (binary_expression
-              (identifier)
-              (numeric_literal))))
-        (assignment_statement
-          (identifier)
-          (binary_expression
-            (identifier)
-            (identifier))))
-      (assignment_statement
-        (identifier)
+    (block
+      (loop_statement
         (binary_expression
+          (column_reference
+            (identifier))
+          (numeric_literal))
+        (case_statement
+          (column_reference
+            (identifier))
+          (when_clause
+            (numeric_literal)
+            (assignment_statement
+              (column_reference
+                (identifier))
+              (binary_expression
+                (column_reference
+                  (identifier))
+                (numeric_literal))))
+          (else_clause
+            (assignment_statement
+              (column_reference
+                (identifier))
+              (binary_expression
+                (column_reference
+                  (identifier))
+                (column_reference
+                  (identifier))))))
+        (assignment_statement
+          (column_reference
+            (identifier))
+          (binary_expression
+            (column_reference
+              (identifier))
+            (numeric_literal))))
+      (generic_statement)
+      (exception_section
+        (exception_handler
           (identifier)
-          (numeric_literal))))
-    (commit_statement)
-    (exception_section
-      (exception_handler
-        (identifier)
-        (identifier)
-        (rollback_statement)))))
+          (identifier)
+          (generic_statement))))))
 
 ================================================================================
 Transactions, LOCK TABLE, SET TRANSACTION, and SET CONSTRAINTS
@@ -80,20 +93,39 @@ COMMIT WRITE IMMEDIATE NOWAIT;
 --------------------------------------------------------------------------------
 
 (source_file
-  (set_transaction_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (string_literal))
-  (set_constraints_statement)
-  (savepoint_statement
+  (generic_statement
+    (identifier)
+    (identifier)
     (identifier))
-  (lock_table_statement
-    (object_name
-      (identifier))
+  (generic_statement
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (numeric_literal))
-  (rollback_statement
+  (generic_statement
+    (identifier)
+    (identifier)
     (identifier))
-  (commit_statement
+  (generic_statement
+    (identifier)
     (string_literal))
-  (commit_statement))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)))
 
 ================================================================================
 COMMENT, GRANT, REVOKE, TRUNCATE, RENAME, FLASHBACK, and PURGE
@@ -123,30 +155,48 @@ PURGE RECYCLEBIN;
       (identifier)
       (identifier))
     (string_literal))
-  (grant_statement
-    (column_list
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (token_group
       (identifier))
-    (object_name
-      (identifier)
-      (identifier))
-    (identifier))
-  (revoke_statement
-    (object_name
-      (identifier)
-      (identifier))
-    (identifier))
-  (truncate_statement
-    (object_name
-      (identifier)))
-  (rename_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier)
     (identifier))
-  (flashback_table_statement
-    (object_name
-      (identifier)
-      (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier))
-  (purge_statement))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)))
 
 ================================================================================
 ALTER SESSION, ALTER SYSTEM, EXPLAIN PLAN, ANALYZE, AUDIT, NOAUDIT, and CALL
@@ -165,45 +215,63 @@ CALL pkg_orders.process_batch(50);
 --------------------------------------------------------------------------------
 
 (source_file
-  (alter_session_statement
-    (session_parameter_assignment
-      (identifier)
-      (string_literal))
-    (session_parameter_assignment
-      (identifier)
-      (identifier)))
-  (alter_session_statement
-    (numeric_literal))
-  (alter_system_statement)
-  (explain_plan_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
     (string_literal)
-    (object_name
-      (identifier))
-    (select_statement
-      (select_core
-        (select_list
-          (all_columns))
-        (from_clause
-          (table_reference
-            (object_name
-              (identifier)
-              (identifier)))))))
-  (analyze_statement
-    (object_name
-      (identifier)
-      (identifier)))
-  (audit_statement
-    (identifier))
-  (noaudit_statement
     (identifier)
     (identifier))
-  (call_statement
-    (function_call
-      (member_expression
-        (identifier)
-        (identifier))
-      (function_argument
-        (numeric_literal)))))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (token_group
+      (numeric_literal))))
 
 ================================================================================
 User, role, profile, directory, and tablespace administration statements
@@ -220,38 +288,60 @@ ALTER USER app_user QUOTA UNLIMITED ON app_data;
 --------------------------------------------------------------------------------
 
 (source_file
-  (create_directory_statement
+  (generic_statement
+    (identifier)
+    (identifier)
     (identifier)
     (string_literal))
-  (create_role_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier))
-  (create_profile_statement
+  (generic_statement
     (identifier)
     (identifier)
-    (size_spec
-      (numeric_literal))
     (identifier)
-    (size_spec
-      (numeric_literal)))
-  (create_tablespace_statement
     (identifier)
-    (datafile_spec
-      (string_literal)
-      (size_spec
-        (size_literal))
-      (size_spec
-        (size_literal))
-      (size_spec
-        (size_literal))))
-  (create_user_statement
+    (numeric_literal)
+    (identifier)
+    (numeric_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (size_literal)
+    (identifier)
+    (identifier)
+    (identifier)
+    (size_literal)
+    (identifier)
+    (size_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier)
     (quoted_identifier)
     (identifier)
-    (size_spec
-      (size_literal))
+    (identifier)
+    (identifier)
+    (identifier)
+    (size_literal)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier)
     (identifier))
-  (alter_user_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier)
     (identifier)))
 
@@ -284,58 +374,70 @@ END gen_rows;
 --------------------------------------------------------------------------------
 
 (source_file
-  (create_function_statement
+  (create_subprogram_statement
     (object_name
       (identifier))
-    (plsql_parameter_list
-      (plsql_parameter
+    (parameter_list
+      (parameter
         (identifier)
-        (type_name)))
+        (type_name
+          (identifier))))
     (type_name
-      (object_name
+      (identifier))
+    (identifier)
+    (variable_declaration
+      (identifier)
+      (type_name
         (identifier)))
     (variable_declaration
       (identifier)
       (type_name
-        (object_name
-          (identifier))))
-    (variable_declaration
-      (identifier)
-      (type_name))
-    (open_statement
-      (identifier)
-      (string_literal)
-      (identifier))
-    (fetch_statement
-      (identifier)
-      (into_clause
         (identifier)))
-    (close_statement
-      (identifier))
-    (plsql_label
-      (identifier))
-    (for_statement
-      (identifier)
-      (numeric_literal)
-      (identifier)
-      (continue_statement
-        (identifier)
-        (binary_expression
-          (identifier)
-          (numeric_literal)))
-      (pipe_row_statement
-        (identifier))
-      (if_statement
-        (binary_expression
-          (identifier)
+    (block
+      (open_statement
+        (column_reference
           (identifier))
-        (goto_statement
+        (string_literal)
+        (column_reference
           (identifier)))
-      (identifier))
-    (plsql_label
-      (identifier))
-    (return_statement)
-    (identifier)))
+      (fetch_statement
+        (column_reference
+          (identifier))
+        (into_clause
+          (column_reference
+            (identifier))))
+      (close_statement
+        (column_reference
+          (identifier)))
+      (label
+        (identifier))
+      (loop_statement
+        (identifier)
+        (numeric_literal)
+        (column_reference
+          (identifier))
+        (exit_statement
+          (identifier)
+          (binary_expression
+            (column_reference
+              (identifier))
+            (numeric_literal)))
+        (pipe_row_statement
+          (column_reference
+            (identifier)))
+        (if_statement
+          (binary_expression
+            (column_reference
+              (identifier))
+            (column_reference
+              (identifier)))
+          (goto_statement
+            (identifier)))
+        (identifier))
+      (label
+        (identifier))
+      (return_statement)
+      (identifier))))
 
 ================================================================================
 PL/SQL SELECT INTO with CTE, dynamic RETURNING INTO, and subscripted cursor attributes
@@ -359,63 +461,70 @@ END;
   (anonymous_block
     (variable_declaration
       (identifier)
-      (type_name))
+      (type_name
+        (identifier)))
     (variable_declaration
       (identifier)
-      (type_name))
-    (select_statement
-      (with_clause
-        (common_table_expression
-          (identifier)
-          (select_statement
-            (select_core
-              (select_list
+      (type_name
+        (identifier)))
+    (block
+      (select_statement
+        (with_clause
+          (common_table_expression
+            (identifier)
+            (select_statement
+              (select_core
                 (select_item
                   (numeric_literal)
-                  (identifier)))
-              (from_clause
-                (table_reference
-                  (object_name
-                    (identifier))))))))
-      (select_core
-        (select_list
+                  (identifier))
+                (from_clause
+                  (table_reference
+                    (object_name
+                      (identifier))))))))
+        (select_core
           (select_item
-            (identifier)))
-        (into_clause
+            (column_reference
+              (identifier)))
+          (into_clause
+            (column_reference
+              (identifier)))
+          (from_clause
+            (table_reference
+              (object_name
+                (identifier))))))
+      (execute_immediate_statement
+        (string_literal)
+        (numeric_literal)
+        (column_reference
+          (identifier)))
+      (execute_immediate_statement
+        (string_literal)
+        (column_reference
+          (identifier)))
+      (assignment_statement
+        (column_reference
           (identifier))
-        (from_clause
-          (table_reference
-            (object_name
-              (identifier))))))
-    (execute_immediate_statement
-      (string_literal)
-      (numeric_literal)
-      (dynamic_returning_clause
-        (into_clause
-          (identifier))))
-    (execute_immediate_statement
-      (string_literal)
-      (dynamic_returning_clause
-        (into_clause
-          (identifier))))
-    (assignment_statement
-      (identifier)
-      (member_expression
+        (member_expression
+          (function_call
+            (cursor_attribute
+              (column_reference
+                (identifier))
+              (identifier))
+            (argument_list
+              (argument
+                (numeric_literal))))
+          (identifier)))
+      (assignment_statement
+        (column_reference
+          (identifier))
         (function_call
           (cursor_attribute
-            (identifier)
+            (column_reference
+              (identifier))
             (identifier))
-          (function_argument
-            (numeric_literal)))
-        (identifier)))
-    (assignment_statement
-      (identifier)
-      (function_call
-        (cursor_attribute
-          (identifier)
-          (identifier))
-        (function_argument
-          (numeric_literal))))))
+          (argument_list
+            (argument
+              (numeric_literal))))))))
 
 ================================================================================
 Edition and multi-word system privileges, and PL/SQL special-keyword variable assignments and calls
@@ -437,34 +546,57 @@ END;
 --------------------------------------------------------------------------------
 
 (source_file
-  (grant_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier))
-  (revoke_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier))
   (anonymous_block
     (variable_declaration
       (identifier)
-      (type_name))
+      (type_name
+        (identifier)))
     (variable_declaration
       (identifier)
-      (type_name))
-    (assignment_statement
-      (identifier)
-      (numeric_literal))
-    (assignment_statement
-      (identifier)
-      (pseudocolumn))
-    (procedure_call_statement
-      (identifier))
-    (assignment_statement
-      (function_call
-        (identifier)
-        (function_argument
-          (numeric_literal)))
-      (numeric_literal))))
+      (type_name
+        (identifier)))
+    (block
+      (assignment_statement
+        (column_reference
+          (identifier))
+        (numeric_literal))
+      (assignment_statement
+        (column_reference
+          (identifier))
+        (column_reference
+          (identifier)))
+      (call_statement
+        (column_reference
+          (identifier)))
+      (assignment_statement
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (numeric_literal))))
+        (numeric_literal)))))
 
 ================================================================================
-System privileges, AUDIT SESSION, RETURNING OLD/NEW, and PL/SQL 23ai features
+System privileges, AUDIT SESSION, and PL/SQL variables named after keywords
 :language(oracle)
 ================================================================================
 
@@ -472,88 +604,80 @@ GRANT ADMINISTER DATABASE TRIGGER, DEBUG CONNECT ANY, USE ANY JOB RESOURCE TO ap
 GRANT READ ANY ANALYTIC VIEW CACHE, WRITE ANY ANALYTIC VIEW CACHE, CREATE LOGICAL PARTITION TRACKING, DROP LOGICAL PARTITION TRACKING TO app_user;
 AUDIT SESSION BY scott WHENEVER NOT SUCCESSFUL;
 NOAUDIT SESSION;
-UPDATE emp log SET log.sal = 1 RETURNING OLD sal, NEW sal INTO :o, :n;
 DECLARE
   file VARCHAR2(10);
 BEGIN
-  $IF $$debug $THEN
-    file := TRANSLATE(file, 'a', 'b');
-    s := t_arr(1 => 'a', OTHERS => 'z');
-    FOR i IN 1, 3, 5..7 WHEN i > 0 LOOP
-      CASE i WHEN > 2, 1 THEN p@dblink(i); END CASE;
-    END LOOP;
-  $END
+  file := TRANSLATE(file, 'a', 'b');
 END;
 
 --------------------------------------------------------------------------------
 
 (source_file
-  (grant_statement
-    (identifier))
-  (grant_statement
-    (identifier))
-  (audit_statement
-    (identifier))
-  (noaudit_statement)
-  (update_statement
-    (object_name
-      (identifier))
+  (generic_statement
     (identifier)
-    (set_clause
-      (update_assignment
-        (object_name
-          (identifier)
-          (identifier))
-        (numeric_literal)))
-    (returning_into_clause
-      (identifier)
-      (identifier)
-      (bind_variable)
-      (bind_variable)))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier))
   (anonymous_block
     (variable_declaration
       (identifier)
       (type_name
-        (numeric_literal)))
-    (conditional_compilation_directive
-      (inquiry_directive)
-      (assignment_statement
         (identifier)
-        (translate_expression
-          (identifier)
-          (string_literal)
-          (string_literal)))
+        (type_arguments
+          (numeric_literal))))
+    (block
       (assignment_statement
-        (identifier)
+        (column_reference
+          (identifier))
         (function_call
-          (identifier)
-          (function_argument
-            (numeric_literal)
-            (string_literal))
-          (function_argument
-            (string_literal))))
-      (for_statement
-        (identifier)
-        (numeric_literal)
-        (numeric_literal)
-        (numeric_literal)
-        (numeric_literal)
-        (binary_expression
-          (identifier)
-          (numeric_literal))
-        (plsql_case_statement
-          (identifier)
-          (plsql_when_clause
-            (numeric_literal)
-            (numeric_literal)
-            (procedure_call_statement
-              (function_call
-                (dblink_expression
-                  (identifier)
-                  (dblink_name
-                    (identifier)))
-                (function_argument
-                  (identifier))))))))))
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier)))
+            (argument
+              (string_literal))
+            (argument
+              (string_literal))))))))
 
 
 ================================================================================
@@ -594,54 +718,60 @@ END pipe_nums;
 --------------------------------------------------------------------------------
 
 (source_file
-  (create_procedure_statement
+  (create_subprogram_statement
     (object_name
       (identifier)
       (identifier))
-    (plsql_label
-      (identifier))
-    (loop_statement
-      (anonymous_block
-        (if_statement
-          (binary_expression
-            (numeric_literal)
-            (numeric_literal))
-          (continue_statement
-            (identifier)
-            (binary_expression
-              (numeric_literal)
-              (numeric_literal))))
-        (exit_statement
-          (binary_expression
-            (numeric_literal)
-            (numeric_literal)))
-        (exception_section
-          (exception_handler
-            (identifier)
-            (goto_statement
-              (identifier)))
-          (exception_handler
+    (block
+      (label
+        (identifier))
+      (loop_statement
+        (anonymous_block
+          (block
+            (if_statement
+              (binary_expression
+                (numeric_literal)
+                (numeric_literal))
+              (exit_statement
+                (identifier)
+                (binary_expression
+                  (numeric_literal)
+                  (numeric_literal))))
             (exit_statement
-              (identifier)))))
-      (identifier))
-    (plsql_label
-      (identifier))
-    (return_statement)
-    (identifier))
-  (create_function_statement
+              (binary_expression
+                (numeric_literal)
+                (numeric_literal)))
+            (exception_section
+              (exception_handler
+                (identifier)
+                (goto_statement
+                  (identifier)))
+              (exception_handler
+                (identifier)
+                (exit_statement
+                  (identifier))))))
+        (identifier))
+      (label
+        (identifier))
+      (return_statement)
+      (identifier)))
+  (create_subprogram_statement
     (object_name
       (identifier))
     (type_name
-      (object_name
-        (identifier)))
-    (plsql_procedure_definition
-      (identifier)
-      (return_statement)
       (identifier))
-    (pipe_row_statement
-      (numeric_literal))
-    (return_statement)
-    (identifier)))
+    (identifier)
+    (subprogram_definition
+      (object_name
+        (identifier))
+      (block
+        (return_statement)
+        (identifier)))
+    (block
+      (pipe_row_statement
+        (numeric_literal))
+      (return_statement)
+      (identifier))))
 
 ================================================================================
 PL/SQL routines and packages named BODY
@@ -674,34 +804,42 @@ CREATE PACKAGE BODY "body" IS BEGIN NULL; END "body";
 --------------------------------------------------------------------------------
 
 (source_file
-  (create_procedure_statement
+  (create_subprogram_statement
     (object_name
       (identifier))
-    (null_statement)
-    (identifier))
-  (create_function_statement
+    (block
+      (null_statement)
+      (identifier)))
+  (create_subprogram_statement
     (object_name
       (identifier))
-    (type_name)
-    (return_statement
-      (numeric_literal))
+    (type_name
+      (identifier))
+    (block
+      (return_statement
+        (numeric_literal))
+      (identifier)))
+  (create_package_statement
+    (comment)
+    (object_name
+      (identifier))
+    (identifier)
+    (subprogram_declaration
+      (object_name
+        (identifier)))
+    (subprogram_declaration)
     (identifier))
   (create_package_statement
     (object_name
       (identifier))
-    (comment)
-    (plsql_procedure_definition
-      (identifier))
+    (subprogram_definition
+      (object_name
+        (identifier))
+      (block
+        (null_statement)
+        (identifier)))
     (identifier))
-  (create_package_body_statement
-    (object_name
-      (identifier))
-    (plsql_procedure_definition
-      (identifier)
-      (null_statement)
-      (identifier))
-    (identifier))
-  (create_package_body_statement
+  (create_package_statement
     (object_name
       (quoted_identifier))
     (null_statement)

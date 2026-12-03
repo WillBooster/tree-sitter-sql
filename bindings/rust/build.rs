@@ -49,12 +49,6 @@ fn main() {
                 src_dir.join(header).to_str().unwrap()
             );
         }
-        if dialect == "oracle" {
-            println!(
-                "cargo:rerun-if-changed={}",
-                src_dir.join("mle_scanner.h").to_str().unwrap()
-            );
-        }
         if dialect == "sqlite" {
             // The scanner includes the reserved words that script/generate writes beside it.
             println!(

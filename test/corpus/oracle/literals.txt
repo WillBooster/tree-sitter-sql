@@ -10,33 +10,32 @@ SELECT 0, 42, 3.14, .5, 10., 1e10, 2.5E-3, 1.0f, 1.0F, 2.5d, 2.5D, 7f, 9D FROM d
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (numeric_literal))
-        (select_item
-          (numeric_literal))
-        (select_item
-          (numeric_literal))
-        (select_item
-          (numeric_literal))
-        (select_item
-          (numeric_literal))
-        (select_item
-          (numeric_literal))
-        (select_item
-          (numeric_literal))
-        (select_item
-          (numeric_literal))
-        (select_item
-          (numeric_literal))
-        (select_item
-          (numeric_literal))
-        (select_item
-          (numeric_literal))
-        (select_item
-          (numeric_literal))
-        (select_item
-          (numeric_literal)))
+      (select_item
+        (numeric_literal))
+      (select_item
+        (numeric_literal))
+      (select_item
+        (numeric_literal))
+      (select_item
+        (numeric_literal))
+      (select_item
+        (numeric_literal))
+      (select_item
+        (numeric_literal))
+      (select_item
+        (numeric_literal))
+      (select_item
+        (numeric_literal))
+      (select_item
+        (numeric_literal))
+      (select_item
+        (numeric_literal))
+      (select_item
+        (numeric_literal))
+      (select_item
+        (numeric_literal))
+      (select_item
+        (numeric_literal))
       (from_clause
         (table_reference
           (object_name
@@ -55,17 +54,16 @@ line 2' FROM dual;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (string_literal))
-        (select_item
-          (string_literal))
-        (select_item
-          (string_literal))
-        (select_item
-          (string_literal))
-        (select_item
-          (string_literal)))
+      (select_item
+        (string_literal))
+      (select_item
+        (string_literal))
+      (select_item
+        (string_literal))
+      (select_item
+        (string_literal))
+      (select_item
+        (string_literal))
       (from_clause
         (table_reference
           (object_name
@@ -83,19 +81,18 @@ SELECT q'[it's [fine]]', Q'{a 'b' c}', q'<x > y>', q'(1)2)', q'!bang's!', nq'[un
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (string_literal))
-        (select_item
-          (string_literal))
-        (select_item
-          (string_literal))
-        (select_item
-          (string_literal))
-        (select_item
-          (string_literal))
-        (select_item
-          (string_literal)))
+      (select_item
+        (string_literal))
+      (select_item
+        (string_literal))
+      (select_item
+        (string_literal))
+      (select_item
+        (string_literal))
+      (select_item
+        (string_literal))
+      (select_item
+        (string_literal))
       (from_clause
         (table_reference
           (object_name
@@ -119,25 +116,34 @@ FROM dual;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (date_literal
-            (string_literal)))
-        (select_item
-          (timestamp_literal
-            (string_literal)))
-        (select_item
-          (interval_literal
-            (string_literal)
-            (numeric_literal)))
-        (select_item
-          (interval_literal
-            (string_literal)
-            (numeric_literal)
-            (numeric_literal)))
-        (select_item
-          (interval_literal
-            (string_literal))))
+      (select_item
+        (typed_literal
+          (identifier)
+          (string_literal)))
+      (select_item
+        (typed_literal
+          (identifier)
+          (string_literal)))
+      (select_item
+        (interval_literal
+          (string_literal)
+          (identifier)
+          (type_arguments
+            (numeric_literal))
+          (identifier)))
+      (select_item
+        (interval_literal
+          (string_literal)
+          (identifier)
+          (type_arguments
+            (numeric_literal))
+          (identifier)
+          (type_arguments
+            (numeric_literal))))
+      (select_item
+        (interval_literal
+          (string_literal)
+          (identifier)))
       (from_clause
         (table_reference
           (object_name
@@ -155,13 +161,12 @@ SELECT NULL, TRUE, FALSE FROM dual;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (null))
-        (select_item
-          (boolean_literal))
-        (select_item
-          (boolean_literal)))
+      (select_item
+        (null))
+      (select_item
+        (boolean_literal))
+      (select_item
+        (boolean_literal))
       (from_clause
         (table_reference
           (object_name
@@ -179,16 +184,18 @@ SELECT emp_1$#, v$session.sid, café, "Mixed Case #1" FROM dual;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (identifier))
-        (select_item
-          (member_expression
-            (identifier)
-            (identifier)))
-        (select_item
-          (identifier))
-        (select_item
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
           (quoted_identifier)))
       (from_clause
         (table_reference
@@ -207,17 +214,16 @@ SELECT :emp_id, :b$1#2, :1, :2, :"quoted bind" FROM dual;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (bind_variable))
-        (select_item
-          (bind_variable))
-        (select_item
-          (bind_variable))
-        (select_item
-          (bind_variable))
-        (select_item
-          (bind_variable)))
+      (select_item
+        (bind_variable))
+      (select_item
+        (bind_variable))
+      (select_item
+        (bind_variable))
+      (select_item
+        (bind_variable))
+      (select_item
+        (bind_variable))
       (from_clause
         (table_reference
           (object_name
@@ -242,11 +248,10 @@ FROM emp e;
     (select_core
       (comment)
       (comment)
-      (select_list
-        (select_item
-          (member_expression
-            (identifier)
-            (identifier))))
+      (select_item
+        (column_reference
+          (identifier)
+          (identifier)))
       (comment)
       (from_clause
         (table_reference
@@ -266,13 +271,12 @@ SELECT q'[arr[0] = 1]', q'!hello!!world!', NQ'{nested {braces} ok}' FROM dual;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (string_literal))
-        (select_item
-          (string_literal))
-        (select_item
-          (string_literal)))
+      (select_item
+        (string_literal))
+      (select_item
+        (string_literal))
+      (select_item
+        (string_literal))
       (from_clause
         (table_reference
           (object_name
@@ -293,8 +297,9 @@ END;
 
 (source_file
   (anonymous_block
-    (for_statement
-      (identifier)
-      (numeric_literal)
-      (numeric_literal)
-      (null_statement))))
+    (block
+      (loop_statement
+        (identifier)
+        (numeric_literal)
+        (numeric_literal)
+        (null_statement)))))

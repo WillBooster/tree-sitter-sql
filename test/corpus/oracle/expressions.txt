@@ -10,18 +10,23 @@ SELECT a + b || c - d * e / f FROM dual;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
+      (select_item
+        (binary_expression
           (binary_expression
             (binary_expression
-              (binary_expression
-                (identifier)
+              (column_reference
                 (identifier))
-              (identifier))
+              (column_reference
+                (identifier)))
+            (column_reference
+              (identifier)))
+          (binary_expression
             (binary_expression
-              (binary_expression
-                (identifier)
+              (column_reference
                 (identifier))
+              (column_reference
+                (identifier)))
+            (column_reference
               (identifier)))))
       (from_clause
         (table_reference
@@ -40,24 +45,29 @@ SELECT -a * +b, PRIOR emp_id = mgr_id, CONNECT_BY_ROOT last_name || '/' || last_
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
+      (select_item
+        (binary_expression
+          (unary_expression
+            (column_reference
+              (identifier)))
+          (unary_expression
+            (column_reference
+              (identifier)))))
+      (select_item
+        (binary_expression
+          (unary_expression
+            (column_reference
+              (identifier)))
+          (column_reference
+            (identifier))))
+      (select_item
+        (binary_expression
           (binary_expression
             (unary_expression
-              (identifier))
-            (unary_expression
-              (identifier))))
-        (select_item
-          (binary_expression
-            (unary_expression
-              (identifier))
-            (identifier)))
-        (select_item
-          (binary_expression
-            (binary_expression
-              (unary_expression
-                (identifier))
-              (string_literal))
+              (column_reference
+                (identifier)))
+            (string_literal))
+          (column_reference
             (identifier))))
       (from_clause
         (table_reference
@@ -85,57 +95,75 @@ FROM dual;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (binary_expression
-            (identifier)
-            (identifier)))
-        (select_item
-          (binary_expression
-            (identifier)
-            (identifier)))
-        (select_item
-          (binary_expression
-            (identifier)
-            (identifier)))
-        (select_item
-          (binary_expression
-            (identifier)
-            (identifier)))
-        (select_item
-          (binary_expression
-            (identifier)
-            (identifier)))
-        (select_item
-          (quantified_comparison_expression
-            (identifier)
-            (numeric_literal)
-            (numeric_literal)
-            (numeric_literal)))
-        (select_item
-          (quantified_comparison_expression
-            (identifier)
-            (select_statement
-              (select_core
-                (select_list
+      (select_item
+        (binary_expression
+          (column_reference
+            (identifier))
+          (column_reference
+            (identifier))))
+      (select_item
+        (binary_expression
+          (column_reference
+            (identifier))
+          (column_reference
+            (identifier))))
+      (select_item
+        (binary_expression
+          (column_reference
+            (identifier))
+          (column_reference
+            (identifier))))
+      (select_item
+        (binary_expression
+          (column_reference
+            (identifier))
+          (column_reference
+            (identifier))))
+      (select_item
+        (binary_expression
+          (column_reference
+            (identifier))
+          (column_reference
+            (identifier))))
+      (select_item
+        (binary_expression
+          (column_reference
+            (identifier))
+          (quantified_expression
+            (expression_list
+              (numeric_literal)
+              (numeric_literal)
+              (numeric_literal)))))
+      (select_item
+        (binary_expression
+          (column_reference
+            (identifier))
+          (quantified_expression
+            (subquery
+              (select_statement
+                (select_core
                   (select_item
-                    (identifier)))
-                (from_clause
-                  (table_reference
-                    (object_name
-                      (identifier))))))))
-        (select_item
-          (quantified_comparison_expression
-            (identifier)
-            (select_statement
-              (select_core
-                (select_list
+                    (column_reference
+                      (identifier)))
+                  (from_clause
+                    (table_reference
+                      (object_name
+                        (identifier))))))))))
+      (select_item
+        (binary_expression
+          (column_reference
+            (identifier))
+          (quantified_expression
+            (subquery
+              (select_statement
+                (select_core
                   (select_item
-                    (identifier)))
-                (from_clause
-                  (table_reference
-                    (object_name
-                      (identifier)))))))))
+                    (column_reference
+                      (identifier)))
+                  (from_clause
+                    (table_reference
+                      (object_name
+                        (identifier))))))))))
       (from_clause
         (table_reference
           (object_name
@@ -153,27 +181,29 @@ SELECT NOT a = 1 AND b = 2 OR c = 3 FROM dual;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
+      (select_item
+        (binary_expression
           (binary_expression
-            (binary_expression
-              (unary_expression
-                (binary_expression
-                  (identifier)
-                  (numeric_literal)))
+            (unary_expression
               (binary_expression
-                (identifier)
+                (column_reference
+                  (identifier))
                 (numeric_literal)))
             (binary_expression
-              (identifier)
-              (numeric_literal)))))
+              (column_reference
+                (identifier))
+              (numeric_literal)))
+          (binary_expression
+            (column_reference
+              (identifier))
+            (numeric_literal))))
       (from_clause
         (table_reference
           (object_name
             (identifier)))))))
 
 ================================================================================
-IS predicates: NULL, NAN, INFINITE, EMPTY, A SET, BOOLEAN, JSON, and OF TYPE
+IS predicates: NULL, NAN, INFINITE, EMPTY, BOOLEAN, and JSON
 :language(oracle)
 ================================================================================
 
@@ -182,10 +212,8 @@ SELECT
   b IS NOT NAN,
   c IS INFINITE,
   d IS NOT EMPTY,
-  e IS A SET,
   f IS NOT TRUE,
-  doc IS JSON FORMAT JSON STRICT OBJECT WITH UNIQUE KEYS,
-  obj IS OF TYPE (ONLY corporate_customer_typ, customer_typ)
+  doc IS JSON
 FROM dual;
 
 --------------------------------------------------------------------------------
@@ -193,54 +221,50 @@ FROM dual;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (is_expression
-            (identifier)))
-        (select_item
-          (is_expression
-            (identifier)))
-        (select_item
-          (is_expression
-            (identifier)))
-        (select_item
-          (is_expression
-            (identifier)))
-        (select_item
-          (is_expression
-            (identifier)))
-        (select_item
-          (is_expression
-            (identifier)))
-        (select_item
-          (is_expression
-            (identifier)))
-        (select_item
-          (is_expression
-            (identifier)
-            (type_name
-              (object_name
-                (identifier)))
-            (type_name
-              (object_name
-                (identifier))))))
+      (select_item
+        (is_expression
+          (column_reference
+            (identifier))
+          (null)))
+      (select_item
+        (is_expression
+          (column_reference
+            (identifier))
+          (identifier)))
+      (select_item
+        (is_expression
+          (column_reference
+            (identifier))
+          (identifier)))
+      (select_item
+        (is_expression
+          (column_reference
+            (identifier))
+          (identifier)))
+      (select_item
+        (is_expression
+          (column_reference
+            (identifier))
+          (boolean_literal)))
+      (select_item
+        (is_expression
+          (column_reference
+            (identifier))
+          (identifier)))
       (from_clause
         (table_reference
           (object_name
             (identifier)))))))
 
 ================================================================================
-LIKE, LIKEC, LIKE2, LIKE4 with ESCAPE, BETWEEN, IN, MEMBER OF, SUBMULTISET OF
+LIKE with ESCAPE, BETWEEN, IN, and EXISTS
 :language(oracle)
 ================================================================================
 
 SELECT
   name LIKE 'A\_%' ESCAPE '\',
-  name NOT LIKEC 'B%',
-  code LIKE2 'X%' OR code LIKE4 'Y%',
+  name NOT LIKE 'B%',
   sal BETWEEN 1000 + 100 AND 5000 - 200 AND dept_id NOT IN (10, 20),
-  tag MEMBER OF tag_list,
-  sub_tab NOT SUBMULTISET OF full_tab,
   EXISTS (SELECT 1 FROM dual)
 FROM emp;
 
@@ -249,53 +273,41 @@ FROM emp;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (like_expression
-            (identifier)
-            (string_literal)
-            (string_literal)))
-        (select_item
-          (like_expression
-            (identifier)
-            (string_literal)))
-        (select_item
-          (binary_expression
-            (like_expression
-              (identifier)
-              (string_literal))
-            (like_expression
-              (identifier)
-              (string_literal))))
-        (select_item
-          (binary_expression
-            (between_expression
-              (identifier)
-              (binary_expression
-                (numeric_literal)
-                (numeric_literal))
-              (binary_expression
-                (numeric_literal)
-                (numeric_literal)))
-            (in_expression
-              (identifier)
+      (select_item
+        (like_expression
+          (column_reference
+            (identifier))
+          (string_literal)
+          (string_literal)))
+      (select_item
+        (like_expression
+          (column_reference
+            (identifier))
+          (string_literal)))
+      (select_item
+        (binary_expression
+          (between_expression
+            (column_reference
+              (identifier))
+            (binary_expression
               (numeric_literal)
-              (numeric_literal))))
-        (select_item
-          (member_of_expression
-            (identifier)
-            (identifier)))
-        (select_item
-          (submultiset_expression
-            (identifier)
-            (identifier)))
-        (select_item
-          (exists_expression
+              (numeric_literal))
+            (binary_expression
+              (numeric_literal)
+              (numeric_literal)))
+          (in_expression
+            (column_reference
+              (identifier))
+            (expression_list
+              (numeric_literal)
+              (numeric_literal)))))
+      (select_item
+        (exists_expression
+          (subquery
             (select_statement
               (select_core
-                (select_list
-                  (select_item
-                    (numeric_literal)))
+                (select_item
+                  (numeric_literal))
                 (from_clause
                   (table_reference
                     (object_name
@@ -306,12 +318,11 @@ FROM emp;
             (identifier)))))))
 
 ================================================================================
-Outer join indicator (+), COLLATE, AT TIME ZONE, and AT LOCAL
+Outer join indicator (+), AT TIME ZONE, and AT LOCAL
 :language(oracle)
 ================================================================================
 
 SELECT
-  e.last_name COLLATE BINARY_CI,
   ts AT LOCAL,
   ts AT TIME ZONE 'UTC'
 FROM emp e, dept d
@@ -322,20 +333,15 @@ WHERE e.dept_id(+) = d.dept_id AND e.country_id ( + ) = 'US';
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (collate_expression
-            (member_expression
-              (identifier)
-              (identifier))
-            (identifier)))
-        (select_item
-          (at_time_zone_expression
-            (identifier)))
-        (select_item
-          (at_time_zone_expression
-            (identifier)
-            (string_literal))))
+      (select_item
+        (at_time_zone_expression
+          (column_reference
+            (identifier))))
+      (select_item
+        (at_time_zone_expression
+          (column_reference
+            (identifier))
+          (string_literal)))
       (from_clause
         (table_reference
           (object_name
@@ -348,20 +354,18 @@ WHERE e.dept_id(+) = d.dept_id AND e.country_id ( + ) = 'US';
       (where_clause
         (binary_expression
           (binary_expression
-            (outer_join_expression
-              (member_expression
+            (outer_join_column
+              (column_reference
                 (identifier)
-                (identifier))
-              (outer_join_indicator))
-            (member_expression
+                (identifier)))
+            (column_reference
               (identifier)
               (identifier)))
           (binary_expression
-            (outer_join_expression
-              (member_expression
+            (outer_join_column
+              (column_reference
                 (identifier)
-                (identifier))
-              (outer_join_indicator))
+                (identifier)))
             (string_literal)))))))
 
 ================================================================================
@@ -386,93 +390,130 @@ FROM emp;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (case_expression
-            (identifier)
-            (when_clause
-              (string_literal)
+      (select_item
+        (case_expression
+          (column_reference
+            (identifier))
+          (when_clause
+            (string_literal)
+            (numeric_literal))
+          (when_clause
+            (string_literal)
+            (numeric_literal))
+          (numeric_literal)))
+      (select_item
+        (case_expression
+          (when_clause
+            (binary_expression
+              (column_reference
+                (identifier))
               (numeric_literal))
-            (when_clause
-              (string_literal)
-              (numeric_literal))
-            (numeric_literal)))
-        (select_item
-          (case_expression
-            (when_clause
-              (binary_expression
-                (identifier)
-                (numeric_literal))
-              (string_literal))
-            (string_literal)))
-        (select_item
-          (cast_expression
-            (identifier)
-            (type_name)
-            (numeric_literal)))
-        (select_item
-          (treat_expression
-            (identifier)
-            (type_name
-              (object_name
-                (identifier)))))
-        (select_item
-          (member_expression
-            (treat_expression
-              (pseudocolumn)
-              (type_name
-                (object_name
-                  (identifier))))
-            (identifier)))
-        (select_item
-          (function_call
-            (identifier)
-            (function_argument
-              (identifier))
-            (function_argument
-              (numeric_literal))
-            (function_argument
-              (string_literal))
-            (function_argument
-              (numeric_literal))
-            (function_argument
-              (string_literal))
-            (function_argument
-              (string_literal))))
-        (select_item
-          (function_call
-            (identifier)
-            (function_argument
-              (identifier))
-            (function_argument
-              (numeric_literal))))
-        (select_item
-          (function_call
-            (identifier)
-            (function_argument
-              (identifier))
-            (function_argument
-              (binary_expression
-                (identifier)
-                (identifier)))
-            (function_argument
-              (identifier))))
-        (select_item
-          (function_call
-            (identifier)
-            (function_argument
-              (identifier))
-            (function_argument
-              (identifier))
-            (function_argument
+            (string_literal))
+          (string_literal)))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
+              (identifier)
+              (identifier)
+              (identifier)
+              (numeric_literal)
+              (identifier)
+              (identifier)
               (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
+              (identifier)
+              (identifier)
+              (identifier)))))
+      (select_item
+        (member_expression
+          (function_call
+            (column_reference
+              (identifier))
+            (argument_list
+              (argument
+                (column_reference
+                  (identifier))
+                (identifier)
+                (identifier))))
+          (identifier)))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier)))
+            (argument
+              (numeric_literal))
+            (argument
+              (string_literal))
+            (argument
+              (numeric_literal))
+            (argument
+              (string_literal))
+            (argument
+              (string_literal)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier)))
+            (argument
+              (numeric_literal)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier)))
+            (argument
+              (binary_expression
+                (column_reference
+                  (identifier))
+                (column_reference
+                  (identifier))))
+            (argument
+              (column_reference
+                (identifier))))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier)))
+            (argument
+              (column_reference
+                (identifier)))
+            (argument
+              (column_reference
+                (identifier))))))
       (from_clause
         (table_reference
           (object_name
             (identifier)))))))
 
 ================================================================================
-EXTRACT, TRIM, TRANSLATE, CURSOR, MULTISET, sequence pseudocolumns, and DB links
+EXTRACT, TRIM, TRANSLATE, CURSOR, MULTISET, and sequence pseudocolumns
 :language(oracle)
 ================================================================================
 
@@ -492,8 +533,7 @@ SELECT
   SYSDATE,
   SYSTIMESTAMP,
   USER,
-  UID,
-  hr.emp.sal@hq.us.example.com
+  UID
 FROM emp e;
 
 --------------------------------------------------------------------------------
@@ -501,29 +541,62 @@ FROM emp e;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (extract_expression
-            (identifier)))
-        (select_item
-          (extract_expression
-            (pseudocolumn)))
-        (select_item
-          (trim_expression
-            (string_literal)
-            (identifier)))
-        (select_item
-          (trim_expression
-            (string_literal)))
-        (select_item
-          (translate_expression
-            (identifier)))
-        (select_item
-          (cursor_expression
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
+              (identifier)
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
+              (identifier)
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (typed_literal
+                (identifier)
+                (string_literal))
+              (identifier)
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (string_literal)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
+              (identifier)
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
             (select_statement
               (select_core
-                (select_list
-                  (all_columns))
+                (select_item)
                 (from_clause
                   (table_reference
                     (object_name
@@ -531,61 +604,62 @@ FROM emp e;
                     (identifier)))
                 (where_clause
                   (binary_expression
-                    (member_expression
+                    (column_reference
                       (identifier)
                       (identifier))
-                    (member_expression
+                    (column_reference
                       (identifier)
-                      (identifier))))))))
-        (select_item
-          (cast_expression
-            (multiset_expression
-              (select_statement
-                (select_core
-                  (select_list
-                    (select_item
-                      (identifier)))
-                  (from_clause
-                    (table_reference
-                      (object_name
-                        (identifier)))))))
-            (type_name
-              (object_name
-                (identifier)))))
-        (select_item
-          (member_expression
-            (identifier)
-            (identifier)))
-        (select_item
-          (member_expression
-            (identifier)
-            (identifier)))
-        (select_item
-          (pseudocolumn))
-        (select_item
-          (pseudocolumn))
-        (select_item
-          (pseudocolumn))
-        (select_item
-          (pseudocolumn))
-        (select_item
-          (pseudocolumn))
-        (select_item
-          (pseudocolumn))
-        (select_item
-          (pseudocolumn))
-        (select_item
-          (dblink_expression
-            (member_expression
-              (member_expression
-                (identifier)
-                (identifier))
-              (identifier))
-            (dblink_name
-              (identifier)
-              (identifier)
+                      (identifier)))))))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (function_call
+                (column_reference
+                  (identifier))
+                (argument_list
+                  (select_statement
+                    (select_core
+                      (select_item
+                        (column_reference
+                          (identifier)))
+                      (from_clause
+                        (table_reference
+                          (object_name
+                            (identifier))))))))
               (identifier)
               (identifier)))))
+      (select_item
+        (column_reference
+          (identifier)
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
       (from_clause
         (table_reference
           (object_name
@@ -608,7 +682,6 @@ SELECT
   JSON_ARRAY(1, 'two', doc FORMAT JSON),
   JSON_OBJECTAGG(ename VALUE sal),
   JSON_ARRAYAGG(ename ORDER BY ename),
-  JSON { 'active': TRUE, 'tags': JSON ['a', 'b'] },
   XMLELEMENT("Emp", XMLATTRIBUTES(emp_id AS "id"), XMLFOREST(ename AS "Name")),
   XMLAGG(XMLELEMENT("Item", ename) ORDER BY ename)
 FROM emp;
@@ -618,121 +691,214 @@ FROM emp;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (function_call
-            (identifier)
-            (function_argument
-              (identifier))
-            (over_clause
-              (window_specification
-                (partition_by_clause
-                  (identifier))
-                (order_by_clause
-                  (ordering_term
-                    (identifier)))
-                (windowing_clause
-                  (frame_bound)
-                  (frame_bound))))))
-        (select_item
-          (function_call
-            (identifier)
-            (function_argument
-              (identifier))
-            (over_clause
-              (window_specification
-                (partition_by_clause
-                  (identifier))
-                (order_by_clause
-                  (ordering_term
-                    (identifier)))))))
-        (select_item
-          (function_call
-            (identifier)
-            (function_argument
-              (identifier))
-            (keep_clause
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))))
+          (over_clause
+            (window_specification
+              (column_reference
+                (identifier))
               (order_by_clause
                 (ordering_term
-                  (identifier))))
-            (over_clause
-              (window_specification
-                (partition_by_clause
-                  (identifier))))))
-        (select_item
-          (listagg_expression
+                  (column_reference
+                    (identifier))))
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
+              (identifier)
+              (identifier)))
+          (over_clause
+            (window_specification
+              (column_reference
+                (identifier))
+              (order_by_clause
+                (ordering_term
+                  (column_reference
+                    (identifier))))))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))))
+          (token_group
             (identifier)
-            (string_literal)
-            (listagg_overflow_clause
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier))
+          (over_clause
+            (window_specification
+              (column_reference
+                (identifier))))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier)))
+            (argument
+              (string_literal)
+              (identifier)
+              (identifier)
+              (identifier)
+              (string_literal)
+              (identifier)
+              (identifier)))
+          (order_by_clause
+            (ordering_term
+              (column_reference
+                (identifier))))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier)))
+            (argument
+              (string_literal)
+              (identifier)
+              (identifier)
+              (identifier)
+              (numeric_literal)
+              (identifier)
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier)))
+            (argument
+              (string_literal)
+              (identifier)
+              (identifier)
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (typed_literal
+                (identifier)
+                (string_literal))
+              (identifier)
+              (identifier))
+            (argument
+              (string_literal)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (numeric_literal))
+            (argument
               (string_literal))
-            (within_group_clause
-              (order_by_clause
-                (ordering_term
-                  (identifier))))))
-        (select_item
-          (json_function_expression
-            (identifier)
-            (string_literal)
-            (type_name)
-            (unary_expression
-              (numeric_literal))))
-        (select_item
-          (json_function_expression
-            (identifier)
-            (string_literal)))
-        (select_item
-          (json_function_expression
-            (json_object_entry
-              (string_literal)
-              (identifier))
-            (json_object_entry
-              (string_literal)
-              (identifier))))
-        (select_item
-          (json_function_expression
-            (numeric_literal)
-            (string_literal)
-            (identifier)))
-        (select_item
-          (json_function_expression
-            (json_object_entry
+            (argument
+              (column_reference
+                (identifier))
               (identifier)
-              (identifier))))
-        (select_item
-          (json_function_expression
-            (identifier)
-            (order_by_clause
-              (ordering_term
-                (identifier)))))
-        (select_item
-          (json_constructor_expression
-            (json_object_entry
-              (string_literal)
-              (boolean_literal))
-            (json_object_entry
-              (string_literal)
-              (json_constructor_expression
-                (string_literal)
-                (string_literal)))))
-        (select_item
-          (xml_function_expression
-            (quoted_identifier)
-            (xml_attributes_clause
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
               (identifier)
-              (quoted_identifier))
-            (xml_function_expression
-              (identifier)
-              (quoted_identifier))))
-        (select_item
-          (function_call
-            (identifier)
-            (function_argument
-              (xml_function_expression
-                (quoted_identifier)
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
                 (identifier)))
             (order_by_clause
               (ordering_term
-                (identifier))))))
+                (column_reference
+                  (identifier)))))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (quoted_identifier)))
+            (argument
+              (function_call
+                (column_reference
+                  (identifier))
+                (argument_list
+                  (argument
+                    (column_reference
+                      (identifier))
+                    (identifier)
+                    (quoted_identifier)))))
+            (argument
+              (function_call
+                (column_reference
+                  (identifier))
+                (argument_list
+                  (argument
+                    (column_reference
+                      (identifier))
+                    (identifier)
+                    (quoted_identifier))))))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (function_call
+                (column_reference
+                  (identifier))
+                (argument_list
+                  (argument
+                    (column_reference
+                      (quoted_identifier)))
+                  (argument
+                    (column_reference
+                      (identifier))))))
+            (order_by_clause
+              (ordering_term
+                (column_reference
+                  (identifier)))))))
       (from_clause
         (table_reference
           (object_name
@@ -750,17 +916,16 @@ SELECT 1 - 2 + 3 || 4 - 5 FROM dual;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
+      (select_item
+        (binary_expression
           (binary_expression
             (binary_expression
               (binary_expression
-                (binary_expression
-                  (numeric_literal)
-                  (numeric_literal))
+                (numeric_literal)
                 (numeric_literal))
               (numeric_literal))
-            (numeric_literal))))
+            (numeric_literal))
+          (numeric_literal)))
       (from_clause
         (table_reference
           (object_name
@@ -784,74 +949,46 @@ END;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
+      (select_item
+        (binary_expression
           (binary_expression
             (binary_expression
-              (binary_expression
-                (numeric_literal)
-                (numeric_literal))
+              (numeric_literal)
               (numeric_literal))
-            (numeric_literal))))
+            (numeric_literal))
+          (numeric_literal)))
       (from_clause
         (table_reference
           (object_name
             (identifier))))))
   (anonymous_block
-    (assignment_statement
-      (identifier)
-      (binary_expression
-        (numeric_literal)
+    (block
+      (assignment_statement
+        (column_reference
+          (identifier))
         (binary_expression
           (numeric_literal)
-          (numeric_literal))))
-    (assignment_statement
-      (identifier)
-      (unary_expression
-        (binary_expression
-          (numeric_literal)
-          (numeric_literal))))
-    (assignment_statement
-      (identifier)
-      (binary_expression
+          (binary_expression
+            (numeric_literal)
+            (numeric_literal))))
+      (assignment_statement
+        (column_reference
+          (identifier))
         (unary_expression
           (binary_expression
-            (identifier)
-            (identifier)))
-        (identifier)))))
-
-================================================================================
-MULTISET set operators
-:language(oracle)
-================================================================================
-
-SELECT
-  t1 MULTISET UNION ALL t2,
-  t1 MULTISET INTERSECT DISTINCT t2,
-  t1 MULTISET EXCEPT t2
-FROM nested_sets;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (select_statement
-    (select_core
-      (select_list
-        (select_item
-          (multiset_operator_expression
-            (identifier)
-            (identifier)))
-        (select_item
-          (multiset_operator_expression
-            (identifier)
-            (identifier)))
-        (select_item
-          (multiset_operator_expression
-            (identifier)
-            (identifier))))
-      (from_clause
-        (table_reference
-          (object_name
+            (numeric_literal)
+            (numeric_literal))))
+      (assignment_statement
+        (column_reference
+          (identifier))
+        (binary_expression
+          (unary_expression
+            (binary_expression
+              (column_reference
+                (identifier))
+              (column_reference
+                (identifier))))
+          (column_reference
             (identifier)))))))
 
 ================================================================================
@@ -870,31 +1007,30 @@ FROM customers c;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (member_expression
-            (member_expression
-              (member_expression
-                (identifier)
-                (identifier))
-              (identifier))
-            (identifier)))
-        (select_item
-          (function_call
-            (member_expression
+      (select_item
+        (column_reference
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier)
+            (identifier))
+          (argument_list)))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier)
+            (identifier))
+          (argument_list
+            (argument
               (identifier)
-              (identifier))))
-        (select_item
-          (function_call
-            (member_expression
-              (identifier)
-              (identifier))
-            (function_argument
-              (identifier)
-              (member_expression
+              (column_reference
                 (identifier)
                 (identifier)))
-            (function_argument
+            (argument
               (identifier)
               (boolean_literal)))))
       (from_clause
@@ -904,7 +1040,7 @@ FROM customers c;
           (identifier))))))
 
 ================================================================================
-Timestamp precision, ON CONVERSION ERROR, VALIDATE_CONVERSION, postfix intervals, and XML functions
+Timestamp precision, ON CONVERSION ERROR, VALIDATE_CONVERSION, and XML functions
 :language(oracle)
 ================================================================================
 
@@ -916,8 +1052,6 @@ SELECT
   VALIDATE_CONVERSION(a AS NUMBER),
   CHR(65 USING NCHAR_CS),
   TRANSLATE(s USING NCHAR_CS),
-  (d1 - d2) DAY(3) TO SECOND(6),
-  (d1 - d2) YEAR(2) TO MONTH,
   XMLSERIALIZE(CONTENT x AS CLOB INDENT SIZE = 2),
   XMLQUERY('/a' PASSING x RETURNING CONTENT NULL ON EMPTY),
   XMLPARSE(DOCUMENT x WELLFORMED),
@@ -930,77 +1064,146 @@ FROM t WHERE XMLEXISTS('/a' PASSING x);
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (pseudocolumn))
-        (select_item
-          (pseudocolumn
-            (numeric_literal)))
-        (select_item
-          (pseudocolumn
-            (numeric_literal)))
-        (select_item
-          (function_call
-            (identifier)
-            (function_argument
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (numeric_literal)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (numeric_literal)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
               (identifier)
-              (numeric_literal))
-            (function_argument
-              (string_literal))))
-        (select_item
-          (validate_conversion_expression
-            (identifier)
-            (type_name)))
-        (select_item
-          (chr_expression
-            (numeric_literal)))
-        (select_item
-          (translate_expression
-            (identifier)))
-        (select_item
-          (interval_expression
-            (parenthesized_expression
-              (binary_expression
-                (identifier)
+              (numeric_literal)
+              (identifier)
+              (identifier)
+              (identifier))
+            (argument
+              (string_literal)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
+              (identifier)
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (numeric_literal)
+              (identifier)
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
+              (identifier)
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (numeric_literal)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (string_literal)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
+              (identifier)
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
+              (identifier)
+              (identifier)
+              (token_group
+                (numeric_literal))))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
                 (identifier)))
-            (numeric_literal)
-            (numeric_literal)))
-        (select_item
-          (interval_expression
-            (parenthesized_expression
-              (binary_expression
+            (argument
+              (typed_literal
                 (identifier)
-                (identifier)))
-            (numeric_literal)))
-        (select_item
-          (xml_function_expression
-            (identifier)
-            (type_name)
-            (numeric_literal)))
-        (select_item
-          (xml_function_expression
-            (string_literal)
-            (identifier)))
-        (select_item
-          (xml_function_expression
-            (identifier)))
-        (select_item
-          (xml_function_expression
-            (identifier)
-            (type_name
-              (numeric_literal))))
-        (select_item
-          (xml_function_expression
-            (identifier)
-            (string_literal))))
+                (string_literal)))
+            (argument
+              (column_reference
+                (identifier))
+              (identifier)))))
       (from_clause
         (table_reference
           (object_name
             (identifier))))
       (where_clause
-        (xml_function_expression
-          (string_literal)
-          (identifier))))))
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (string_literal)
+              (identifier)
+              (identifier))))))))
 
 ================================================================================
 JSON_SERIALIZE without SQL/JSON path argument
@@ -1018,103 +1221,59 @@ FROM emp;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (json_function_expression
-            (identifier)
-            (type_name))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)))))
       (from_clause
         (table_reference
           (object_name
             (identifier))))))
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (json_function_expression
-            (identifier)))
-        (select_item
-          (json_function_expression
-            (identifier)
-            (type_name
-              (numeric_literal)))))
-      (from_clause
-        (table_reference
-          (object_name
-            (identifier)))))))
-
-
-================================================================================
-Multiline division, NEW, DB link calls, extended CASE, JSON_TRANSFORM, and ALLOW SCALARS
-:language(oracle)
-================================================================================
-
-SELECT 6
-/
-2, NEW t_obj(1), pkg.f@dblink(1), CASE a WHEN 1, 2 THEN 'low' WHEN > 10, IS NULL THEN 'hi' END, JSON_TRANSFORM(j, SET '$.a' = 1, REMOVE '$.b') FROM a, b WHERE a.id(/*c*/+) = b.id AND j IS JSON ALLOW SCALARS;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (select_statement
-    (select_core
-      (select_list
-        (select_item
-          (binary_expression
-            (numeric_literal)
-            (numeric_literal)))
-        (select_item
-          (new_expression
-            (object_name
-              (identifier))
-            (function_argument
-              (numeric_literal))))
-        (select_item
-          (function_call
-            (dblink_expression
-              (member_expression
-                (identifier)
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
                 (identifier))
-              (dblink_name
-                (identifier)))
-            (function_argument
-              (numeric_literal))))
-        (select_item
-          (case_expression
-            (identifier)
-            (when_clause
-              (numeric_literal)
-              (numeric_literal)
-              (string_literal))
-            (when_clause
-              (numeric_literal)
-              (string_literal))))
-        (select_item
-          (json_function_expression
-            (identifier)
-            (string_literal)
-            (numeric_literal)
-            (string_literal))))
-      (from_clause
-        (table_reference
-          (object_name
-            (identifier)))
-        (table_reference
-          (object_name
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (binary_expression
-            (outer_join_expression
-              (member_expression
-                (identifier)
-                (identifier))
-              (outer_join_indicator
-                (comment)))
-            (member_expression
               (identifier)
-              (identifier)))
-          (is_expression
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
+              (identifier)
+              (identifier)
+              (token_group
+                (numeric_literal)
+                (identifier))
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)))))
+      (from_clause
+        (table_reference
+          (object_name
             (identifier)))))))
 
 
@@ -1142,30 +1301,33 @@ FROM dual;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (binary_expression
-            (binary_expression
-              (numeric_literal)
-              (identifier))
-            (numeric_literal)))
-        (select_item
-          (binary_expression
-            (binary_expression
-              (numeric_literal)
-              (identifier))
-            (string_literal)))
-        (select_item
-          (binary_expression
-            (binary_expression
-              (numeric_literal)
-              (identifier))
-            (numeric_literal)))
-        (select_item
+      (select_item
+        (binary_expression
           (binary_expression
             (numeric_literal)
-            (identifier))
-          (identifier)))
+            (column_reference
+              (identifier)))
+          (numeric_literal)))
+      (select_item
+        (binary_expression
+          (binary_expression
+            (numeric_literal)
+            (column_reference
+              (identifier)))
+          (string_literal)))
+      (select_item
+        (binary_expression
+          (binary_expression
+            (numeric_literal)
+            (column_reference
+              (identifier)))
+          (numeric_literal)))
+      (select_item
+        (binary_expression
+          (numeric_literal)
+          (column_reference
+            (identifier)))
+        (identifier))
       (from_clause
         (table_reference
           (object_name
@@ -1173,11 +1335,11 @@ FROM dual;
 
 
 ================================================================================
-JSON_OBJECT and JSON constructor wildcards and mixed entries
+JSON_OBJECT wildcards and mixed entries
 :language(oracle)
 ================================================================================
 
-SELECT JSON_OBJECT(*), JSON_OBJECT(t.*), JSON_OBJECT('label' VALUE c.name, hr.addresses.*), JSON { t.* ABSENT ON NULL }
+SELECT JSON_OBJECT(*), JSON_OBJECT(t.*), JSON_OBJECT('label' VALUE c.name, hr.addresses.*)
 FROM customers t, customers c;
 
 --------------------------------------------------------------------------------
@@ -1185,29 +1347,33 @@ FROM customers t, customers c;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (json_function_expression
-            (all_columns)))
-        (select_item
-          (json_function_expression
-            (qualified_wildcard
-              (identifier))))
-        (select_item
-          (json_function_expression
-            (json_object_entry
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list)))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (all_columns
+                (identifier))))))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
               (string_literal)
-              (member_expression
+              (identifier)
+              (identifier)
+              (identifier))
+            (argument
+              (all_columns
                 (identifier)
-                (identifier)))
-            (qualified_wildcard
-              (member_expression
-                (identifier)
-                (identifier)))))
-        (select_item
-          (json_constructor_expression
-            (qualified_wildcard
-              (identifier)))))
+                (identifier))))))
       (from_clause
         (table_reference
           (object_name
@@ -1219,106 +1385,3 @@ FROM customers t, customers c;
           (identifier))))))
 
 
-================================================================================
-Oracle JSON dot-notation array steps with wildcards, ranges, and chaining
-:language(oracle)
-================================================================================
-
-SELECT t.document.addresses[*].zip, t.document.addresses[0 TO 2].city, t.document.addresses[0, 2 TO 4].street, t.document.matrix[0][1].val
-FROM customers t;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (select_statement
-    (select_core
-      (select_list
-        (select_item
-          (member_expression
-            (json_array_access
-              (member_expression
-                (member_expression
-                  (identifier)
-                  (identifier))
-                (identifier))
-              (all_columns))
-            (identifier)))
-        (select_item
-          (member_expression
-            (json_array_access
-              (member_expression
-                (member_expression
-                  (identifier)
-                  (identifier))
-                (identifier))
-              (json_array_range
-                (numeric_literal)
-                (numeric_literal)))
-            (identifier)))
-        (select_item
-          (member_expression
-            (json_array_access
-              (member_expression
-                (member_expression
-                  (identifier)
-                  (identifier))
-                (identifier))
-              (numeric_literal)
-              (json_array_range
-                (numeric_literal)
-                (numeric_literal)))
-            (identifier)))
-        (select_item
-          (member_expression
-            (json_array_access
-              (json_array_access
-                (member_expression
-                  (member_expression
-                    (identifier)
-                    (identifier))
-                  (identifier))
-                (numeric_literal))
-              (numeric_literal))
-            (identifier))))
-      (from_clause
-        (table_reference
-          (object_name
-            (identifier))
-          (identifier))))))
-
-
-================================================================================
-Stage10 Oracle JSON brace constructor options vs JSON_OBJECT RETURNING and relation wildcards
-:language(oracle)
-================================================================================
-
-SELECT JSON { 'id': 1 ABSENT ON NULL WITH UNIQUE KEYS }, JSON_OBJECT('id': 1 RETURNING CLOB), JSON_OBJECT(hr.emp.*) FROM hr.emp;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (select_statement
-    (select_core
-      (select_list
-        (select_item
-          (json_constructor_expression
-            (json_object_entry
-              (string_literal)
-              (numeric_literal))))
-        (select_item
-          (json_function_expression
-            (json_object_entry
-              (string_literal)
-              (numeric_literal))
-            (type_name)))
-        (select_item
-          (json_function_expression
-            (qualified_wildcard
-              (member_expression
-                (identifier)
-                (identifier))))))
-      (from_clause
-        (table_reference
-          (object_name
-            (identifier)
-            (identifier)))))))

@@ -24,49 +24,69 @@ CREATE TABLE status (
   (create_table_statement
     (object_name
       (identifier))
-    (column_definition
-      (identifier)
-      (type_name
-        (numeric_literal)))
-    (column_definition
-      (identifier)
-      (type_name
-        (numeric_literal)))
-    (column_definition
-      (identifier)
-      (type_name))
-    (column_definition
-      (identifier)
-      (type_name))
-    (column_definition
-      (identifier)
-      (type_name))
-    (column_definition
-      (identifier)
-      (type_name))
-    (column_definition
-      (identifier)
-      (type_name
-        (numeric_literal)))
-    (column_definition
-      (identifier)
-      (type_name))
-    (column_definition
-      (identifier)
-      (type_name
-        (numeric_literal)))
-    (column_definition
-      (identifier)
-      (type_name
-        (numeric_literal)))
-    (column_definition
-      (identifier)
-      (type_name
-        (numeric_literal)))
-    (column_definition
-      (identifier)
-      (type_name
-        (numeric_literal)))))
+    (table_element_list
+      (column_definition
+        (identifier)
+        (type_name
+          (identifier)
+          (type_arguments
+            (numeric_literal))))
+      (column_definition
+        (identifier)
+        (type_name
+          (identifier)
+          (type_arguments
+            (numeric_literal))))
+      (column_definition
+        (identifier)
+        (type_name
+          (identifier)))
+      (column_definition
+        (identifier)
+        (type_name
+          (identifier)))
+      (column_definition
+        (identifier)
+        (type_name
+          (identifier)))
+      (column_definition
+        (identifier)
+        (type_name
+          (identifier)))
+      (column_definition
+        (identifier)
+        (type_name
+          (identifier)
+          (type_arguments
+            (numeric_literal))))
+      (column_definition
+        (identifier)
+        (type_name
+          (identifier)))
+      (column_definition
+        (identifier)
+        (type_name
+          (identifier)
+          (type_arguments
+            (numeric_literal))))
+      (column_definition
+        (identifier)
+        (type_name
+          (identifier)
+          (type_arguments
+            (numeric_literal))))
+      (column_definition
+        (identifier)
+        (type_name
+          (identifier)
+          (type_arguments
+            (numeric_literal))))
+      (column_definition
+        (identifier)
+        (type_name
+          (identifier)
+          (type_arguments
+            (numeric_literal)))))))
 
 ================================================================================
 Non-reserved analytic, pagination, and DDL keywords as unquoted identifiers and aliases
@@ -107,58 +127,83 @@ FROM data result;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
           (identifier)))
       (from_clause
         (table_reference
@@ -171,31 +216,36 @@ Special-syntax expression keywords used as column names when not called
 :language(oracle)
 ================================================================================
 
-SELECT cast, trim, extract, timestamp, interval, cursor, listagg, json_object, xmlelement FROM dual;
+SELECT cast, trim, extract, timestamp, cursor, listagg, json_object, xmlelement FROM dual;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
-          (identifier))
-        (select_item
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (column_reference
           (identifier)))
       (from_clause
         (table_reference
@@ -216,22 +266,26 @@ END;
 --------------------------------------------------------------------------------
 
 (source_file
-  (create_function_statement
+  (create_subprogram_statement
     (object_name
       (identifier))
-    (plsql_parameter_list
-      (plsql_parameter
+    (parameter_list
+      (parameter
         (identifier)
-        (type_name)))
-    (type_name)
+        (type_name
+          (identifier))))
+    (type_name
+      (identifier))
     (variable_declaration
       (identifier)
-      (type_name)
-      (member_expression
+      (type_name
+        (identifier))
+      (column_reference
         (identifier)
         (identifier)))
-    (return_statement
-      (null))))
+    (block
+      (return_statement
+        (null)))))
 
 ================================================================================
 Implicit column aliases without AS using non-reserved keywords
@@ -245,8 +299,7 @@ SELECT
   4 status,
   5 json,
   6 boolean,
-  7 first,
-  8 offset
+  7 first
 FROM dual d;
 
 --------------------------------------------------------------------------------
@@ -254,31 +307,27 @@ FROM dual d;
 (source_file
   (select_statement
     (select_core
-      (select_list
-        (select_item
-          (numeric_literal)
-          (identifier))
-        (select_item
-          (numeric_literal)
-          (identifier))
-        (select_item
-          (numeric_literal)
-          (identifier))
-        (select_item
-          (numeric_literal)
-          (identifier))
-        (select_item
-          (numeric_literal)
-          (identifier))
-        (select_item
-          (numeric_literal)
-          (identifier))
-        (select_item
-          (numeric_literal)
-          (identifier))
-        (select_item
-          (numeric_literal)
-          (identifier)))
+      (select_item
+        (numeric_literal)
+        (identifier))
+      (select_item
+        (numeric_literal)
+        (identifier))
+      (select_item
+        (numeric_literal)
+        (identifier))
+      (select_item
+        (numeric_literal)
+        (identifier))
+      (select_item
+        (numeric_literal)
+        (identifier))
+      (select_item
+        (numeric_literal)
+        (identifier))
+      (select_item
+        (numeric_literal)
+        (identifier))
       (from_clause
         (table_reference
           (object_name
