@@ -1387,7 +1387,8 @@ export default grammar({
                 keywordPattern('MULTISET'),
                 /\s+/,
                 choice(keywordPattern('UNION'), keywordPattern('INTERSECT'), keywordPattern('EXCEPT')),
-                optional(seq(/\s+/, choice(keywordPattern('ALL'), keywordPattern('DISTINCT'))))
+                // A modifier ends with the space after it, so that a name such as allowed_names stays whole.
+                optional(seq(/\s+/, choice(keywordPattern('ALL'), keywordPattern('DISTINCT')), /\s/))
               )
             ),
             'MULTISET'

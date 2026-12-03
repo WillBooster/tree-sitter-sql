@@ -10944,6 +10944,10 @@
                                       "value": "[Dd][Ii][Ss][Tt][Ii][Nn][Cc][Tt]"
                                     }
                                   ]
+                                },
+                                {
+                                  "type": "PATTERN",
+                                  "value": "\\s"
                                 }
                               ]
                             },
