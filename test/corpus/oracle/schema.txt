@@ -1694,6 +1694,8 @@ Materialized view logs
 
 CREATE MATERIALIZED VIEW LOG ON sales WITH ROWID INCLUDING NEW VALUES;
 DROP MATERIALIZED VIEW LOG ON sales;
+CREATE MATERIALIZED VIEW LOG IF NOT EXISTS ON sales WITH ROWID;
+DROP MATERIALIZED VIEW LOG IF EXISTS ON sales;
 ALTER MATERIALIZED VIEW mv REFRESH FAST ON COMMIT;
 
 --------------------------------------------------------------------------------
@@ -1708,6 +1710,16 @@ ALTER MATERIALIZED VIEW mv REFRESH FAST ON COMMIT;
     (identifier)
     (identifier))
   (materialized_view_log_statement
+    (object_name
+      (identifier)))
+  (materialized_view_log_statement
+    (if_not_exists)
+    (object_name
+      (identifier))
+    (identifier)
+    (identifier))
+  (materialized_view_log_statement
+    (if_exists)
     (object_name
       (identifier)))
   (generic_statement

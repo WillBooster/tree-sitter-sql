@@ -716,7 +716,9 @@ export default grammar({
       prec.right(
         seq(
           choice(keyword('CREATE'), keyword('DROP')),
-          keywords('MATERIALIZED VIEW LOG ON'),
+          keywords('MATERIALIZED VIEW LOG'),
+          optional(choice($.if_exists, $.if_not_exists)),
+          keyword('ON'),
           field('table', $.object_name),
           optional($._options)
         )

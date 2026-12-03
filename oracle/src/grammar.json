@@ -5670,17 +5670,38 @@
                 },
                 "named": false,
                 "value": "LOG"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "[Oo][Nn]"
-                },
-                "named": false,
-                "value": "ON"
               }
             ]
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "if_exists"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "if_not_exists"
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[Oo][Nn]"
+            },
+            "named": false,
+            "value": "ON"
           },
           {
             "type": "FIELD",
