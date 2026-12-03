@@ -739,7 +739,10 @@ export default grammar({
         repeat(choice($.limit_clause, $.offset_clause, $.fetch_clause, $.locking_clause))
       ),
 
-    _query: ($) => choice($.select_clause, $.values_clause, $.parenthesized_select, $.compound_query),
+    _query: ($) => choice($.select_clause, $.values_clause, $.table_query, $.parenthesized_select, $.compound_query),
+
+    // `TABLE t`, short for `SELECT * FROM t`.
+    table_query: ($) => seq(keyword('TABLE'), field('table', $.qualified_name)),
 
     parenthesized_select: ($) => parens($.select_statement),
 

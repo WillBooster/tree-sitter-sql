@@ -821,3 +821,33 @@ SELECT * FROM json_to_recordset('[]') AS x(a int, b text), f() AS (c int);
           (identifier)
           (type_name
             (identifier)))))))
+
+================================================================================
+TABLE queries
+:language(postgresql)
+================================================================================
+
+CREATE TEMP TABLE "OrdersTemp" AS TABLE "public"."Orders" WITH NO DATA;
+INSERT INTO archive TABLE public.orders;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_table_statement
+    (temporary)
+    (qualified_name
+      (quoted_identifier))
+    (select_statement
+      (table_query
+        (qualified_name
+          (quoted_identifier)
+          (quoted_identifier))))
+    (with_data))
+  (insert_statement
+    (qualified_name
+      (identifier))
+    (select_statement
+      (table_query
+        (qualified_name
+          (identifier)
+          (identifier))))))

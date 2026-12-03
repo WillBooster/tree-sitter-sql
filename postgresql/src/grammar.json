@@ -6116,11 +6116,37 @@
         },
         {
           "type": "SYMBOL",
+          "name": "table_query"
+        },
+        {
+          "type": "SYMBOL",
           "name": "parenthesized_select"
         },
         {
           "type": "SYMBOL",
           "name": "compound_query"
+        }
+      ]
+    },
+    "table_query": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Tt][Aa][Bb][Ll][Ee]"
+          },
+          "named": false,
+          "value": "TABLE"
+        },
+        {
+          "type": "FIELD",
+          "name": "table",
+          "content": {
+            "type": "SYMBOL",
+            "name": "qualified_name"
+          }
         }
       ]
     },

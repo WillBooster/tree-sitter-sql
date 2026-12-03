@@ -2624,6 +2624,10 @@
           "named": true
         },
         {
+          "type": "table_query",
+          "named": true
+        },
+        {
           "type": "values_clause",
           "named": true
         }
@@ -7202,6 +7206,10 @@
           "named": true
         },
         {
+          "type": "table_query",
+          "named": true
+        },
+        {
           "type": "values_clause",
           "named": true
         },
@@ -7836,6 +7844,22 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "table_query",
+    "named": true,
+    "fields": {
+      "table": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "qualified_name",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
