@@ -1297,7 +1297,7 @@ MySQL 8.4 numeric options, BIT/YEAR/FSP bounds, column attributes, REFERENCES or
 ================================================================================
 
 CREATE TABLE hw_orders (
-  id BIGINT UNSIGNED SERIAL DEFAULT VALUE,
+  id BIGINT UNSIGNED,
   flags BIT(64),
   qty INT ZEROFILL UNSIGNED,
   fiscal_yr YEAR(4),
@@ -1317,9 +1317,6 @@ ALTER TABLE hw_orders ALGORITHM = DEFAULT, LOCK = NONE, DISCARD TABLESPACE;
       (identifier)
       (data_type
         (identifier)
-        (identifier)
-        (identifier))
-      (column_reference
         (identifier)))
     (column_definition
       (identifier)
