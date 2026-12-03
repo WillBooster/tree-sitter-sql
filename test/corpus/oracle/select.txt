@@ -516,11 +516,11 @@ SELECT id FROM emp CONNECT BY PRIOR id = mgr START WITH mgr IS NULL;
 
 
 ================================================================================
-Partition-extended and sampled tables
+Partition-extended tables
 :language(oracle)
 ================================================================================
 
-SELECT a FROM t PARTITION (p1), u SAMPLE (10) x;
+SELECT a FROM t PARTITION (p1), u PARTITION FOR (2020) x;
 
 --------------------------------------------------------------------------------
 
@@ -540,5 +540,6 @@ SELECT a FROM t PARTITION (p1), u SAMPLE (10) x;
         (table_reference
           (object_name
             (identifier))
-          (numeric_literal)
+          (expression_list
+            (numeric_literal))
           (identifier))))))

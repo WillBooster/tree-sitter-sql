@@ -331,13 +331,7 @@ export default grammar({
         optional(seq('@', $._dotted_name)),
         optional(
           choice(
-            seq(choice(keyword('PARTITION'), keyword('SUBPARTITION')), optional(keyword('FOR')), $.expression_list),
-            seq(
-              keyword('SAMPLE'),
-              optional(keyword('BLOCK')),
-              parens($._expression),
-              optional(seq(keyword('SEED'), parens($._expression)))
-            )
+            seq(choice(keyword('PARTITION'), keyword('SUBPARTITION')), optional(keyword('FOR')), $.expression_list)
           )
         ),
         optional($._alias)
@@ -1141,7 +1135,13 @@ export default grammar({
     is_expression: ($) =>
       prec.left(
         PREC.COMPARISON,
-        seq($._expression, keyword('IS'), optional(keyword('NOT')), choice($.null, $.boolean_literal, $._word))
+        seq(
+          $._expression,
+          keyword('IS'),
+          optional(keyword('NOT')),
+          // Options may follow a word, as in `IS JSON (STRICT)`.
+          choice($.null, $.boolean_literal, seq($._word, optional($.token_group)))
+        )
       ),
 
     like_expression: ($) =>
