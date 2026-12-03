@@ -1655,6 +1655,10 @@
             "named": true
           },
           {
+            "type": "identifier",
+            "named": true
+          },
+          {
             "type": "null",
             "named": true
           },

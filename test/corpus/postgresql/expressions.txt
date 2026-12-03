@@ -454,7 +454,7 @@ IS predicates and null tests
 :language(postgresql)
 ================================================================================
 
-SELECT a IS NULL, a IS NOT NULL, a ISNULL, a NOTNULL, b IS TRUE, b IS NOT FALSE, b IS UNKNOWN, c IS DISTINCT FROM d, c IS NOT DISTINCT FROM d, x IS DOCUMENT FROM t;
+SELECT a IS NULL, a IS NOT NULL, a ISNULL, a NOTNULL, b IS TRUE, b IS NOT FALSE, b IS UNKNOWN, c IS DISTINCT FROM d, c IS NOT DISTINCT FROM d, x IS DOCUMENT, j IS JSON OBJECT WITH UNIQUE KEYS, s IS NFC NORMALIZED FROM t;
 
 --------------------------------------------------------------------------------
 
@@ -513,6 +513,16 @@ SELECT a IS NULL, a IS NOT NULL, a ISNULL, a NOTNULL, b IS TRUE, b IS NOT FALSE,
             (identifier))
           (column_reference
             (identifier))))
+      (select_target
+        (binary_expression
+          (column_reference
+            (identifier))
+          (identifier)))
+      (select_target
+        (binary_expression
+          (column_reference
+            (identifier))
+          (identifier)))
       (from_clause
         (table_reference
           (qualified_name

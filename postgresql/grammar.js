@@ -13,6 +13,15 @@ import { commaSep, commaSep1, keyword, keywordPattern, keywords } from '../commo
 const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
+const jsonType = seq(/\s+/, choice(...['VALUE', 'SCALAR', 'ARRAY', 'OBJECT'].map(keywordPattern)));
+const jsonUnique = seq(
+  /\s+/,
+  choice(keywordPattern('WITH'), keywordPattern('WITHOUT')),
+  /\s+/,
+  keywordPattern('UNIQUE'),
+  optional(seq(/\s+/, keywordPattern('KEYS')))
+);
+
 const PREC = {
   OR: 1,
   AND: 2,
@@ -1210,6 +1219,31 @@ export default grammar({
           prec.left(
             precedence,
             seq(field('left', $._expression), field('operator', operator), field('right', $._expression))
+          )
+        ),
+        // `IS JSON OBJECT WITH UNIQUE KEYS` and `IS NFC NORMALIZED` read their words as one token, so that the words do
+        // not follow every expression.
+        prec.left(
+          PREC.IS,
+          seq(
+            field('left', $._expression),
+            field('operator', $._is_operator),
+            field(
+              'right',
+              alias(
+                token(
+                  choice(
+                    seq(keywordPattern('JSON'), choice(seq(jsonType, optional(jsonUnique)), jsonUnique)),
+                    seq(
+                      choice(...['NFC', 'NFD', 'NFKC', 'NFKD'].map(keywordPattern)),
+                      /\s+/,
+                      keywordPattern('NORMALIZED')
+                    )
+                  )
+                ),
+                $.identifier
+              )
+            )
           )
         )
       );
