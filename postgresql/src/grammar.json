@@ -1473,22 +1473,39 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "[Pp][Rr][Ii][Mm][Aa][Rr][Yy]"
-          },
-          "named": false,
-          "value": "PRIMARY"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Pp][Rr][Ii][Mm][Aa][Rr][Yy]"
+              },
+              "named": false,
+              "value": "PRIMARY"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Kk][Ee][Yy]"
+              },
+              "named": false,
+              "value": "KEY"
+            }
+          ]
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "[Kk][Ee][Yy]"
-          },
-          "named": false,
-          "value": "KEY"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_index_parameters"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },
@@ -1510,6 +1527,18 @@
             {
               "type": "SYMBOL",
               "name": "_nulls_distinct"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_index_parameters"
             },
             {
               "type": "BLANK"

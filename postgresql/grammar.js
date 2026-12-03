@@ -333,9 +333,9 @@ export default grammar({
 
     not_null_constraint: () => keywords('NOT NULL'),
 
-    primary_key_constraint: () => keywords('PRIMARY KEY'),
+    primary_key_constraint: ($) => seq(keywords('PRIMARY KEY'), optional($._index_parameters)),
 
-    unique_constraint: ($) => seq(keyword('UNIQUE'), optional($._nulls_distinct)),
+    unique_constraint: ($) => seq(keyword('UNIQUE'), optional($._nulls_distinct), optional($._index_parameters)),
 
     check_constraint: ($) => seq(keyword('CHECK'), parens($._expression), optional(keywords('NO INHERIT'))),
 
