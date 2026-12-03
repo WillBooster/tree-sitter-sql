@@ -8890,10 +8890,6 @@
     "named": false
   },
   {
-    "type": "CURRENT_SCHEMA",
-    "named": false
-  },
-  {
     "type": "CURRENT_TIME",
     "named": false
   },

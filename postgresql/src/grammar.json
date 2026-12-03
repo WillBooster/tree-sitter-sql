@@ -8704,15 +8704,6 @@
               "type": "ALIAS",
               "content": {
                 "type": "PATTERN",
-                "value": "[Cc][Uu][Rr][Rr][Ee][Nn][Tt]_[Ss][Cc][Hh][Ee][Mm][Aa]"
-              },
-              "named": false,
-              "value": "CURRENT_SCHEMA"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
                 "value": "[Cc][Uu][Rr][Rr][Ee][Nn][Tt]_[Uu][Ss][Ee][Rr]"
               },
               "named": false,

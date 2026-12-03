@@ -2,9 +2,10 @@
 
 /** @import {GrammarSymbols, RuleOrLiteral} from '@willbooster/web-tree-sitter/dsl' */
 
-// PostgreSQL 18 SQL grammar. It accepts a superset of what PostgreSQL accepts: queries, data manipulation, and the
-// common schema statements have structured rules, while every other statement, and the options of some structured
-// ones, are read as a generic sequence of words, literals, operators, and parenthesized groups up to the next `;`.
+// PostgreSQL 18 SQL as it appears in application code and schema scripts: queries, data manipulation, and the common
+// schema statements have structured rules, while every other statement, and the options of some structured ones, are
+// read as a generic sequence of words, literals, operators, and parenthesized groups up to the next `;`. Rarely written
+// clauses inside structured statements are left out for size, so they yield ERROR nodes.
 
 import { commaSep, commaSep1, keyword, keywordPattern, keywords } from '../common/common.mjs';
 
@@ -968,7 +969,6 @@ export default grammar({
           keyword('CURRENT_CATALOG'),
           keyword('CURRENT_DATE'),
           keyword('CURRENT_ROLE'),
-          keyword('CURRENT_SCHEMA'),
           keyword('CURRENT_USER'),
           keyword('SESSION_USER'),
           keyword('SYSTEM_USER'),
