@@ -238,6 +238,10 @@ export default grammar({
     // Clauses that this grammar keeps as tokens, which start with a word.
     _options: ($) => prec.right(seq($._word, repeat($._token))),
 
+    // Options that may hold AS, such as `REFERENCING NEW AS n` in a trigger or `AUTHID CURRENT_USER AS OBJECT` in a
+    // type, where no clause after them starts with AS.
+    _options_with_as: ($) => prec.right(seq($._word, repeat(choice($._token, keyword('AS'))))),
+
     _word: ($) => reserved('any_word', $.identifier),
 
     _or_replace: () => keywords('OR REPLACE'),
@@ -776,7 +780,7 @@ export default grammar({
           keyword('TYPE'),
           optional($.if_not_exists),
           field('name', $.object_name),
-          optional($._options)
+          optional($._options_with_as)
         )
       ),
 
@@ -929,8 +933,7 @@ export default grammar({
         keyword('TRIGGER'),
         optional($.if_not_exists),
         field('name', $.object_name),
-        // The header may hold `REFERENCING NEW AS n`.
-        optional(prec.right(seq($._word, repeat(choice($._token, keyword('AS')))))),
+        optional($._options_with_as),
         choice(
           seq(optional($._declare_section), $.block),
           seq(keywords('CALL'), repeat($._token), ';'),

@@ -549,6 +549,40 @@
         ]
       }
     },
+    "_options_with_as": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_word"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_token"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Aa][Ss]"
+                  },
+                  "named": false,
+                  "value": "AS"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
     "_word": {
       "type": "RESERVED",
       "content": {
@@ -6203,7 +6237,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_options"
+                "name": "_options_with_as"
               },
               {
                 "type": "BLANK"
@@ -7555,38 +7589,8 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "PREC_RIGHT",
-              "value": 0,
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_word"
-                  },
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "_token"
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Aa][Ss]"
-                          },
-                          "named": false,
-                          "value": "AS"
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
+              "type": "SYMBOL",
+              "name": "_options_with_as"
             },
             {
               "type": "BLANK"

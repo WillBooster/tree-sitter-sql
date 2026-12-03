@@ -1120,3 +1120,24 @@ CREATE TYPE BODY IF NOT EXISTS point_t AS MEMBER FUNCTION get_x RETURN NUMBER IS
         (column_reference
           (identifier)
           (identifier))))))
+
+================================================================================
+Object types with OID and AUTHID
+:language(oracle)
+================================================================================
+
+CREATE TYPE u AUTHID CURRENT_USER AS OBJECT (a NUMBER);
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_type_statement
+    (object_name
+      (identifier))
+    (identifier)
+    (identifier)
+    (identifier)
+    (token_group
+      (identifier)
+      (identifier))))
