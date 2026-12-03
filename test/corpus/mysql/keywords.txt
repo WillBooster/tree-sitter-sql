@@ -406,3 +406,31 @@ sElEcT dIsTiNcT a FrOm t WhErE b Is nOt NuLl OrDeR bY a DeSc LiMiT 1;
           (identifier))))
     (limit_clause
       (numeric_literal))))
+
+================================================================================
+Columns named until
+:language(mysql)
+================================================================================
+
+CREATE TABLE t (until DATETIME);
+SELECT until FROM t;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_table_statement
+    (qualified_name
+      (identifier))
+    (column_definition
+      (identifier)
+      (data_type
+        (identifier))))
+  (select_statement
+    (select_core
+      (result_column
+        (column_reference
+          (identifier)))
+      (from_clause
+        (table
+          (qualified_name
+            (identifier)))))))

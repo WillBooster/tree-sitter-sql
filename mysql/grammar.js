@@ -34,7 +34,9 @@ const PREC = {
 };
 
 // MySQL's reserved words that this grammar also uses as keywords, except those that also name built-in functions, such
-// as LEFT, or stand for a default value, DEFAULT. Other words are identifiers wherever their keyword is not expected.
+// as LEFT, or stand for a default value, DEFAULT, plus ESCAPE, which MySQL does not reserve: as an identifier it could
+// also be an alias after a LIKE pattern, which made the parse table about 10% larger. Other words are identifiers
+// wherever their keyword is not expected.
 const RESERVED = [
   'ADD',
   'ALL',
@@ -134,7 +136,6 @@ const RESERVED = [
   'UNDO',
   'UNION',
   'UNIQUE',
-  'UNTIL',
   'UPDATE',
   'USE',
   'USING',
