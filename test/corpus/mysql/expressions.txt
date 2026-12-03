@@ -921,7 +921,7 @@ SELECT app_db.calc_tax(100, 0.08), app_db.`select`(1);
           (numeric_literal))))))
 
 ================================================================================
-Typed temporal literals, ODBC escapes, unparenthesized MATCH, and dot-qualified charset names
+Typed temporal literals, MATCH, and dot-qualified charset names
 :language(mysql)
 ================================================================================
 
@@ -1047,7 +1047,7 @@ SELECT CONVERT('a' USING binary), CONVERT('a' USING 'latin1');
           (string_literal))))))
 
 ================================================================================
-GROUP_CONCAT hex and bit separators and WEIGHT_STRING hex counts
+GROUP_CONCAT hex separators and WEIGHT_STRING hex counts
 :language(mysql)
 ================================================================================
 
