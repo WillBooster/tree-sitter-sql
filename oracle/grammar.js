@@ -9,7 +9,7 @@
 import { commaSep, commaSep1, keyword, keywordPattern, keywords } from '../common/common.mjs';
 
 // The CLI injects the DSL before loading this grammar.
-const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq } =
+const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
 // `**` binds tighter than unary `+` and `-` (PL/SQL Language Reference, Operator Precedence).
@@ -464,7 +464,14 @@ export default grammar({
       seq(
         keywords('GROUP BY'),
         commaSep1(
-          choice($._expression, seq(keywords('GROUPING SETS'), parens(commaSep1(choice($._expression, seq('(', ')'))))))
+          choice(
+            $._expression,
+            seq(
+              // One token, so that a column named grouping, such as the output of GROUPING(), still reads as a name.
+              alias(token(seq(keywordPattern('GROUPING'), /\s+/, keywordPattern('SETS'))), 'GROUPING SETS'),
+              parens(commaSep1(choice($._expression, seq('(', ')'))))
+            )
+          )
         )
       ),
 

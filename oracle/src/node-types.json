@@ -10744,7 +10744,7 @@
     "named": false
   },
   {
-    "type": "GROUPING",
+    "type": "GROUPING SETS",
     "named": false
   },
   {
@@ -11149,10 +11149,6 @@
   },
   {
     "type": "SET",
-    "named": false
-  },
-  {
-    "type": "SETS",
     "named": false
   },
   {

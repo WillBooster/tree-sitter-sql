@@ -290,7 +290,7 @@ START WITH mgr_id IS NULL;
           (null))))))
 
 ================================================================================
-GROUP BY ROLLUP, CUBE, GROUPING SETS, and HAVING
+GROUP BY ROLLUP, CUBE, GROUPING SETS, a column named grouping, and HAVING
 :language(oracle)
 ================================================================================
 
@@ -298,6 +298,7 @@ SELECT dept_id, job_id, SUM(sal) OVER (PARTITION BY dept_id ORDER BY job_id)
 FROM emp
 GROUP BY GROUPING SETS (ROLLUP (dept_id, job_id), CUBE (dept_id), ())
 HAVING SUM(sal) > 1000;
+SELECT grouping, COUNT(*) FROM r GROUP BY grouping;
 
 --------------------------------------------------------------------------------
 
@@ -357,7 +358,24 @@ HAVING SUM(sal) > 1000;
               (argument
                 (column_reference
                   (identifier)))))
-          (numeric_literal))))))
+          (numeric_literal)))))
+  (select_statement
+    (select_core
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list)))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))))
+      (group_by_clause
+        (column_reference
+          (identifier))))))
 
 ================================================================================
 Set operators UNION, INTERSECT, MINUS, EXCEPT, OFFSET/FETCH, and FOR UPDATE
