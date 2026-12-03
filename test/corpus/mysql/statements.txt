@@ -1009,7 +1009,7 @@ EXPLAIN FOR DATABASE 'analytics_db' DELETE FROM orders WHERE id = 1;
 
 
 ================================================================================
-Stage10 MySQL spaced system variables, histogram options, SET LOCAL TRANSACTION, FLUSH, and quoted EXPLAIN FORMAT
+Histogram options, SET LOCAL TRANSACTION, FLUSH, and quoted EXPLAIN FORMAT
 :language(mysql)
 ================================================================================
 

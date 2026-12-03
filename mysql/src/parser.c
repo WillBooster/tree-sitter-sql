@@ -4301,10 +4301,10 @@ static const uint8_t ts_lex_mode_ids[STATE_COUNT] = {
   2, 4, 6, 4, 4, 2, 7, 2, 2, 8, 4, 4, 4, 8, 2, 2, 
   7, 9, 10, 4, 11, 4, 3, 1, 1, 4, 2, 12, 4, 4, 4, 12, 
   12, 13, 1, 11, 2, 2, 2, 3, 2, 13, 1, 1, 14, 4, 4, 3, 
-  12, 2, 2, 13, 4, 4, 1, 3, 1, 2, 15, 15, 12, 2, 2, 4, 
+  12, 2, 2, 13, 4, 1, 3, 1, 2, 15, 15, 12, 2, 2, 4, 4, 
   4, 16, 2, 4, 4, 6, 7, 4, 4, 2, 1, 4, 4, 4, 4, 4, 
   12, 17, 4, 4, 4, 18, 4, 1, 1, 2, 13, 4, 13, 13, 2, 17, 
-  4, 4, 13, 9, 4, 4, 5, 19, 4, 20, 13, 4, 18, 14, 2, 4, 
+  4, 4, 13, 9, 4, 5, 19, 4, 20, 13, 4, 18, 14, 2, 4, 4, 
   4, 4, 3, 3, 3, 21, 11, 18, 2, 4, 12, 22, 13, 1, 4, 4, 
   13, 4, 4, 4, 3, 1, 5, 4, 4, 3, 16, 16, 5, 5, 17, 14, 
   12, 4, 23, 1, 13, 13, 4, 4, 3, 3, 21, 7, 24, 11, 11, 4, 
@@ -10185,121 +10185,97 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [anon_sym_STAR_SLASH] = ACTIONS(32787),
   },
   [STATE(69)] = {
-    [ts_builtin_sym_end] = ACTIONS(33035),
-    [anon_sym_SEMI] = ACTIONS(33035),
-    [anon_sym_COMMA] = ACTIONS(33035),
-    [anon_sym_RPAREN] = ACTIONS(33035),
-    [aux_sym_declare_statement_token4] = ACTIONS(33035),
-    [aux_sym_create_trigger_statement_token7] = ACTIONS(33035),
-    [aux_sym_create_view_statement_token2] = ACTIONS(33035),
-    [aux_sym_insert_statement_token4] = ACTIONS(33035),
-    [aux_sym_delete_statement_token2] = ACTIONS(33035),
-    [aux_sym_compound_query_token1] = ACTIONS(33035),
-    [aux_sym__union_operator_token1] = ACTIONS(33035),
-    [aux_sym__union_operator_token2] = ACTIONS(33035),
-    [aux_sym_index_hint_token2] = ACTIONS(33035),
-    [aux_sym_index_hint_token3] = ACTIONS(33035),
-    [aux_sym_where_clause_token1] = ACTIONS(33035),
-    [aux_sym_having_clause_token1] = ACTIONS(33035),
-    [aux_sym_window_clause_token1] = ACTIONS(33035),
-    [aux_sym_limit_clause_token1] = ACTIONS(33035),
-    [aux_sym_locking_clause_token6] = ACTIONS(33035),
-    [sym_comment] = ACTIONS(32786),
+    [sym_identifier] = ACTIONS(33035),
+    [anon_sym_STAR] = ACTIONS(268),
+    [sym_quoted_identifier] = ACTIONS(267),
+    [sym_comment] = ACTIONS(18),
     [sym__version_comment_start] = ACTIONS(18),
-    [anon_sym_STAR_SLASH] = ACTIONS(33035),
+    [anon_sym_STAR_SLASH] = ACTIONS(19),
   },
   [STATE(70)] = {
-    [sym_identifier] = ACTIONS(33036),
+    [ts_builtin_sym_end] = ACTIONS(33037),
+    [sym_identifier] = ACTIONS(269),
+    [anon_sym_SEMI] = ACTIONS(269),
+    [anon_sym_COMMA] = ACTIONS(269),
+    [anon_sym_DOT] = ACTIONS(270),
+    [anon_sym_EQ] = ACTIONS(269),
+    [anon_sym_COLON_EQ] = ACTIONS(269),
+    [anon_sym_LT] = ACTIONS(269),
+    [anon_sym_GT] = ACTIONS(269),
+    [anon_sym_LT_EQ] = ACTIONS(269),
+    [anon_sym_GT_EQ] = ACTIONS(269),
+    [anon_sym_LT_GT] = ACTIONS(269),
+    [anon_sym_BANG_EQ] = ACTIONS(269),
+    [anon_sym_PLUS] = ACTIONS(269),
+    [anon_sym_DASH] = ACTIONS(269),
     [anon_sym_STAR] = ACTIONS(269),
-    [sym_quoted_identifier] = ACTIONS(268),
+    [anon_sym_SLASH] = ACTIONS(269),
+    [anon_sym_PERCENT] = ACTIONS(269),
+    [anon_sym_AMP] = ACTIONS(269),
+    [anon_sym_PIPE] = ACTIONS(269),
+    [anon_sym_CARET] = ACTIONS(269),
+    [anon_sym_LPAREN] = ACTIONS(271),
+    [anon_sym_RPAREN] = ACTIONS(269),
+    [aux_sym_declare_statement_token4] = ACTIONS(269),
+    [aux_sym__condition_value_token3] = ACTIONS(269),
+    [aux_sym__create_head_token1] = ACTIONS(269),
+    [aux_sym_parameter_token1] = ACTIONS(269),
+    [aux_sym_create_trigger_statement_token7] = ACTIONS(269),
+    [aux_sym_create_view_statement_token1] = ACTIONS(269),
+    [aux_sym_create_view_statement_token2] = ACTIONS(269),
+    [aux_sym_create_table_statement_token3] = ACTIONS(269),
+    [aux_sym__column_attribute_token5] = ACTIONS(269),
+    [aux_sym_insert_statement_token4] = ACTIONS(269),
+    [aux_sym_delete_statement_token2] = ACTIONS(269),
+    [aux_sym_compound_query_token1] = ACTIONS(269),
+    [aux_sym__union_operator_token1] = ACTIONS(269),
+    [aux_sym__union_operator_token2] = ACTIONS(269),
+    [aux_sym__alias_token1] = ACTIONS(269),
+    [aux_sym_index_hint_token2] = ACTIONS(269),
+    [aux_sym_index_hint_token3] = ACTIONS(269),
+    [aux_sym_where_clause_token1] = ACTIONS(269),
+    [aux_sym_having_clause_token1] = ACTIONS(269),
+    [aux_sym_window_clause_token1] = ACTIONS(269),
+    [aux_sym_limit_clause_token1] = ACTIONS(269),
+    [aux_sym_locking_clause_token6] = ACTIONS(269),
+    [aux_sym_frame_clause_token3] = ACTIONS(269),
+    [aux_sym_frame_clause_token4] = ACTIONS(269),
+    [anon_sym_PIPE_PIPE] = ACTIONS(269),
+    [aux_sym_binary_expression_token1] = ACTIONS(269),
+    [anon_sym_AMP_AMP] = ACTIONS(269),
+    [anon_sym_LT_EQ_GT] = ACTIONS(269),
+    [aux_sym_binary_expression_token2] = ACTIONS(269),
+    [anon_sym_LT_LT] = ACTIONS(269),
+    [anon_sym_GT_GT] = ACTIONS(269),
+    [aux_sym_binary_expression_token3] = ACTIONS(269),
+    [aux_sym_binary_expression_token4] = ACTIONS(269),
+    [anon_sym_DASH_GT] = ACTIONS(269),
+    [anon_sym_DASH_GT_GT] = ACTIONS(269),
+    [aux_sym_is_expression_token1] = ACTIONS(269),
+    [aux_sym__like_head_token1] = ACTIONS(269),
+    [aux_sym__like_head_token2] = ACTIONS(269),
+    [aux_sym__like_head_token3] = ACTIONS(269),
+    [sym_quoted_identifier] = ACTIONS(269),
+    [sym_string_literal] = ACTIONS(269),
     [sym_comment] = ACTIONS(18),
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(19),
   },
   [STATE(71)] = {
-    [ts_builtin_sym_end] = ACTIONS(33038),
-    [sym_identifier] = ACTIONS(270),
-    [anon_sym_SEMI] = ACTIONS(270),
-    [anon_sym_COMMA] = ACTIONS(270),
-    [anon_sym_DOT] = ACTIONS(271),
-    [anon_sym_EQ] = ACTIONS(270),
-    [anon_sym_COLON_EQ] = ACTIONS(270),
-    [anon_sym_LT] = ACTIONS(270),
-    [anon_sym_GT] = ACTIONS(270),
-    [anon_sym_LT_EQ] = ACTIONS(270),
-    [anon_sym_GT_EQ] = ACTIONS(270),
-    [anon_sym_LT_GT] = ACTIONS(270),
-    [anon_sym_BANG_EQ] = ACTIONS(270),
-    [anon_sym_PLUS] = ACTIONS(270),
-    [anon_sym_DASH] = ACTIONS(270),
-    [anon_sym_STAR] = ACTIONS(270),
-    [anon_sym_SLASH] = ACTIONS(270),
-    [anon_sym_PERCENT] = ACTIONS(270),
-    [anon_sym_AMP] = ACTIONS(270),
-    [anon_sym_PIPE] = ACTIONS(270),
-    [anon_sym_CARET] = ACTIONS(270),
-    [anon_sym_LPAREN] = ACTIONS(272),
-    [anon_sym_RPAREN] = ACTIONS(270),
-    [aux_sym_declare_statement_token4] = ACTIONS(270),
-    [aux_sym__condition_value_token3] = ACTIONS(270),
-    [aux_sym__create_head_token1] = ACTIONS(270),
-    [aux_sym_parameter_token1] = ACTIONS(270),
-    [aux_sym_create_trigger_statement_token7] = ACTIONS(270),
-    [aux_sym_create_view_statement_token1] = ACTIONS(270),
-    [aux_sym_create_view_statement_token2] = ACTIONS(270),
-    [aux_sym_create_table_statement_token3] = ACTIONS(270),
-    [aux_sym__column_attribute_token5] = ACTIONS(270),
-    [aux_sym_insert_statement_token4] = ACTIONS(270),
-    [aux_sym_delete_statement_token2] = ACTIONS(270),
-    [aux_sym_compound_query_token1] = ACTIONS(270),
-    [aux_sym__union_operator_token1] = ACTIONS(270),
-    [aux_sym__union_operator_token2] = ACTIONS(270),
-    [aux_sym__alias_token1] = ACTIONS(270),
-    [aux_sym_index_hint_token2] = ACTIONS(270),
-    [aux_sym_index_hint_token3] = ACTIONS(270),
-    [aux_sym_where_clause_token1] = ACTIONS(270),
-    [aux_sym_having_clause_token1] = ACTIONS(270),
-    [aux_sym_window_clause_token1] = ACTIONS(270),
-    [aux_sym_limit_clause_token1] = ACTIONS(270),
-    [aux_sym_locking_clause_token6] = ACTIONS(270),
-    [aux_sym_frame_clause_token3] = ACTIONS(270),
-    [aux_sym_frame_clause_token4] = ACTIONS(270),
-    [anon_sym_PIPE_PIPE] = ACTIONS(270),
-    [aux_sym_binary_expression_token1] = ACTIONS(270),
-    [anon_sym_AMP_AMP] = ACTIONS(270),
-    [anon_sym_LT_EQ_GT] = ACTIONS(270),
-    [aux_sym_binary_expression_token2] = ACTIONS(270),
-    [anon_sym_LT_LT] = ACTIONS(270),
-    [anon_sym_GT_GT] = ACTIONS(270),
-    [aux_sym_binary_expression_token3] = ACTIONS(270),
-    [aux_sym_binary_expression_token4] = ACTIONS(270),
-    [anon_sym_DASH_GT] = ACTIONS(270),
-    [anon_sym_DASH_GT_GT] = ACTIONS(270),
-    [aux_sym_is_expression_token1] = ACTIONS(270),
-    [aux_sym__like_head_token1] = ACTIONS(270),
-    [aux_sym__like_head_token2] = ACTIONS(270),
-    [aux_sym__like_head_token3] = ACTIONS(270),
-    [sym_quoted_identifier] = ACTIONS(270),
-    [sym_string_literal] = ACTIONS(270),
-    [sym_comment] = ACTIONS(18),
-    [sym__version_comment_start] = ACTIONS(18),
-    [anon_sym_STAR_SLASH] = ACTIONS(19),
-  },
-  [STATE(72)] = {
-    [sym_identifier] = ACTIONS(273),
+    [sym_identifier] = ACTIONS(272),
     [aux_sym_generic_statement_token1] = ACTIONS(6),
     [aux_sym_generic_statement_token2] = ACTIONS(7),
     [aux_sym_generic_statement_token3] = ACTIONS(8),
     [anon_sym_LPAREN] = ACTIONS(9),
-    [aux_sym_block_token1] = ACTIONS(274),
-    [aux_sym_block_token2] = ACTIONS(275),
-    [aux_sym_loop_statement_token1] = ACTIONS(276),
-    [aux_sym_while_statement_token1] = ACTIONS(277),
-    [aux_sym_repeat_statement_token1] = ACTIONS(278),
-    [aux_sym_if_statement_token1] = ACTIONS(279),
-    [aux_sym_case_statement_token1] = ACTIONS(280),
-    [aux_sym_return_statement_token1] = ACTIONS(281),
-    [aux_sym_declare_statement_token1] = ACTIONS(282),
+    [aux_sym_block_token1] = ACTIONS(273),
+    [aux_sym_block_token2] = ACTIONS(274),
+    [aux_sym_loop_statement_token1] = ACTIONS(275),
+    [aux_sym_while_statement_token1] = ACTIONS(276),
+    [aux_sym_repeat_statement_token1] = ACTIONS(277),
+    [aux_sym_if_statement_token1] = ACTIONS(278),
+    [aux_sym_case_statement_token1] = ACTIONS(279),
+    [aux_sym_return_statement_token1] = ACTIONS(280),
+    [aux_sym_declare_statement_token1] = ACTIONS(281),
     [aux_sym__create_head_token2] = ACTIONS(10),
     [aux_sym_create_trigger_statement_token4] = ACTIONS(10),
     [aux_sym_create_trigger_statement_token5] = ACTIONS(11),
@@ -10309,15 +10285,15 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [aux_sym_use_statement_token1] = ACTIONS(15),
     [aux_sym_call_statement_token1] = ACTIONS(16),
     [aux_sym_select_core_token1] = ACTIONS(17),
-    [sym_quoted_identifier] = ACTIONS(283),
+    [sym_quoted_identifier] = ACTIONS(282),
     [sym_comment] = ACTIONS(18),
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(19),
   },
-  [STATE(73)] = {
-    [ts_builtin_sym_end] = ACTIONS(33052),
+  [STATE(72)] = {
+    [ts_builtin_sym_end] = ACTIONS(33051),
     [sym_identifier] = ACTIONS(22),
-    [anon_sym_SEMI] = ACTIONS(284),
+    [anon_sym_SEMI] = ACTIONS(283),
     [anon_sym_COMMA] = ACTIONS(22),
     [anon_sym_DOT] = ACTIONS(22),
     [anon_sym_EQ] = ACTIONS(22),
@@ -10353,19 +10329,19 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(19),
   },
-  [STATE(74)] = {
+  [STATE(73)] = {
     [ts_builtin_sym_end] = ACTIONS(32897),
     [sym_identifier] = ACTIONS(130),
     [anon_sym_SEMI] = ACTIONS(129),
     [anon_sym_COMMA] = ACTIONS(129),
-    [anon_sym_LPAREN] = ACTIONS(285),
+    [anon_sym_LPAREN] = ACTIONS(284),
     [anon_sym_RPAREN] = ACTIONS(129),
     [aux_sym_create_trigger_statement_token7] = ACTIONS(129),
     [aux_sym_create_view_statement_token1] = ACTIONS(132),
     [aux_sym__index_type_token1] = ACTIONS(129),
     [aux_sym_references_clause_token4] = ACTIONS(129),
     [aux_sym_alter_table_statement_token1] = ACTIONS(133),
-    [aux_sym_alter_action_token5] = ACTIONS(286),
+    [aux_sym_alter_action_token5] = ACTIONS(285),
     [aux_sym_use_statement_token1] = ACTIONS(133),
     [aux_sym__select_option_token2] = ACTIONS(129),
     [aux_sym__alias_token1] = ACTIONS(130),
@@ -10386,12 +10362,12 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(19),
   },
-  [STATE(75)] = {
+  [STATE(74)] = {
     [ts_builtin_sym_end] = ACTIONS(32907),
     [sym_identifier] = ACTIONS(139),
     [anon_sym_SEMI] = ACTIONS(139),
     [anon_sym_COMMA] = ACTIONS(139),
-    [anon_sym_DOT] = ACTIONS(287),
+    [anon_sym_DOT] = ACTIONS(286),
     [anon_sym_LPAREN] = ACTIONS(139),
     [anon_sym_RPAREN] = ACTIONS(139),
     [aux_sym_create_trigger_statement_token7] = ACTIONS(139),
@@ -10420,30 +10396,30 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(19),
   },
-  [STATE(76)] = {
-    [sym_identifier] = ACTIONS(288),
-    [anon_sym_COMMA] = ACTIONS(288),
-    [anon_sym_RPAREN] = ACTIONS(288),
-    [aux_sym_declare_statement_token2] = ACTIONS(288),
-    [aux_sym__condition_value_token3] = ACTIONS(288),
-    [aux_sym__routine_characteristic_token1] = ACTIONS(288),
-    [aux_sym_create_trigger_statement_token7] = ACTIONS(288),
-    [aux_sym_create_view_statement_token1] = ACTIONS(288),
-    [aux_sym_create_view_statement_token5] = ACTIONS(288),
-    [aux_sym_create_index_statement_token1] = ACTIONS(288),
-    [aux_sym__column_attribute_token1] = ACTIONS(288),
-    [aux_sym__column_attribute_token2] = ACTIONS(288),
-    [aux_sym__column_attribute_token3] = ACTIONS(288),
-    [aux_sym__column_attribute_token4] = ACTIONS(288),
-    [aux_sym__column_attribute_token5] = ACTIONS(288),
-    [aux_sym__column_attribute_token6] = ACTIONS(288),
-    [aux_sym_references_clause_token1] = ACTIONS(288),
-    [sym_numeric_literal] = ACTIONS(288),
+  [STATE(75)] = {
+    [sym_identifier] = ACTIONS(287),
+    [anon_sym_COMMA] = ACTIONS(287),
+    [anon_sym_RPAREN] = ACTIONS(287),
+    [aux_sym_declare_statement_token2] = ACTIONS(287),
+    [aux_sym__condition_value_token3] = ACTIONS(287),
+    [aux_sym__routine_characteristic_token1] = ACTIONS(287),
+    [aux_sym_create_trigger_statement_token7] = ACTIONS(287),
+    [aux_sym_create_view_statement_token1] = ACTIONS(287),
+    [aux_sym_create_view_statement_token5] = ACTIONS(287),
+    [aux_sym_create_index_statement_token1] = ACTIONS(287),
+    [aux_sym__column_attribute_token1] = ACTIONS(287),
+    [aux_sym__column_attribute_token2] = ACTIONS(287),
+    [aux_sym__column_attribute_token3] = ACTIONS(287),
+    [aux_sym__column_attribute_token4] = ACTIONS(287),
+    [aux_sym__column_attribute_token5] = ACTIONS(287),
+    [aux_sym__column_attribute_token6] = ACTIONS(287),
+    [aux_sym_references_clause_token1] = ACTIONS(287),
+    [sym_numeric_literal] = ACTIONS(287),
     [sym_comment] = ACTIONS(18),
     [sym__version_comment_start] = ACTIONS(18),
-    [anon_sym_STAR_SLASH] = ACTIONS(288),
+    [anon_sym_STAR_SLASH] = ACTIONS(287),
   },
-  [STATE(77)] = {
+  [STATE(76)] = {
     [ts_builtin_sym_end] = ACTIONS(32788),
     [sym_identifier] = ACTIONS(20),
     [anon_sym_SEMI] = ACTIONS(20),
@@ -10483,43 +10459,67 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(20),
   },
-  [STATE(78)] = {
-    [sym_identifier] = ACTIONS(289),
-    [anon_sym_COMMA] = ACTIONS(289),
-    [anon_sym_DOT] = ACTIONS(289),
-    [anon_sym_EQ] = ACTIONS(289),
-    [anon_sym_COLON_EQ] = ACTIONS(289),
-    [anon_sym_LT] = ACTIONS(289),
-    [anon_sym_GT] = ACTIONS(289),
-    [anon_sym_LT_EQ] = ACTIONS(289),
-    [anon_sym_GT_EQ] = ACTIONS(289),
-    [anon_sym_LT_GT] = ACTIONS(289),
-    [anon_sym_BANG_EQ] = ACTIONS(289),
-    [anon_sym_PLUS] = ACTIONS(289),
-    [anon_sym_DASH] = ACTIONS(289),
-    [anon_sym_STAR] = ACTIONS(289),
-    [anon_sym_SLASH] = ACTIONS(289),
-    [anon_sym_PERCENT] = ACTIONS(289),
-    [anon_sym_AT] = ACTIONS(289),
-    [anon_sym_QMARK] = ACTIONS(289),
-    [anon_sym_BANG] = ACTIONS(289),
-    [anon_sym_TILDE] = ACTIONS(289),
-    [anon_sym_AMP] = ACTIONS(289),
-    [anon_sym_PIPE] = ACTIONS(289),
-    [anon_sym_CARET] = ACTIONS(289),
-    [anon_sym_LPAREN] = ACTIONS(290),
-    [aux_sym_while_statement_token2] = ACTIONS(291),
-    [aux_sym__column_attribute_token1] = ACTIONS(292),
-    [aux_sym_boolean_literal_token1] = ACTIONS(293),
-    [aux_sym_boolean_literal_token2] = ACTIONS(293),
-    [sym_quoted_identifier] = ACTIONS(289),
-    [sym_variable] = ACTIONS(289),
-    [sym_numeric_literal] = ACTIONS(289),
-    [sym_string_literal] = ACTIONS(289),
-    [sym_typed_literal] = ACTIONS(289),
+  [STATE(77)] = {
+    [sym_identifier] = ACTIONS(288),
+    [anon_sym_COMMA] = ACTIONS(288),
+    [anon_sym_DOT] = ACTIONS(288),
+    [anon_sym_EQ] = ACTIONS(288),
+    [anon_sym_COLON_EQ] = ACTIONS(288),
+    [anon_sym_LT] = ACTIONS(288),
+    [anon_sym_GT] = ACTIONS(288),
+    [anon_sym_LT_EQ] = ACTIONS(288),
+    [anon_sym_GT_EQ] = ACTIONS(288),
+    [anon_sym_LT_GT] = ACTIONS(288),
+    [anon_sym_BANG_EQ] = ACTIONS(288),
+    [anon_sym_PLUS] = ACTIONS(288),
+    [anon_sym_DASH] = ACTIONS(288),
+    [anon_sym_STAR] = ACTIONS(288),
+    [anon_sym_SLASH] = ACTIONS(288),
+    [anon_sym_PERCENT] = ACTIONS(288),
+    [anon_sym_AT] = ACTIONS(288),
+    [anon_sym_QMARK] = ACTIONS(288),
+    [anon_sym_BANG] = ACTIONS(288),
+    [anon_sym_TILDE] = ACTIONS(288),
+    [anon_sym_AMP] = ACTIONS(288),
+    [anon_sym_PIPE] = ACTIONS(288),
+    [anon_sym_CARET] = ACTIONS(288),
+    [anon_sym_LPAREN] = ACTIONS(289),
+    [aux_sym_while_statement_token2] = ACTIONS(290),
+    [aux_sym__column_attribute_token1] = ACTIONS(291),
+    [aux_sym_boolean_literal_token1] = ACTIONS(292),
+    [aux_sym_boolean_literal_token2] = ACTIONS(292),
+    [sym_quoted_identifier] = ACTIONS(288),
+    [sym_variable] = ACTIONS(288),
+    [sym_numeric_literal] = ACTIONS(288),
+    [sym_string_literal] = ACTIONS(288),
+    [sym_typed_literal] = ACTIONS(288),
     [sym_comment] = ACTIONS(18),
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(19),
+  },
+  [STATE(78)] = {
+    [ts_builtin_sym_end] = ACTIONS(33061),
+    [anon_sym_SEMI] = ACTIONS(33061),
+    [anon_sym_COMMA] = ACTIONS(33061),
+    [anon_sym_RPAREN] = ACTIONS(33061),
+    [aux_sym_declare_statement_token4] = ACTIONS(33061),
+    [aux_sym_create_trigger_statement_token7] = ACTIONS(33061),
+    [aux_sym_create_view_statement_token2] = ACTIONS(33061),
+    [aux_sym_insert_statement_token4] = ACTIONS(33061),
+    [aux_sym_delete_statement_token2] = ACTIONS(33061),
+    [aux_sym_compound_query_token1] = ACTIONS(33061),
+    [aux_sym__union_operator_token1] = ACTIONS(33061),
+    [aux_sym__union_operator_token2] = ACTIONS(33061),
+    [aux_sym_index_hint_token2] = ACTIONS(33061),
+    [aux_sym_index_hint_token3] = ACTIONS(33061),
+    [aux_sym_where_clause_token1] = ACTIONS(33061),
+    [aux_sym_having_clause_token1] = ACTIONS(33061),
+    [aux_sym_window_clause_token1] = ACTIONS(33061),
+    [aux_sym_limit_clause_token1] = ACTIONS(33061),
+    [aux_sym_locking_clause_token6] = ACTIONS(33061),
+    [sym_comment] = ACTIONS(32786),
+    [sym__version_comment_start] = ACTIONS(18),
+    [anon_sym_STAR_SLASH] = ACTIONS(33061),
   },
   [STATE(79)] = {
     [ts_builtin_sym_end] = ACTIONS(33062),
@@ -10839,73 +10839,73 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [anon_sym_STAR_SLASH] = ACTIONS(32787),
   },
   [STATE(98)] = {
-    [ts_builtin_sym_end] = ACTIONS(33038),
-    [anon_sym_SEMI] = ACTIONS(33038),
-    [anon_sym_COMMA] = ACTIONS(33038),
+    [ts_builtin_sym_end] = ACTIONS(33037),
+    [anon_sym_SEMI] = ACTIONS(33037),
+    [anon_sym_COMMA] = ACTIONS(33037),
     [anon_sym_DOT] = ACTIONS(33098),
-    [anon_sym_EQ] = ACTIONS(33038),
-    [anon_sym_COLON_EQ] = ACTIONS(33038),
-    [anon_sym_LT] = ACTIONS(270),
-    [anon_sym_GT] = ACTIONS(270),
-    [anon_sym_LT_EQ] = ACTIONS(270),
-    [anon_sym_GT_EQ] = ACTIONS(33038),
-    [anon_sym_LT_GT] = ACTIONS(33038),
-    [anon_sym_BANG_EQ] = ACTIONS(33038),
-    [anon_sym_PLUS] = ACTIONS(33038),
-    [anon_sym_DASH] = ACTIONS(270),
-    [anon_sym_STAR] = ACTIONS(270),
-    [anon_sym_SLASH] = ACTIONS(270),
-    [anon_sym_PERCENT] = ACTIONS(33038),
-    [anon_sym_AMP] = ACTIONS(270),
-    [anon_sym_PIPE] = ACTIONS(270),
-    [anon_sym_CARET] = ACTIONS(33038),
+    [anon_sym_EQ] = ACTIONS(33037),
+    [anon_sym_COLON_EQ] = ACTIONS(33037),
+    [anon_sym_LT] = ACTIONS(269),
+    [anon_sym_GT] = ACTIONS(269),
+    [anon_sym_LT_EQ] = ACTIONS(269),
+    [anon_sym_GT_EQ] = ACTIONS(33037),
+    [anon_sym_LT_GT] = ACTIONS(33037),
+    [anon_sym_BANG_EQ] = ACTIONS(33037),
+    [anon_sym_PLUS] = ACTIONS(33037),
+    [anon_sym_DASH] = ACTIONS(269),
+    [anon_sym_STAR] = ACTIONS(269),
+    [anon_sym_SLASH] = ACTIONS(269),
+    [anon_sym_PERCENT] = ACTIONS(33037),
+    [anon_sym_AMP] = ACTIONS(269),
+    [anon_sym_PIPE] = ACTIONS(269),
+    [anon_sym_CARET] = ACTIONS(33037),
     [anon_sym_LPAREN] = ACTIONS(33099),
-    [anon_sym_RPAREN] = ACTIONS(33038),
-    [aux_sym_declare_statement_token4] = ACTIONS(33038),
-    [aux_sym__condition_value_token3] = ACTIONS(33038),
-    [aux_sym__create_head_token1] = ACTIONS(270),
-    [aux_sym_parameter_token1] = ACTIONS(270),
-    [aux_sym_create_trigger_statement_token7] = ACTIONS(33038),
-    [aux_sym_create_view_statement_token2] = ACTIONS(33038),
-    [aux_sym_create_table_statement_token3] = ACTIONS(33038),
-    [aux_sym__column_attribute_token5] = ACTIONS(33038),
-    [aux_sym_insert_statement_token4] = ACTIONS(33038),
-    [aux_sym_compound_query_token1] = ACTIONS(33038),
-    [aux_sym__union_operator_token1] = ACTIONS(33038),
-    [aux_sym__union_operator_token2] = ACTIONS(33038),
-    [aux_sym__select_option_token2] = ACTIONS(33038),
-    [aux_sym__alias_token1] = ACTIONS(33038),
-    [aux_sym_join_operator_token1] = ACTIONS(33038),
-    [aux_sym_join_operator_token2] = ACTIONS(33038),
-    [aux_sym_join_operator_token3] = ACTIONS(33038),
-    [aux_sym_join_operator_token4] = ACTIONS(33038),
-    [aux_sym_join_operator_token5] = ACTIONS(33038),
-    [aux_sym_join_operator_token6] = ACTIONS(33038),
-    [aux_sym_join_operator_token7] = ACTIONS(33038),
-    [aux_sym_index_hint_token2] = ACTIONS(33038),
-    [aux_sym_index_hint_token3] = ACTIONS(33038),
-    [aux_sym_where_clause_token1] = ACTIONS(33038),
-    [aux_sym_having_clause_token1] = ACTIONS(33038),
-    [aux_sym_window_clause_token1] = ACTIONS(33038),
-    [aux_sym_limit_clause_token1] = ACTIONS(33038),
-    [aux_sym_locking_clause_token6] = ACTIONS(33038),
-    [aux_sym_frame_clause_token3] = ACTIONS(33038),
-    [aux_sym_frame_clause_token4] = ACTIONS(33038),
-    [anon_sym_PIPE_PIPE] = ACTIONS(33038),
-    [aux_sym_binary_expression_token1] = ACTIONS(33038),
-    [anon_sym_AMP_AMP] = ACTIONS(33038),
-    [anon_sym_LT_EQ_GT] = ACTIONS(33038),
-    [aux_sym_binary_expression_token2] = ACTIONS(33038),
-    [anon_sym_LT_LT] = ACTIONS(33038),
-    [anon_sym_GT_GT] = ACTIONS(33038),
-    [aux_sym_binary_expression_token3] = ACTIONS(33038),
-    [aux_sym_binary_expression_token4] = ACTIONS(33038),
-    [anon_sym_DASH_GT] = ACTIONS(270),
-    [anon_sym_DASH_GT_GT] = ACTIONS(33038),
-    [aux_sym_is_expression_token1] = ACTIONS(33038),
-    [aux_sym__like_head_token1] = ACTIONS(33038),
-    [aux_sym__like_head_token2] = ACTIONS(33038),
-    [aux_sym__like_head_token3] = ACTIONS(33038),
+    [anon_sym_RPAREN] = ACTIONS(33037),
+    [aux_sym_declare_statement_token4] = ACTIONS(33037),
+    [aux_sym__condition_value_token3] = ACTIONS(33037),
+    [aux_sym__create_head_token1] = ACTIONS(269),
+    [aux_sym_parameter_token1] = ACTIONS(269),
+    [aux_sym_create_trigger_statement_token7] = ACTIONS(33037),
+    [aux_sym_create_view_statement_token2] = ACTIONS(33037),
+    [aux_sym_create_table_statement_token3] = ACTIONS(33037),
+    [aux_sym__column_attribute_token5] = ACTIONS(33037),
+    [aux_sym_insert_statement_token4] = ACTIONS(33037),
+    [aux_sym_compound_query_token1] = ACTIONS(33037),
+    [aux_sym__union_operator_token1] = ACTIONS(33037),
+    [aux_sym__union_operator_token2] = ACTIONS(33037),
+    [aux_sym__select_option_token2] = ACTIONS(33037),
+    [aux_sym__alias_token1] = ACTIONS(33037),
+    [aux_sym_join_operator_token1] = ACTIONS(33037),
+    [aux_sym_join_operator_token2] = ACTIONS(33037),
+    [aux_sym_join_operator_token3] = ACTIONS(33037),
+    [aux_sym_join_operator_token4] = ACTIONS(33037),
+    [aux_sym_join_operator_token5] = ACTIONS(33037),
+    [aux_sym_join_operator_token6] = ACTIONS(33037),
+    [aux_sym_join_operator_token7] = ACTIONS(33037),
+    [aux_sym_index_hint_token2] = ACTIONS(33037),
+    [aux_sym_index_hint_token3] = ACTIONS(33037),
+    [aux_sym_where_clause_token1] = ACTIONS(33037),
+    [aux_sym_having_clause_token1] = ACTIONS(33037),
+    [aux_sym_window_clause_token1] = ACTIONS(33037),
+    [aux_sym_limit_clause_token1] = ACTIONS(33037),
+    [aux_sym_locking_clause_token6] = ACTIONS(33037),
+    [aux_sym_frame_clause_token3] = ACTIONS(33037),
+    [aux_sym_frame_clause_token4] = ACTIONS(33037),
+    [anon_sym_PIPE_PIPE] = ACTIONS(33037),
+    [aux_sym_binary_expression_token1] = ACTIONS(33037),
+    [anon_sym_AMP_AMP] = ACTIONS(33037),
+    [anon_sym_LT_EQ_GT] = ACTIONS(33037),
+    [aux_sym_binary_expression_token2] = ACTIONS(33037),
+    [anon_sym_LT_LT] = ACTIONS(33037),
+    [anon_sym_GT_GT] = ACTIONS(33037),
+    [aux_sym_binary_expression_token3] = ACTIONS(33037),
+    [aux_sym_binary_expression_token4] = ACTIONS(33037),
+    [anon_sym_DASH_GT] = ACTIONS(269),
+    [anon_sym_DASH_GT_GT] = ACTIONS(33037),
+    [aux_sym_is_expression_token1] = ACTIONS(33037),
+    [aux_sym__like_head_token1] = ACTIONS(33037),
+    [aux_sym__like_head_token2] = ACTIONS(33037),
+    [aux_sym__like_head_token3] = ACTIONS(33037),
     [sym_comment] = ACTIONS(32786),
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(32787),
@@ -11159,20 +11159,20 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [anon_sym_STAR_SLASH] = ACTIONS(19),
   },
   [STATE(104)] = {
-    [sym_identifier] = ACTIONS(273),
+    [sym_identifier] = ACTIONS(272),
     [aux_sym_generic_statement_token1] = ACTIONS(6),
     [aux_sym_generic_statement_token2] = ACTIONS(7),
     [aux_sym_generic_statement_token3] = ACTIONS(8),
     [anon_sym_LPAREN] = ACTIONS(9),
-    [aux_sym_block_token1] = ACTIONS(274),
+    [aux_sym_block_token1] = ACTIONS(273),
     [aux_sym_block_token2] = ACTIONS(372),
-    [aux_sym_loop_statement_token1] = ACTIONS(276),
-    [aux_sym_while_statement_token1] = ACTIONS(277),
-    [aux_sym_repeat_statement_token1] = ACTIONS(278),
-    [aux_sym_if_statement_token1] = ACTIONS(279),
-    [aux_sym_case_statement_token1] = ACTIONS(280),
-    [aux_sym_return_statement_token1] = ACTIONS(281),
-    [aux_sym_declare_statement_token1] = ACTIONS(282),
+    [aux_sym_loop_statement_token1] = ACTIONS(275),
+    [aux_sym_while_statement_token1] = ACTIONS(276),
+    [aux_sym_repeat_statement_token1] = ACTIONS(277),
+    [aux_sym_if_statement_token1] = ACTIONS(278),
+    [aux_sym_case_statement_token1] = ACTIONS(279),
+    [aux_sym_return_statement_token1] = ACTIONS(280),
+    [aux_sym_declare_statement_token1] = ACTIONS(281),
     [aux_sym__create_head_token2] = ACTIONS(10),
     [aux_sym_create_trigger_statement_token4] = ACTIONS(10),
     [aux_sym_create_trigger_statement_token5] = ACTIONS(11),
@@ -11182,7 +11182,7 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [aux_sym_use_statement_token1] = ACTIONS(15),
     [aux_sym_call_statement_token1] = ACTIONS(16),
     [aux_sym_select_core_token1] = ACTIONS(17),
-    [sym_quoted_identifier] = ACTIONS(283),
+    [sym_quoted_identifier] = ACTIONS(282),
     [sym_comment] = ACTIONS(18),
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(19),
@@ -11403,14 +11403,12 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [ts_builtin_sym_end] = ACTIONS(33153),
     [anon_sym_SEMI] = ACTIONS(33153),
     [anon_sym_COMMA] = ACTIONS(33153),
-    [anon_sym_LPAREN] = ACTIONS(33153),
     [anon_sym_RPAREN] = ACTIONS(33153),
     [aux_sym_declare_statement_token4] = ACTIONS(33153),
-    [aux_sym_create_trigger_statement_token7] = ACTIONS(33153),
+    [aux_sym_create_trigger_statement_token7] = ACTIONS(33154),
     [aux_sym_create_view_statement_token2] = ACTIONS(33153),
-    [aux_sym__index_type_token1] = ACTIONS(33153),
+    [aux_sym__index_type_token1] = ACTIONS(33155),
     [aux_sym_insert_statement_token4] = ACTIONS(33153),
-    [aux_sym_delete_statement_token2] = ACTIONS(33153),
     [aux_sym_compound_query_token1] = ACTIONS(33153),
     [aux_sym__union_operator_token1] = ACTIONS(33153),
     [aux_sym__union_operator_token2] = ACTIONS(33153),
@@ -11431,41 +11429,9 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [aux_sym_locking_clause_token6] = ACTIONS(33153),
     [sym_comment] = ACTIONS(32786),
     [sym__version_comment_start] = ACTIONS(18),
-    [anon_sym_STAR_SLASH] = ACTIONS(33153),
-  },
-  [STATE(117)] = {
-    [ts_builtin_sym_end] = ACTIONS(33154),
-    [anon_sym_SEMI] = ACTIONS(33154),
-    [anon_sym_COMMA] = ACTIONS(33154),
-    [anon_sym_RPAREN] = ACTIONS(33154),
-    [aux_sym_declare_statement_token4] = ACTIONS(33154),
-    [aux_sym_create_trigger_statement_token7] = ACTIONS(33155),
-    [aux_sym_create_view_statement_token2] = ACTIONS(33154),
-    [aux_sym__index_type_token1] = ACTIONS(33156),
-    [aux_sym_insert_statement_token4] = ACTIONS(33154),
-    [aux_sym_compound_query_token1] = ACTIONS(33154),
-    [aux_sym__union_operator_token1] = ACTIONS(33154),
-    [aux_sym__union_operator_token2] = ACTIONS(33154),
-    [aux_sym__select_option_token2] = ACTIONS(33154),
-    [aux_sym_join_operator_token1] = ACTIONS(33154),
-    [aux_sym_join_operator_token2] = ACTIONS(33154),
-    [aux_sym_join_operator_token3] = ACTIONS(33154),
-    [aux_sym_join_operator_token4] = ACTIONS(33154),
-    [aux_sym_join_operator_token5] = ACTIONS(33154),
-    [aux_sym_join_operator_token6] = ACTIONS(33154),
-    [aux_sym_join_operator_token7] = ACTIONS(33154),
-    [aux_sym_index_hint_token2] = ACTIONS(33154),
-    [aux_sym_index_hint_token3] = ACTIONS(33154),
-    [aux_sym_where_clause_token1] = ACTIONS(33154),
-    [aux_sym_having_clause_token1] = ACTIONS(33154),
-    [aux_sym_window_clause_token1] = ACTIONS(33154),
-    [aux_sym_limit_clause_token1] = ACTIONS(33154),
-    [aux_sym_locking_clause_token6] = ACTIONS(33154),
-    [sym_comment] = ACTIONS(32786),
-    [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(32787),
   },
-  [STATE(118)] = {
+  [STATE(117)] = {
     [sym_identifier] = ACTIONS(353),
     [anon_sym_PLUS] = ACTIONS(354),
     [anon_sym_DASH] = ACTIONS(354),
@@ -11484,28 +11450,28 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [aux_sym_interval_expression_token1] = ACTIONS(366),
     [aux_sym_unary_expression_token1] = ACTIONS(367),
     [sym_quoted_identifier] = ACTIONS(353),
-    [sym_variable] = ACTIONS(389),
-    [sym_numeric_literal] = ACTIONS(389),
-    [sym_string_literal] = ACTIONS(389),
-    [sym_typed_literal] = ACTIONS(389),
+    [sym_variable] = ACTIONS(388),
+    [sym_numeric_literal] = ACTIONS(388),
+    [sym_string_literal] = ACTIONS(388),
+    [sym_typed_literal] = ACTIONS(388),
     [sym_comment] = ACTIONS(18),
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(19),
   },
-  [STATE(119)] = {
-    [ts_builtin_sym_end] = ACTIONS(33158),
+  [STATE(118)] = {
+    [ts_builtin_sym_end] = ACTIONS(33157),
   },
-  [STATE(120)] = {
-    [anon_sym_LPAREN] = ACTIONS(33159),
-    [aux_sym_create_view_statement_token1] = ACTIONS(33160),
+  [STATE(119)] = {
+    [anon_sym_LPAREN] = ACTIONS(33158),
+    [aux_sym_create_view_statement_token1] = ACTIONS(33159),
     [aux_sym_create_view_statement_token2] = ACTIONS(32781),
-    [aux_sym_create_table_statement_token3] = ACTIONS(33161),
+    [aux_sym_create_table_statement_token3] = ACTIONS(33160),
     [aux_sym_select_core_token1] = ACTIONS(32785),
     [sym_comment] = ACTIONS(32786),
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(32787),
   },
-  [STATE(121)] = {
+  [STATE(120)] = {
     [sym_identifier] = ACTIONS(226),
     [anon_sym_LPAREN] = ACTIONS(9),
     [aux_sym_create_view_statement_token2] = ACTIONS(13),
@@ -11514,7 +11480,7 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [aux_sym_create_index_statement_token2] = ACTIONS(228),
     [aux_sym_create_index_statement_token3] = ACTIONS(228),
     [aux_sym_create_index_statement_token4] = ACTIONS(229),
-    [aux_sym_create_table_statement_token3] = ACTIONS(394),
+    [aux_sym_create_table_statement_token3] = ACTIONS(393),
     [aux_sym__column_attribute_token3] = ACTIONS(230),
     [aux_sym__column_attribute_token4] = ACTIONS(229),
     [aux_sym_table_constraint_token1] = ACTIONS(231),
@@ -11525,24 +11491,24 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(19),
   },
-  [STATE(122)] = {
+  [STATE(121)] = {
     [sym_identifier] = ACTIONS(375),
-    [aux_sym_if_statement_token1] = ACTIONS(395),
+    [aux_sym_if_statement_token1] = ACTIONS(394),
     [sym_quoted_identifier] = ACTIONS(375),
     [sym_comment] = ACTIONS(18),
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(19),
   },
-  [STATE(123)] = {
-    [ts_builtin_sym_end] = ACTIONS(33164),
-    [anon_sym_SEMI] = ACTIONS(33164),
+  [STATE(122)] = {
+    [ts_builtin_sym_end] = ACTIONS(33163),
+    [anon_sym_SEMI] = ACTIONS(33163),
     [anon_sym_COMMA] = ACTIONS(33091),
     [sym_comment] = ACTIONS(32786),
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(32787),
   },
-  [STATE(124)] = {
-    [sym_identifier] = ACTIONS(397),
+  [STATE(123)] = {
+    [sym_identifier] = ACTIONS(396),
     [anon_sym_PLUS] = ACTIONS(60),
     [anon_sym_DASH] = ACTIONS(60),
     [anon_sym_QMARK] = ACTIONS(62),
@@ -11555,23 +11521,23 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [aux_sym_if_not_exists_token1] = ACTIONS(68),
     [aux_sym__column_attribute_token1] = ACTIONS(69),
     [aux_sym_references_clause_token6] = ACTIONS(70),
-    [aux_sym__set_quantifier_token1] = ACTIONS(398),
+    [aux_sym__set_quantifier_token1] = ACTIONS(397),
     [aux_sym_boolean_literal_token1] = ACTIONS(71),
     [aux_sym_boolean_literal_token2] = ACTIONS(71),
     [aux_sym_interval_expression_token1] = ACTIONS(72),
     [aux_sym_unary_expression_token1] = ACTIONS(73),
-    [aux_sym_binary_expression_token5] = ACTIONS(398),
-    [aux_sym_binary_expression_token6] = ACTIONS(398),
-    [sym_quoted_identifier] = ACTIONS(397),
-    [sym_variable] = ACTIONS(399),
-    [sym_numeric_literal] = ACTIONS(399),
-    [sym_string_literal] = ACTIONS(399),
-    [sym_typed_literal] = ACTIONS(399),
+    [aux_sym_binary_expression_token5] = ACTIONS(397),
+    [aux_sym_binary_expression_token6] = ACTIONS(397),
+    [sym_quoted_identifier] = ACTIONS(396),
+    [sym_variable] = ACTIONS(398),
+    [sym_numeric_literal] = ACTIONS(398),
+    [sym_string_literal] = ACTIONS(398),
+    [sym_typed_literal] = ACTIONS(398),
     [sym_comment] = ACTIONS(18),
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(19),
   },
-  [STATE(125)] = {
+  [STATE(124)] = {
     [sym_identifier] = ACTIONS(297),
     [anon_sym_PLUS] = ACTIONS(298),
     [anon_sym_DASH] = ACTIONS(298),
@@ -11598,7 +11564,7 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(19),
   },
-  [STATE(126)] = {
+  [STATE(125)] = {
     [sym_identifier] = ACTIONS(22),
     [anon_sym_COMMA] = ACTIONS(22),
     [anon_sym_DOT] = ACTIONS(22),
@@ -11623,7 +11589,7 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [anon_sym_PIPE] = ACTIONS(22),
     [anon_sym_CARET] = ACTIONS(22),
     [anon_sym_LPAREN] = ACTIONS(23),
-    [anon_sym_RPAREN] = ACTIONS(400),
+    [anon_sym_RPAREN] = ACTIONS(399),
     [aux_sym__column_attribute_token1] = ACTIONS(24),
     [aux_sym_boolean_literal_token1] = ACTIONS(25),
     [aux_sym_boolean_literal_token2] = ACTIONS(25),
@@ -11635,6 +11601,40 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [sym_comment] = ACTIONS(18),
     [sym__version_comment_start] = ACTIONS(18),
     [anon_sym_STAR_SLASH] = ACTIONS(19),
+  },
+  [STATE(126)] = {
+    [ts_builtin_sym_end] = ACTIONS(33168),
+    [anon_sym_SEMI] = ACTIONS(33168),
+    [anon_sym_COMMA] = ACTIONS(33168),
+    [anon_sym_LPAREN] = ACTIONS(33168),
+    [anon_sym_RPAREN] = ACTIONS(33168),
+    [aux_sym_declare_statement_token4] = ACTIONS(33168),
+    [aux_sym_create_trigger_statement_token7] = ACTIONS(33168),
+    [aux_sym_create_view_statement_token2] = ACTIONS(33168),
+    [aux_sym__index_type_token1] = ACTIONS(33168),
+    [aux_sym_insert_statement_token4] = ACTIONS(33168),
+    [aux_sym_delete_statement_token2] = ACTIONS(33168),
+    [aux_sym_compound_query_token1] = ACTIONS(33168),
+    [aux_sym__union_operator_token1] = ACTIONS(33168),
+    [aux_sym__union_operator_token2] = ACTIONS(33168),
+    [aux_sym__select_option_token2] = ACTIONS(33168),
+    [aux_sym_join_operator_token1] = ACTIONS(33168),
+    [aux_sym_join_operator_token2] = ACTIONS(33168),
+    [aux_sym_join_operator_token3] = ACTIONS(33168),
+    [aux_sym_join_operator_token4] = ACTIONS(33168),
+    [aux_sym_join_operator_token5] = ACTIONS(33168),
+    [aux_sym_join_operator_token6] = ACTIONS(33168),
+    [aux_sym_join_operator_token7] = ACTIONS(33168),
+    [aux_sym_index_hint_token2] = ACTIONS(33168),
+    [aux_sym_index_hint_token3] = ACTIONS(33168),
+    [aux_sym_where_clause_token1] = ACTIONS(33168),
+    [aux_sym_having_clause_token1] = ACTIONS(33168),
+    [aux_sym_window_clause_token1] = ACTIONS(33168),
+    [aux_sym_limit_clause_token1] = ACTIONS(33168),
+    [aux_sym_locking_clause_token6] = ACTIONS(33168),
+    [sym_comment] = ACTIONS(32786),
+    [sym__version_comment_start] = ACTIONS(18),
+    [anon_sym_STAR_SLASH] = ACTIONS(33168),
   },
   [STATE(127)] = {
     [anon_sym_COMMA] = ACTIONS(32904),
@@ -11664,12 +11664,12 @@ static const uint16_t ts_small_parse_table[] = {
     634, 563, 68, 299, 65535, 115, 196, 196, 823, 196, 196, 196, 417, 2449, 2460, 717, 
     653, 2423, 1004, 888, 379, 378, 404, 378, 213, 22, 22, 22, 22, 22, 22, 22, 
     22, 22, 22, 22, 37, 485, 22, 922, 22, 22, 22, 22, 22, 22, 22, 1792, 
-    22, 22, 74, 51, 749, 65535, 13, 2, 40, 739, 2911, 2931, 764, 439, 269, 711, 
+    22, 22, 73, 51, 749, 65535, 13, 2, 40, 739, 2911, 2931, 764, 439, 269, 711, 
     2980, 45, 65535, 65535, 979, 65535, 229, 94, 3067, 31, 2467, 914, 207, 432, 2578, 445, 
     366, 577, 437, 688, 888, 2608, 85, 6, 2409, 563, 410, 65535, 113, 823, 2955, 2417, 
     2462, 151, 922, 3019, 
   [180] =
-    65534, 65535, 65535, 65535, 0, 0, 65535, 65535, 65535, 65407, 63, 0, 65535, 65535, 65535, 65535, 
+    65534, 65535, 65535, 65535, 0, 0, 65535, 65535, 65535, 65471, 63, 0, 65535, 65535, 65535, 65535, 
     126, 0, 65535, 65535, 65535, 65535, 190, 0, 65535, 65535, 65535, 65535, 254, 0, 65535, 65535, 
     65535, 65535, 318, 0, 65535, 65535, 65535, 65535, 382, 0, 65535, 65535, 65535, 65535, 446, 0, 
     65535, 65535, 65535, 65535, 510, 0, 65535, 65535, 65535, 65535, 574, 0, 65535, 65535, 65535, 65535, 
@@ -11700,14 +11700,14 @@ static const uint16_t ts_small_parse_table[] = {
     8011, 24576, 8415, 0, 8431, 0, 8011, 24576, 8441, 32768, 8011, 24576, 8446, 0, 8456, 32768, 
     8463, 32768, 8476, 24576, 8011, 24576, 7991, 0, 8485, 0, 8011, 24576, 8011, 24576, 8498, 0, 
     8514, 32768, 8011, 24576, 8521, 32768, 8526, 49152, 8011, 24576, 8542, 32768, 8549, 32768, 8554, 32768, 
-    8561, 0, 7991, 0, 8573, 32768, 8584, 32768, 8011, 24576, 8595, 32768, 8011, 24576, 8600, 16384, 
-    7991, 0, 8640, 32768, 8011, 24576, 8011, 24576, 7980, 0, 8655, 0, 8011, 24576, 8668, 24576, 
+    8561, 0, 7991, 0, 8573, 32768, 8584, 32768, 8595, 32768, 8011, 24576, 8600, 16384, 7991, 0, 
+    8640, 32768, 8011, 24576, 8011, 24576, 7980, 0, 8655, 0, 8011, 24576, 8011, 24576, 8668, 24576, 
     8674, 49152, 8222, 0, 8011, 24576, 8011, 24576, 8690, 49152, 8011, 24576, 8011, 24576, 8709, 24576, 
     7991, 0, 8713, 24576, 8722, 24576, 8668, 24576, 8011, 24576, 8726, 49152, 8730, 32768, 8011, 24576, 
     8011, 24576, 8011, 24576, 8011, 24576, 8011, 24576, 8735, 49152, 8011, 24576, 8748, 32768, 8600, 16384, 
     8222, 0, 8753, 32768, 8011, 24576, 8011, 24576, 8762, 32768, 7991, 0, 8769, 32768, 8776, 32768, 
-    8787, 32768, 8011, 24576, 8792, 32768, 8011, 24576, 8011, 24576, 8811, 49152, 8824, 32768, 8839, 32768, 
-    8864, 32768, 8873, 32768, 8878, 49152, 8891, 49152, 7991, 0, 8907, 32768, 8011, 24576, 8011, 24576, 
+    8787, 32768, 8011, 24576, 8792, 32768, 8011, 24576, 8811, 49152, 8824, 32768, 8839, 32768, 8864, 32768, 
+    8873, 32768, 8878, 49152, 8891, 49152, 7991, 0, 8011, 24576, 8907, 32768, 8011, 24576, 8011, 24576, 
     8011, 24576, 8011, 24576, 8011, 24576, 8011, 24576, 8011, 24576, 9381, 49152, 8655, 0, 8011, 24576, 
     9516, 0, 9545, 32768, 9565, 32768, 9591, 32768, 8011, 24576, 9623, 32768, 9639, 32768, 8011, 24576, 
     9666, 24576, 8011, 24576, 8011, 24576, 9823, 16384, 9912, 49152, 9939, 32768, 9955, 32768, 8011, 24576, 
@@ -12166,7 +12166,7 @@ static const uint16_t ts_small_parse_table[] = {
   [7991] =
     2, 65535, 1, 386, 2, 7, 257, 258, 259, 359, 360, 361, 388, 
   [8004] =
-    3, 332, 69, 384, 116, 386, 65535, 
+    3, 332, 78, 384, 126, 386, 65535, 
   [8011] =
     24, 1, 4, 
   [8014] =
@@ -12257,7 +12257,7 @@ static const uint16_t ts_small_parse_table[] = {
   [8514] =
     3, 383, 59, 384, 58, 386, 65535, 
   [8521] =
-    2, 303, 123, 386, 65535, 
+    2, 303, 122, 386, 65535, 
   [8526] =
     5, 32, 8036, 0, 61, 8323, 0, 1922, 8039, 0, 65535, 8011, 0, 22, 8045, 0, 
   [8542] =
@@ -12273,7 +12273,7 @@ static const uint16_t ts_small_parse_table[] = {
   [8584] =
     5, 345, 418, 346, 500, 347, 2461, 348, 2494, 386, 65535, 
   [8595] =
-    2, 385, 71, 386, 65535, 
+    2, 385, 70, 386, 65535, 
   [8600] =
     8353, 0, 41, 10, 41, 41, 41, 41, 41, 41, 41, 41, 41, 128, 10, 10, 
     10, 247, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 
@@ -12281,7 +12281,7 @@ static const uint16_t ts_small_parse_table[] = {
   [8640] =
     7, 259, 2326, 318, 826, 332, 111, 341, 373, 384, 158, 386, 65535, 426, 373, 
   [8655] =
-    2, 65535, 1, 386, 77, 7, 257, 258, 259, 359, 360, 361, 388, 
+    2, 65535, 1, 386, 76, 7, 257, 258, 259, 359, 360, 361, 388, 
   [8668] =
     24, 1, 16388, 
   [8671] =
@@ -12316,7 +12316,7 @@ static const uint16_t ts_small_parse_table[] = {
   [8787] =
     2, 386, 65535, 425, 443, 
   [8792] =
-    9, 324, 2287, 339, 117, 340, 117, 342, 117, 343, 117, 344, 117, 383, 25, 384, 
+    9, 324, 2287, 339, 116, 340, 116, 342, 116, 343, 116, 344, 116, 383, 25, 384, 
     29, 386, 65535, 
   [8811] =
     4, 102, 8036, 0, 1932, 8039, 0, 65535, 8011, 0, 100, 8045, 0, 
@@ -12326,7 +12326,7 @@ static const uint16_t ts_small_parse_table[] = {
     12, 290, 152, 291, 152, 297, 954, 300, 152, 320, 466, 321, 2636, 323, 19, 324, 
     19, 325, 19, 328, 19, 384, 50, 386, 65535, 
   [8864] =
-    4, 288, 2849, 383, 120, 384, 35, 386, 65535, 
+    4, 288, 2849, 383, 119, 384, 35, 386, 65535, 
   [8873] =
     2, 386, 65535, 404, 91, 
   [8878] =
@@ -12389,9 +12389,9 @@ static const uint16_t ts_small_parse_table[] = {
     0, 4, 65415, 16383, 16, 0, 0, 0, 0, 8192, 0, 27, 0, 0, 0, 0, 
     28, 0, 384, 0, 8160, 28, 
   [9416] =
-    9394, 0, 33197, 289, 429, 289, 289, 289, 289, 289, 289, 289, 289, 289, 289, 289, 
-    289, 289, 289, 289, 289, 289, 289, 289, 289, 289, 289, 290, 430, 292, 293, 293, 
-    289, 289, 289, 289, 289, 18, 18, 19, 
+    9394, 0, 33197, 288, 429, 288, 288, 288, 288, 288, 288, 288, 288, 288, 288, 288, 
+    288, 288, 288, 288, 288, 288, 288, 288, 288, 288, 288, 289, 430, 291, 292, 292, 
+    288, 288, 288, 288, 288, 18, 18, 19, 
   [9456] =
     15, 1, 2048, 
   [9459] =
@@ -12453,18 +12453,18 @@ static const uint16_t ts_small_parse_table[] = {
     0, 4, 114, 8192, 26799, 2048, 0, 0, 8206, 0, 2048, 15, 1536, 0, 8, 0, 
     20, 0, 0, 0, 7200, 23, 
   [9794] =
-    9772, 0, 273, 6, 7, 8, 9, 274, 444, 276, 277, 278, 279, 280, 281, 282, 
-    10, 10, 11, 12, 13, 14, 15, 16, 17, 283, 18, 18, 19, 
+    9772, 0, 272, 6, 7, 8, 9, 273, 444, 275, 276, 277, 278, 279, 280, 281, 
+    10, 10, 11, 12, 13, 14, 15, 16, 17, 282, 18, 18, 19, 
   [9823] =
     8353, 0, 41, 10, 41, 41, 41, 41, 41, 41, 41, 41, 41, 128, 10, 10, 
     10, 247, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 
-    602, 19, 19, 19, 19, 300, 65535, 72, 
+    602, 19, 19, 19, 19, 300, 65535, 71, 
   [9863] =
     0, 4, 2, 9094, 34816, 512, 0, 0, 0, 12288, 8192, 10, 0, 0, 0, 0, 
     13, 0, 384, 6, 8160, 13, 
   [9885] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 445, 445, 445, 445, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 445, 445, 445, 445, 18, 18, 19, 
   [9912] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 132, 8045, 0, 
   [9925] =
@@ -12495,13 +12495,13 @@ static const uint16_t ts_small_parse_table[] = {
   [10121] =
     5, 51, 8036, 0, 79, 8671, 0, 1792, 8039, 0, 65535, 8011, 0, 36, 8045, 0, 
   [10137] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 451, 451, 451, 451, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 451, 451, 451, 451, 18, 18, 19, 
   [10164] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 153, 8045, 0, 
   [10177] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 452, 452, 452, 452, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 452, 452, 452, 452, 18, 18, 19, 
   [10204] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 148, 8045, 0, 
   [10217] =
@@ -12510,7 +12510,7 @@ static const uint16_t ts_small_parse_table[] = {
     0, 16, 133, 24576, 0, 0, 0, 8208, 64, 2048, 513, 49408, 33, 65408, 8309, 0, 
     0, 4096, 
   [10238] =
-    4, 18, 9456, 0, 385, 10217, 0, 32786, 9459, 0, 33153, 10220, 0, 
+    4, 18, 9456, 0, 400, 10217, 0, 32786, 9459, 0, 33168, 10220, 0, 
   [10251] =
     15, 1, 453, 17, 454, 18, 454, 29, 455, 47, 456, 109, 457, 215, 458, 216, 
     458, 245, 453, 247, 459, 248, 459, 249, 459, 250, 18, 251, 18, 252, 19, 
@@ -12639,8 +12639,8 @@ static const uint16_t ts_small_parse_table[] = {
   [11290] =
     5, 173, 8036, 0, 176, 11287, 0, 1900, 8039, 0, 65535, 8011, 0, 174, 8045, 0, 
   [11306] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 539, 539, 539, 539, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 539, 539, 539, 539, 18, 18, 19, 
   [11333] =
     23, 2, 4096, 4, 
   [11337] =
@@ -12841,13 +12841,13 @@ static const uint16_t ts_small_parse_table[] = {
     174, 175, 32944, 33376, 32945, 32946, 32947, 32807, 32948, 32949, 32950, 32946, 32951, 32950, 32952, 32953, 
     32954, 32954, 32941, 32941, 187, 32955, 32956, 32807, 32807, 32817, 32786, 18, 32787, 
   [12659] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 609, 609, 609, 609, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 609, 609, 609, 609, 18, 18, 19, 
   [12686] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 131, 8045, 0, 
   [12699] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 610, 610, 610, 610, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 610, 610, 610, 610, 18, 18, 19, 
   [12726] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 192, 8045, 0, 
   [12739] =
@@ -12868,8 +12868,8 @@ static const uint16_t ts_small_parse_table[] = {
     0, 4, 114, 8192, 26797, 2048, 0, 0, 8206, 0, 2048, 14, 1536, 0, 8, 0, 
     19, 0, 0, 0, 7200, 22, 
   [12891] =
-    12869, 0, 273, 6, 7, 8, 9, 274, 276, 277, 278, 279, 280, 281, 282, 10, 
-    10, 11, 12, 13, 14, 15, 16, 17, 283, 18, 18, 19, 
+    12869, 0, 272, 6, 7, 8, 9, 273, 275, 276, 277, 278, 279, 280, 281, 10, 
+    10, 11, 12, 13, 14, 15, 16, 17, 282, 18, 18, 19, 
   [12919] =
     8353, 0, 381, 10, 381, 381, 381, 381, 381, 381, 381, 381, 381, 128, 10, 10, 
     10, 247, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 
@@ -12891,7 +12891,7 @@ static const uint16_t ts_small_parse_table[] = {
     18, 252, 19, 
   [13041] =
     11, 324, 2321, 336, 298, 339, 127, 340, 127, 342, 127, 343, 127, 344, 127, 383, 
-    74, 384, 75, 386, 65535, 414, 576, 
+    73, 384, 74, 386, 65535, 414, 576, 
   [13064] =
     3, 33387, 1, 0, 18, 2, 250, 251, 619, 8, 1, 2, 7, 9, 30, 247, 
     248, 252, 
@@ -12911,7 +12911,7 @@ static const uint16_t ts_small_parse_table[] = {
     7, 1, 615, 29, 616, 193, 618, 245, 615, 250, 18, 251, 18, 252, 19, 
   [13163] =
     10, 324, 2321, 336, 197, 339, 196, 340, 196, 342, 196, 343, 196, 344, 196, 383, 
-    74, 384, 75, 386, 65535, 
+    73, 384, 74, 386, 65535, 
   [13184] =
     9, 0, 33392, 2, 33392, 7, 33393, 30, 33392, 84, 33392, 92, 33392, 250, 32786, 251, 
     18, 252, 32787, 
@@ -12976,7 +12976,7 @@ static const uint16_t ts_small_parse_table[] = {
     19, 
   [13514] =
     9394, 0, 33419, 652, 651, 652, 652, 652, 652, 652, 652, 652, 652, 652, 652, 652, 
-    652, 652, 652, 652, 652, 652, 652, 652, 652, 652, 652, 290, 653, 292, 293, 293, 
+    652, 652, 652, 652, 652, 652, 652, 652, 652, 652, 652, 289, 653, 291, 292, 292, 
     652, 652, 652, 652, 652, 18, 18, 19, 
   [13554] =
     2, 65535, 1, 386, 136, 7, 257, 258, 259, 359, 360, 361, 388, 
@@ -12990,9 +12990,9 @@ static const uint16_t ts_small_parse_table[] = {
     0, 4, 114, 8192, 26797, 18944, 0, 12224, 8206, 0, 2048, 16, 1536, 0, 8, 0, 
     28, 0, 0, 0, 7200, 31, 
   [13620] =
-    13598, 0, 273, 6, 7, 8, 9, 274, 276, 277, 278, 279, 280, 281, 282, 657, 
+    13598, 0, 272, 6, 7, 8, 9, 273, 275, 276, 277, 278, 279, 280, 281, 657, 
     10, 658, 659, 660, 661, 660, 660, 662, 662, 10, 11, 12, 13, 14, 15, 16, 
-    17, 283, 18, 18, 19, 
+    17, 282, 18, 18, 19, 
   [13657] =
     3, 4, 0, 0, 0, 32768, 0, 24561, 18425, 16384, 12382, 1, 315, 0, 0, 0, 
     30, 2053, 0, 0, 0, 36, 
@@ -13001,9 +13001,9 @@ static const uint16_t ts_small_parse_table[] = {
     10, 10, 247, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 
     10, 602, 19, 19, 19, 19, 300, 65535, 256, 
   [13720] =
-    13598, 0, 273, 6, 7, 8, 9, 274, 276, 277, 278, 279, 280, 281, 282, 657, 
+    13598, 0, 272, 6, 7, 8, 9, 273, 275, 276, 277, 278, 279, 280, 281, 657, 
     10, 658, 659, 660, 663, 660, 660, 662, 662, 10, 11, 12, 13, 14, 15, 16, 
-    17, 283, 18, 18, 19, 
+    17, 282, 18, 18, 19, 
   [13757] =
     13657, 0, 995, 10, 995, 995, 995, 995, 995, 995, 995, 995, 995, 128, 10, 269, 
     10, 10, 247, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 
@@ -13065,8 +13065,8 @@ static const uint16_t ts_small_parse_table[] = {
     175, 32944, 32945, 32946, 32947, 32807, 32948, 32949, 33441, 32946, 32951, 32950, 32952, 32953, 32954, 32954, 
     32941, 32941, 187, 32955, 32956, 32807, 32807, 32817, 32786, 18, 32787, 
   [14298] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 674, 674, 674, 674, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 674, 674, 674, 674, 18, 18, 19, 
   [14325] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 169, 8045, 0, 
   [14338] =
@@ -13126,7 +13126,7 @@ static const uint16_t ts_small_parse_table[] = {
     9, 0, 33464, 2, 33464, 7, 33464, 29, 33003, 30, 33464, 84, 33464, 250, 32786, 251, 
     18, 252, 32787, 
   [14678] =
-    6, 1, 375, 39, 395, 245, 375, 250, 18, 251, 18, 252, 19, 
+    6, 1, 375, 39, 394, 245, 375, 250, 18, 251, 18, 252, 19, 
   [14691] =
     4, 288, 2919, 383, 296, 384, 35, 386, 65535, 
   [14700] =
@@ -13148,7 +13148,7 @@ static const uint16_t ts_small_parse_table[] = {
   [14781] =
     3, 271, 189, 384, 275, 386, 65535, 
   [14788] =
-    8, 7, 33038, 8, 33471, 9, 33038, 10, 33038, 30, 33038, 250, 32786, 251, 18, 252, 
+    8, 7, 33037, 8, 33471, 9, 33037, 10, 33037, 30, 33037, 250, 32786, 251, 18, 252, 
     32787, 
   [14805] =
     6, 1, 33472, 29, 705, 245, 704, 250, 18, 251, 18, 252, 19, 
@@ -13162,8 +13162,8 @@ static const uint16_t ts_small_parse_table[] = {
   [14859] =
     7, 32, 33478, 34, 33479, 35, 33480, 37, 33481, 250, 32786, 251, 18, 252, 32787, 
   [14874] =
-    9772, 0, 273, 6, 7, 8, 9, 274, 714, 276, 277, 278, 279, 280, 281, 282, 
-    10, 10, 11, 12, 13, 14, 15, 16, 17, 283, 18, 18, 19, 
+    9772, 0, 272, 6, 7, 8, 9, 273, 714, 275, 276, 277, 278, 279, 280, 281, 
+    10, 10, 11, 12, 13, 14, 15, 16, 17, 282, 18, 18, 19, 
   [14903] =
     8353, 0, 41, 10, 41, 41, 41, 41, 41, 41, 41, 41, 41, 128, 10, 10, 
     10, 247, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 
@@ -13201,8 +13201,8 @@ static const uint16_t ts_small_parse_table[] = {
     447, 447, 44, 45, 46, 46, 31, 31, 47, 47, 48, 39, 39, 49, 447, 447, 
     18, 18, 19, 
   [15124] =
-    9772, 0, 273, 6, 7, 8, 9, 274, 725, 276, 277, 278, 279, 280, 281, 282, 
-    10, 10, 11, 12, 13, 14, 15, 16, 17, 283, 18, 18, 19, 
+    9772, 0, 272, 6, 7, 8, 9, 273, 725, 275, 276, 277, 278, 279, 280, 281, 
+    10, 10, 11, 12, 13, 14, 15, 16, 17, 282, 18, 18, 19, 
   [15153] =
     4, 34, 33494, 250, 32786, 251, 18, 252, 32787, 
   [15162] =
@@ -13215,8 +13215,8 @@ static const uint16_t ts_small_parse_table[] = {
     0, 4, 242, 8192, 26797, 2048, 0, 0, 8206, 0, 2048, 15, 1536, 0, 8, 0, 
     20, 0, 0, 0, 7200, 23, 
   [15215] =
-    15193, 0, 273, 6, 7, 8, 730, 9, 274, 276, 277, 278, 279, 280, 281, 282, 
-    10, 10, 11, 12, 13, 14, 15, 16, 17, 283, 18, 18, 19, 
+    15193, 0, 272, 6, 7, 8, 730, 9, 273, 275, 276, 277, 278, 279, 280, 281, 
+    10, 10, 11, 12, 13, 14, 15, 16, 17, 282, 18, 18, 19, 
   [15244] =
     3, 4, 0, 0, 0, 32768, 0, 24561, 18417, 16384, 12382, 1, 315, 0, 0, 0, 
     29, 517, 0, 0, 0, 35, 
@@ -13261,10 +13261,10 @@ static const uint16_t ts_small_parse_table[] = {
   [15624] =
     2, 385, 312, 386, 65535, 
   [15629] =
-    15534, 0, 33038, 33506, 33038, 33038, 270, 270, 270, 33038, 33038, 33038, 33038, 270, 270, 270, 
-    33038, 270, 270, 33038, 33507, 33038, 33038, 33038, 270, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 
-    33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 
-    270, 33038, 33038, 33038, 33038, 33038, 32786, 18, 32787, 
+    15534, 0, 33037, 33506, 33037, 33037, 269, 269, 269, 33037, 33037, 33037, 33037, 269, 269, 269, 
+    33037, 269, 269, 33037, 33507, 33037, 33037, 33037, 269, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 
+    33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 
+    269, 33037, 33037, 33037, 33037, 33037, 32786, 18, 32787, 
   [15686] =
     0, 4, 65152, 23615, 0, 1536, 0, 8, 0, 2048, 2050, 20, 0, 0, 2080, 16256, 
     24, 0, 6, 16376, 7197, 33, 
@@ -13323,13 +13323,13 @@ static const uint16_t ts_small_parse_table[] = {
     33293, 33288, 33294, 33293, 33295, 33296, 33297, 33297, 33283, 33283, 530, 33298, 33299, 32807, 32807, 32817, 
     32786, 18, 32787, 
   [16180] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 783, 783, 783, 783, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 783, 783, 783, 783, 18, 18, 19, 
   [16207] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 258, 8045, 0, 
   [16220] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 784, 784, 784, 784, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 784, 784, 784, 784, 18, 18, 19, 
   [16247] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 218, 8045, 0, 
   [16260] =
@@ -13345,8 +13345,8 @@ static const uint16_t ts_small_parse_table[] = {
     173, 32941, 174, 175, 32944, 32945, 32946, 32947, 32807, 32948, 33555, 32949, 32950, 32946, 32951, 32950, 
     32952, 32953, 32954, 32954, 32941, 32941, 187, 32955, 32956, 32807, 32807, 32817, 32786, 18, 32787, 
   [16369] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 788, 788, 788, 788, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 788, 788, 788, 788, 18, 18, 19, 
   [16396] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 217, 8045, 0, 
   [16409] =
@@ -13355,7 +13355,7 @@ static const uint16_t ts_small_parse_table[] = {
   [16436] =
     4, 51, 8036, 0, 1792, 8039, 0, 65535, 8011, 0, 266, 8045, 0, 
   [16449] =
-    14172, 0, 33052, 790, 284, 790, 790, 790, 790, 790, 790, 790, 790, 790, 790, 790, 
+    14172, 0, 33051, 790, 283, 790, 790, 790, 790, 790, 790, 790, 790, 790, 790, 790, 
     790, 790, 790, 790, 790, 790, 790, 790, 790, 790, 790, 23, 24, 25, 25, 790, 
     790, 790, 790, 790, 18, 18, 19, 
   [16488] =
@@ -13369,7 +13369,7 @@ static const uint16_t ts_small_parse_table[] = {
     793, 793, 793, 793, 793, 793, 793, 793, 793, 793, 793, 23, 24, 25, 25, 793, 
     793, 793, 793, 793, 18, 18, 19, 
   [16579] =
-    2, 65535, 1, 386, 73, 7, 257, 258, 259, 359, 360, 361, 388, 
+    2, 65535, 1, 386, 72, 7, 257, 258, 259, 359, 360, 361, 388, 
   [16592] =
     0, 4, 65024, 7231, 0, 1536, 0, 8, 0, 2048, 2, 18, 0, 0, 0, 0, 
     21, 0, 102, 16376, 7197, 21, 
@@ -13446,8 +13446,8 @@ static const uint16_t ts_small_parse_table[] = {
     0, 4, 114, 8192, 28335, 2048, 0, 0, 8206, 0, 2048, 17, 1536, 0, 8, 0, 
     22, 0, 0, 0, 7200, 25, 
   [17203] =
-    17181, 0, 273, 6, 7, 8, 9, 274, 808, 276, 277, 278, 279, 809, 810, 280, 
-    281, 282, 10, 10, 11, 12, 13, 14, 15, 16, 17, 283, 18, 18, 19, 
+    17181, 0, 272, 6, 7, 8, 9, 273, 808, 275, 276, 277, 278, 809, 810, 279, 
+    280, 281, 10, 10, 11, 12, 13, 14, 15, 16, 17, 282, 18, 18, 19, 
   [17234] =
     3, 4, 0, 0, 0, 32768, 0, 24561, 18417, 16384, 12382, 1, 315, 0, 0, 0, 
     29, 101, 0, 0, 0, 35, 
@@ -13601,10 +13601,10 @@ static const uint16_t ts_small_parse_table[] = {
     854, 854, 854, 854, 46, 46, 31, 31, 47, 47, 854, 854, 854, 854, 854, 854, 
     18, 18, 19, 
   [18173] =
-    10601, 0, 33038, 33038, 33038, 33623, 33038, 33038, 270, 270, 270, 33038, 33038, 33038, 33038, 270, 
-    270, 270, 33038, 270, 270, 33038, 33624, 33038, 33038, 33038, 270, 270, 33038, 33038, 33038, 33038, 
-    33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 
-    33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 270, 33038, 33038, 33038, 33038, 33038, 32786, 18, 
+    10601, 0, 33037, 33037, 33037, 33623, 33037, 33037, 269, 269, 269, 33037, 33037, 33037, 33037, 269, 
+    269, 269, 33037, 269, 269, 33037, 33624, 33037, 33037, 33037, 269, 269, 33037, 33037, 33037, 33037, 
+    33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 
+    33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 269, 33037, 33037, 33037, 33037, 33037, 32786, 18, 
     32787, 
   [18238] =
     17639, 0, 33370, 33370, 33370, 33370, 33370, 602, 602, 602, 33370, 33370, 33370, 33370, 602, 602, 
@@ -13617,10 +13617,10 @@ static const uint16_t ts_small_parse_table[] = {
     0, 4, 65413, 31807, 32768, 1538, 0, 8, 4096, 10304, 2, 26, 0, 4096, 2048, 32768, 
     32, 32836, 28679, 16376, 7197, 35, 
   [18328] =
-    18306, 0, 33038, 33038, 33038, 33625, 33038, 33038, 270, 270, 270, 33038, 33038, 33038, 33038, 270, 
-    270, 270, 33038, 270, 270, 33038, 33626, 33038, 33038, 33038, 33038, 270, 33038, 33038, 33038, 33038, 
-    33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 
-    33038, 33038, 33038, 33038, 33038, 33038, 33038, 270, 33038, 33038, 33038, 33038, 33038, 32786, 18, 32787, 
+    18306, 0, 33037, 33037, 33037, 33625, 33037, 33037, 269, 269, 269, 33037, 33037, 33037, 33037, 269, 
+    269, 269, 33037, 269, 269, 33037, 33626, 33037, 33037, 33037, 33037, 269, 33037, 33037, 33037, 33037, 
+    33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 
+    33037, 33037, 33037, 33037, 33037, 33037, 33037, 269, 33037, 33037, 33037, 33037, 33037, 32786, 18, 32787, 
   [18392] =
     10688, 0, 33627, 33627, 33627, 33627, 33627, 859, 859, 859, 33627, 33627, 33627, 32869, 101, 102, 
     102, 32870, 103, 104, 32873, 33627, 33627, 33627, 33627, 859, 33627, 33627, 33627, 33627, 33627, 32882, 
@@ -13647,8 +13647,8 @@ static const uint16_t ts_small_parse_table[] = {
     12548, 0, 721, 2636, 19, 19, 19, 19, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 
     2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 1792, 2122, 2122, 51, 65535, 
   [18641] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 864, 864, 864, 864, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 864, 864, 864, 864, 18, 18, 19, 
   [18668] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 384, 8045, 0, 
   [18681] =
@@ -13657,13 +13657,13 @@ static const uint16_t ts_small_parse_table[] = {
   [18708] =
     4, 32, 8036, 0, 1922, 8039, 0, 65535, 8011, 0, 403, 8045, 0, 
   [18721] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 866, 866, 866, 866, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 866, 866, 866, 866, 18, 18, 19, 
   [18748] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 301, 8045, 0, 
   [18761] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 867, 867, 867, 867, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 867, 867, 867, 867, 18, 18, 19, 
   [18788] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 383, 8045, 0, 
   [18801] =
@@ -13728,7 +13728,7 @@ static const uint16_t ts_small_parse_table[] = {
     1, 171, 245, 248, 881, 26, 2, 7, 30, 49, 84, 93, 102, 152, 158, 159, 
     160, 165, 183, 184, 185, 186, 187, 188, 189, 191, 192, 194, 196, 197, 198, 205, 
   [19339] =
-    3, 332, 411, 384, 116, 386, 65535, 
+    3, 332, 411, 384, 126, 386, 65535, 
   [19346] =
     0, 16, 134, 16384, 0, 2, 0, 12304, 64, 0, 0, 49408, 2081, 49024, 8309, 0, 
     0, 4384, 
@@ -13783,8 +13783,8 @@ static const uint16_t ts_small_parse_table[] = {
     4, 3, 0, 0, 0, 128, 0, 315, 473, 0, 32768, 1, 5, 0, 0, 0, 
     14, 
   [19685] =
-    19668, 0, 1055, 732, 2636, 19, 834, 19, 19, 299, 127, 127, 127, 127, 127, 74, 
-    75, 65535, 
+    19668, 0, 1055, 732, 2636, 19, 834, 19, 19, 299, 127, 127, 127, 127, 127, 73, 
+    74, 65535, 
   [19703] =
     0, 4, 5, 16384, 0, 2, 0, 0, 8208, 0, 0, 4, 0, 49408, 1, 32768, 
     6, 8305, 0, 0, 7168, 11, 
@@ -13824,8 +13824,8 @@ static const uint16_t ts_small_parse_table[] = {
     8, 320, 466, 321, 2636, 323, 19, 324, 19, 325, 19, 328, 19, 384, 143, 386, 
     65535, 
   [19962] =
-    6, 18, 1, 251, 32786, 1, 250, 32787, 1, 252, 33156, 1, 102, 33681, 1, 84, 
-    33154, 11, 7, 30, 123, 165, 183, 184, 185, 186, 187, 188, 189, 
+    6, 18, 1, 251, 32786, 1, 250, 32787, 1, 252, 33155, 1, 102, 33681, 1, 84, 
+    33153, 11, 7, 30, 123, 165, 183, 184, 185, 186, 187, 188, 189, 
   [19991] =
     9863, 0, 759, 760, 760, 761, 762, 760, 763, 764, 765, 766, 767, 768, 769, 771, 
     771, 772, 773, 759, 914, 914, 914, 914, 18, 18, 19, 
@@ -13840,8 +13840,8 @@ static const uint16_t ts_small_parse_table[] = {
   [20081] =
     3, 362, 695, 384, 46, 386, 65535, 
   [20088] =
-    9, 324, 2321, 339, 423, 340, 423, 342, 423, 343, 423, 344, 423, 383, 74, 384, 
-    75, 386, 65535, 
+    9, 324, 2321, 339, 423, 340, 423, 342, 423, 343, 423, 344, 423, 383, 73, 384, 
+    74, 386, 65535, 
   [20107] =
     14, 0, 33688, 2, 33688, 30, 33688, 49, 33688, 84, 33688, 93, 33688, 152, 33688, 201, 
     33689, 202, 33690, 203, 33691, 205, 33688, 250, 32786, 251, 18, 252, 32787, 
@@ -13986,9 +13986,9 @@ static const uint16_t ts_small_parse_table[] = {
   [20860] =
     3, 362, 692, 384, 46, 386, 65535, 
   [20867] =
-    13598, 0, 273, 6, 7, 8, 9, 274, 276, 277, 278, 279, 280, 281, 282, 657, 
+    13598, 0, 272, 6, 7, 8, 9, 273, 275, 276, 277, 278, 279, 280, 281, 657, 
     10, 658, 659, 660, 970, 660, 660, 662, 662, 10, 11, 12, 13, 14, 15, 16, 
-    17, 283, 18, 18, 19, 
+    17, 282, 18, 18, 19, 
   [20904] =
     13657, 0, 3166, 10, 3166, 3166, 3166, 3166, 3166, 3166, 3166, 3166, 3166, 128, 10, 382, 
     10, 10, 247, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 
@@ -14022,8 +14022,8 @@ static const uint16_t ts_small_parse_table[] = {
     332, 332, 332, 332, 46, 46, 31, 31, 47, 47, 332, 332, 332, 332, 332, 332, 
     18, 18, 19, 
   [21197] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 975, 975, 975, 975, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 975, 975, 975, 975, 18, 18, 19, 
   [21224] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 478, 8045, 0, 
   [21237] =
@@ -14048,8 +14048,8 @@ static const uint16_t ts_small_parse_table[] = {
     0, 4, 114, 8192, 26797, 2048, 0, 0, 8590, 0, 2048, 14, 1536, 0, 8, 0, 
     21, 0, 0, 0, 7200, 24, 
   [21386] =
-    21364, 0, 273, 6, 7, 8, 9, 274, 276, 277, 278, 279, 280, 281, 282, 10, 
-    10, 11, 12, 979, 979, 13, 14, 15, 16, 17, 283, 18, 18, 19, 
+    21364, 0, 272, 6, 7, 8, 9, 273, 275, 276, 277, 278, 279, 280, 281, 10, 
+    10, 11, 12, 979, 979, 13, 14, 15, 16, 17, 282, 18, 18, 19, 
   [21416] =
     3, 4, 0, 0, 0, 32768, 0, 24561, 18417, 16384, 12382, 1, 315, 0, 0, 0, 
     29, 5, 0, 0, 0, 35, 
@@ -14133,10 +14133,10 @@ static const uint16_t ts_small_parse_table[] = {
     0, 4, 65413, 15423, 0, 1536, 0, 8, 0, 2112, 2, 23, 0, 0, 2080, 49024, 
     27, 68, 6, 16376, 7197, 37, 
   [22049] =
-    22027, 0, 33038, 33038, 33038, 33758, 33038, 33038, 270, 270, 270, 33038, 33038, 33038, 33038, 270, 
-    270, 270, 33038, 270, 270, 33038, 33759, 33038, 270, 270, 33038, 33038, 33038, 33038, 33038, 33038, 
-    33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 
-    33038, 33038, 33038, 33038, 270, 33038, 33038, 33038, 33038, 33038, 32786, 18, 32787, 
+    22027, 0, 33037, 33037, 33037, 33758, 33037, 33037, 269, 269, 269, 33037, 33037, 33037, 33037, 269, 
+    269, 269, 33037, 269, 269, 33037, 33759, 33037, 269, 269, 33037, 33037, 33037, 33037, 33037, 33037, 
+    33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 
+    33037, 33037, 33037, 33037, 269, 33037, 33037, 33037, 33037, 33037, 32786, 18, 32787, 
   [22110] =
     0, 4, 65157, 7231, 0, 1536, 0, 8, 0, 2112, 2, 21, 0, 0, 2080, 49024, 
     25, 68, 6, 16376, 7197, 35, 
@@ -14183,10 +14183,10 @@ static const uint16_t ts_small_parse_table[] = {
     0, 4, 65413, 31807, 5394, 1536, 0, 8, 16, 2048, 2, 29, 0, 0, 2048, 0, 
     33, 128, 102, 16376, 7197, 34, 
   [22517] =
-    22495, 0, 33038, 33038, 33038, 33471, 33038, 33038, 270, 270, 270, 33038, 33038, 33038, 33038, 270, 
-    270, 270, 33038, 270, 270, 33038, 33804, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 
-    33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 
-    33038, 33038, 270, 33038, 33038, 33038, 33038, 33038, 32786, 18, 32787, 
+    22495, 0, 33037, 33037, 33037, 33471, 33037, 33037, 269, 269, 269, 33037, 33037, 33037, 33037, 269, 
+    269, 269, 33037, 269, 269, 33037, 33804, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 
+    33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 
+    33037, 33037, 269, 33037, 33037, 33037, 33037, 33037, 32786, 18, 32787, 
   [22576] =
     0, 4, 65029, 23615, 0, 1538, 0, 8, 8208, 2048, 2, 22, 0, 49408, 1, 32768, 
     27, 8288, 6, 16376, 7197, 32, 
@@ -14231,10 +14231,10 @@ static const uint16_t ts_small_parse_table[] = {
   [22899] =
     4, 51, 8036, 0, 1792, 8039, 0, 65535, 8011, 0, 517, 8045, 0, 
   [22912] =
-    10853, 0, 33038, 33038, 33038, 33813, 33038, 33038, 270, 270, 270, 33038, 33038, 33038, 33038, 270, 
-    270, 270, 33038, 270, 270, 33038, 33804, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 
-    33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 33038, 270, 
-    33038, 33038, 33038, 33038, 33038, 32786, 18, 32787, 
+    10853, 0, 33037, 33037, 33037, 33813, 33037, 33037, 269, 269, 269, 33037, 33037, 33037, 33037, 269, 
+    269, 269, 33037, 269, 269, 33037, 33804, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 
+    33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 33037, 269, 
+    33037, 33037, 33037, 33037, 33037, 32786, 18, 32787, 
   [22968] =
     0, 4, 65157, 23615, 0, 1538, 0, 8, 8208, 2432, 2, 23, 0, 256, 0, 0, 
     30, 8256, 6, 16376, 7197, 31, 
@@ -14269,8 +14269,8 @@ static const uint16_t ts_small_parse_table[] = {
   [23231] =
     5, 172, 8036, 0, 593, 11287, 0, 1919, 8039, 0, 65535, 8011, 0, 521, 8045, 0, 
   [23247] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 1051, 1051, 1051, 1051, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 1051, 1051, 1051, 1051, 18, 18, 19, 
   [23274] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 482, 8045, 0, 
   [23287] =
@@ -14316,8 +14316,8 @@ static const uint16_t ts_small_parse_table[] = {
   [23574] =
     4, 51, 8036, 0, 1792, 8039, 0, 65535, 8011, 0, 339, 8045, 0, 
   [23587] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 1076, 1076, 1076, 1076, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 1076, 1076, 1076, 1076, 18, 18, 19, 
   [23614] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 481, 8045, 0, 
   [23627] =
@@ -14339,7 +14339,7 @@ static const uint16_t ts_small_parse_table[] = {
     7, 19, 12274, 0, 23, 23510, 0, 24, 23679, 0, 1080, 23682, 0, 18, 12283, 0, 
     25, 23685, 0, 1079, 23688, 0, 
   [23728] =
-    2, 65535, 1, 386, 126, 7, 257, 258, 259, 359, 360, 361, 388, 
+    2, 65535, 1, 386, 125, 7, 257, 258, 259, 359, 360, 361, 388, 
   [23741] =
     16777, 0, 32938, 32939, 170, 170, 170, 32938, 32938, 32938, 32940, 172, 173, 173, 32941, 174, 
     175, 32944, 33849, 32945, 32946, 32947, 32807, 32948, 32949, 32950, 32946, 32951, 32950, 32952, 32953, 32954, 
@@ -14432,7 +14432,7 @@ static const uint16_t ts_small_parse_table[] = {
     152, 158, 159, 160, 165, 183, 184, 185, 186, 187, 188, 189, 191, 192, 194, 196, 
     197, 198, 205, 
   [24471] =
-    4, 319, 2312, 332, 827, 384, 116, 386, 65535, 
+    4, 319, 2312, 332, 827, 384, 126, 386, 65535, 
   [24480] =
     2, 18, 12283, 0, 1120, 14351, 0, 
   [24487] =
@@ -14471,11 +14471,11 @@ static const uint16_t ts_small_parse_table[] = {
   [24676] =
     2, 18, 12283, 0, 1127, 24658, 0, 
   [24683] =
-    19668, 0, 3523, 3536, 2636, 19, 834, 19, 19, 299, 127, 127, 127, 127, 127, 74, 
-    75, 65535, 
+    19668, 0, 3523, 3536, 2636, 19, 834, 19, 19, 299, 127, 127, 127, 127, 127, 73, 
+    74, 65535, 
   [24701] =
-    19668, 0, 3523, 732, 2636, 19, 834, 19, 19, 299, 127, 127, 127, 127, 127, 74, 
-    75, 65535, 
+    19668, 0, 3523, 732, 2636, 19, 834, 19, 19, 299, 127, 127, 127, 127, 127, 73, 
+    74, 65535, 
   [24719] =
     5, 19, 1, 252, 1129, 1, 84, 1130, 1, 125, 18, 2, 250, 251, 1128, 17, 
     1, 7, 30, 47, 57, 70, 92, 96, 98, 109, 110, 111, 112, 113, 114, 120, 
@@ -14502,7 +14502,7 @@ static const uint16_t ts_small_parse_table[] = {
     18, 252, 19, 
   [24848] =
     11, 324, 2321, 336, 730, 339, 127, 340, 127, 342, 127, 343, 127, 344, 127, 383, 
-    74, 384, 75, 386, 65535, 414, 577, 
+    73, 384, 74, 386, 65535, 414, 577, 
   [24871] =
     2, 18, 2, 250, 251, 1139, 7, 1, 29, 128, 149, 193, 245, 252, 
   [24885] =
@@ -14547,7 +14547,7 @@ static const uint16_t ts_small_parse_table[] = {
     65535, 
   [25116] =
     10, 324, 2321, 336, 600, 339, 196, 340, 196, 342, 196, 343, 196, 344, 196, 383, 
-    74, 384, 75, 386, 65535, 
+    73, 384, 74, 386, 65535, 
   [25137] =
     12, 0, 33300, 2, 33300, 30, 33300, 49, 32856, 84, 33300, 93, 33300, 152, 32857, 198, 
     32861, 205, 32862, 250, 32786, 251, 18, 252, 32787, 
@@ -14620,7 +14620,7 @@ static const uint16_t ts_small_parse_table[] = {
     18, 252, 19, 
   [25563] =
     11, 324, 2321, 336, 730, 339, 127, 340, 127, 342, 127, 343, 127, 344, 127, 383, 
-    74, 384, 75, 386, 65535, 414, 2456, 
+    73, 384, 74, 386, 65535, 414, 2456, 
   [25586] =
     3, 18, 1, 251, 32786, 1, 250, 33942, 9, 60, 61, 62, 64, 65, 78, 89, 
     91, 252, 
@@ -14989,8 +14989,8 @@ static const uint16_t ts_small_parse_table[] = {
   [27409] =
     2, 370, 1158, 386, 65535, 
   [27414] =
-    17181, 0, 273, 6, 7, 8, 9, 274, 1297, 276, 277, 278, 279, 1297, 1297, 280, 
-    281, 282, 10, 10, 11, 12, 13, 14, 15, 16, 17, 283, 18, 18, 19, 
+    17181, 0, 272, 6, 7, 8, 9, 273, 1297, 275, 276, 277, 278, 1297, 1297, 279, 
+    280, 281, 10, 10, 11, 12, 13, 14, 15, 16, 17, 282, 18, 18, 19, 
   [27445] =
     8353, 0, 381, 10, 381, 381, 381, 381, 381, 381, 381, 381, 381, 128, 10, 10, 
     10, 247, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 
@@ -15007,8 +15007,8 @@ static const uint16_t ts_small_parse_table[] = {
     0, 4, 114, 8192, 31919, 2048, 0, 0, 8206, 0, 2048, 17, 1536, 0, 8, 0, 
     22, 0, 0, 0, 7200, 25, 
   [27545] =
-    27523, 0, 273, 6, 7, 8, 9, 274, 1302, 276, 277, 278, 279, 1302, 280, 1302, 
-    281, 282, 10, 10, 11, 12, 13, 14, 15, 16, 17, 283, 18, 18, 19, 
+    27523, 0, 272, 6, 7, 8, 9, 273, 1302, 275, 276, 277, 278, 1302, 279, 1302, 
+    280, 281, 10, 10, 11, 12, 13, 14, 15, 16, 17, 282, 18, 18, 19, 
   [27576] =
     8353, 0, 1060, 10, 1060, 1060, 1060, 1060, 1060, 1060, 1060, 1060, 1060, 128, 10, 10, 
     10, 247, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 
@@ -15056,15 +15056,15 @@ static const uint16_t ts_small_parse_table[] = {
   [27943] =
     3, 34081, 12280, 0, 18, 12283, 0, 1313, 12325, 0, 
   [27953] =
-    9772, 0, 273, 6, 7, 8, 9, 274, 1314, 276, 277, 278, 279, 280, 281, 282, 
-    10, 10, 11, 12, 13, 14, 15, 16, 17, 283, 18, 18, 19, 
+    9772, 0, 272, 6, 7, 8, 9, 273, 1314, 275, 276, 277, 278, 279, 280, 281, 
+    10, 10, 11, 12, 13, 14, 15, 16, 17, 282, 18, 18, 19, 
   [27982] =
     4, 43, 34083, 250, 32786, 251, 18, 252, 32787, 
   [27991] =
     5, 0, 34084, 2, 34084, 250, 32786, 251, 18, 252, 34084, 
   [28002] =
-    9772, 0, 273, 6, 7, 8, 9, 274, 1317, 276, 277, 278, 279, 280, 281, 282, 
-    10, 10, 11, 12, 13, 14, 15, 16, 17, 283, 18, 18, 19, 
+    9772, 0, 272, 6, 7, 8, 9, 273, 1317, 275, 276, 277, 278, 279, 280, 281, 
+    10, 10, 11, 12, 13, 14, 15, 16, 17, 282, 18, 18, 19, 
   [28031] =
     4, 35, 34086, 250, 32786, 251, 18, 252, 32787, 
   [28040] =
@@ -15075,8 +15075,8 @@ static const uint16_t ts_small_parse_table[] = {
     0, 4, 114, 8192, 26861, 2048, 0, 0, 8206, 0, 2048, 15, 1536, 0, 8, 0, 
     20, 0, 0, 0, 7200, 23, 
   [28082] =
-    28060, 0, 273, 6, 7, 8, 9, 274, 276, 277, 278, 1321, 279, 280, 281, 282, 
-    10, 10, 11, 12, 13, 14, 15, 16, 17, 283, 18, 18, 19, 
+    28060, 0, 272, 6, 7, 8, 9, 273, 275, 276, 277, 1321, 278, 279, 280, 281, 
+    10, 10, 11, 12, 13, 14, 15, 16, 17, 282, 18, 18, 19, 
   [28111] =
     8353, 0, 1026, 10, 1026, 1026, 1026, 1026, 1026, 1026, 1026, 1026, 1026, 128, 10, 10, 
     10, 247, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 
@@ -15167,8 +15167,8 @@ static const uint16_t ts_small_parse_table[] = {
   [28910] =
     2, 386, 65535, 408, 679, 
   [28915] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 399, 399, 399, 399, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 398, 398, 398, 398, 18, 18, 19, 
   [28942] =
     9863, 0, 297, 298, 298, 299, 300, 298, 301, 302, 426, 304, 306, 307, 308, 309, 
     309, 310, 311, 297, 1329, 1329, 1329, 1329, 18, 18, 19, 
@@ -15230,8 +15230,8 @@ static const uint16_t ts_small_parse_table[] = {
   [29446] =
     4, 533, 8036, 0, 1870, 8039, 0, 65535, 8011, 0, 546, 8045, 0, 
   [29459] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 1341, 1341, 1341, 1341, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 1341, 1341, 1341, 1341, 18, 18, 19, 
   [29486] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 477, 8045, 0, 
   [29499] =
@@ -15250,8 +15250,8 @@ static const uint16_t ts_small_parse_table[] = {
   [29606] =
     4, 51, 8036, 0, 1792, 8039, 0, 65535, 8011, 0, 518, 8045, 0, 
   [29619] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 1345, 1345, 1345, 1345, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 1345, 1345, 1345, 1345, 18, 18, 19, 
   [29646] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 745, 8045, 0, 
   [29659] =
@@ -15264,13 +15264,13 @@ static const uint16_t ts_small_parse_table[] = {
     175, 32944, 32945, 32946, 32947, 32807, 32948, 32949, 34115, 32946, 32951, 32950, 32952, 32953, 32954, 32954, 
     32941, 32941, 187, 32955, 32956, 32807, 32807, 32817, 32786, 18, 32787, 
   [29742] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 1348, 1348, 1348, 1348, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 1348, 1348, 1348, 1348, 18, 18, 19, 
   [29769] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 752, 8045, 0, 
   [29782] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 1349, 1349, 1349, 1349, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 1349, 1349, 1349, 1349, 18, 18, 19, 
   [29809] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 476, 8045, 0, 
   [29822] =
@@ -15293,13 +15293,13 @@ static const uint16_t ts_small_parse_table[] = {
   [29973] =
     4, 506, 8036, 0, 1930, 8039, 0, 65535, 8011, 0, 504, 8045, 0, 
   [29986] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 1353, 1353, 1353, 1353, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 1353, 1353, 1353, 1353, 18, 18, 19, 
   [30013] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 479, 8045, 0, 
   [30026] =
-    9863, 0, 397, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
-    71, 72, 73, 397, 1354, 1354, 1354, 1354, 18, 18, 19, 
+    9863, 0, 396, 60, 60, 62, 63, 60, 64, 65, 66, 67, 68, 69, 70, 71, 
+    71, 72, 73, 396, 1354, 1354, 1354, 1354, 18, 18, 19, 
   [30053] =
     4, 55, 8036, 0, 181, 8039, 0, 65535, 8011, 0, 748, 8045, 0, 
   [30066] =
@@ -15361,17 +15361,17 @@ static const uint16_t ts_small_parse_table[] = {
   [30552] =
     5, 332, 554, 341, 2303, 384, 158, 386, 65535, 426, 2303, 
   [30563] =
-    6, 19, 12274, 0, 290, 23510, 0, 292, 23679, 0, 18, 12283, 0, 293, 23685, 0, 
+    6, 19, 12274, 0, 289, 23510, 0, 291, 23679, 0, 18, 12283, 0, 292, 23685, 0, 
     1364, 23688, 0, 
   [30582] =
-    2, 65535, 1, 386, 78, 7, 257, 258, 259, 359, 360, 361, 388, 
+    2, 65535, 1, 386, 77, 7, 257, 258, 259, 359, 360, 361, 388, 
   [30595] =
     7, 19, 1, 252, 882, 1, 92, 1119, 1, 29, 34133, 1, 0, 18, 2, 250, 
     251, 27, 4, 1, 171, 245, 248, 1365, 26, 2, 7, 30, 49, 84, 93, 102, 
     152, 158, 159, 160, 165, 183, 184, 185, 186, 187, 188, 189, 191, 192, 194, 196, 
     197, 198, 205, 
   [30646] =
-    4, 319, 2318, 332, 828, 384, 116, 386, 65535, 
+    4, 319, 2318, 332, 828, 384, 126, 386, 65535, 
   [30655] =
     0, 16, 134, 16384, 0, 2, 0, 12304, 64, 0, 513, 49408, 2081, 65408, 8309, 0, 
     0, 4384, 
@@ -15525,8 +15525,8 @@ static const uint16_t ts_small_parse_table[] = {
   [31552] =
     4, 19, 12274, 0, 1392, 23507, 0, 18, 12283, 0, 139, 31534, 0, 
   [31565] =
-    19542, 0, 33056, 288, 288, 288, 288, 288, 288, 288, 288, 288, 288, 288, 288, 288, 
-    288, 288, 288, 288, 288, 288, 288, 18, 18, 288, 
+    19542, 0, 33055, 287, 287, 287, 287, 287, 287, 287, 287, 287, 287, 287, 287, 287, 
+    287, 287, 287, 287, 287, 287, 287, 18, 18, 287, 
   [31591] =
     4, 19, 1, 252, 18, 2, 250, 251, 1394, 2, 116, 117, 1393, 18, 1, 7, 
     30, 47, 57, 70, 84, 92, 96, 98, 109, 110, 111, 112, 113, 114, 120, 247, 
@@ -15559,7 +15559,7 @@ static const uint16_t ts_small_parse_table[] = {
   [31765] =
     2, 18, 12283, 0, 1399, 23817, 0, 
   [31772] =
-    2, 18, 12283, 0, 288, 23817, 0, 
+    2, 18, 12283, 0, 287, 23817, 0, 
   [31779] =
     2, 18, 12283, 0, 976, 23817, 0, 
   [31786] =
@@ -15574,8 +15574,8 @@ static const uint16_t ts_small_parse_table[] = {
     0, 4, 133, 0, 0, 0, 0, 0, 16, 64, 0, 3, 0, 0, 32, 49024, 
     5, 68, 0, 0, 7168, 14, 
   [31872] =
-    31850, 0, 33154, 33154, 33154, 34171, 33156, 33154, 33154, 33154, 33154, 33154, 33154, 33154, 33154, 33154, 
-    33154, 33154, 32786, 18, 32787, 
+    31850, 0, 33153, 33153, 33153, 34171, 33155, 33153, 33153, 33153, 33153, 33153, 33153, 33153, 33153, 33153, 
+    33153, 33153, 32786, 18, 32787, 
   [31893] =
     21938, 0, 34172, 34172, 34172, 34172, 34172, 34172, 34172, 34172, 34172, 34172, 34172, 34172, 34172, 34172, 
     34172, 32786, 18, 34172, 
@@ -15593,7 +15593,7 @@ static const uint16_t ts_small_parse_table[] = {
     18, 252, 19, 
   [31993] =
     10, 324, 2321, 336, 862, 339, 196, 340, 196, 342, 196, 343, 196, 344, 196, 383, 
-    74, 384, 75, 386, 65535, 
+    73, 384, 74, 386, 65535, 
   [32014] =
     10, 1, 706, 30, 1408, 133, 708, 191, 191, 207, 709, 208, 709, 245, 706, 250, 
     18, 251, 18, 252, 19, 
@@ -15634,8 +15634,8 @@ static const uint16_t ts_small_parse_table[] = {
     8, 311, 3399, 320, 732, 321, 2636, 323, 19, 324, 19, 325, 19, 328, 19, 386, 
     65535, 
   [32260] =
-    9, 324, 2321, 339, 869, 340, 869, 342, 869, 343, 869, 344, 869, 383, 74, 384, 
-    75, 386, 65535, 
+    9, 324, 2321, 339, 869, 340, 869, 342, 869, 343, 869, 344, 869, 383, 73, 384, 
+    74, 386, 65535, 
   [32279] =
     8, 29, 34181, 92, 34182, 93, 32781, 107, 34183, 163, 32785, 250, 32786, 251, 18, 252, 
     32787, 
@@ -15933,7 +15933,7 @@ static const uint16_t ts_small_parse_table[] = {
   [33769] =
     5, 1, 33083, 245, 315, 250, 18, 251, 18, 252, 19, 
   [33780] =
-    2, 384, 76, 386, 65535, 
+    2, 384, 75, 386, 65535, 
   [33785] =
     6, 0, 34260, 2, 34260, 93, 34261, 250, 32786, 251, 18, 252, 32787, 
   [33798] =
@@ -16492,8 +16492,8 @@ static const uint16_t ts_small_parse_table[] = {
   [36400] =
     2, 370, 1168, 386, 65535, 
   [36405] =
-    6, 19, 12274, 0, 272, 23510, 0, 1587, 23507, 0, 33038, 12280, 0, 18, 12283, 0, 
-    270, 12286, 0, 
+    6, 19, 12274, 0, 271, 23510, 0, 1587, 23507, 0, 33037, 12280, 0, 18, 12283, 0, 
+    269, 12286, 0, 
   [36424] =
     5, 19, 12274, 0, 194, 12277, 0, 34342, 12280, 0, 18, 12283, 0, 1574, 12286, 0, 
   [36440] =
@@ -17809,7 +17809,7 @@ static const uint16_t ts_small_parse_table[] = {
   [41759] =
     40936, 0, 41752, 57344, 22213, 16384, 
   [41765] =
-    4, 8, 34423, 29, 34424, 58, 33038, 199, 33038, 
+    4, 8, 34423, 29, 34424, 58, 33037, 199, 33037, 
   [41774] =
     0, 16, 65413, 31807, 0, 1538, 8, 8208, 2432, 2, 0, 256, 2048, 0, 8384, 6, 
     16376, 7197, 
@@ -20805,7 +20805,7 @@ static const uint16_t ts_small_parse_table[] = {
   [54640] =
     2, 370, 2223, 386, 65535, 
   [54645] =
-    5, 19, 12274, 0, 1997, 23507, 0, 1998, 23510, 0, 18, 12283, 0, 270, 23513, 0, 
+    5, 19, 12274, 0, 1997, 23507, 0, 1998, 23510, 0, 18, 12283, 0, 269, 23513, 0, 
   [54661] =
     4, 19, 12274, 0, 1193, 12277, 0, 18, 12283, 0, 1579, 23513, 0, 
   [54674] =
@@ -21032,8 +21032,8 @@ static const uint16_t ts_small_parse_table[] = {
   [55611] =
     2, 1, 16, 
   [55614] =
-    7, 19, 12274, 0, 290, 23510, 0, 292, 23679, 0, 2036, 55611, 0, 18, 12283, 0, 
-    293, 23685, 0, 289, 23688, 0, 
+    7, 19, 12274, 0, 289, 23510, 0, 291, 23679, 0, 2036, 55611, 0, 18, 12283, 0, 
+    292, 23685, 0, 288, 23688, 0, 
   [55636] =
     55307, 0, 47063, 40960, 36583, 49152, 
   [55642] =
@@ -21517,7 +21517,7 @@ static const uint16_t ts_small_parse_table[] = {
   [57658] =
     56938, 0, 47063, 40960, 27749, 49152, 
   [57664] =
-    6, 19, 12274, 0, 290, 23510, 0, 292, 23679, 0, 18, 12283, 0, 293, 23685, 0, 
+    6, 19, 12274, 0, 289, 23510, 0, 291, 23679, 0, 18, 12283, 0, 292, 23685, 0, 
     2120, 23688, 0, 
   [57683] =
     2, 65535, 1, 386, 2107, 7, 257, 258, 259, 359, 360, 361, 388, 
@@ -21666,14 +21666,14 @@ static const uint16_t ts_small_parse_table[] = {
     152, 158, 159, 160, 165, 183, 184, 185, 186, 187, 188, 189, 191, 192, 194, 196, 
     197, 198, 205, 
   [58104] =
-    4, 319, 2315, 332, 825, 384, 116, 386, 65535, 
+    4, 319, 2315, 332, 825, 384, 126, 386, 65535, 
   [58113] =
     7, 19, 1, 252, 882, 1, 92, 1119, 1, 29, 34916, 1, 0, 18, 2, 250, 
     251, 27, 4, 1, 171, 245, 248, 2148, 26, 2, 7, 30, 49, 84, 93, 102, 
     152, 158, 159, 160, 165, 183, 184, 185, 186, 187, 188, 189, 191, 192, 194, 196, 
     197, 198, 205, 
   [58164] =
-    4, 319, 2314, 332, 2311, 384, 116, 386, 65535, 
+    4, 319, 2314, 332, 2311, 384, 126, 386, 65535, 
   [58173] =
     1, 36, 976, 
   [58176] =
@@ -21895,8 +21895,8 @@ static const uint16_t ts_small_parse_table[] = {
   [59232] =
     2, 370, 2392, 386, 65535, 
   [59237] =
-    6, 19, 12274, 0, 2170, 23507, 0, 2171, 23510, 0, 33038, 12280, 0, 18, 12283, 0, 
-    270, 58950, 0, 
+    6, 19, 12274, 0, 2170, 23507, 0, 2171, 23510, 0, 33037, 12280, 0, 18, 12283, 0, 
+    269, 58950, 0, 
   [59256] =
     5, 19, 12274, 0, 2167, 12277, 0, 34344, 12280, 0, 18, 12283, 0, 1576, 58950, 0, 
   [59272] =
@@ -22084,7 +22084,7 @@ static const uint16_t ts_small_parse_table[] = {
   [60493] =
     2, 370, 2431, 386, 65535, 
   [60498] =
-    3, 8, 2186, 29, 2187, 30, 270, 
+    3, 8, 2186, 29, 2187, 30, 269, 
   [60505] =
     0, 16, 386, 24576, 32768, 512, 64, 4112, 57349, 263, 0, 0, 0, 0, 0, 0, 
     0, 7296, 
@@ -29041,7 +29041,7 @@ static const uint32_t ts_parse_actions[] = {
   [16] = ACTION_LIST(1) | SHIFT(936),
   [17] = ACTION_LIST(1) | SHIFT(18),
   [18] = ACTION_LIST(1) | SHIFT_EXTRA(),
-  [19] = ACTION_LIST(1) | SHIFT(119),
+  [19] = ACTION_LIST(1) | SHIFT(118),
   [20] = ACTION_LIST(1) | REDUCE(3141),
   [21] = ACTION_LIST(1) | REDUCE(3143),
   [22] = ACTION_LIST(1) | SHIFT(2),
@@ -29049,8 +29049,8 @@ static const uint32_t ts_parse_actions[] = {
   [24] = ACTION_LIST(1) | SHIFT(552),
   [25] = ACTION_LIST(1) | SHIFT(2290),
   [26] = ACTION_LIST(1) | REDUCE(3145),
-  [27] = ACTION_LIST(1) | SHIFT(116),
-  [28] = ACTION_LIST(1) | SHIFT(124),
+  [27] = ACTION_LIST(1) | SHIFT(126),
+  [28] = ACTION_LIST(1) | SHIFT(123),
   [29] = ACTION_LIST(1) | SHIFT(221),
   [30] = ACTION_LIST(1) | SHIFT(150),
   [31] = ACTION_LIST(1) | SHIFT(157),
@@ -29098,7 +29098,7 @@ static const uint32_t ts_parse_actions[] = {
   [73] = ACTION_LIST(1) | SHIFT(794),
   [74] = ACTION_LIST(1) | SHIFT(4),
   [75] = ACTION_LIST(1) | REDUCE(3151),
-  [76] = ACTION_LIST(1) | SHIFT(70),
+  [76] = ACTION_LIST(1) | SHIFT(69),
   [77] = ACTION_LIST(1) | SHIFT(34),
   [78] = ACTION_LIST(1) | REDUCE(3153),
   [79] = ACTION_LIST(1) | REDUCE(3155),
@@ -29227,7 +29227,7 @@ static const uint32_t ts_parse_actions[] = {
   [202] = ACTION_LIST(1) | SHIFT(1059),
   [203] = ACTION_LIST(1) | SHIFT(2981),
   [204] = ACTION_LIST(1) | SHIFT(1067),
-  [205] = ACTION_LIST(1) | SHIFT(122),
+  [205] = ACTION_LIST(1) | SHIFT(121),
   [206] = ACTION_LIST(1) | SHIFT(138),
   [207] = ACTION_LIST(1) | REDUCE(3191),
   [208] = ACTION_LIST(1) | SHIFT(159),
@@ -29289,33 +29289,33 @@ static const uint32_t ts_parse_actions[] = {
   [264] = ACTION_LIST(1) | SHIFT(1025),
   [265] = ACTION_LIST(1) | SHIFT(83),
   [266] = ACTION_LIST(1) | REDUCE(3215),
-  [267] = ACTION_LIST(1) | REDUCE(3217),
-  [268] = ACTION_LIST(1) | SHIFT(71),
-  [269] = ACTION_LIST(1) | SHIFT(575),
-  [270] = ACTION_LIST(1) | REDUCE(3219),
-  [271] = ACTION_LIST(1) | SHIFT(944),
-  [272] = ACTION_LIST(1) | SHIFT(508),
-  [273] = ACTION_LIST(1) | SHIFT(82),
-  [274] = ACTION_LIST(1) | SHIFT(149),
-  [275] = ACTION_LIST(1) | SHIFT(164),
-  [276] = ACTION_LIST(1) | SHIFT(1200),
-  [277] = ACTION_LIST(1) | SHIFT(803),
-  [278] = ACTION_LIST(1) | SHIFT(766),
-  [279] = ACTION_LIST(1) | SHIFT(401),
-  [280] = ACTION_LIST(1) | SHIFT(778),
-  [281] = ACTION_LIST(1) | SHIFT(402),
-  [282] = ACTION_LIST(1) | SHIFT(162),
-  [283] = ACTION_LIST(1) | SHIFT(300),
-  [284] = ACTION_LIST(1) | REDUCE(3221),
-  [285] = ACTION_LIST(1) | SHIFT(2110),
-  [286] = ACTION_LIST(1) | SHIFT(1062),
-  [287] = ACTION_LIST(1) | SHIFT(2958),
-  [288] = ACTION_LIST(1) | REDUCE(3223),
-  [289] = ACTION_LIST(1) | SHIFT(77),
-  [290] = ACTION_LIST(1) | SHIFT(2117),
-  [291] = ACTION_LIST(1) | SHIFT(768),
-  [292] = ACTION_LIST(1) | SHIFT(2297),
-  [293] = ACTION_LIST(1) | SHIFT(2289),
+  [267] = ACTION_LIST(1) | SHIFT(70),
+  [268] = ACTION_LIST(1) | SHIFT(575),
+  [269] = ACTION_LIST(1) | REDUCE(3217),
+  [270] = ACTION_LIST(1) | SHIFT(944),
+  [271] = ACTION_LIST(1) | SHIFT(508),
+  [272] = ACTION_LIST(1) | SHIFT(82),
+  [273] = ACTION_LIST(1) | SHIFT(149),
+  [274] = ACTION_LIST(1) | SHIFT(164),
+  [275] = ACTION_LIST(1) | SHIFT(1200),
+  [276] = ACTION_LIST(1) | SHIFT(803),
+  [277] = ACTION_LIST(1) | SHIFT(766),
+  [278] = ACTION_LIST(1) | SHIFT(401),
+  [279] = ACTION_LIST(1) | SHIFT(778),
+  [280] = ACTION_LIST(1) | SHIFT(402),
+  [281] = ACTION_LIST(1) | SHIFT(162),
+  [282] = ACTION_LIST(1) | SHIFT(300),
+  [283] = ACTION_LIST(1) | REDUCE(3219),
+  [284] = ACTION_LIST(1) | SHIFT(2110),
+  [285] = ACTION_LIST(1) | SHIFT(1062),
+  [286] = ACTION_LIST(1) | SHIFT(2958),
+  [287] = ACTION_LIST(1) | REDUCE(3221),
+  [288] = ACTION_LIST(1) | SHIFT(76),
+  [289] = ACTION_LIST(1) | SHIFT(2117),
+  [290] = ACTION_LIST(1) | SHIFT(768),
+  [291] = ACTION_LIST(1) | SHIFT(2297),
+  [292] = ACTION_LIST(1) | SHIFT(2289),
+  [293] = ACTION_LIST(1) | REDUCE(3223),
   [294] = ACTION_LIST(1) | REDUCE(3225),
   [295] = ACTION_LIST(1) | SHIFT(49),
   [296] = ACTION_LIST(1) | SHIFT(777),
@@ -29337,7 +29337,7 @@ static const uint32_t ts_parse_actions[] = {
   [312] = ACTION_LIST(1) | SHIFT(36),
   [313] = ACTION_LIST(1) | REDUCE(3227),
   [314] = ACTION_LIST(1) | SHIFT(81),
-  [315] = ACTION_LIST(1) | SHIFT(76),
+  [315] = ACTION_LIST(1) | SHIFT(75),
   [316] = ACTION_LIST(1) | SHIFT(341),
   [317] = ACTION_LIST(1) | REDUCE(3229),
   [318] = ACTION_LIST(1) | REDUCE(3231),
@@ -29408,21 +29408,21 @@ static const uint32_t ts_parse_actions[] = {
   [383] = ACTION_LIST(1) | SHIFT(114),
   [384] = ACTION_LIST(1) | REDUCE(3253),
   [385] = ACTION_LIST(1) | REDUCE(3255),
-  [386] = ACTION_LIST(1) | REDUCE(3257),
-  [387] = ACTION_LIST(1) | SHIFT(118),
-  [388] = ACTION_LIST(1) | SHIFT(1010),
-  [389] = ACTION_LIST(1) | SHIFT(100),
-  [390] = ACTION_LIST(1) | REDUCE_EXTRA(3259),
-  [391] = ACTION_LIST(1) | SHIFT(121),
-  [392] = ACTION_LIST(1) | SHIFT(891),
-  [393] = ACTION_LIST(1) | SHIFT(955),
-  [394] = ACTION_LIST(1) | SHIFT(951),
-  [395] = ACTION_LIST(1) | SHIFT(722),
-  [396] = ACTION_LIST(1) | REDUCE(3261),
-  [397] = ACTION_LIST(1) | SHIFT(55),
-  [398] = ACTION_LIST(1) | SHIFT(458),
-  [399] = ACTION_LIST(1) | SHIFT(130),
-  [400] = ACTION_LIST(1) | SHIFT(473),
+  [386] = ACTION_LIST(1) | SHIFT(117),
+  [387] = ACTION_LIST(1) | SHIFT(1010),
+  [388] = ACTION_LIST(1) | SHIFT(100),
+  [389] = ACTION_LIST(1) | REDUCE_EXTRA(3257),
+  [390] = ACTION_LIST(1) | SHIFT(120),
+  [391] = ACTION_LIST(1) | SHIFT(891),
+  [392] = ACTION_LIST(1) | SHIFT(955),
+  [393] = ACTION_LIST(1) | SHIFT(951),
+  [394] = ACTION_LIST(1) | SHIFT(722),
+  [395] = ACTION_LIST(1) | REDUCE(3259),
+  [396] = ACTION_LIST(1) | SHIFT(55),
+  [397] = ACTION_LIST(1) | SHIFT(458),
+  [398] = ACTION_LIST(1) | SHIFT(130),
+  [399] = ACTION_LIST(1) | SHIFT(473),
+  [400] = ACTION_LIST(1) | REDUCE(3261),
   [401] = ACTION_LIST(1) | SHIFT(281),
   [402] = ACTION_LIST(1) | SHIFT(624),
   [403] = ACTION_LIST(1) | SHIFT(625),
@@ -29637,7 +29637,7 @@ static const uint32_t ts_parse_actions[] = {
   [612] = ACTION_LIST(1) | SHIFT(2285),
   [613] = ACTION_LIST(1) | SHIFT(225),
   [614] = ACTION_LIST(1) | REDUCE(3329),
-  [615] = ACTION_LIST(1) | SHIFT(75),
+  [615] = ACTION_LIST(1) | SHIFT(74),
   [616] = ACTION_LIST(1) | SHIFT(568),
   [617] = ACTION_LIST(1) | SHIFT(576),
   [618] = ACTION_LIST(1) | SHIFT(3217),
@@ -29661,7 +29661,7 @@ static const uint32_t ts_parse_actions[] = {
   [636] = ACTION_LIST(1) | SHIFT(240),
   [637] = ACTION_LIST(1) | REDUCE(3339),
   [638] = ACTION_LIST(1) | SHIFT(906),
-  [639] = ACTION_LIST(1) | SHIFT(125),
+  [639] = ACTION_LIST(1) | SHIFT(124),
   [640] = ACTION_LIST(1) | SHIFT(244),
   [641] = ACTION_LIST(1) | REDUCE(3341),
   [642] = ACTION_LIST(1) | SHIFT(246),
@@ -29815,7 +29815,7 @@ static const uint32_t ts_parse_actions[] = {
   [790] = ACTION_LIST(1) | SHIFT(66),
   [791] = ACTION_LIST(1) | REDUCE(3381),
   [792] = ACTION_LIST(1) | REDUCE(3383),
-  [793] = ACTION_LIST(1) | SHIFT(73),
+  [793] = ACTION_LIST(1) | SHIFT(72),
   [794] = ACTION_LIST(1) | SHIFT(212),
   [795] = ACTION_LIST(1) | SHIFT(772),
   [796] = ACTION_LIST(1) | REDUCE(3385),
@@ -30101,7 +30101,7 @@ static const uint32_t ts_parse_actions[] = {
   [1076] = ACTION_LIST(1) | SHIFT(481),
   [1077] = ACTION_LIST(1) | REDUCE(3507),
   [1078] = ACTION_LIST(1) | SHIFT(110),
-  [1079] = ACTION_LIST(1) | SHIFT(126),
+  [1079] = ACTION_LIST(1) | SHIFT(125),
   [1080] = ACTION_LIST(1) | SHIFT(1167),
   [1081] = ACTION_LIST(1) | SHIFT(539),
   [1082] = ACTION_LIST(1) | REDUCE(3509),
@@ -30386,7 +30386,7 @@ static const uint32_t ts_parse_actions[] = {
   [1361] = ACTION_LIST(1) | SHIFT(331),
   [1362] = ACTION_LIST(1) | SHIFT(1228),
   [1363] = ACTION_LIST(1) | SHIFT(817),
-  [1364] = ACTION_LIST(1) | SHIFT(78),
+  [1364] = ACTION_LIST(1) | SHIFT(77),
   [1365] = ACTION_LIST(1) | REDUCE(3661),
   [1366] = ACTION_LIST(1) | REDUCE(3663),
   [1367] = ACTION_LIST(1) | REDUCE(3665),
@@ -32200,10 +32200,10 @@ static const uint32_t ts_parse_actions[] = {
   [3211] = REDUCE_RECORD(sym_alter_action, 1, 0, 0),
   [3213] = REDUCE_RECORD(sym_set_statement, 4, 0, 0),
   [3215] = REDUCE_RECORD(sym_select_core, 4, 0, 0),
-  [3217] = REDUCE_RECORD(sym_result_column, 2, 0, 13),
-  [3219] = REDUCE_RECORD(sym_column_reference, 3, 0, 27),
-  [3221] = REDUCE_RECORD(sym_set_statement, 3, 0, 0),
-  [3223] = REDUCE_RECORD(sym__column_attribute, 2, 0, 0),
+  [3217] = REDUCE_RECORD(sym_column_reference, 3, 0, 27),
+  [3219] = REDUCE_RECORD(sym_set_statement, 3, 0, 0),
+  [3221] = REDUCE_RECORD(sym__column_attribute, 2, 0, 0),
+  [3223] = REDUCE_RECORD(sym_result_column, 2, 0, 13),
   [3225] = REDUCE_RECORD(sym_assignment, 3, 0, 25),
   [3227] = REDUCE_RECORD(sym__name, 1, 0, 0),
   [3229] = REDUCE_RECORD(sym_where_clause, 2, 0, 29),
@@ -32219,10 +32219,10 @@ static const uint32_t ts_parse_actions[] = {
   [3249] = REDUCE_RECORD(sym_table, 2, 0, 9),
   [3251] = REDUCE_RECORD(sym__table_references, 2, 0, 0),
   [3253] = REDUCE_RECORD(sym_join_operator, 2, 0, 0),
-  [3255] = REDUCE_RECORD(sym__alias, 1, 0, 7),
-  [3257] = REDUCE_RECORD(sym_join, 2, 0, 21),
-  [3259] = REDUCE_RECORD(sym__version_comment_end, 1, 0, 0),
-  [3261] = REDUCE_RECORD(sym_alter_table_statement, 4, 0, 5),
+  [3255] = REDUCE_RECORD(sym_join, 2, 0, 21),
+  [3257] = REDUCE_RECORD(sym__version_comment_end, 1, 0, 0),
+  [3259] = REDUCE_RECORD(sym_alter_table_statement, 4, 0, 5),
+  [3261] = REDUCE_RECORD(sym__alias, 1, 0, 7),
   [3263] = REDUCE_RECORD(aux_sym_row_repeat1, 2, 0, 0),
   [3265] = REDUCE_RECORD(sym_alter_event_statement, 5, 0, 5),
   [3267] = REDUCE_RECORD(sym__alias, 2, 0, 20),
