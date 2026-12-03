@@ -500,7 +500,8 @@ export default grammar({
         repeat(choice($.returns_clause, $.function_body, $.atomic_body, $._generic_token, ','))
       ),
 
-    // A body in standard SQL holds data manipulation statements only, so the END that closes it cannot start one.
+    // This grammar models the data manipulation and RETURN statements of a standard SQL body, not the END transaction
+    // statement, so the END that closes the body cannot start a statement.
     atomic_body: ($) =>
       seq(
         keywords('BEGIN ATOMIC'),
