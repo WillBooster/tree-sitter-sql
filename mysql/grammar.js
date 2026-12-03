@@ -157,6 +157,10 @@ const escapedQuoted = (quote) => `${quote}([^${quote}\\\\]|\\\\(.|\\n)|${quote}$
 
 const STRING = `(${escapedQuoted("'")}|${escapedQuoted('"')})`;
 
+// A name in backticks, as an identifier or a variable name. MySQL rejects a NUL character in it.
+// oxlint-disable-next-line no-control-regex -- excludes NUL.
+const QUOTED_IDENTIFIER = /`([^`\u0000]|``)+`/;
+
 /**
  * A word that is an identifier, even a reserved word, wherever no keyword is expected.
  *
@@ -1202,11 +1206,10 @@ export default grammar({
 
     identifier: () => new RegExp(`[0-9]*[A-Za-z_\\u0080-\\u{10FFFF}][${IDENTIFIER_PART}]*`, 'u'),
 
-    // oxlint-disable-next-line no-control-regex -- MySQL rejects a NUL character in an identifier.
-    quoted_identifier: () => /`([^`\u0000]|``)+`/,
+    quoted_identifier: () => QUOTED_IDENTIFIER,
 
     variable: () =>
-      token(seq(/@@?/, choice(new RegExp(`[${IDENTIFIER_PART}.]+`, 'u'), new RegExp(STRING), /`([^`]|``)+`/))),
+      token(seq(/@@?/, choice(new RegExp(`[${IDENTIFIER_PART}.]+`, 'u'), new RegExp(STRING), QUOTED_IDENTIFIER))),
 
     // Literals
 
