@@ -44,6 +44,10 @@
         "named": true
       },
       {
+        "type": "materialized_view_log_statement",
+        "named": true
+      },
+      {
         "type": "merge_statement",
         "named": true
       },
@@ -5749,6 +5753,56 @@
         },
         {
           "type": "update_statement",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "materialized_view_log_statement",
+    "named": true,
+    "fields": {
+      "table": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "object_name",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "bind_variable",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "numeric_literal",
+          "named": true
+        },
+        {
+          "type": "quoted_identifier",
+          "named": true
+        },
+        {
+          "type": "size_literal",
+          "named": true
+        },
+        {
+          "type": "string_literal",
+          "named": true
+        },
+        {
+          "type": "token_group",
           "named": true
         }
       ]

@@ -78,6 +78,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "materialized_view_log_statement"
+        },
+        {
+          "type": "SYMBOL",
           "name": "create_type_statement"
         },
         {
@@ -5238,6 +5242,108 @@
               "type": "SYMBOL",
               "name": "_token"
             }
+          }
+        ]
+      }
+    },
+    "materialized_view_log_statement": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Cc][Rr][Ee][Aa][Tt][Ee]"
+                },
+                "named": false,
+                "value": "CREATE"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Aa][Ll][Tt][Ee][Rr]"
+                },
+                "named": false,
+                "value": "ALTER"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Dd][Rr][Oo][Pp]"
+                },
+                "named": false,
+                "value": "DROP"
+              }
+            ]
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Mm][Aa][Tt][Ee][Rr][Ii][Aa][Ll][Ii][Zz][Ee][Dd]"
+                },
+                "named": false,
+                "value": "MATERIALIZED"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Vv][Ii][Ee][Ww]"
+                },
+                "named": false,
+                "value": "VIEW"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Ll][Oo][Gg]"
+                },
+                "named": false,
+                "value": "LOG"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Oo][Nn]"
+                },
+                "named": false,
+                "value": "ON"
+              }
+            ]
+          },
+          {
+            "type": "FIELD",
+            "name": "table",
+            "content": {
+              "type": "SYMBOL",
+              "name": "object_name"
+            }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_options"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }

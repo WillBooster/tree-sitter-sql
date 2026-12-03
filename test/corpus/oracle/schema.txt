@@ -1171,11 +1171,9 @@ ALTER DATABASE OPEN READ WRITE;
         (numeric_literal)))
     (identifier)
     (numeric_literal))
-  (create_view_statement
+  (materialized_view_log_statement
     (object_name
       (identifier))
-    (identifier)
-    (identifier)
     (identifier)
     (identifier)
     (identifier)
@@ -1689,3 +1687,26 @@ CREATE TABLE docs (payload CLOB CHECK (payload IS JSON (STRICT WITH UNIQUE KEYS)
             (identifier)
             (identifier)
             (identifier)))))))
+
+================================================================================
+Materialized view logs
+:language(oracle)
+================================================================================
+
+CREATE MATERIALIZED VIEW LOG ON sales WITH ROWID INCLUDING NEW VALUES;
+DROP MATERIALIZED VIEW LOG ON sales;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (materialized_view_log_statement
+    (object_name
+      (identifier))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (materialized_view_log_statement
+    (object_name
+      (identifier))))

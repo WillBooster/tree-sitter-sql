@@ -152,6 +152,7 @@ export default grammar({
         $.alter_table_statement,
         $.create_index_statement,
         $.create_view_statement,
+        $.materialized_view_log_statement,
         $.create_type_statement,
         $.drop_statement,
         $.comment_statement,
@@ -663,6 +664,17 @@ export default grammar({
           field('table', $.object_name),
           parens(commaSep1($.ordering_term)),
           repeat($._token)
+        )
+      ),
+
+    // Without this rule, the view statements would read LOG as the name of a materialized view.
+    materialized_view_log_statement: ($) =>
+      prec.right(
+        seq(
+          choice(keyword('CREATE'), keyword('ALTER'), keyword('DROP')),
+          keywords('MATERIALIZED VIEW LOG ON'),
+          field('table', $.object_name),
+          optional($._options)
         )
       ),
 
