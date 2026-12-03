@@ -9656,6 +9656,20 @@
               "name": "_expression"
             }
           ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[Bb][Ii][Nn][Aa][Rr][Yy]"
+            },
+            "named": false,
+            "value": "BINARY"
+          },
+          "named": true,
+          "value": "data_type"
         }
       ]
     },

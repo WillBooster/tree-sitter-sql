@@ -328,6 +328,7 @@ SELECT CASE x WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'other' END,
        CAST('[1,2]' AS UNSIGNED ARRAY),
        CAST(s AS CHAR(20) CHARACTER SET utf8mb4) COLLATE utf8mb4_unicode_ci,
        CONVERT(x, DECIMAL(10, 2)),
+       CONVERT(payload, BINARY),
        CONVERT(s USING utf8mb4),
        MATCH (title, body) AGAINST ('+mysql -oracle' IN BOOLEAN MODE),
        MATCH (title) AGAINST ('database' IN NATURAL LANGUAGE MODE WITH QUERY EXPANSION);
@@ -394,6 +395,12 @@ SELECT CASE x WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'other' END,
             (identifier)
             (numeric_literal)
             (numeric_literal))))
+      (result_column
+        (function_call
+          (identifier)
+          (column_reference
+            (identifier))
+          (data_type)))
       (result_column
         (function_call
           (identifier)

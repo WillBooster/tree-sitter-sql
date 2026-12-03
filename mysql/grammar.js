@@ -1115,7 +1115,9 @@ export default grammar({
           )
         ),
         // TRIM without a removal string, such as `TRIM(LEADING FROM s)`.
-        seq(keyword('FROM'), $._expression)
+        seq(keyword('FROM'), $._expression),
+        // The type of `CONVERT(expr, BINARY)`, which the token after it tells from the BINARY operator.
+        alias(keyword('BINARY'), $.data_type)
       ),
 
     over_clause: ($) => seq(keyword('OVER'), choice($._name, seq('(', optional($.window_definition), ')'))),
