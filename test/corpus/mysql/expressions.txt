@@ -1219,7 +1219,6 @@ SELECT JSON_VALUE(doc, '$.n' RETURNING UNSIGNED DEFAULT 0 ON EMPTY) FROM t;
           (string_literal)
           (identifier)
           (identifier)
-          (identifier)
           (numeric_literal)
           (identifier)
           (identifier)))
