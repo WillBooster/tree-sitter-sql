@@ -4719,6 +4719,10 @@
           "named": true
         },
         {
+          "type": "pivot_clause",
+          "named": true
+        },
+        {
           "type": "subquery",
           "named": true
         },
@@ -6158,6 +6162,10 @@
             "named": true
           },
           {
+            "type": "pivot_clause",
+            "named": true
+          },
+          {
             "type": "quoted_identifier",
             "named": true
           },
@@ -6197,6 +6205,10 @@
           },
           {
             "type": "join",
+            "named": true
+          },
+          {
+            "type": "pivot_clause",
             "named": true
           },
           {
@@ -6836,6 +6848,10 @@
           },
           {
             "type": "join",
+            "named": true
+          },
+          {
+            "type": "pivot_clause",
             "named": true
           },
           {
@@ -7764,6 +7780,21 @@
         },
         {
           "type": "unary_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "pivot_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "token_group",
           "named": true
         }
       ]
@@ -8920,6 +8951,10 @@
         },
         {
           "type": "partition_extension",
+          "named": true
+        },
+        {
+          "type": "pivot_clause",
           "named": true
         },
         {
@@ -10575,6 +10610,10 @@
     "named": false
   },
   {
+    "type": "EXCLUDE",
+    "named": false
+  },
+  {
     "type": "EXECUTE",
     "named": false
   },
@@ -10688,6 +10727,10 @@
   },
   {
     "type": "IN",
+    "named": false
+  },
+  {
+    "type": "INCLUDE",
     "named": false
   },
   {
@@ -10919,6 +10962,10 @@
     "named": false
   },
   {
+    "type": "PIVOT",
+    "named": false
+  },
+  {
     "type": "PRAGMA",
     "named": false
   },
@@ -11143,6 +11190,10 @@
     "named": false
   },
   {
+    "type": "UNPIVOT",
+    "named": false
+  },
+  {
     "type": "UPDATE",
     "named": false
   },
@@ -11188,6 +11239,10 @@
   },
   {
     "type": "WITHIN",
+    "named": false
+  },
+  {
+    "type": "XML",
     "named": false
   },
   {

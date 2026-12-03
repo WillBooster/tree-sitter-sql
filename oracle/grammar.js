@@ -366,7 +366,7 @@ export default grammar({
     _table_primary: ($) =>
       choice(
         $.table_reference,
-        seq($.subquery, optional($._alias)),
+        seq($.subquery, optional($.pivot_clause), optional($._alias)),
         seq(keyword('LATERAL'), $.subquery, optional($._alias)),
         seq(alias($._table_call, $.function_call), optional($._alias)),
         parens($.join)
@@ -379,7 +379,18 @@ export default grammar({
         optional($.partition_extension),
         optional($.sample_clause),
         optional($.flashback_query_clause),
+        optional($.pivot_clause),
         optional(choice($._alias, $._keyword_alias))
+      ),
+
+    // A PIVOT or UNPIVOT clause kept as tokens.
+    pivot_clause: ($) =>
+      seq(
+        choice(
+          seq(keyword('PIVOT'), optional(keyword('XML'))),
+          seq(keyword('UNPIVOT'), optional(seq(choice(keyword('INCLUDE'), keyword('EXCLUDE')), keyword('NULLS'))))
+        ),
+        $.token_group
       ),
 
     sample_clause: ($) =>
@@ -399,7 +410,9 @@ export default grammar({
         choice(
           alias(keyword('SAMPLE'), $.identifier),
           alias(keyword('PARTITION'), $.identifier),
-          alias(keyword('SUBPARTITION'), $.identifier)
+          alias(keyword('SUBPARTITION'), $.identifier),
+          alias(keyword('PIVOT'), $.identifier),
+          alias(keyword('UNPIVOT'), $.identifier)
         )
       ),
 
