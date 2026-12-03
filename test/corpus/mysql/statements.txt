@@ -96,8 +96,7 @@ SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY;
     (assignment
       (column_reference
         (identifier))
-      (column_reference
-        (identifier))))
+      (default)))
   (set_statement
     (identifier)
     (identifier)
@@ -719,8 +718,7 @@ GET DIAGNOSTICS @err_count = NUMBER;
     (assignment
       (column_reference
         (identifier))
-      (column_reference
-        (identifier))))
+      (default)))
   (set_statement
     (identifier)
     (variable)

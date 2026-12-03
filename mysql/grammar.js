@@ -700,14 +700,17 @@ export default grammar({
 
     values_clause: ($) => seq(choice(keyword('VALUES'), keyword('VALUE')), commaSep1($.row)),
 
-    row: ($) => seq(optional(keyword('ROW')), '(', commaSep($._expression), ')'),
+    row: ($) => seq(optional(keyword('ROW')), '(', commaSep($._value), ')'),
+
+    // A value to insert or assign, which may be DEFAULT, the column's default.
+    _value: ($) => choice($._expression, alias(keyword('DEFAULT'), $.default)),
 
     assignment: ($) =>
       seq(
         optional($._variable_scope),
         field('left', choice($.column_reference, $.variable)),
         choice('=', ':='),
-        field('right', choice($._expression, alias(keyword('ON'), $.identifier)))
+        field('right', choice($._value, alias(keyword('ON'), $.identifier)))
       ),
 
     update_statement: ($) =>
@@ -1012,7 +1015,10 @@ export default grammar({
 
     function_call: ($) =>
       seq(
-        choice(field('name', $._name), seq(field('schema', $._name), '.', field('name', $._dotted_name))),
+        choice(
+          field('name', choice($._name, alias(keyword('DEFAULT'), $.identifier))),
+          seq(field('schema', $._name), '.', field('name', $._dotted_name))
+        ),
         '(',
         optional(
           choice(

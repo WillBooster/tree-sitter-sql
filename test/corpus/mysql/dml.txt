@@ -24,8 +24,7 @@ INSERT INTO users VALUES ROW(1, 'Alice', DEFAULT), ROW(2, 'Bob', 1);
       (row
         (numeric_literal)
         (string_literal)
-        (column_reference
-          (identifier)))
+        (default))
       (row
         (numeric_literal)
         (string_literal)
@@ -58,8 +57,7 @@ INSERT INTO users VALUES ROW(1, 'Alice', DEFAULT), ROW(2, 'Bob', 1);
       (row
         (numeric_literal)
         (string_literal)
-        (column_reference
-          (identifier)))
+        (default))
       (row
         (numeric_literal)
         (string_literal)
@@ -191,8 +189,7 @@ UPDATE orders o JOIN top_customers tc ON o.customer_id = tc.id SET o.discount = 
     (assignment
       (column_reference
         (identifier))
-      (column_reference
-        (identifier)))
+      (default))
     (where_clause
       (binary_expression
         (column_reference
@@ -469,3 +466,37 @@ INSERT INTO t (a) SELECT a FROM u JOIN v ON u.a = v.a ON DUPLICATE KEY UPDATE a 
       (column_reference
         (identifier))
       (numeric_literal))))
+
+================================================================================
+DEFAULT values and DEFAULT() calls
+:language(mysql)
+================================================================================
+
+UPDATE o SET a = DEFAULT, b = DEFAULT(b);
+INSERT INTO o VALUES (1, DEFAULT);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (update_statement
+    (table
+      (qualified_name
+        (identifier)))
+    (assignment
+      (column_reference
+        (identifier))
+      (default))
+    (assignment
+      (column_reference
+        (identifier))
+      (function_call
+        (identifier)
+        (column_reference
+          (identifier)))))
+  (insert_statement
+    (qualified_name
+      (identifier))
+    (values_clause
+      (row
+        (numeric_literal)
+        (default)))))

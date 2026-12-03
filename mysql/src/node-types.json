@@ -242,6 +242,10 @@
             "named": true
           },
           {
+            "type": "default",
+            "named": true
+          },
+          {
             "type": "exists_expression",
             "named": true
           },
@@ -5873,6 +5877,10 @@
           "named": true
         },
         {
+          "type": "default",
+          "named": true
+        },
+        {
           "type": "exists_expression",
           "named": true
         },
@@ -8193,6 +8201,10 @@
     "type": "comment",
     "named": true,
     "extra": true
+  },
+  {
+    "type": "default",
+    "named": true
   },
   {
     "type": "delimiter_command",

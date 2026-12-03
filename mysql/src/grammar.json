@@ -5432,7 +5432,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_expression"
+                  "name": "_value"
                 },
                 {
                   "type": "REPEAT",
@@ -5445,7 +5445,7 @@
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "_expression"
+                        "name": "_value"
                       }
                     ]
                   }
@@ -5460,6 +5460,29 @@
         {
           "type": "STRING",
           "value": ")"
+        }
+      ]
+    },
+    "_value": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_expression"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[Dd][Ee][Ff][Aa][Uu][Ll][Tt]"
+            },
+            "named": false,
+            "value": "DEFAULT"
+          },
+          "named": true,
+          "value": "default"
         }
       ]
     },
@@ -5516,7 +5539,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_expression"
+                "name": "_value"
               },
               {
                 "type": "ALIAS",
@@ -8697,8 +8720,27 @@
               "type": "FIELD",
               "name": "name",
               "content": {
-                "type": "SYMBOL",
-                "name": "_name"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_name"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Dd][Ee][Ff][Aa][Uu][Ll][Tt]"
+                      },
+                      "named": false,
+                      "value": "DEFAULT"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  }
+                ]
               }
             },
             {
