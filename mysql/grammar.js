@@ -633,7 +633,7 @@ export default grammar({
       ),
 
     // Index options, such as `USING BTREE`, `COMMENT 'text'`, or `INVISIBLE`.
-    _index_option: ($) => choice(word($), $.string_literal, $.numeric_literal, '='),
+    _index_option: ($) => choice(word($), $.quoted_identifier, $.string_literal, $.numeric_literal, '='),
 
     alter_table_statement: ($) =>
       seq(

@@ -60,7 +60,7 @@ CREATE TEMPORARY TABLE IF NOT EXISTS orders (
   customer_id BIGINT UNSIGNED NOT NULL,
   INDEX idx_customer (customer_id ASC) USING BTREE COMMENT 'customer lookup' VISIBLE,
   INDEX idx_func ((LOWER(code)) DESC),
-  FULLTEXT KEY ft_code (code) WITH PARSER ngram,
+  FULLTEXT KEY ft_code (code) WITH PARSER `ngram`,
   SPATIAL KEY sp_coords (coords),
   CONSTRAINT fk_orders_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT chk_amount CHECK (amount >= 0) ENFORCED,
@@ -195,7 +195,7 @@ CREATE TEMPORARY TABLE IF NOT EXISTS orders (
           (identifier)))
       (identifier)
       (identifier)
-      (identifier))
+      (quoted_identifier))
     (table_constraint
       (identifier)
       (key_part_list

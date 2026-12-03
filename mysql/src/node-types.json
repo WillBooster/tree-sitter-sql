@@ -6430,6 +6430,10 @@
           "named": true
         },
         {
+          "type": "quoted_identifier",
+          "named": true
+        },
+        {
           "type": "references_clause",
           "named": true
         },
