@@ -1271,3 +1271,52 @@ CREATE FUNCTION second_max(input NUMBER) RETURN NUMBER PARALLEL_ENABLE AGGREGATE
     (identifier)
     (identifier)
     (identifier)))
+
+================================================================================
+JSON relational duality view as a generic statement
+:language(oracle)
+================================================================================
+
+CREATE JSON RELATIONAL DUALITY VIEW students_v AS SELECT JSON{'_id': s.id, 'courses': [SELECT JSON{'_id': c.id, 'room': (SELECT JSON{'no': r.no} FROM rooms r)} FROM courses c]} FROM students s;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (token_group
+      (string_literal)
+      (identifier)
+      (identifier)
+      (string_literal)
+      (token_group
+        (identifier)
+        (identifier)
+        (token_group
+          (string_literal)
+          (identifier)
+          (identifier)
+          (string_literal)
+          (token_group
+            (identifier)
+            (identifier)
+            (token_group
+              (string_literal)
+              (identifier)
+              (identifier))
+            (identifier)
+            (identifier)
+            (identifier)))
+        (identifier)
+        (identifier)
+        (identifier)))
+    (identifier)
+    (identifier)
+    (identifier)))

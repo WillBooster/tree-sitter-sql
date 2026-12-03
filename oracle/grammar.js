@@ -198,15 +198,27 @@ export default grammar({
             keyword('DISASSOCIATE'),
             keyword('ADMINISTER')
           ),
-          repeat($._token)
+          repeat($._generic_token)
         )
+      ),
+
+    // Braces and brackets nest in a generic statement, as in the `JSON{...}` and `[...]` constructors of a duality view.
+    _generic_token: ($) => choice($._element_atom, ',', alias($._generic_group, $.token_group)),
+
+    _generic_group: ($) =>
+      choice(
+        seq('(', repeat($._generic_token), ')'),
+        seq('{', repeat($._generic_token), '}'),
+        seq('[', repeat($._generic_token), ']')
       ),
 
     // Any token but the statement terminator; parentheses nest.
     _token: ($) => choice($._element_token, ','),
 
     // Any token but a comma and the statement terminator.
-    _element_token: ($) =>
+    _element_token: ($) => choice($._element_atom, $.token_group),
+
+    _element_atom: ($) =>
       choice(
         $._word,
         $.quoted_identifier,
@@ -215,7 +227,6 @@ export default grammar({
         $.size_literal,
         $.bind_variable,
         $.inquiry_directive,
-        $.token_group,
         '=',
         '!=',
         '<>',
