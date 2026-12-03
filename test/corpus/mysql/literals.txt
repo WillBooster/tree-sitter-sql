@@ -358,7 +358,7 @@ Comments gated to future versions
 ================================================================================
 
 /*!999999\- enable the sandbox mode */
-SELECT /*!90000 future_option */ 1;
+SELECT /*!90000 future_option */ 1 /*!090100 , 2 */;
 
 --------------------------------------------------------------------------------
 
@@ -368,4 +368,5 @@ SELECT /*!90000 future_option */ 1;
     (select_core
       (comment)
       (result_column
-        (numeric_literal)))))
+        (numeric_literal))))
+  (comment))

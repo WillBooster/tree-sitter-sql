@@ -1304,7 +1304,7 @@ export default grammar({
           // A `/*!` comment gated to a version above 9.0, which MySQL 8.4 skips, such as the `/*!999999\- enable the
           // sandbox mode */` line that MariaDB's dump tools wrote.
           // oxlint-disable-next-line no-control-regex -- excludes NUL.
-          /\/\*!(9[0-9]{4}|[1-9][0-9]{5})[^*\u0000]*\*+([^*/\u0000][^*\u0000]*\*+)*\//
+          /\/\*!(0?9[0-9]{4}|[1-9][0-9]{5})[^*\u0000]*\*+([^*/\u0000][^*\u0000]*\*+)*\//
         )
       ),
 
