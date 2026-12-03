@@ -1288,3 +1288,35 @@ WITH c AS (SELECT id FROM o) UPDATE o SET a = 1 WHERE id IN (SELECT id FROM c);
                 (table
                   (qualified_name
                     (identifier)))))))))))
+
+================================================================================
+ALTER EVENT with options and a compound body
+:language(mysql)
+================================================================================
+
+ALTER EVENT e ON SCHEDULE EVERY 1 DAY ENABLE;
+ALTER EVENT cleanup DO BEGIN SET @count = 0; DELETE FROM staging; END;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (alter_event_statement
+    (qualified_name
+      (identifier))
+    (identifier)
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (identifier))
+  (alter_event_statement
+    (qualified_name
+      (identifier))
+    (block
+      (set_statement
+        (assignment
+          (variable)
+          (numeric_literal)))
+      (delete_statement
+        (table
+          (qualified_name
+            (identifier)))))))

@@ -824,9 +824,9 @@ DROP EVENT IF EXISTS ev_cleanup;
             (interval_expression
               (numeric_literal)
               (identifier)))))))
-  (generic_statement
-    (identifier)
-    (identifier)
+  (alter_event_statement
+    (qualified_name
+      (identifier))
     (identifier)
     (identifier)
     (identifier))

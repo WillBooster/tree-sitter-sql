@@ -224,6 +224,7 @@ export default grammar({
         $.create_routine_statement,
         $.create_trigger_statement,
         $.create_event_statement,
+        $.alter_event_statement,
         $.drop_statement,
         $.set_statement,
         $.use_statement,
@@ -434,6 +435,19 @@ export default grammar({
         repeat1($._generic_token),
         keyword('DO'),
         field('body', $._body_statement)
+      ),
+
+    // ALTER EVENT with a new body keeps its options as tokens but parses the body, which may hold semicolons.
+    alter_event_statement: ($) =>
+      prec.right(
+        seq(
+          keyword('ALTER'),
+          optional(seq(keyword('DEFINER'), '=', $.user_name)),
+          keyword('EVENT'),
+          field('name', $.qualified_name),
+          optional(seq(choice(word($), keyword('ON')), repeat($._generic_token))),
+          optional(seq(keyword('DO'), field('body', $._body_statement)))
+        )
       ),
 
     // Views and indexes
