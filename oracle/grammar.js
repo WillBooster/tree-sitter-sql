@@ -1507,12 +1507,12 @@ export default grammar({
 
     cursor_attribute: ($) => prec(PREC.POSTFIX, seq(choice($.column_reference, $.bind_variable), '%', $._word)),
 
-    // Calls also cover collection elements, object constructors, and the special forms of built-in functions, whose
-    // keyword-separated arguments are kept as tokens after the leading expression of each argument.
     // The SET function of a nested table; its name and parenthesis are one token, so that SET stays a keyword elsewhere.
     _set_call: ($) =>
       seq(alias(token(seq(keywordPattern('SET'), /\s*\(/)), 'SET ('), field('arguments', $._expression), ')'),
 
+    // Calls also cover collection elements, object constructors, and the special forms of built-in functions, whose
+    // keyword-separated arguments are kept as tokens after the leading expression of each argument.
     function_call: ($) =>
       prec(
         PREC.POSTFIX,
