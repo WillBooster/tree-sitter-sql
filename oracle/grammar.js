@@ -3,8 +3,8 @@
 /** @import {GrammarSymbols, RuleOrLiteral} from '@willbooster/web-tree-sitter/dsl' */
 
 // Oracle Database SQL and PL/SQL as it appears in application code: queries, DML, the DDL of schema scripts, and PL/SQL
-// units. Administrative statements and rarely used clauses are accepted as generic token sequences instead of being
-// parsed precisely, and the grammar accepts a superset of what Oracle accepts.
+// units. Administrative statements and some clauses are accepted as generic token sequences instead of being parsed
+// precisely, and other rarely written clauses are left out for size, so they yield ERROR nodes.
 
 import { commaSep, commaSep1, keyword, keywordPattern, keywords } from '../common/common.mjs';
 
