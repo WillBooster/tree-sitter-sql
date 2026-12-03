@@ -835,7 +835,7 @@ Function calls with named args, VARIADIC, WITHIN GROUP, FILTER, and OVER
 :language(postgresql)
 ================================================================================
 
-SELECT f(a := 1, b => 2, VARIADIC arr), count(DISTINCT a ORDER BY a DESC) FILTER (WHERE a > 0), percentile_cont(0.5) WITHIN GROUP (ORDER BY a) OVER w, sum(a) OVER (PARTITION BY b ORDER BY c ROWS BETWEEN 1 PRECEDING AND CURRENT ROW EXCLUDE TIES) FROM t WINDOW w AS (PARTITION BY b);
+SELECT f(a := 1, b => 2), g(1, VARIADIC arr), count(DISTINCT a ORDER BY a DESC) FILTER (WHERE a > 0), percentile_cont(0.5) WITHIN GROUP (ORDER BY a) OVER w, sum(a) OVER (PARTITION BY b ORDER BY c ROWS BETWEEN 1 PRECEDING AND CURRENT ROW EXCLUDE TIES) FROM t WINDOW w AS (PARTITION BY b);
 
 --------------------------------------------------------------------------------
 
@@ -852,7 +852,13 @@ SELECT f(a := 1, b => 2, VARIADIC arr), count(DISTINCT a ORDER BY a DESC) FILTER
               (numeric_literal))
             (named_argument
               (identifier)
-              (numeric_literal))
+              (numeric_literal)))))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (numeric_literal)
             (column_reference
               (identifier)))))
       (select_target
