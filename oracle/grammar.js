@@ -608,6 +608,7 @@ export default grammar({
         keyword('ON'),
         field('condition', $._expression),
         repeat1($.merge_when_clause),
+        optional($.returning_clause),
         optional($.error_logging_clause)
       ),
 

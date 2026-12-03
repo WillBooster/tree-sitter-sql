@@ -283,7 +283,7 @@ WHERE s.token_id = t.token_id;
           (identifier))))))
 
 ================================================================================
-MERGE statement with UPDATE, DELETE WHERE, INSERT, and LOG ERRORS
+MERGE statement with UPDATE, DELETE WHERE, INSERT, RETURNING, and LOG ERRORS
 :language(oracle)
 ================================================================================
 
@@ -297,6 +297,7 @@ WHEN MATCHED THEN UPDATE
 WHEN NOT MATCHED THEN INSERT (b.emp_id, b.bonus)
   VALUES (e.emp_id, e.sal * 0.05)
   WHERE e.sal <= 50000
+RETURNING b.emp_id INTO :emp_id
 LOG ERRORS INTO err$_bonuses REJECT LIMIT 10;
 
 --------------------------------------------------------------------------------
@@ -379,6 +380,11 @@ LOG ERRORS INTO err$_bonuses REJECT LIMIT 10;
             (identifier)
             (identifier))
           (numeric_literal))))
+    (returning_clause
+      (column_reference
+        (identifier)
+        (identifier))
+      (bind_variable))
     (error_logging_clause
       (identifier)
       (identifier)
