@@ -1064,6 +1064,8 @@ CREATE PROCEDURE IF NOT EXISTS hello AS BEGIN NULL; END;
 /
 CREATE PACKAGE IF NOT EXISTS p AS PROCEDURE q; END p;
 /
+CREATE TYPE BODY IF NOT EXISTS point_t AS MEMBER FUNCTION get_x RETURN NUMBER IS BEGIN RETURN self.x; END; END;
+/
 
 --------------------------------------------------------------------------------
 
@@ -1081,4 +1083,18 @@ CREATE PACKAGE IF NOT EXISTS p AS PROCEDURE q; END p;
     (subprogram_declaration
       (object_name
         (identifier)))
-    (identifier)))
+    (identifier))
+  (create_package_statement
+    (if_not_exists)
+    (object_name
+      (identifier))
+    (identifier)
+    (object_name
+      (identifier))
+    (type_name
+      (identifier))
+    (block
+      (return_statement
+        (column_reference
+          (identifier)
+          (identifier))))))

@@ -894,6 +894,7 @@ export default grammar({
           ),
           seq(
             keywords('TYPE BODY'),
+            optional($.if_not_exists),
             field('name', $.object_name),
             choice(keyword('IS'), keyword('AS')),
             repeat1(seq(repeat($._word), $._subprogram_definition))
