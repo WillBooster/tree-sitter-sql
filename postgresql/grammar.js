@@ -1303,7 +1303,7 @@ export default grammar({
               $.time_zone_suffix,
               $.interval_fields,
               // One token, so that `x::int % 10` stays a modulo.
-              alias(token(seq('%', choice(keywordPattern('TYPE'), keywordPattern('ROWTYPE')))), '%TYPE'),
+              alias(token(seq('%', /\s*/, choice(keywordPattern('TYPE'), keywordPattern('ROWTYPE')))), '%TYPE'),
               seq('[', optional($.numeric_literal), ']'),
               keyword('ARRAY')
             )

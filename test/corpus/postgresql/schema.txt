@@ -1041,7 +1041,7 @@ Routine parameter modes, %TYPE, func_name keywords, definitions, and languages
 :language(postgresql)
 ================================================================================
 
-CREATE FUNCTION left(blkno OUT bigint, a IN t.c%TYPE, b INOUT int, c VARIADIC int[]) RETURNS SETOF s.t.c%TYPE LANGUAGE c AS 'a'; CREATE FUNCTION s.coalesce(int) RETURNS int LANGUAGE sql RETURN $1; CREATE OPERATOR <-> (LEFTARG = int2, RIGHTARG = int2, PROCEDURE = int2_dist, COMMUTATOR = '<->', HASHES, MERGES); ALTER OPERATOR = (ltree, ltree) SET (HASHES); CREATE AGGREGATE left(x IN int) (SFUNC = f, STYPE = int, FINALFUNC_EXTRA); CREATE OR REPLACE TRUSTED PROCEDURAL LANGUAGE plperl HANDLER h INLINE i VALIDATOR v; ALTER PROCEDURAL LANGUAGE plperl OWNER TO CURRENT_USER; ALTER LARGE OBJECT 42 OWNER TO CURRENT_USER;
+CREATE FUNCTION left(blkno OUT bigint, a IN t.c%TYPE, b INOUT int, c VARIADIC int[]) RETURNS SETOF s.t.c % TYPE LANGUAGE c AS 'a'; CREATE FUNCTION s.coalesce(int) RETURNS int LANGUAGE sql RETURN $1; CREATE OPERATOR <-> (LEFTARG = int2, RIGHTARG = int2, PROCEDURE = int2_dist, COMMUTATOR = '<->', HASHES, MERGES); ALTER OPERATOR = (ltree, ltree) SET (HASHES); CREATE AGGREGATE left(x IN int) (SFUNC = f, STYPE = int, FINALFUNC_EXTRA); CREATE OR REPLACE TRUSTED PROCEDURAL LANGUAGE plperl HANDLER h INLINE i VALIDATOR v; ALTER PROCEDURAL LANGUAGE plperl OWNER TO CURRENT_USER; ALTER LARGE OBJECT 42 OWNER TO CURRENT_USER;
 
 --------------------------------------------------------------------------------
 
