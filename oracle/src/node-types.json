@@ -2824,7 +2824,19 @@
         "required": true,
         "types": [
           {
+            "type": ".",
+            "named": false
+          },
+          {
+            "type": "@",
+            "named": false
+          },
+          {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "identifier",
             "named": true
           },
           {
@@ -2833,6 +2845,10 @@
           },
           {
             "type": "partition_extension",
+            "named": true
+          },
+          {
+            "type": "quoted_identifier",
             "named": true
           },
           {
@@ -5173,7 +5189,19 @@
         "required": false,
         "types": [
           {
+            "type": ".",
+            "named": false
+          },
+          {
+            "type": "@",
+            "named": false
+          },
+          {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "identifier",
             "named": true
           },
           {
@@ -5182,6 +5210,10 @@
           },
           {
             "type": "partition_extension",
+            "named": true
+          },
+          {
+            "type": "quoted_identifier",
             "named": true
           },
           {
@@ -6371,7 +6403,19 @@
         "required": true,
         "types": [
           {
+            "type": ".",
+            "named": false
+          },
+          {
+            "type": "@",
+            "named": false
+          },
+          {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "identifier",
             "named": true
           },
           {
@@ -6380,6 +6424,10 @@
           },
           {
             "type": "partition_extension",
+            "named": true
+          },
+          {
+            "type": "quoted_identifier",
             "named": true
           },
           {
@@ -8745,7 +8793,19 @@
         "required": true,
         "types": [
           {
+            "type": ".",
+            "named": false
+          },
+          {
+            "type": "@",
+            "named": false
+          },
+          {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "identifier",
             "named": true
           },
           {
@@ -8754,6 +8814,10 @@
           },
           {
             "type": "partition_extension",
+            "named": true
+          },
+          {
+            "type": "quoted_identifier",
             "named": true
           },
           {

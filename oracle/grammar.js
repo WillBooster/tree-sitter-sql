@@ -508,7 +508,7 @@ export default grammar({
 
     _dml_target: ($) =>
       choice(
-        seq($.object_name, optional($.partition_extension)),
+        seq($.object_name, optional(seq('@', $._dotted_name)), optional($.partition_extension)),
         $.subquery,
         alias($._table_collection, $.function_call)
       ),

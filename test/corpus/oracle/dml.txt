@@ -593,3 +593,34 @@ CREATE TABLE u (b VARCHAR2(10) INVISIBLE);
           (identifier)
           (type_arguments
             (numeric_literal)))))))
+
+================================================================================
+DML through database links
+:language(oracle)
+================================================================================
+
+INSERT INTO remote_orders@warehouse (id) VALUES (1);
+UPDATE remote_orders@warehouse.example.com SET processed = 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (insert_statement
+    (object_name
+      (identifier))
+    (identifier)
+    (column_list
+      (identifier))
+    (values_clause
+      (numeric_literal)))
+  (update_statement
+    (object_name
+      (identifier))
+    (identifier)
+    (identifier)
+    (identifier)
+    (set_clause
+      (assignment
+        (column_reference
+          (identifier))
+        (numeric_literal)))))
