@@ -300,11 +300,10 @@ ALTER TABLE sales_part RENAME COLUMN amount TO total_amount;
 
 (source_file
   (alter_table_statement
+    (if_exists)
     (object_name
+      (identifier)
       (identifier))
-    (identifier)
-    (identifier)
-    (identifier)
     (table_element_list
       (column_definition
         (identifier)

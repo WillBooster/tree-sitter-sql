@@ -116,6 +116,10 @@
           "named": true
         },
         {
+          "type": "if_exists",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
           "named": true
         },

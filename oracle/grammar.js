@@ -643,7 +643,7 @@ export default grammar({
     column_list: ($) => parens(commaSep1($._dotted_name)),
 
     alter_table_statement: ($) =>
-      seq(keywords('ALTER TABLE'), field('name', $.object_name), repeat1($._alter_table_action)),
+      seq(keywords('ALTER TABLE'), optional($.if_exists), field('name', $.object_name), repeat1($._alter_table_action)),
 
     _alter_table_action: ($) =>
       choice(
