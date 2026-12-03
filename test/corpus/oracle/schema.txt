@@ -1666,6 +1666,7 @@ IS JSON check constraints with options
 ================================================================================
 
 CREATE TABLE docs (payload CLOB CHECK (payload IS JSON (STRICT WITH UNIQUE KEYS)));
+CREATE TABLE messages (body CLOB CHECK (body IS JSON WITH UNIQUE KEYS));
 
 --------------------------------------------------------------------------------
 
@@ -1686,6 +1687,17 @@ CREATE TABLE docs (payload CLOB CHECK (payload IS JSON (STRICT WITH UNIQUE KEYS)
             (identifier)
             (identifier)
             (identifier)
+            (identifier))))))
+  (create_table_statement
+    (object_name
+      (identifier))
+    (table_element_list
+      (column_definition
+        (identifier)
+        (type_name
+          (identifier))
+        (is_expression
+          (column_reference
             (identifier)))))))
 
 ================================================================================

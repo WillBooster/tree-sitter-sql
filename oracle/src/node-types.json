@@ -11011,11 +11011,19 @@
     "named": false
   },
   {
+    "type": "JSON UNIQUE",
+    "named": false
+  },
+  {
     "type": "KEEP",
     "named": false
   },
   {
     "type": "KEY",
+    "named": false
+  },
+  {
+    "type": "KEYS",
     "named": false
   },
   {

@@ -1353,7 +1353,27 @@ export default grammar({
           keyword('IS'),
           optional(keyword('NOT')),
           // Options may follow a word, as in `IS JSON (STRICT)`.
-          choice($.null, $.boolean_literal, seq($._word, optional($.token_group)))
+          choice(
+            $.null,
+            $.boolean_literal,
+            // One token, so that WITH does not follow every IS predicate.
+            seq(
+              alias(
+                token(
+                  seq(
+                    keywordPattern('JSON'),
+                    /\s+/,
+                    choice(keywordPattern('WITH'), keywordPattern('WITHOUT')),
+                    /\s+/,
+                    keywordPattern('UNIQUE')
+                  )
+                ),
+                'JSON UNIQUE'
+              ),
+              keyword('KEYS')
+            ),
+            seq($._word, optional($.token_group))
+          )
         )
       ),
 

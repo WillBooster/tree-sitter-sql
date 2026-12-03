@@ -10785,6 +10785,62 @@
                 "type": "SEQ",
                 "members": [
                   {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "TOKEN",
+                      "content": {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "PATTERN",
+                            "value": "[Jj][Ss][Oo][Nn]"
+                          },
+                          {
+                            "type": "PATTERN",
+                            "value": "\\s+"
+                          },
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "PATTERN",
+                                "value": "[Ww][Ii][Tt][Hh]"
+                              },
+                              {
+                                "type": "PATTERN",
+                                "value": "[Ww][Ii][Tt][Hh][Oo][Uu][Tt]"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "PATTERN",
+                            "value": "\\s+"
+                          },
+                          {
+                            "type": "PATTERN",
+                            "value": "[Uu][Nn][Ii][Qq][Uu][Ee]"
+                          }
+                        ]
+                      }
+                    },
+                    "named": false,
+                    "value": "JSON UNIQUE"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Kk][Ee][Yy][Ss]"
+                    },
+                    "named": false,
+                    "value": "KEYS"
+                  }
+                ]
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
                     "type": "SYMBOL",
                     "name": "_word"
                   },
