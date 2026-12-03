@@ -17,6 +17,7 @@ enum TokenType {
   MINUS,
   ILLEGAL_TOKEN,
   UNREACHABLE,
+  JSON_OPTIONS,
 };
 
 // The end of the current run of `+` and `-` characters that PostgreSQL's lexer splits into one-character operators;
@@ -274,6 +275,53 @@ static bool scan_operator_or_comment(Scanner *scanner, TSLexer *lexer, const boo
   return scan_operator(scanner, lexer, valid_symbols, first);
 }
 
+// Reads an ASCII word of up to 15 letters in lower case; false when it is empty or a name continues after it.
+static bool read_word(TSLexer *lexer, char *word) {
+  unsigned length = 0;
+  while (length < 15 && (lexer->lookahead | 0x20) >= 'a' && (lexer->lookahead | 0x20) <= 'z') {
+    word[length++] = (char)(lexer->lookahead | 0x20);
+    advance(lexer);
+  }
+  word[length] = 0;
+  return length > 0 && !is_ident_cont(lexer->lookahead);
+}
+
+static bool next_word_is(TSLexer *lexer, const char *expected) {
+  char word[16];
+  if (!is_space(lexer->lookahead)) return false;
+  while (is_space(lexer->lookahead)) advance(lexer);
+  return read_word(lexer, word) && strcmp(word, expected) == 0;
+}
+
+// `JSON` and the options after it in `IS JSON OBJECT WITH UNIQUE KEYS`, read word by word so that an alias such as
+// `object_ok` after a bare `IS JSON` stays whole. The token ends after the last complete option, and there is none
+// without an option.
+static bool scan_json_options(TSLexer *lexer) {
+  char word[16];
+  if (!read_word(lexer, word) || strcmp(word, "json") != 0) return false;
+  bool found = false;
+  int next_group = 0;
+  while (next_group < 2 && is_space(lexer->lookahead)) {
+    while (is_space(lexer->lookahead)) advance(lexer);
+    if (!read_word(lexer, word)) break;
+    if (next_group == 0 && (strcmp(word, "value") == 0 || strcmp(word, "scalar") == 0 || strcmp(word, "array") == 0 ||
+                            strcmp(word, "object") == 0)) {
+      next_group = 1;
+    } else if (strcmp(word, "with") == 0 || strcmp(word, "without") == 0) {
+      if (!next_word_is(lexer, "unique")) break;
+      next_group = 2;
+      lexer->mark_end(lexer);
+      found = true;
+      if (!next_word_is(lexer, "keys")) break;
+    } else {
+      break;
+    }
+    lexer->mark_end(lexer);
+    found = true;
+  }
+  return found;
+}
+
 void *tree_sitter_postgresql_external_scanner_create(void) { return ts_calloc(1, sizeof(Scanner)); }
 
 void tree_sitter_postgresql_external_scanner_destroy(void *payload) { ts_free(payload); }
@@ -298,6 +346,10 @@ bool tree_sitter_postgresql_external_scanner_scan(void *payload, TSLexer *lexer,
   int32_t c = lexer->lookahead;
   if (is_op_char(c)) return scan_operator_or_comment(scanner, lexer, valid_symbols, current_byte(lexer));
   scanner->pure_pm_end = 0;
+  if ((c | 0x20) == 'j' && valid_symbols[JSON_OPTIONS] && !valid_symbols[UNREACHABLE]) {
+    lexer->result_symbol = JSON_OPTIONS;
+    return scan_json_options(lexer);
+  }
   if (c == '\'') return emit(lexer, valid_symbols, STRING_LITERAL, scan_string(lexer, false));
   if (c == '"') return emit(lexer, valid_symbols, QUOTED_IDENTIFIER, scan_quoted(lexer, '"', false));
   if (c == '$') return scan_dollar(lexer, valid_symbols);

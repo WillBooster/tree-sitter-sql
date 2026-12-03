@@ -13,15 +13,6 @@ import { commaSep, commaSep1, keyword, keywordPattern, keywords } from '../commo
 const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
-const jsonType = seq(/\s+/, choice(...['VALUE', 'SCALAR', 'ARRAY', 'OBJECT'].map(keywordPattern)));
-const jsonUnique = seq(
-  /\s+/,
-  choice(keywordPattern('WITH'), keywordPattern('WITHOUT')),
-  /\s+/,
-  keywordPattern('UNIQUE'),
-  optional(seq(/\s+/, keywordPattern('KEYS')))
-);
-
 const PREC = {
   OR: 1,
   AND: 2,
@@ -148,6 +139,7 @@ export default grammar({
     '-',
     $._illegal_token,
     $._unreachable,
+    $._json_options,
   ],
 
   word: ($) => $.identifier,
@@ -1231,9 +1223,9 @@ export default grammar({
             field(
               'right',
               alias(
-                token(
-                  choice(
-                    seq(keywordPattern('JSON'), choice(seq(jsonType, optional(jsonUnique)), jsonUnique)),
+                choice(
+                  $._json_options,
+                  token(
                     seq(
                       choice(...['NFC', 'NFD', 'NFKC', 'NFKD'].map(keywordPattern)),
                       /\s+/,
