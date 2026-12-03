@@ -1424,7 +1424,7 @@ JSON_TRANSFORM operations
 :language(oracle)
 ================================================================================
 
-SELECT JSON_TRANSFORM(payload, REMOVE '$.active', SET '$.state' = 'done') FROM t;
+SELECT JSON_TRANSFORM(payload, REMOVE '$.active', SET '$.state' = 'done', RENAME '$.n' = 'name') FROM t;
 
 --------------------------------------------------------------------------------
 
@@ -1443,6 +1443,9 @@ SELECT JSON_TRANSFORM(payload, REMOVE '$.active', SET '$.state' = 'done') FROM t
               (typed_literal
                 (identifier)
                 (string_literal)))
+            (argument
+              (string_literal)
+              (string_literal))
             (argument
               (string_literal)
               (string_literal)))))

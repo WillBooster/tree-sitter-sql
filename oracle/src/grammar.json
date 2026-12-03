@@ -11182,6 +11182,42 @@
                     },
                     "named": false,
                     "value": "UPDATE"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Rr][Ee][Nn][Aa][Mm][Ee]"
+                    },
+                    "named": false,
+                    "value": "RENAME"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Uu][Nn][Ii][Oo][Nn]"
+                    },
+                    "named": false,
+                    "value": "UNION"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Ii][Nn][Tt][Ee][Rr][Ss][Ee][Cc][Tt]"
+                    },
+                    "named": false,
+                    "value": "INTERSECT"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Mm][Ii][Nn][Uu][Ss]"
+                    },
+                    "named": false,
+                    "value": "MINUS"
                   }
                 ]
               },
