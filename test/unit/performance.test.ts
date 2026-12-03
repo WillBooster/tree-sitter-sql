@@ -30,6 +30,12 @@ const DialectSuites: Record<string, DialectChecks> = {
     ],
     cpuTimeCases: [
       [
+        'unclosed parenthesis in each WHERE clause',
+        (count) => 'SELECT a FROM t WHERE (a\n'.repeat(count),
+        2000,
+        20_000,
+      ],
+      [
         'unfinished CREATE TABLE with block comments',
         (count) => `CREATE TABLE t (${'a /*x*/\n'.repeat(count)}`,
         // The parser reads these lines without recovering from an error, so it takes this many for the thread's CPU

@@ -10,7 +10,6 @@
 enum TokenType {
   DELIMITER_COMMAND,
   CUSTOM_DELIMITER,
-  END_OF_INPUT,
 };
 
 // The client reads a delimiter up to white space; longer ones do not occur in practice.
@@ -107,14 +106,7 @@ void tree_sitter_mysql_external_scanner_deserialize(void *payload, const char *b
 
 bool tree_sitter_mysql_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   Scanner *scanner = payload;
-  // Only error recovery asks for a statement start and a statement end at once, and a token without text there could
-  // repeat forever.
-  bool in_error_recovery = valid_symbols[DELIMITER_COMMAND] && valid_symbols[END_OF_INPUT];
   skip_spaces(lexer);
-  if (valid_symbols[END_OF_INPUT] && !in_error_recovery && at_eof(lexer)) {
-    lexer->result_symbol = END_OF_INPUT;
-    return true;
-  }
   if (valid_symbols[CUSTOM_DELIMITER] && scanner->length > 0 && lexer->lookahead == scanner->chars[0]) {
     return scan_custom_delimiter(scanner, lexer);
   }

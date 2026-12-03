@@ -182,11 +182,12 @@ export default grammar({
 
   extras: ($) => [/[\t\n\v\f\r ]+/, /\uFEFF/, $.comment, $._version_comment_start, $._version_comment_end],
 
-  externals: ($) => [$.delimiter_command, $._custom_delimiter, $._end_of_input],
+  externals: ($) => [$.delimiter_command, $._custom_delimiter],
 
-  // The scanner reads these only at their exact text, a delimiter that the DELIMITER command set or the end of the
-  // input, so they may share parse states with tokens they never coincide with.
-  mergeableExternals: ($) => [$._custom_delimiter, $._end_of_input],
+  // The scanner reads a delimiter only at the exact text that the DELIMITER command set, so it may share parse states
+  // with tokens it never coincides with. A zero-width token for the end of the input must not be mergeable: error
+  // recovery then took time quadratic in the input.
+  mergeableExternals: ($) => [$._custom_delimiter],
 
   word: ($) => $.identifier,
 
@@ -198,11 +199,15 @@ export default grammar({
   supertypes: ($) => [$._statement],
 
   rules: {
-    source_file: ($) => repeat(choice(seq($._statement, $._terminator), ';', $._custom_delimiter, $.delimiter_command)),
+    source_file: ($) =>
+      seq(
+        repeat(choice(seq($._statement, $._terminator), ';', $._custom_delimiter, $.delimiter_command)),
+        optional($._statement)
+      ),
 
     // Every statement, in a stored program as well, ends with the same tokens, so that the parser states within
     // statements are shared between those contexts.
-    _terminator: ($) => choice(';', $._custom_delimiter, $._end_of_input),
+    _terminator: ($) => choice(';', $._custom_delimiter),
 
     _statement: ($) =>
       choice(
@@ -440,11 +445,7 @@ export default grammar({
         keyword('AS'),
         $.select_statement,
         optional(
-          seq(
-            keyword('WITH'),
-            optional(choice(keyword('CASCADED'), keyword('LOCAL'))),
-            alias(keywords('CHECK OPTION'), $.check_option)
-          )
+          seq(keyword('WITH'), optional(choice(keyword('CASCADED'), keyword('LOCAL'))), keywords('CHECK OPTION'))
         )
       ),
 
