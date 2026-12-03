@@ -209,8 +209,7 @@ MERGE INTO inventory AS i USING incoming AS s ON i.sku = s.sku WHEN MATCHED AND 
 --------------------------------------------------------------------------------
 
 (source_file
-  (generic_statement
-    (identifier)
+  (merge_statement
     (identifier)
     (identifier)
     (identifier)
@@ -298,8 +297,7 @@ INSERT INTO u VALUES (n.*) ON CONFLICT DO NOTHING; MERGE INTO t USING s ON t.id 
             (identifier)
             (all_columns)))))
     (on_conflict_clause))
-  (generic_statement
-    (identifier)
+  (merge_statement
     (identifier)
     (identifier)
     (identifier)

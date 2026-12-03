@@ -830,7 +830,7 @@ WITH b AS (SELECT id FROM n) MERGE INTO items t USING b s ON t.id = s.id WHEN MA
 --------------------------------------------------------------------------------
 
 (source_file
-  (generic_statement
+  (merge_statement
     (with_clause
       (common_table_expression
         (identifier)
@@ -858,3 +858,57 @@ WITH b AS (SELECT id FROM n) MERGE INTO items t USING b s ON t.id = s.id WHEN MA
     (identifier)
     (identifier)
     (identifier)))
+
+================================================================================
+MERGE in EXPLAIN and common table expressions
+:language(postgresql)
+================================================================================
+
+EXPLAIN MERGE INTO t USING s ON t.id = s.id WHEN MATCHED THEN DELETE;
+WITH m AS (MERGE INTO t USING s ON t.id = s.id WHEN MATCHED THEN DELETE RETURNING t.id) SELECT * FROM m;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (explain_statement
+    (merge_statement
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)))
+  (select_statement
+    (with_clause
+      (common_table_expression
+        (identifier)
+        (merge_statement
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier))))
+    (select_clause
+      (all_columns)
+      (from_clause
+        (table_reference
+          (qualified_name
+            (identifier)))))))

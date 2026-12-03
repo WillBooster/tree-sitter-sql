@@ -76,6 +76,10 @@
         "named": true
       },
       {
+        "type": "merge_statement",
+        "named": true
+      },
+      {
         "type": "revoke_statement",
         "named": true
       },
@@ -884,6 +888,10 @@
         },
         {
           "type": "insert_statement",
+          "named": true
+        },
+        {
+          "type": "merge_statement",
           "named": true
         },
         {
@@ -2581,6 +2589,10 @@
           "named": true
         },
         {
+          "type": "merge_statement",
+          "named": true
+        },
+        {
           "type": "select_statement",
           "named": true
         },
@@ -3561,6 +3573,10 @@
           "named": true
         },
         {
+          "type": "merge_statement",
+          "named": true
+        },
+        {
           "type": "select_statement",
           "named": true
         },
@@ -4265,10 +4281,6 @@
         },
         {
           "type": "string_literal",
-          "named": true
-        },
-        {
-          "type": "with_clause",
           "named": true
         }
       ]
@@ -5146,6 +5158,61 @@
       "types": [
         {
           "type": "qualified_name",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "merge_statement",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "bit_string_literal",
+          "named": true
+        },
+        {
+          "type": "boolean_literal",
+          "named": true
+        },
+        {
+          "type": "custom_operator",
+          "named": true
+        },
+        {
+          "type": "generic_group",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "null",
+          "named": true
+        },
+        {
+          "type": "numeric_literal",
+          "named": true
+        },
+        {
+          "type": "positional_parameter",
+          "named": true
+        },
+        {
+          "type": "quoted_identifier",
+          "named": true
+        },
+        {
+          "type": "string_literal",
+          "named": true
+        },
+        {
+          "type": "with_clause",
           "named": true
         }
       ]

@@ -180,18 +180,18 @@ export default grammar({
         $.generic_statement
       ),
 
-    _dml_statement: ($) => choice($.select_statement, $.insert_statement, $.update_statement, $.delete_statement),
+    _dml_statement: ($) =>
+      choice($.select_statement, $.insert_statement, $.update_statement, $.delete_statement, $.merge_statement),
+
+    // MERGE keeps its clauses as a generic token sequence.
+    merge_statement: ($) => seq(optional($.with_clause), keyword('MERGE'), $._generic_tail),
 
     // =========================================================================
     // Generic statements
     // =========================================================================
 
     generic_statement: ($) =>
-      choice(
-        seq(choice($._generic_word, createHead(), keyword('ALTER'), keyword('DROP')), optional($._generic_tail)),
-        // MERGE, which may follow common table expressions as the structured statements do.
-        seq($.with_clause, keyword('MERGE'), $._generic_tail)
-      ),
+      seq(choice($._generic_word, createHead(), keyword('ALTER'), keyword('DROP')), optional($._generic_tail)),
 
     _generic_tail: ($) => repeat1(choice($._generic_token, ',')),
 
