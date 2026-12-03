@@ -481,14 +481,13 @@ export default grammar({
         optional($.error_logging_clause)
       ),
 
-    _dml_target: ($) =>
-      choice(
-        $.object_name,
-        $.subquery,
-        alias(seq(field('function', alias(keyword('TABLE'), $.identifier)), $.argument_list), $.function_call)
-      ),
+    _dml_target: ($) => choice($.object_name, $.subquery, alias($._table_collection, $.function_call)),
 
-    _dml_where: ($) => choice($.where_clause, alias(seq(keywords('WHERE CURRENT OF'), $._name), $.current_of_clause)),
+    _table_collection: ($) => seq(field('function', alias(keyword('TABLE'), $.identifier)), $.argument_list),
+
+    _dml_where: ($) => choice($.where_clause, $.current_of_clause),
+
+    current_of_clause: ($) => seq(keywords('WHERE CURRENT OF'), $._name),
 
     returning_clause: ($) =>
       seq(
@@ -620,6 +619,14 @@ export default grammar({
           choice(keyword('ADD'), keyword('MODIFY')),
           choice($.column_definition, $.table_constraint, $.table_element_list)
         ),
+        // A change of constraint state or LOB storage.
+        prec.right(
+          seq(
+            keyword('MODIFY'),
+            choice(seq(keyword('CONSTRAINT'), $._name), seq(keyword('LOB'), $.column_list)),
+            repeat($._element_word)
+          )
+        ),
         prec.right(
           seq(
             keyword('DROP'),
@@ -675,7 +682,13 @@ export default grammar({
             seq(
               keyword('AS'),
               $.select_statement,
-              optional(seq(keyword('WITH'), choice(keywords('READ ONLY'), keywords('CHECK OPTION'))))
+              optional(
+                seq(
+                  keyword('WITH'),
+                  choice(keywords('READ ONLY'), keywords('CHECK OPTION')),
+                  optional(seq(keyword('CONSTRAINT'), $._name))
+                )
+              )
             )
           )
         )
@@ -828,7 +841,8 @@ export default grammar({
         optional($._editionable),
         keyword('TRIGGER'),
         field('name', $.object_name),
-        optional($._options),
+        // The header may hold `REFERENCING NEW AS n`.
+        optional(prec.right(seq($._word, repeat(choice($._token, keyword('AS')))))),
         choice(
           seq(optional($._declare_section), $.block),
           seq(keywords('CALL'), repeat($._token), ';'),
@@ -863,9 +877,11 @@ export default grammar({
         $.cursor_declaration,
         $.type_declaration,
         $.pragma,
-        alias(seq($._subprogram_heading, ';'), $.subprogram_declaration),
+        $.subprogram_declaration,
         alias($._subprogram_definition, $.subprogram_definition)
       ),
+
+    subprogram_declaration: ($) => seq($._subprogram_heading, ';'),
 
     variable_declaration: ($) =>
       seq(

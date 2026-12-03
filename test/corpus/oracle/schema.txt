@@ -623,7 +623,6 @@ END trg_orders_biu;
       (type_name
         (identifier))
       (identifier))
-    (subprogram_declaration)
     (subprogram_declaration
       (object_name
         (identifier))
@@ -633,7 +632,6 @@ END trg_orders_biu;
           (type_name
             (identifier))
           (numeric_literal))))
-    (subprogram_declaration)
     (identifier))
   (create_package_statement
     (object_name
@@ -1633,3 +1631,34 @@ CREATE TABLE "T" ("NAME" VARCHAR2(100 BYTE) COLLATE "USING_NLS_COMP" NOT NULL EN
     (identifier)
     (identifier)
     (quoted_identifier)))
+
+================================================================================
+Constraint state changes and named view restrictions
+:language(oracle)
+================================================================================
+
+ALTER TABLE t MODIFY CONSTRAINT c ENABLE NOVALIDATE;
+CREATE VIEW v AS SELECT x FROM t WITH READ ONLY CONSTRAINT v_ro;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (alter_table_statement
+    (object_name
+      (identifier))
+    (identifier)
+    (identifier)
+    (identifier))
+  (create_view_statement
+    (object_name
+      (identifier))
+    (select_statement
+      (select_core
+        (select_item
+          (column_reference
+            (identifier)))
+        (from_clause
+          (table_reference
+            (object_name
+              (identifier))))))
+    (identifier)))

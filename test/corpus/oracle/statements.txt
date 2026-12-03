@@ -827,7 +827,6 @@ CREATE PACKAGE BODY "body" IS BEGIN NULL; END "body";
     (subprogram_declaration
       (object_name
         (identifier)))
-    (subprogram_declaration)
     (identifier))
   (create_package_statement
     (object_name
@@ -890,3 +889,31 @@ END;
                 (argument
                   (column_reference
                     (identifier)))))))))))
+
+================================================================================
+Trigger with a REFERENCING clause
+:language(oracle)
+================================================================================
+
+CREATE OR REPLACE TRIGGER t BEFORE INSERT ON x REFERENCING NEW AS NEW OLD AS OLD FOR EACH ROW BEGIN NULL; END;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_trigger_statement
+    (object_name
+      (identifier))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (block
+      (null_statement))))

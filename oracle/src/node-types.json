@@ -2648,26 +2648,12 @@
           }
         ]
       },
-      "function": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
       "table": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
             "type": "function_call",
-            "named": true
-          },
-          {
-            "type": "identifier",
             "named": true
           },
           {
@@ -4087,7 +4073,7 @@
       },
       "function": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "column_reference",
@@ -4117,23 +4103,7 @@
       "required": false,
       "types": [
         {
-          "type": "argument",
-          "named": true
-        },
-        {
           "type": "argument_list",
-          "named": true
-        },
-        {
-          "type": "bind_variable",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "numeric_literal",
           "named": true
         },
         {
@@ -4142,22 +4112,6 @@
         },
         {
           "type": "over_clause",
-          "named": true
-        },
-        {
-          "type": "quoted_identifier",
-          "named": true
-        },
-        {
-          "type": "select_statement",
-          "named": true
-        },
-        {
-          "type": "size_literal",
-          "named": true
-        },
-        {
-          "type": "string_literal",
           "named": true
         },
         {
@@ -4876,26 +4830,12 @@
           }
         ]
       },
-      "function": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
       "table": {
         "multiple": true,
         "required": false,
         "types": [
           {
             "type": "function_call",
-            "named": true
-          },
-          {
-            "type": "identifier",
             "named": true
           },
           {
@@ -5956,16 +5896,6 @@
           }
         ]
       },
-      "function": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
       "source": {
         "multiple": true,
         "required": true,
@@ -6009,15 +5939,11 @@
         ]
       },
       "table": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
             "type": "function_call",
-            "named": true
-          },
-          {
-            "type": "identifier",
             "named": true
           },
           {
@@ -7394,7 +7320,7 @@
     "fields": {
       "name": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "object_name",
@@ -8300,26 +8226,12 @@
           }
         ]
       },
-      "function": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
       "table": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
             "type": "function_call",
-            "named": true
-          },
-          {
-            "type": "identifier",
             "named": true
           },
           {
@@ -9569,6 +9481,10 @@
   },
   {
     "type": "LIMIT",
+    "named": false
+  },
+  {
+    "type": "LOB",
     "named": false
   },
   {
