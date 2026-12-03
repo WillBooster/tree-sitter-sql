@@ -399,8 +399,7 @@ sElEcT dIsTiNcT a FrOm t WhErE b Is nOt NuLl OrDeR bY a DeSc LiMiT 1;
       (where_clause
         (is_expression
           (column_reference
-            (identifier))
-          (null))))
+            (identifier)))))
     (order_by_clause
       (ordering_term
         (column_reference

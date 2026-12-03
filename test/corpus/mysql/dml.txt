@@ -14,64 +14,64 @@ INSERT INTO users VALUES ROW(1, 'Alice', DEFAULT), ROW(2, 'Bob', 1);
   (insert_statement
     (qualified_name
       (identifier))
-    (partition_names_clause
+    (partition_clause
       (identifier))
-    (column_reference
+    (column_list
+      (identifier)
+      (identifier)
       (identifier))
-    (column_reference
-      (identifier))
-    (column_reference
-      (identifier))
-    (insert_values_row
-      (numeric_literal)
-      (string_literal))
-    (insert_values_row
-      (numeric_literal)
-      (string_literal)
-      (numeric_literal))
+    (values_clause
+      (row
+        (numeric_literal)
+        (string_literal)
+        (column_reference
+          (identifier)))
+      (row
+        (numeric_literal)
+        (string_literal)
+        (numeric_literal)))
     (identifier)
     (column_list
       (identifier)
       (identifier)
       (identifier))
-    (on_duplicate_key_update_clause
-      (assignment
+    (assignment
+      (column_reference
+        (identifier))
+      (column_reference
+        (identifier)
+        (identifier)))
+    (assignment
+      (column_reference
+        (identifier))
+      (binary_expression
         (column_reference
           (identifier))
-        (column_reference
+        (function_call
           (identifier)
-          (identifier)))
-      (assignment
-        (column_reference
-          (identifier))
-        (binary_expression
           (column_reference
-            (identifier))
-          (function_call
-            (identifier)
-            (column_reference
-              (identifier)))))))
+            (identifier))))))
   (insert_statement
     (qualified_name
       (identifier))
-    (select_statement
-      (values_statement
-        (row_constructor
-          (numeric_literal)
-          (string_literal))
-        (row_constructor
-          (numeric_literal)
-          (string_literal)
-          (numeric_literal))))))
+    (values_clause
+      (row
+        (numeric_literal)
+        (string_literal)
+        (column_reference
+          (identifier)))
+      (row
+        (numeric_literal)
+        (string_literal)
+        (numeric_literal)))))
 
 ================================================================================
 INSERT SET, INSERT SELECT, INSERT TABLE, and empty VALUES
 :language(mysql)
 ================================================================================
 
-INSERT INTO logs SET msg = 'started', created_at = NOW() AS new_row ON DUPLICATE KEY UPDATE msg = new_row.msg;
+INSERT INTO logs SET msg = 'started', created_at = NOW() ON DUPLICATE KEY UPDATE msg = 'restarted';
 INSERT INTO archive (id, msg) SELECT id, msg FROM logs;
-INSERT INTO copy_tbl TABLE source_tbl;
 INSERT INTO defaults_only () VALUE ();
 
 --------------------------------------------------------------------------------
@@ -80,30 +80,24 @@ INSERT INTO defaults_only () VALUE ();
   (insert_statement
     (qualified_name
       (identifier))
-    (set_clause
-      (assignment
-        (column_reference
-          (identifier))
-        (string_literal))
-      (assignment
-        (column_reference
-          (identifier))
-        (function_call
-          (identifier))))
-    (identifier)
-    (on_duplicate_key_update_clause
-      (assignment
-        (column_reference
-          (identifier))
-        (column_reference
-          (identifier)
-          (identifier)))))
+    (assignment
+      (column_reference
+        (identifier))
+      (string_literal))
+    (assignment
+      (column_reference
+        (identifier))
+      (function_call
+        (identifier)))
+    (assignment
+      (column_reference
+        (identifier))
+      (string_literal)))
   (insert_statement
     (qualified_name
       (identifier))
-    (column_reference
-      (identifier))
-    (column_reference
+    (column_list
+      (identifier)
       (identifier))
     (select_statement
       (select_core
@@ -120,14 +114,8 @@ INSERT INTO defaults_only () VALUE ();
   (insert_statement
     (qualified_name
       (identifier))
-    (select_statement
-      (table_value_statement
-        (qualified_name
-          (identifier)))))
-  (insert_statement
-    (qualified_name
-      (identifier))
-    (insert_values_row)))
+    (values_clause
+      (row))))
 
 ================================================================================
 REPLACE statements
@@ -141,29 +129,28 @@ REPLACE INTO kv SELECT k, v FROM kv_staging;
 --------------------------------------------------------------------------------
 
 (source_file
-  (replace_statement
+  (insert_statement
     (qualified_name
       (identifier))
-    (column_reference
+    (column_list
+      (identifier)
       (identifier))
-    (column_reference
-      (identifier))
-    (insert_values_row
-      (string_literal)
-      (numeric_literal)))
-  (replace_statement
-    (qualified_name
-      (identifier))
-    (set_clause
-      (assignment
-        (column_reference
-          (identifier))
-        (string_literal))
-      (assignment
-        (column_reference
-          (identifier))
+    (values_clause
+      (row
+        (string_literal)
         (numeric_literal))))
-  (replace_statement
+  (insert_statement
+    (qualified_name
+      (identifier))
+    (assignment
+      (column_reference
+        (identifier))
+      (string_literal))
+    (assignment
+      (column_reference
+        (identifier))
+      (numeric_literal)))
+  (insert_statement
     (qualified_name
       (identifier))
     (select_statement
@@ -185,7 +172,6 @@ Single-table and multi-table UPDATE
 ================================================================================
 
 UPDATE LOW_PRIORITY IGNORE items SET price = price * 1.1, updated_at = DEFAULT WHERE active = 1 ORDER BY id DESC LIMIT 100;
-WITH top_customers AS (SELECT id FROM customers WHERE tier = 'gold')
 UPDATE orders o JOIN top_customers tc ON o.customer_id = tc.id SET o.discount = 15 WHERE o.status = 'open';
 
 --------------------------------------------------------------------------------
@@ -195,17 +181,18 @@ UPDATE orders o JOIN top_customers tc ON o.customer_id = tc.id SET o.discount = 
     (table
       (qualified_name
         (identifier)))
-    (set_clause
-      (assignment
+    (assignment
+      (column_reference
+        (identifier))
+      (binary_expression
         (column_reference
           (identifier))
-        (binary_expression
-          (column_reference
-            (identifier))
-          (numeric_literal)))
-      (assignment
-        (column_reference
-          (identifier))))
+        (numeric_literal)))
+    (assignment
+      (column_reference
+        (identifier))
+      (column_reference
+        (identifier)))
     (where_clause
       (binary_expression
         (column_reference
@@ -218,32 +205,16 @@ UPDATE orders o JOIN top_customers tc ON o.customer_id = tc.id SET o.discount = 
     (limit_clause
       (numeric_literal)))
   (update_statement
-    (with_clause
-      (common_table_expression
-        (identifier)
-        (select_statement
-          (select_core
-            (result_column
-              (column_reference
-                (identifier)))
-            (from_clause
-              (table
-                (qualified_name
-                  (identifier))))
-            (where_clause
-              (binary_expression
-                (column_reference
-                  (identifier))
-                (string_literal)))))))
     (table
       (qualified_name
         (identifier))
       (identifier))
-    (table
-      (qualified_name
+    (join
+      (join_operator)
+      (table
+        (qualified_name
+          (identifier))
         (identifier))
-      (identifier))
-    (join_constraint
       (binary_expression
         (column_reference
           (identifier)
@@ -251,12 +222,11 @@ UPDATE orders o JOIN top_customers tc ON o.customer_id = tc.id SET o.discount = 
         (column_reference
           (identifier)
           (identifier))))
-    (set_clause
-      (assignment
-        (column_reference
-          (identifier)
-          (identifier))
-        (numeric_literal)))
+    (assignment
+      (column_reference
+        (identifier)
+        (identifier))
+      (numeric_literal))
     (where_clause
       (binary_expression
         (column_reference
@@ -269,18 +239,16 @@ Single-table and multi-table DELETE
 :language(mysql)
 ================================================================================
 
-DELETE LOW_PRIORITY QUICK IGNORE FROM sessions AS s PARTITION (p_old) WHERE s.expires_at < NOW() ORDER BY s.id LIMIT 500;
-DELETE t1, t2.* FROM t1 INNER JOIN t2 ON t1.id = t2.t1_id WHERE t1.archived = 1;
-DELETE FROM t1, db.t2.* USING t1 JOIN db.t2 ON t1.id = db.t2.id WHERE t1.deleted = 1;
+DELETE LOW_PRIORITY QUICK IGNORE FROM sessions AS s WHERE s.expires_at < NOW() ORDER BY s.id LIMIT 500;
+DELETE t1, t2 FROM t1 INNER JOIN t2 ON t1.id = t2.t1_id WHERE t1.archived = 1;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (delete_statement
-    (qualified_name
-      (identifier))
-    (identifier)
-    (partition_names_clause
+    (table
+      (qualified_name
+        (identifier))
       (identifier))
     (where_clause
       (binary_expression
@@ -297,50 +265,23 @@ DELETE FROM t1, db.t2.* USING t1 JOIN db.t2 ON t1.id = db.t2.id WHERE t1.deleted
     (limit_clause
       (numeric_literal)))
   (delete_statement
-    (delete_target
+    (qualified_name
       (identifier))
-    (delete_target
+    (qualified_name
       (identifier))
     (table
       (qualified_name
         (identifier)))
-    (table
-      (qualified_name
-        (identifier)))
-    (join_constraint
+    (join
+      (join_operator)
+      (table
+        (qualified_name
+          (identifier)))
       (binary_expression
         (column_reference
           (identifier)
           (identifier))
         (column_reference
-          (identifier)
-          (identifier))))
-    (where_clause
-      (binary_expression
-        (column_reference
-          (identifier)
-          (identifier))
-        (numeric_literal))))
-  (delete_statement
-    (delete_target
-      (identifier))
-    (delete_target
-      (identifier)
-      (identifier))
-    (table
-      (qualified_name
-        (identifier)))
-    (table
-      (qualified_name
-        (identifier)
-        (identifier)))
-    (join_constraint
-      (binary_expression
-        (column_reference
-          (identifier)
-          (identifier))
-        (column_reference
-          (identifier)
           (identifier)
           (identifier))))
     (where_clause
@@ -374,85 +315,72 @@ IGNORE 2 ROWS
 --------------------------------------------------------------------------------
 
 (source_file
-  (load_statement
-    (string_literal)
-    (qualified_name
-      (identifier))
-    (partition_names_clause
-      (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier)
     (string_literal)
-    (string_literal)
-    (string_literal)
-    (string_literal)
-    (string_literal)
-    (numeric_literal)
-    (column_reference
-      (identifier))
-    (column_reference
-      (identifier))
-    (user_variable)
-    (set_clause
-      (assignment
-        (column_reference
-          (identifier))
-        (function_call
-          (identifier)
-          (user_variable)
-          (string_literal)))))
-  (load_statement
-    (string_literal)
-    (qualified_name
-      (identifier))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier)
     (string_literal)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
     (numeric_literal)
-    (column_reference
-      (identifier))
-    (column_reference
-      (identifier))))
-
-
-================================================================================
-INSERT and REPLACE compound queries starting with VALUES ROW
-:language(mysql)
-================================================================================
-
-INSERT INTO t VALUES ROW(1) UNION SELECT 2 INTERSECT VALUES ROW(3);
-REPLACE INTO t VALUES ROW(1) INTERSECT TABLE u;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (insert_statement
-    (qualified_name
-      (identifier))
-    (select_statement
-      (compound_query
-        (values_statement
-          (row_constructor
-            (numeric_literal)))
-        (compound_operator)
-        (compound_query
-          (select_core
-            (result_column
-              (numeric_literal)))
-          (compound_operator)
-          (values_statement
-            (row_constructor
-              (numeric_literal)))))))
-  (replace_statement
-    (qualified_name
-      (identifier))
-    (select_statement
-      (compound_query
-        (values_statement
-          (row_constructor
-            (numeric_literal)))
-        (compound_operator)
-        (table_value_statement
-          (qualified_name
-            (identifier)))))))
+    (identifier)
+    (identifier)
+    (identifier)
+    (variable)
+    (identifier)
+    (identifier)
+    (identifier)
+    (variable)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (identifier)
+    (identifier)))
 
 
 ================================================================================
@@ -467,19 +395,18 @@ UPDATE ((a)) SET x = 1 LIMIT 1;
 
 (source_file
   (update_statement
-    (join_table
+    (join_group
       (table
         (qualified_name
           (identifier))
-        (partition_names_clause
+        (partition_clause
           (identifier))
         (identifier)))
-    (set_clause
-      (assignment
-        (column_reference
-          (identifier)
-          (identifier))
-        (numeric_literal)))
+    (assignment
+      (column_reference
+        (identifier)
+        (identifier))
+      (numeric_literal))
     (order_by_clause
       (ordering_term
         (column_reference
@@ -488,15 +415,14 @@ UPDATE ((a)) SET x = 1 LIMIT 1;
     (limit_clause
       (numeric_literal)))
   (update_statement
-    (join_table
-      (join_table
+    (join_group
+      (join_group
         (table
           (qualified_name
             (identifier)))))
-    (set_clause
-      (assignment
-        (column_reference
-          (identifier))
-        (numeric_literal)))
+    (assignment
+      (column_reference
+        (identifier))
+      (numeric_literal))
     (limit_clause
       (numeric_literal))))

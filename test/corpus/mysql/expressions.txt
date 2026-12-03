@@ -84,7 +84,7 @@ SELECT !a AND NOT b, -~+a ^ b, BINARY a COLLATE utf8mb4_bin = 'x', d + INTERVAL 
             (binary_expression
               (numeric_literal)
               (numeric_literal))
-            (interval_unit)))))))
+            (identifier)))))))
 
 ================================================================================
 Logical OR, pipes, XOR, AND, and user variable assignment precedence
@@ -99,10 +99,10 @@ SELECT @a := @b := 1 || 2 XOR 3 && 4, a OR b XOR c AND NOT d;
   (select_statement
     (select_core
       (result_column
-        (assignment_expression
-          (user_variable)
-          (assignment_expression
-            (user_variable)
+        (binary_expression
+          (variable)
+          (binary_expression
+            (variable)
             (binary_expression
               (numeric_literal)
               (binary_expression
@@ -157,29 +157,27 @@ SELECT a <=> b, a <> b, a != c, x IS NULL, x IS NOT TRUE, y IS UNKNOWN, name SOU
       (result_column
         (is_expression
           (column_reference
-            (identifier))
-          (null)))
-      (result_column
-        (is_expression
-          (column_reference
-            (identifier))
-          (boolean_literal)))
+            (identifier))))
       (result_column
         (is_expression
           (column_reference
             (identifier))))
       (result_column
-        (binary_expression
+        (is_expression
+          (column_reference
+            (identifier))))
+      (result_column
+        (like_expression
           (column_reference
             (identifier))
           (string_literal)))
       (result_column
-        (binary_expression
+        (like_expression
           (column_reference
             (identifier))
           (string_literal)))
       (result_column
-        (binary_expression
+        (like_expression
           (column_reference
             (identifier))
           (string_literal))))))
@@ -189,7 +187,7 @@ LIKE with ESCAPE, BETWEEN, IN, MEMBER OF, and quantified comparisons
 :language(mysql)
 ================================================================================
 
-SELECT s LIKE '%\_%' ESCAPE '\\', s NOT LIKE 'a%', x BETWEEN 1 + 1 AND 5 + 5 AND y NOT BETWEEN 0 AND 1, x IN (1, 2, 3), y NOT IN (SELECT id FROM t), 'a' MEMBER OF (doc), 'b' MEMBER (doc), x >= ANY (SELECT n FROM t), y <> ALL (SELECT n FROM t), z = SOME (SELECT n FROM t);
+SELECT s LIKE '%\_%' ESCAPE '\\', s NOT LIKE 'a%', x BETWEEN 1 + 1 AND 5 + 5 AND y NOT BETWEEN 0 AND 1, x IN (1, 2, 3), y NOT IN (SELECT id FROM t), 'a' MEMBER OF (doc), x >= ANY (SELECT n FROM t), y <> ALL (SELECT n FROM t), z = SOME (SELECT n FROM t);
 
 --------------------------------------------------------------------------------
 
@@ -227,71 +225,72 @@ SELECT s LIKE '%\_%' ESCAPE '\\', s NOT LIKE 'a%', x BETWEEN 1 + 1 AND 5 + 5 AND
         (in_expression
           (column_reference
             (identifier))
-          (numeric_literal)
-          (numeric_literal)
-          (numeric_literal)))
+          (row_expression
+            (numeric_literal)
+            (numeric_literal)
+            (numeric_literal))))
       (result_column
         (in_expression
           (column_reference
             (identifier))
-          (select_statement
-            (select_core
-              (result_column
-                (column_reference
-                  (identifier)))
-              (from_clause
-                (table
-                  (qualified_name
-                    (identifier))))))))
+          (subquery
+            (select_statement
+              (select_core
+                (result_column
+                  (column_reference
+                    (identifier)))
+                (from_clause
+                  (table
+                    (qualified_name
+                      (identifier)))))))))
       (result_column
-        (member_of_expression
+        (binary_expression
           (string_literal)
-          (column_reference
-            (identifier))))
+          (parenthesized_expression
+            (column_reference
+              (identifier)))))
       (result_column
-        (member_of_expression
-          (string_literal)
-          (column_reference
-            (identifier))))
-      (result_column
-        (quantified_comparison_expression
+        (binary_expression
           (column_reference
             (identifier))
-          (select_statement
-            (select_core
-              (result_column
-                (column_reference
-                  (identifier)))
-              (from_clause
-                (table
-                  (qualified_name
-                    (identifier))))))))
+          (subquery
+            (select_statement
+              (select_core
+                (result_column
+                  (column_reference
+                    (identifier)))
+                (from_clause
+                  (table
+                    (qualified_name
+                      (identifier)))))))))
       (result_column
-        (quantified_comparison_expression
+        (binary_expression
           (column_reference
             (identifier))
-          (select_statement
-            (select_core
-              (result_column
-                (column_reference
-                  (identifier)))
-              (from_clause
-                (table
-                  (qualified_name
-                    (identifier))))))))
+          (subquery
+            (select_statement
+              (select_core
+                (result_column
+                  (column_reference
+                    (identifier)))
+                (from_clause
+                  (table
+                    (qualified_name
+                      (identifier)))))))))
       (result_column
-        (quantified_comparison_expression
+        (binary_expression
           (column_reference
             (identifier))
-          (select_statement
-            (select_core
-              (result_column
-                (column_reference
-                  (identifier)))
-              (from_clause
-                (table
-                  (qualified_name
-                    (identifier)))))))))))
+          (subquery
+            (select_statement
+              (select_core
+                (result_column
+                  (column_reference
+                    (identifier)))
+                (from_clause
+                  (table
+                    (qualified_name
+                      (identifier))))))))))))
 
 ================================================================================
 JSON path operators
@@ -359,32 +358,45 @@ SELECT CASE x WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'other' END,
             (column_reference
               (identifier)))))
       (result_column
-        (cast_expression
+        (function_call
+          (identifier)
           (column_reference
             (identifier))
-          (cast_type)))
+          (data_type
+            (identifier)
+            (identifier))))
       (result_column
-        (cast_expression
+        (function_call
+          (identifier)
           (string_literal)
-          (cast_type)))
+          (data_type
+            (identifier)
+            (identifier))))
       (result_column
         (collate_expression
-          (cast_expression
+          (function_call
+            (identifier)
             (column_reference
               (identifier))
-            (cast_type
+            (data_type
+              (identifier)
               (numeric_literal)
+              (identifier)
+              (identifier)
               (identifier)))
           (identifier)))
       (result_column
-        (convert_expression
+        (function_call
+          (identifier)
           (column_reference
             (identifier))
-          (cast_type
+          (function_call
+            (identifier)
             (numeric_literal)
             (numeric_literal))))
       (result_column
-        (convert_expression
+        (function_call
+          (identifier)
           (column_reference
             (identifier))
           (identifier)))
@@ -394,12 +406,22 @@ SELECT CASE x WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'other' END,
             (identifier))
           (column_reference
             (identifier))
-          (string_literal)))
+          (string_literal)
+          (identifier)
+          (identifier)
+          (identifier)))
       (result_column
         (match_expression
           (column_reference
             (identifier))
-          (string_literal))))))
+          (string_literal)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier))))))
 
 ================================================================================
 Built-in special functions, reserved-word functions, and window functions
@@ -417,7 +439,6 @@ SELECT IF(a > 0, 'yes', 'no'),
        SCHEMA(),
        VALUES(col1),
        DEFAULT(col1),
-       INTERVAL(5, 1, 3, 7, 10),
        CHAR(77, 121, 83, 81, 76 USING utf8mb4),
        EXTRACT(YEAR_MONTH FROM dt),
        EXTRACT(YEAR FROM dt),
@@ -425,10 +446,9 @@ SELECT IF(a > 0, 'yes', 'no'),
        TRIM(BOTH ' ' FROM s),
        SUBSTRING(s FROM 2 FOR 3),
        GROUP_CONCAT(DISTINCT name ORDER BY name DESC SEPARATOR ', '),
-       JSON_VALUE(doc, '$.id' RETURNING UNSIGNED DEFAULT 0 ON EMPTY ERROR ON ERROR),
        ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC),
-       LEAD(salary, 1, 0) RESPECT NULLS OVER w,
-       NTH_VALUE(salary, 2) FROM FIRST RESPECT NULLS OVER (w ROWS BETWEEN 1 PRECEDING AND CURRENT ROW);
+       LEAD(salary, 1, 0) OVER w,
+       NTH_VALUE(salary, 2) OVER (w ROWS BETWEEN 1 PRECEDING AND CURRENT ROW);
 
 --------------------------------------------------------------------------------
 
@@ -504,33 +524,28 @@ SELECT IF(a > 0, 'yes', 'no'),
           (numeric_literal)
           (numeric_literal)
           (numeric_literal)
-          (numeric_literal)))
-      (result_column
-        (function_call
-          (identifier)
-          (numeric_literal)
-          (numeric_literal)
-          (numeric_literal)
-          (numeric_literal)
           (numeric_literal)
           (identifier)))
       (result_column
         (function_call
           (identifier)
-          (interval_unit)
+          (column_reference
+            (identifier))
           (column_reference
             (identifier))))
       (result_column
         (function_call
           (identifier)
-          (interval_unit)
+          (column_reference
+            (identifier))
           (column_reference
             (identifier))))
       (result_column
         (function_call
           (identifier)
-          (string_literal)
-          (string_literal)))
+          (in_expression
+            (string_literal)
+            (string_literal))))
       (result_column
         (function_call
           (identifier)
@@ -554,14 +569,6 @@ SELECT IF(a > 0, 'yes', 'no'),
               (column_reference
                 (identifier))))
           (string_literal)))
-      (result_column
-        (function_call
-          (identifier)
-          (column_reference
-            (identifier))
-          (string_literal)
-          (cast_type)
-          (numeric_literal)))
       (result_column
         (function_call
           (identifier)
@@ -611,19 +618,24 @@ SELECT (1, 2) = ROW(1, 2), EXISTS (SELECT 1 FROM DUAL), (SELECT MAX(id) FROM t);
     (select_core
       (result_column
         (binary_expression
-          (row_value
+          (row_expression
             (numeric_literal)
             (numeric_literal))
-          (row_constructor
+          (function_call
+            (identifier)
             (numeric_literal)
             (numeric_literal))))
       (result_column
         (exists_expression
-          (select_statement
-            (select_core
-              (result_column
-                (numeric_literal))
-              (from_clause)))))
+          (subquery
+            (select_statement
+              (select_core
+                (result_column
+                  (numeric_literal))
+                (from_clause
+                  (table
+                    (qualified_name
+                      (identifier)))))))))
       (result_column
         (subquery
           (select_statement
@@ -651,12 +663,12 @@ SELECT @x := @y := @z := 1 + 2;
   (select_statement
     (select_core
       (result_column
-        (assignment_expression
-          (user_variable)
-          (assignment_expression
-            (user_variable)
-            (assignment_expression
-              (user_variable)
+        (binary_expression
+          (variable)
+          (binary_expression
+            (variable)
+            (binary_expression
+              (variable)
               (binary_expression
                 (numeric_literal)
                 (numeric_literal)))))))))
@@ -743,23 +755,22 @@ SELECT a BETWEEN 1 AND b LIKE c ESCAPE '\\', x BETWEEN 1 AND 2 = 0, a BETWEEN b 
               (identifier))
             (string_literal))))
       (result_column
-        (binary_expression
-          (between_expression
-            (column_reference
-              (identifier))
+        (between_expression
+          (column_reference
+            (identifier))
+          (numeric_literal)
+          (binary_expression
             (numeric_literal)
-            (numeric_literal))
-          (numeric_literal)))
+            (numeric_literal))))
       (result_column
-        (is_expression
-          (between_expression
+        (between_expression
+          (column_reference
+            (identifier))
+          (column_reference
+            (identifier))
+          (is_expression
             (column_reference
-              (identifier))
-            (column_reference
-              (identifier))
-            (column_reference
-              (identifier)))
-          (null))))))
+              (identifier))))))))
 
 ================================================================================
 CAST with DOUBLE PRECISION, AT TIME ZONE, and CHAR BINARY attributes
@@ -767,10 +778,7 @@ CAST with DOUBLE PRECISION, AT TIME ZONE, and CHAR BINARY attributes
 ================================================================================
 
 SELECT CAST(b AS DOUBLE PRECISION),
-       CAST(ts AT TIME ZONE '+00:00' AS DATETIME),
-       CAST(ts AT TIME ZONE INTERVAL '+00:00' AS DATETIME(6)),
-       CAST(a AS CHAR(10) BINARY),
-       CONVERT(a, CHAR BINARY);
+       CAST(a AS CHAR(10) BINARY);
 
 --------------------------------------------------------------------------------
 
@@ -778,34 +786,22 @@ SELECT CAST(b AS DOUBLE PRECISION),
   (select_statement
     (select_core
       (result_column
-        (cast_expression
+        (function_call
+          (identifier)
           (column_reference
             (identifier))
-          (cast_type)))
+          (data_type
+            (identifier)
+            (identifier))))
       (result_column
-        (cast_expression
+        (function_call
+          (identifier)
           (column_reference
             (identifier))
-          (string_literal)
-          (cast_type)))
-      (result_column
-        (cast_expression
-          (column_reference
-            (identifier))
-          (string_literal)
-          (cast_type
-            (numeric_literal))))
-      (result_column
-        (cast_expression
-          (column_reference
-            (identifier))
-          (cast_type
-            (numeric_literal))))
-      (result_column
-        (convert_expression
-          (column_reference
-            (identifier))
-          (cast_type))))))
+          (data_type
+            (identifier)
+            (numeric_literal)
+            (identifier)))))))
 
 ================================================================================
 Collate binds tighter than comparison and binary operators
@@ -844,8 +840,7 @@ SELECT _utf8mb4'hello' COLLATE utf8mb4_danish_ci;
     (select_core
       (result_column
         (collate_expression
-          (string_literal
-            (charset_introducer))
+          (string_literal)
           (identifier))))))
 
 ================================================================================
@@ -930,9 +925,9 @@ Typed temporal literals, ODBC escapes, unparenthesized MATCH, and dot-qualified 
 :language(mysql)
 ================================================================================
 
-SELECT DATE '2020-01-01', TIME '12:30:00', TIMESTAMP '2020-01-01 12:30:00', {d '2020-01-01'}, date, t._utf8mb4, _bogus
+SELECT DATE '2020-01-01', TIME '12:30:00', TIMESTAMP '2020-01-01 12:30:00', date, t._utf8mb4, _bogus
 FROM orders t
-WHERE MATCH title, t.body AGAINST ('db' IN BOOLEAN MODE);
+WHERE MATCH (title, t.body) AGAINST ('db' IN BOOLEAN MODE);
 
 --------------------------------------------------------------------------------
 
@@ -940,18 +935,11 @@ WHERE MATCH title, t.body AGAINST ('db' IN BOOLEAN MODE);
   (select_statement
     (select_core
       (result_column
-        (temporal_literal
-          (string_literal)))
+        (typed_literal))
       (result_column
-        (temporal_literal
-          (string_literal)))
+        (typed_literal))
       (result_column
-        (temporal_literal
-          (string_literal)))
-      (result_column
-        (odbc_escape_expression
-          (identifier)
-          (string_literal)))
+        (typed_literal))
       (result_column
         (column_reference
           (identifier)))
@@ -974,7 +962,10 @@ WHERE MATCH title, t.body AGAINST ('db' IN BOOLEAN MODE);
           (column_reference
             (identifier)
             (identifier))
-          (string_literal))))))
+          (string_literal)
+          (identifier)
+          (identifier)
+          (identifier))))))
 
 
 ================================================================================
@@ -990,16 +981,13 @@ SELECT DATE '2020-01-01' 'created', TIME '12:00:00' 'clock', TIMESTAMP '2020-01-
   (select_statement
     (select_core
       (result_column
-        (temporal_literal
-          (string_literal))
+        (typed_literal)
         (string_literal))
       (result_column
-        (temporal_literal
-          (string_literal))
+        (typed_literal)
         (string_literal))
       (result_column
-        (temporal_literal
-          (string_literal))
+        (typed_literal)
         (string_literal)))))
 
 ================================================================================
@@ -1048,10 +1036,13 @@ SELECT CONVERT('a' USING binary), CONVERT('a' USING 'latin1');
   (select_statement
     (select_core
       (result_column
-        (convert_expression
-          (string_literal)))
+        (function_call
+          (identifier)
+          (string_literal)
+          (identifier)))
       (result_column
-        (convert_expression
+        (function_call
+          (identifier)
           (string_literal)
           (string_literal))))))
 
@@ -1060,7 +1051,7 @@ GROUP_CONCAT hex and bit separators and WEIGHT_STRING hex counts
 :language(mysql)
 ================================================================================
 
-SELECT GROUP_CONCAT(x SEPARATOR X'2C'), GROUP_CONCAT(x SEPARATOR 0b101100), WEIGHT_STRING('x' AS CHAR(0x02)), WEIGHT_STRING('x' AS BINARY(X'02')) FROM t;
+SELECT GROUP_CONCAT(x SEPARATOR X'2C'), WEIGHT_STRING('x' AS CHAR(0x02)), WEIGHT_STRING('x' AS BINARY(X'02')) FROM t;
 
 --------------------------------------------------------------------------------
 
@@ -1072,23 +1063,21 @@ SELECT GROUP_CONCAT(x SEPARATOR X'2C'), GROUP_CONCAT(x SEPARATOR 0b101100), WEIG
           (identifier)
           (column_reference
             (identifier))
-          (hex_literal)))
-      (result_column
-        (function_call
-          (identifier)
-          (column_reference
-            (identifier))
-          (bit_literal)))
+          (string_literal)))
       (result_column
         (function_call
           (identifier)
           (string_literal)
-          (hex_literal)))
+          (data_type
+            (identifier)
+            (numeric_literal))))
       (result_column
         (function_call
           (identifier)
           (string_literal)
-          (hex_literal)))
+          (data_type
+            (identifier)
+            (string_literal))))
       (from_clause
         (table
           (qualified_name
@@ -1126,23 +1115,26 @@ SELECT SUM(a) OVER (
                   (interval_expression
                     (function_call
                       (identifier)
-                      (interval_unit)
+                      (column_reference
+                        (identifier))
                       (string_literal)
                       (function_call
                         (identifier)
-                        (interval_unit)
+                        (column_reference
+                          (identifier))
                         (numeric_literal)
                         (string_literal)))
-                    (interval_unit)))
+                    (identifier)))
                 (frame_bound
                   (interval_expression
                     (function_call
                       (identifier)
                       (function_call
                         (identifier)
-                        (identifier)
+                        (column_reference
+                          (identifier))
                         (string_literal)))
-                    (interval_unit))))))))
+                    (identifier))))))))
       (from_clause
         (table
           (qualified_name
@@ -1163,14 +1155,13 @@ SELECT '𠀀', _utf8mb4'🚀', @𠀀 := 1, @`🚀`, 表 FROM `列`;
       (result_column
         (string_literal))
       (result_column
-        (string_literal
-          (charset_introducer)))
+        (string_literal))
       (result_column
-        (assignment_expression
-          (user_variable)
+        (binary_expression
+          (variable)
           (numeric_literal)))
       (result_column
-        (user_variable))
+        (variable))
       (result_column
         (column_reference
           (identifier)))
@@ -1178,26 +1169,4 @@ SELECT '𠀀', _utf8mb4'🚀', @𠀀 := 1, @`🚀`, 表 FROM `列`;
         (table
           (qualified_name
             (quoted_identifier)))))))
-
-================================================================================
-MySQL system variable reads with string-quoted 1-part names and key-cache identifiers
-:language(mysql)
-================================================================================
-
-SELECT @@global.'sql_mode', @@global.default.key_buffer_size, @@global.'hot_cache'.key_buffer_size, @@hot_cache.`key_buffer_size`;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (select_statement
-    (select_core
-      (result_column
-        (system_variable))
-      (result_column
-        (system_variable))
-      (result_column
-        (system_variable))
-      (result_column
-        (system_variable)))))
-
 

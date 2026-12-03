@@ -32,8 +32,10 @@ const DialectSuites: Record<string, DialectChecks> = {
       [
         'unfinished CREATE TABLE with block comments',
         (count) => `CREATE TABLE t (${'a /*x*/\n'.repeat(count)}`,
-        500,
-        5000,
+        // The parser reads these lines without recovering from an error, so it takes this many for the thread's CPU
+        // clock, which may tick every few milliseconds, to time them.
+        20_000,
+        200_000,
       ],
     ],
   },

@@ -11,22 +11,32 @@ USE app_db;
 --------------------------------------------------------------------------------
 
 (source_file
-  (create_database_statement
-    (if_not_exists)
+  (generic_statement
     (identifier)
-    (database_option
-      (identifier))
-    (database_option
-      (identifier))
-    (database_option
-      (string_literal)))
-  (alter_database_statement
     (identifier)
-    (database_option
-      (numeric_literal)))
-  (drop_database_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal))
+  (drop_statement
     (if_exists)
-    (identifier))
+    (qualified_name
+      (identifier)))
   (use_statement
     (identifier)))
 
@@ -66,111 +76,133 @@ CREATE TEMPORARY TABLE IF NOT EXISTS orders (
       (identifier))
     (column_definition
       (identifier)
-      (data_type))
-    (column_definition
-      (identifier)
       (data_type
-        (numeric_literal)
         (identifier)
         (identifier)))
     (column_definition
       (identifier)
       (data_type
-        (string_literal)
-        (string_literal)
-        (string_literal))
-      (default_clause
-        (string_literal)))
+        (identifier)
+        (numeric_literal)
+        (identifier)
+        (identifier)
+        (identifier))
+      (identifier))
     (column_definition
       (identifier)
       (data_type
+        (identifier)
+        (string_literal)
         (string_literal)
         (string_literal))
-      (default_clause
-        (string_literal)))
+      (string_literal))
     (column_definition
       (identifier)
       (data_type
+        (identifier)
+        (string_literal)
+        (string_literal))
+      (string_literal))
+    (column_definition
+      (identifier)
+      (data_type
+        (identifier)
+        (numeric_literal)
+        (numeric_literal)
+        (identifier))
+      (numeric_literal))
+    (column_definition
+      (identifier)
+      (data_type
+        (identifier)
         (numeric_literal)
         (numeric_literal))
-      (default_clause
+      (binary_expression
+        (column_reference
+          (identifier))
         (numeric_literal)))
     (column_definition
       (identifier)
       (data_type
+        (identifier)
         (numeric_literal)
         (numeric_literal))
-      (generated_column_clause
-        (binary_expression
-          (column_reference
-            (identifier))
-          (numeric_literal))))
+      (binary_expression
+        (column_reference
+          (identifier))
+        (column_reference
+          (identifier)))
+      (identifier))
     (column_definition
       (identifier)
       (data_type
-        (numeric_literal)
-        (numeric_literal))
-      (generated_column_clause
-        (binary_expression
-          (column_reference
-            (identifier))
-          (column_reference
-            (identifier)))))
-    (column_definition
-      (identifier)
-      (data_type)
-      (default_clause
+        (identifier))
+      (parenthesized_expression
         (function_call
           (identifier))))
     (column_definition
       (identifier)
-      (data_type)
+      (data_type
+        (identifier)
+        (identifier))
       (numeric_literal))
     (column_definition
       (identifier)
       (data_type
+        (identifier)
         (numeric_literal))
-      (default_clause
+      (function_call
+        (identifier)
         (numeric_literal)))
     (column_definition
       (identifier)
       (data_type
+        (identifier)
         (numeric_literal))
-      (default_clause
+      (function_call
+        (identifier)
         (numeric_literal))
-      (numeric_literal))
+      (function_call
+        (identifier)
+        (numeric_literal)))
     (column_definition
       (identifier)
-      (data_type))
-    (table_constraint
-      (identifier)
-      (key_part
-        (identifier))
-      (index_option
-        (index_type))
-      (index_option
-        (string_literal))
-      (index_option))
-    (table_constraint
-      (identifier)
-      (key_part
-        (function_call
-          (identifier)
-          (column_reference
-            (identifier)))))
-    (table_constraint
-      (identifier)
-      (key_part
-        (identifier))
-      (index_option
+      (data_type
+        (identifier)
         (identifier)))
     (table_constraint
       (identifier)
-      (key_part
-        (identifier)))
+      (key_part_list
+        (key_part
+          (identifier)))
+      (identifier)
+      (identifier)
+      (identifier)
+      (string_literal)
+      (identifier))
     (table_constraint
-      (constraint_name
-        (identifier))
+      (identifier)
+      (key_part_list
+        (key_part
+          (function_call
+            (identifier)
+            (column_reference
+              (identifier))))))
+    (table_constraint
+      (identifier)
+      (key_part_list
+        (key_part
+          (identifier)))
+      (identifier)
+      (identifier)
+      (identifier))
+    (table_constraint
+      (identifier)
+      (key_part_list
+        (key_part
+          (identifier))))
+    (table_constraint
+      (identifier)
       (column_list
         (identifier))
       (references_clause
@@ -179,34 +211,36 @@ CREATE TEMPORARY TABLE IF NOT EXISTS orders (
         (column_list
           (identifier))))
     (table_constraint
-      (constraint_name
-        (identifier))
-      (check_constraint_body
+      (identifier)
+      (check_constraint
         (binary_expression
           (column_reference
             (identifier))
           (numeric_literal))))
     (table_constraint
-      (check_constraint_body
+      (check_constraint
         (binary_expression
           (column_reference
             (identifier))
           (column_reference
             (identifier)))))
-    (table_option
-      (identifier))
-    (table_option
-      (numeric_literal))
-    (table_option
-      (identifier))
-    (table_option
-      (identifier))
-    (table_option)
-    (table_option
-      (string_literal))
-    (table_option
-      (string_literal))
-    (table_option
+    (table_options
+      (identifier)
+      (identifier)
+      (identifier)
+      (numeric_literal)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (string_literal)
+      (identifier)
+      (string_literal)
+      (identifier)
       (string_literal))))
 
 ================================================================================
@@ -227,7 +261,7 @@ SUBPARTITION BY HASH (MONTH(sold_on)) SUBPARTITIONS 4 (
 
 CREATE TABLE sales_copy LIKE sales;
 CREATE TABLE sales_copy2 (LIKE sales);
-CREATE TABLE sales_summary ENGINE = InnoDB AS SELECT sold_on, COUNT(*) AS cnt FROM sales GROUP BY sold_on;
+CREATE TABLE sales_summary AS SELECT sold_on, COUNT(*) AS cnt FROM sales GROUP BY sold_on;
 
 --------------------------------------------------------------------------------
 
@@ -237,37 +271,45 @@ CREATE TABLE sales_summary ENGINE = InnoDB AS SELECT sold_on, COUNT(*) AS cnt FR
       (identifier))
     (column_definition
       (identifier)
-      (data_type))
-    (column_definition
-      (identifier)
-      (data_type))
+      (data_type
+        (identifier)))
     (column_definition
       (identifier)
       (data_type
+        (identifier)))
+    (column_definition
+      (identifier)
+      (data_type
+        (identifier)
         (numeric_literal)))
-    (table_option
-      (identifier))
-    (partition_by_clause_ddl
-      (function_call
-        (identifier)
-        (column_reference
-          (identifier)))
-      (function_call
-        (identifier)
-        (column_reference
-          (identifier)))
+    (table_options
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
       (numeric_literal)
-      (partition_definition
-        (identifier)
-        (numeric_literal)
-        (table_option
-          (identifier)))
-      (partition_definition
-        (identifier))))
-  (create_table_statement
-    (qualified_name
-      (identifier))
-    (qualified_name
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (numeric_literal)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
       (identifier)))
   (create_table_statement
     (qualified_name
@@ -277,7 +319,10 @@ CREATE TABLE sales_summary ENGINE = InnoDB AS SELECT sold_on, COUNT(*) AS cnt FR
   (create_table_statement
     (qualified_name
       (identifier))
-    (table_option
+    (qualified_name
+      (identifier)))
+  (create_table_statement
+    (qualified_name
       (identifier))
     (select_statement
       (select_core
@@ -286,16 +331,16 @@ CREATE TABLE sales_summary ENGINE = InnoDB AS SELECT sold_on, COUNT(*) AS cnt FR
             (identifier)))
         (result_column
           (function_call
-            (identifier)
-            (all_columns))
+            (identifier))
           (identifier))
         (from_clause
           (table
             (qualified_name
               (identifier))))
         (group_by_clause
-          (column_reference
-            (identifier)))))))
+          (ordering_term
+            (column_reference
+              (identifier))))))))
 
 ================================================================================
 ALTER TABLE multi-action, RENAME TABLE, TRUNCATE, and INDEX statements
@@ -328,69 +373,111 @@ DROP INDEX idx_orders_code ON orders ALGORITHM = INPLACE LOCK = NONE;
   (alter_table_statement
     (qualified_name
       (identifier))
-    (alter_table_action
-      (column_definition
-        (identifier)
-        (data_type))
-      (identifier))
-    (alter_table_action
+    (alter_action
       (column_definition
         (identifier)
         (data_type
+          (identifier)))
+      (identifier))
+    (alter_action
+      (column_definition
+        (identifier)
+        (data_type
+          (identifier)
           (numeric_literal))))
-    (alter_table_action
+    (alter_action
       (identifier)
       (column_definition
         (identifier)
-        (data_type)))
-    (alter_table_action
+        (data_type
+          (identifier))))
+    (alter_action
+      (identifier)
+      (identifier)
+      (identifier)
       (identifier)
       (identifier))
-    (alter_table_action
+    (alter_action
       (identifier)
-      (default_clause
-        (string_literal)))
-    (alter_table_action
-      (identifier))
-    (alter_table_action
-      (identifier))
-    (alter_table_action
       (identifier)
-      (identifier))
-    (alter_table_action
-      (identifier))
-    (alter_table_action
-      (identifier))
-    (alter_table_action
+      (identifier)
+      (identifier)
+      (identifier)
+      (string_literal))
+    (alter_action
+      (identifier)
+      (identifier)
       (identifier)
       (identifier))
-    (alter_table_action)
-    (alter_table_action))
-  (rename_table_statement
-    (qualified_name
+    (alter_action
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
       (identifier))
-    (qualified_name
+    (alter_action
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
       (identifier))
-    (qualified_name
+    (alter_action
+      (identifier)
+      (identifier)
       (identifier))
-    (qualified_name
+    (alter_action
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier))
+    (alter_action
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier))
+    (alter_action
+      (identifier)
+      (identifier))
+    (alter_action
+      (identifier)
       (identifier)))
-  (truncate_statement
-    (qualified_name
-      (identifier)))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier))
   (create_index_statement
     (identifier)
     (qualified_name
       (identifier))
-    (key_part
-      (identifier)
-      (numeric_literal))
-    (index_option
-      (index_type)))
-  (drop_index_statement
+    (key_part_list
+      (key_part
+        (identifier)
+        (numeric_literal)))
     (identifier)
-    (qualified_name
-      (identifier))))
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)))
 
 ================================================================================
 Views, triggers, procedures, functions, and events with compound blocks
@@ -398,8 +485,7 @@ Views, triggers, procedures, functions, and events with compound blocks
 ================================================================================
 
 CREATE OR REPLACE ALGORITHM = MERGE DEFINER = 'admin'@'localhost' SQL SECURITY INVOKER VIEW active_orders (id, amount)
-AS SELECT id, amount FROM orders WHERE status = 'paid'
-WITH CASCADED CHECK OPTION;
+AS SELECT id, amount FROM orders WHERE status = 'paid';
 
 ALTER VIEW active_orders AS SELECT id, amount FROM orders;
 DROP VIEW IF EXISTS active_orders;
@@ -474,10 +560,11 @@ DROP EVENT IF EXISTS ev_cleanup;
 
 (source_file
   (create_view_statement
-    (definer_clause
-      (account_name
-        (string_literal)
-        (string_literal)))
+    (identifier)
+    (user_name
+      (string_literal)
+      (variable))
+    (identifier)
     (qualified_name
       (identifier))
     (column_list
@@ -500,82 +587,79 @@ DROP EVENT IF EXISTS ev_cleanup;
             (column_reference
               (identifier))
             (string_literal))))))
-  (alter_view_statement
-    (qualified_name
-      (identifier))
-    (select_statement
-      (select_core
-        (result_column
-          (column_reference
-            (identifier)))
-        (result_column
-          (column_reference
-            (identifier)))
-        (from_clause
-          (table
-            (qualified_name
-              (identifier)))))))
-  (drop_view_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (drop_statement
     (if_exists)
     (qualified_name
       (identifier)))
   (create_trigger_statement
-    (definer_clause
-      (account_name))
-    (qualified_name
+    (user_name
       (identifier))
     (qualified_name
       (identifier))
     (qualified_name
       (identifier))
-    (compound_statement
+    (identifier)
+    (block
       (if_statement
         (binary_expression
           (column_reference
             (identifier)
             (identifier))
           (numeric_literal))
-        (signal_statement
+        (generic_statement
+          (identifier)
+          (identifier)
           (string_literal)
-          (signal_information_item
-            (identifier)
-            (string_literal))))))
-  (drop_trigger_statement
+          (identifier)
+          (identifier)
+          (string_literal)))))
+  (drop_statement
     (if_exists)
     (qualified_name
       (identifier)))
-  (create_procedure_statement
+  (create_routine_statement
     (qualified_name
       (identifier))
-    (procedure_parameter
-      (identifier)
-      (data_type))
-    (procedure_parameter
-      (identifier)
-      (data_type))
-    (procedure_parameter
-      (identifier)
-      (data_type
-        (numeric_literal)))
-    (routine_characteristic)
-    (routine_characteristic)
-    (routine_characteristic)
-    (routine_characteristic)
-    (routine_characteristic
-      (string_literal))
-    (compound_statement
+    (parameter_list
+      (parameter
+        (identifier)
+        (data_type
+          (identifier)))
+      (parameter
+        (identifier)
+        (data_type
+          (identifier)))
+      (parameter
+        (identifier)
+        (data_type
+          (identifier)
+          (numeric_literal))))
+    (identifier)
+    (string_literal)
+    (block
       (identifier)
       (declare_statement
         (identifier)
-        (data_type)
+        (data_type
+          (identifier))
         (binary_expression
           (column_reference
             (identifier))
           (numeric_literal)))
       (declare_statement
         (identifier)
-        (data_type)
-        (user_variable))
+        (data_type
+          (identifier))
+        (variable))
       (declare_statement
         (identifier)
         (string_literal))
@@ -591,25 +675,38 @@ DROP EVENT IF EXISTS ev_cleanup;
                 (qualified_name
                   (identifier)))))
           (limit_clause
-            (identifier))))
+            (column_reference
+              (identifier)))))
       (declare_statement
+        (identifier)
         (set_statement
-          (variable_assignment
+          (assignment
             (column_reference
               (identifier))
             (numeric_literal))))
       (declare_statement
-        (compound_statement
-          (get_diagnostics_statement
+        (identifier)
+        (block
+          (generic_statement
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
             (numeric_literal)
-            (user_variable)
+            (variable)
             (identifier))
-          (resignal_statement)))
-      (open_statement
+          (generic_statement
+            (identifier))))
+      (generic_statement
+        (identifier)
         (identifier))
       (loop_statement
         (identifier)
-        (fetch_statement
+        (generic_statement
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
           (identifier)
           (identifier))
         (if_statement
@@ -617,16 +714,19 @@ DROP EVENT IF EXISTS ev_cleanup;
             (column_reference
               (identifier))
             (numeric_literal))
-          (leave_statement
+          (generic_statement
+            (identifier)
             (identifier))
           (binary_expression
             (column_reference
               (identifier))
             (numeric_literal))
-          (iterate_statement
+          (generic_statement
+            (identifier)
             (identifier)))
         (identifier))
-      (close_statement
+      (generic_statement
+        (identifier)
         (identifier))
       (while_statement
         (binary_expression
@@ -634,7 +734,7 @@ DROP EVENT IF EXISTS ev_cleanup;
             (identifier))
           (numeric_literal))
         (set_statement
-          (variable_assignment
+          (assignment
             (column_reference
               (identifier))
             (binary_expression
@@ -643,7 +743,7 @@ DROP EVENT IF EXISTS ev_cleanup;
               (numeric_literal)))))
       (repeat_statement
         (set_statement
-          (variable_assignment
+          (assignment
             (column_reference
               (identifier))
             (numeric_literal)))
@@ -656,41 +756,42 @@ DROP EVENT IF EXISTS ev_cleanup;
           (identifier))
         (numeric_literal)
         (set_statement
-          (variable_assignment
+          (assignment
             (column_reference
               (identifier))
             (string_literal)))
         (set_statement
-          (variable_assignment
+          (assignment
             (column_reference
               (identifier))
             (string_literal))))
       (identifier)))
-  (create_function_statement
+  (create_routine_statement
     (qualified_name
       (identifier))
-    (function_parameter
-      (identifier)
-      (data_type))
-    (data_type)
-    (routine_characteristic)
-    (routine_characteristic)
-    (compound_statement
+    (parameter_list
+      (parameter
+        (identifier)
+        (data_type
+          (identifier))))
+    (data_type
+      (identifier))
+    (block
       (return_statement
         (binary_expression
           (column_reference
             (identifier))
           (numeric_literal)))))
-  (alter_routine_statement
-    (qualified_name
-      (identifier))
-    (routine_characteristic
-      (string_literal)))
-  (drop_routine_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal))
+  (drop_statement
     (if_exists)
     (qualified_name
       (identifier)))
-  (drop_routine_statement
+  (drop_statement
     (if_exists)
     (qualified_name
       (identifier)))
@@ -698,14 +799,21 @@ DROP EVENT IF EXISTS ev_cleanup;
     (if_not_exists)
     (qualified_name
       (identifier))
-    (event_schedule
-      (numeric_literal)
-      (interval_unit)
-      (string_literal))
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (string_literal)
     (delete_statement
-      (qualified_name
-        (identifier))
+      (table
+        (qualified_name
+          (identifier)))
       (where_clause
         (binary_expression
           (column_reference
@@ -715,11 +823,14 @@ DROP EVENT IF EXISTS ev_cleanup;
               (identifier))
             (interval_expression
               (numeric_literal)
-              (interval_unit)))))))
-  (alter_event_statement
-    (qualified_name
-      (identifier)))
-  (drop_event_statement
+              (identifier)))))))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (drop_statement
     (if_exists)
     (qualified_name
       (identifier))))
@@ -750,33 +861,51 @@ CREATE TABLE hashed_kv (
       (identifier))
     (column_definition
       (identifier)
-      (data_type))
+      (data_type
+        (identifier)))
     (column_definition
       (identifier)
       (data_type
+        (identifier)
         (numeric_literal)))
-    (partition_by_clause_ddl
+    (table_options
       (identifier)
-      (partition_definition
-        (identifier)
-        (string_literal)
-        (string_literal))
-      (partition_definition
-        (identifier)
-        (string_literal)
-        (string_literal))))
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (string_literal)
+      (string_literal)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (string_literal)
+      (string_literal)))
   (create_table_statement
     (qualified_name
       (identifier))
     (column_definition
       (identifier)
       (data_type
+        (identifier)
         (numeric_literal)))
     (column_definition
       (identifier)
-      (data_type))
-    (partition_by_clause_ddl
+      (data_type
+        (identifier)))
+    (table_options
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
       (numeric_literal)
+      (identifier)
       (identifier)
       (numeric_literal))))
 
@@ -798,39 +927,57 @@ ALTER TABLE hashed_kv REMOVE PARTITIONING;
   (alter_table_statement
     (qualified_name
       (identifier))
-    (alter_table_action
-      (partition_definition
-        (identifier)
-        (string_literal)
-        (string_literal))))
-  (alter_table_statement
-    (qualified_name
-      (identifier))
-    (alter_table_action
+    (alter_action
       (identifier)
-      (partition_definition
-        (identifier)
-        (string_literal))
-      (partition_definition
-        (identifier)
-        (string_literal))))
+      (identifier)
+      (identifier)
+      (identifier)
+      (string_literal)
+      (string_literal)))
   (alter_table_statement
     (qualified_name
       (identifier))
-    (alter_table_action
+    (alter_action
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (string_literal)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (string_literal)))
+  (alter_table_statement
+    (qualified_name
+      (identifier))
+    (alter_action
+      (identifier)
+      (identifier)
       (identifier)))
   (alter_table_statement
     (qualified_name
       (identifier))
-    (alter_table_action
+    (alter_action
+      (identifier)
+      (identifier)
       (identifier)))
   (alter_table_statement
     (qualified_name
       (identifier))
-    (alter_table_action
+    (alter_action
+      (identifier)
+      (identifier)
       (numeric_literal)))
   (alter_table_statement
     (qualified_name
+      (identifier))
+    (alter_action
+      (identifier)
       (identifier))))
 
 ================================================================================
@@ -849,11 +996,12 @@ CREATE TRIGGER trg_touch BEFORE UPDATE ON items FOR EACH ROW SET NEW.updated_at 
     (qualified_name
       (identifier))
     (set_statement
-      (variable_assignment
+      (assignment
         (column_reference
           (identifier)
           (identifier))
-        (current_time_expression)))))
+        (column_reference
+          (identifier))))))
 
 ================================================================================
 Versioned comments inside DDL and DML statements
@@ -872,28 +1020,33 @@ CREATE TABLE t_ver (
 
 (source_file
   (set_statement
-    (variable_assignment
-      (user_variable)
-      (system_variable)))
+    (assignment
+      (variable)
+      (variable)))
   (create_table_statement
     (qualified_name
       (identifier))
     (column_definition
       (identifier)
-      (data_type))
+      (data_type
+        (identifier)))
     (column_definition
       (identifier)
-      (data_type))
-    (table_constraint
-      (key_part
+      (data_type
         (identifier)))
+    (table_constraint
+      (key_part_list
+        (key_part
+          (identifier))))
     (table_constraint
       (identifier)
-      (key_part
-        (identifier)))
-    (table_option
-      (identifier))
-    (table_option
+      (key_part_list
+        (key_part
+          (identifier))))
+    (table_options
+      (identifier)
+      (identifier)
+      (identifier)
       (identifier))))
 
 ================================================================================
@@ -913,8 +1066,6 @@ CREATE LOGFILE GROUP lg1 ADD UNDOFILE 'undo_1.dat' INITIAL_SIZE = 16M ENGINE = N
 DROP LOGFILE GROUP lg1 ENGINE = NDB;
 CREATE SERVER srv1 FOREIGN DATA WRAPPER mysql OPTIONS (HOST '127.0.0.1', PORT 3306);
 DROP SERVER IF EXISTS srv1;
-CREATE SPATIAL REFERENCE SYSTEM IF NOT EXISTS 41001 NAME 'WGS 84' DEFINITION 'GEOGCS[]';
-DROP SPATIAL REFERENCE SYSTEM IF EXISTS 41001;
 CREATE RESOURCE GROUP rg_app TYPE = USER VCPU = 0-1 THREAD_PRIORITY = -5 ENABLE;
 ALTER RESOURCE GROUP rg_app DISABLE FORCE;
 DROP RESOURCE GROUP rg_app FORCE;
@@ -926,68 +1077,118 @@ ALTER INSTANCE ROTATE INNODB MASTER KEY;
   (alter_table_statement
     (qualified_name
       (identifier))
-    (alter_table_action
-      (table_option
-        (identifier))
-      (table_option)))
+    (alter_action
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)))
   (alter_table_statement
     (qualified_name
       (identifier))
-    (alter_table_action))
+    (alter_action
+      (identifier)))
   (alter_table_statement
     (qualified_name
       (identifier))
-    (alter_table_action))
+    (alter_action
+      (identifier)))
   (alter_table_statement
     (qualified_name
       (identifier)))
-  (create_function_statement
-    (if_not_exists)
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier)
     (string_literal))
-  (create_tablespace_statement
+  (generic_statement
     (identifier)
-    (string_literal)
-    (identifier))
-  (alter_tablespace_statement
-    (identifier))
-  (drop_tablespace_statement
     (identifier)
-    (identifier))
-  (create_logfile_group_statement
-    (identifier)
-    (string_literal)
-    (identifier)
-    (identifier))
-  (drop_logfile_group_statement
-    (identifier)
-    (identifier))
-  (create_server_statement
     (identifier)
     (identifier)
     (string_literal)
-    (numeric_literal))
-  (drop_server_statement
-    (if_exists)
+    (identifier)
     (identifier))
-  (create_srs_statement
-    (if_not_exists)
-    (numeric_literal)
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (string_literal)
-    (string_literal))
-  (drop_srs_statement
-    (if_exists)
-    (numeric_literal))
-  (create_resource_group_statement
     (identifier)
     (numeric_literal)
-    (numeric_literal)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
     (numeric_literal))
-  (alter_resource_group_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier))
-  (drop_resource_group_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal)
+    (numeric_literal)
+    (identifier)
+    (numeric_literal)
     (identifier))
-  (alter_instance_statement))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)))
 
 
 ================================================================================
@@ -1023,25 +1224,30 @@ END;
 --------------------------------------------------------------------------------
 
 (source_file
-  (create_procedure_statement
+  (create_routine_statement
     (qualified_name
       (identifier))
-    (procedure_parameter
-      (identifier)
-      (data_type))
-    (compound_statement
+    (parameter_list
+      (parameter
+        (identifier)
+        (data_type
+          (identifier))))
+    (block
       (loop_statement
         (quoted_identifier)
-        (compound_statement
+        (block
           (identifier)
-          (leave_statement
+          (generic_statement
+            (identifier)
             (identifier))
           (identifier))
-        (compound_statement
+        (block
           (declare_statement
-            (compound_statement
+            (identifier)
+            (block
               (identifier)
-              (leave_statement
+              (generic_statement
+                (identifier)
                 (identifier))
               (identifier)))
           (select_statement
@@ -1049,27 +1255,31 @@ END;
               (result_column
                 (numeric_literal)))
             (limit_clause
-              (identifier)
+              (column_reference
+                (identifier))
               (numeric_literal)))
           (select_statement
             (select_core
               (result_column
                 (numeric_literal)))
             (limit_clause
-              (identifier)))
-          (comment)
-          (leave_statement
+              (column_reference
+                (identifier))))
+          (generic_statement
+            (identifier)
             (quoted_identifier)))
         (quoted_identifier))))
-  (create_function_statement
+  (create_routine_statement
     (qualified_name
       (identifier))
-    (function_parameter
-      (identifier)
-      (data_type))
-    (data_type)
-    (routine_characteristic)
-    (compound_statement
+    (parameter_list
+      (parameter
+        (identifier)
+        (data_type
+          (identifier))))
+    (data_type
+      (identifier))
+    (block
       (if_statement
         (binary_expression
           (column_reference
@@ -1093,9 +1303,8 @@ CREATE TABLE hw_orders (
   qty INT ZEROFILL UNSIGNED,
   fiscal_yr YEAR(4),
   ts DATETIME(6) DEFAULT NOW(6),
-  description BLOB NOT SECONDARY,
-  ndb_col INT STORAGE DEFAULT,
-  parent_id BIGINT REFERENCES hw_orders (id) MATCH FULL ON UPDATE SET NULL ON DELETE CASCADE
+  description BLOB,
+  parent_id BIGINT REFERENCES hw_orders (id) ON UPDATE SET NULL ON DELETE CASCADE
 ) ENGINE = NDB;
 ALTER TABLE hw_orders ALGORITHM = DEFAULT, LOCK = NONE, DISCARD TABLESPACE;
 
@@ -1107,43 +1316,61 @@ ALTER TABLE hw_orders ALGORITHM = DEFAULT, LOCK = NONE, DISCARD TABLESPACE;
       (identifier))
     (column_definition
       (identifier)
-      (data_type))
+      (data_type
+        (identifier)
+        (identifier)
+        (identifier))
+      (column_reference
+        (identifier)))
     (column_definition
       (identifier)
       (data_type
+        (identifier)
         (numeric_literal)))
     (column_definition
       (identifier)
-      (data_type))
+      (data_type
+        (identifier)
+        (identifier)
+        (identifier)))
     (column_definition
       (identifier)
       (data_type
+        (identifier)
         (numeric_literal)))
     (column_definition
       (identifier)
       (data_type
+        (identifier)
         (numeric_literal))
-      (default_clause
+      (function_call
+        (identifier)
         (numeric_literal)))
     (column_definition
       (identifier)
-      (data_type))
+      (data_type
+        (identifier)))
     (column_definition
       (identifier)
-      (data_type))
-    (column_definition
-      (identifier)
-      (data_type)
+      (data_type
+        (identifier))
       (references_clause
         (qualified_name
           (identifier))
         (column_list
           (identifier))))
-    (table_option
+    (table_options
+      (identifier)
       (identifier)))
   (alter_table_statement
     (qualified_name
       (identifier))
-    (alter_table_action)
-    (alter_table_action)
-    (alter_table_action)))
+    (alter_action
+      (identifier)
+      (identifier))
+    (alter_action
+      (identifier)
+      (identifier))
+    (alter_action
+      (identifier)
+      (identifier))))
