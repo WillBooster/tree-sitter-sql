@@ -599,3 +599,73 @@ SELECT a FROM t sample, u partition WHERE 1 = 1;
         (binary_expression
           (numeric_literal)
           (numeric_literal))))))
+
+================================================================================
+Recursive WITH with SEARCH
+:language(oracle)
+================================================================================
+
+WITH t (id, parent) AS (SELECT id, parent FROM n UNION ALL SELECT n.id, n.parent FROM n JOIN t ON n.parent = t.id) SEARCH DEPTH FIRST BY id SET ord SELECT * FROM t ORDER BY ord;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (with_clause
+      (common_table_expression
+        (identifier)
+        (column_list
+          (identifier)
+          (identifier))
+        (select_statement
+          (compound_query
+            (select_core
+              (select_item
+                (column_reference
+                  (identifier)))
+              (select_item
+                (column_reference
+                  (identifier)))
+              (from_clause
+                (table_reference
+                  (object_name
+                    (identifier)))))
+            (select_core
+              (select_item
+                (column_reference
+                  (identifier)
+                  (identifier)))
+              (select_item
+                (column_reference
+                  (identifier)
+                  (identifier)))
+              (from_clause
+                (join
+                  (table_reference
+                    (object_name
+                      (identifier)))
+                  (table_reference
+                    (object_name
+                      (identifier)))
+                  (binary_expression
+                    (column_reference
+                      (identifier)
+                      (identifier))
+                    (column_reference
+                      (identifier)
+                      (identifier))))))))
+        (search_clause
+          (ordering_term
+            (column_reference
+              (identifier)))
+          (identifier))))
+    (select_core
+      (select_item)
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier)))))
+    (order_by_clause
+      (ordering_term
+        (column_reference
+          (identifier))))))

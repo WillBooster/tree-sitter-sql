@@ -272,7 +272,24 @@ export default grammar({
     with_clause: ($) => seq(keyword('WITH'), commaSep1($.common_table_expression)),
 
     common_table_expression: ($) =>
-      seq(field('name', $._name), optional($.column_list), keyword('AS'), parens($.select_statement)),
+      seq(
+        field('name', $._name),
+        optional($.column_list),
+        keyword('AS'),
+        parens($.select_statement),
+        optional($.search_clause)
+      ),
+
+    // The traversal order of a recursive common table expression.
+    search_clause: ($) =>
+      seq(
+        keyword('SEARCH'),
+        choice(keyword('DEPTH'), keyword('BREADTH')),
+        keywords('FIRST BY'),
+        commaSep1($.ordering_term),
+        keyword('SET'),
+        $._name
+      ),
 
     _query: ($) => choice($.select_core, $.compound_query, prec(1, $.subquery)),
 
