@@ -514,7 +514,10 @@ export default grammar({
     returns_clause: ($) =>
       seq(
         keyword('RETURNS'),
-        choice($.type_name, seq(keyword('SETOF'), $.type_name), seq(keyword('TABLE'), parens(commaSep1($.parameter))))
+        choice(
+          prec.right(seq(optional(keyword('SETOF')), $.type_name, optional(alias($._type_reference, '%TYPE')))),
+          seq(keyword('TABLE'), parens(commaSep1($.parameter)))
+        )
       ),
 
     parameter: ($) =>
@@ -523,6 +526,7 @@ export default grammar({
         optional(field('name', $._name)),
         optional($._parameter_mode),
         field('type', $.type_name),
+        optional(alias($._type_reference, '%TYPE')),
         optional(seq(choice(keyword('DEFAULT'), '='), field('default', $._expression)))
       ),
 
@@ -1303,7 +1307,6 @@ export default grammar({
               parens(commaSep1(choice(seq(optional('-'), $.numeric_literal), $.string_literal, $._name))),
               $.time_zone_suffix,
               $.interval_fields,
-              alias($._type_reference, '%TYPE'),
               seq('[', optional($.numeric_literal), ']'),
               keyword('ARRAY')
             )
