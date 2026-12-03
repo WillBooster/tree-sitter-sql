@@ -1306,14 +1306,15 @@ export default grammar({
           // A block comment, except one starting with `/*!`, which MySQL executes.
           // oxlint-disable-next-line no-control-regex -- excludes NUL.
           /\/\*(\*|[^!*\u0000][^*\u0000]*\*)(\*|[^*/\u0000][^*\u0000]*\*)*\//,
-          // A `/*!` comment gated to a version above 9.0, which MySQL 8.4 skips, such as the `/*!999999\- enable the
-          // sandbox mode */` line that MariaDB's dump tools wrote.
+          // A `/*!` comment gated to version 9.0 or later, which MySQL 8.4 skips, such as the `/*!999999\- enable the
+          // sandbox mode */` line that MariaDB's dump tools wrote. MySQL reads six version digits only before white
+          // space and five otherwise.
           // oxlint-disable-next-line no-control-regex -- excludes NUL.
-          /\/\*!(0?9[0-9]{4}|[1-9][0-9]{5})[^*\u0000]*\*+([^*/\u0000][^*\u0000]*\*+)*\//
+          /\/\*!(9[0-9]{4}|(09|[1-9][0-9])[0-9]{4}\s)[^*\u0000]*\*+([^*/\u0000][^*\u0000]*\*+)*\//
         )
       ),
 
-    _version_comment_start: () => /\/\*![0-9]*/,
+    _version_comment_start: () => /\/\*!([0-9]{6}\s|[0-9]{5})?/,
 
     _version_comment_end: () => '*/',
   },
