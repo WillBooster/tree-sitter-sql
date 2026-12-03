@@ -323,6 +323,27 @@ static bool scan_json_options(TSLexer *lexer) {
   return found;
 }
 
+// Whether what follows a spaced `% TYPE` ends a routine's parameter or return type, which a column named type after a
+// modulo or similarity operator rarely does: a parameter separator, a routine option, or AS before the routine body.
+static bool ends_routine_type(TSLexer *lexer) {
+  static const char *const options[] = {"default", "language", "immutable", "stable", "volatile", "strict", "security",
+                                        "returns", "cost", "rows", "parallel", "called", "leakproof", "window",
+                                        "set", "support", "transform", "begin"};
+  char word[16];
+  while (is_space(lexer->lookahead)) advance(lexer);
+  int32_t c = lexer->lookahead;
+  if (c == ',' || c == ')') return true;
+  if (!read_word(lexer, word)) return false;
+  if (strcmp(word, "as") == 0) {
+    while (is_space(lexer->lookahead)) advance(lexer);
+    return lexer->lookahead == '\'' || lexer->lookahead == '$';
+  }
+  for (unsigned i = 0; i < sizeof options / sizeof options[0]; i++) {
+    if (strcmp(word, options[i]) == 0) return true;
+  }
+  return false;
+}
+
 // `%TYPE` or `%ROWTYPE` after a type, with optional white space after `%`, read word by word so that a modulo such as
 // `x::int % type_id` keeps its operand. A `%` that starts a longer operator, such as `%>`, is read as that operator.
 static bool scan_type_reference(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
@@ -332,11 +353,12 @@ static bool scan_type_reference(Scanner *scanner, TSLexer *lexer, const bool *va
     scanner->pure_pm_end = 0;
     return scan_operator(scanner, lexer, valid_symbols, '%');
   }
+  bool spaced = is_space(lexer->lookahead);
   while (is_space(lexer->lookahead)) advance(lexer);
   if (!read_word(lexer, word) || (strcmp(word, "type") != 0 && strcmp(word, "rowtype") != 0)) return false;
   lexer->mark_end(lexer);
   lexer->result_symbol = TYPE_REFERENCE;
-  return true;
+  return !spaced || ends_routine_type(lexer);
 }
 
 void *tree_sitter_postgresql_external_scanner_create(void) { return ts_calloc(1, sizeof(Scanner)); }
