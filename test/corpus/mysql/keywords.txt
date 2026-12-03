@@ -443,6 +443,7 @@ Columns named escape and LIKE ESCAPE
 CREATE TABLE t (escape CHAR(1));
 SELECT escape, a LIKE 'x!%' ESCAPE '!' x, c AS escape FROM t;
 SELECT escape.a FROM t escape;
+SELECT x escape FROM t;
 
 --------------------------------------------------------------------------------
 
@@ -485,4 +486,14 @@ SELECT escape.a FROM t escape;
         (table
           (qualified_name
             (identifier))
-          (identifier))))))
+          (identifier)))))
+  (select_statement
+    (select_core
+      (result_column
+        (column_reference
+          (identifier))
+        (identifier))
+      (from_clause
+        (table
+          (qualified_name
+            (identifier)))))))

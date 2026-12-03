@@ -188,8 +188,6 @@ export default grammar({
   reserved: {
     global: () => RESERVED.map(keywordPattern),
     none: () => [],
-    // ESCAPE after a LIKE pattern in a result column starts its escape clause rather than an alias without AS.
-    implicit_alias: () => [...RESERVED, 'ESCAPE'].map(keywordPattern),
   },
 
   supertypes: ($) => [$._statement],
@@ -796,7 +794,7 @@ export default grammar({
         keyword('SQL_CALC_FOUND_ROWS')
       ),
 
-    result_column: ($) => seq(field('value', $._expression), optional($._result_column_alias)),
+    result_column: ($) => seq(field('value', $._expression), optional($._alias)),
 
     all_columns: ($) =>
       seq(
@@ -806,14 +804,13 @@ export default grammar({
         '*'
       ),
 
-    // After an expression, which may be a LIKE pattern, an alias without AS may not be ESCAPE.
-    _result_column_alias: ($) =>
-      choice(
-        seq(keyword('AS'), field('alias', choice($._name, $.string_literal))),
-        field('alias', choice(reserved('implicit_alias', $.identifier), $.quoted_identifier, $.string_literal))
+    // ESCAPE lexes as a keyword wherever it may follow a LIKE pattern, so an alias accepts the keyword as a name; the
+    // token after it tells the two apart.
+    _alias: ($) =>
+      seq(
+        optional(keyword('AS')),
+        field('alias', choice($._name, $.string_literal, alias(keyword('ESCAPE'), $.identifier)))
       ),
-
-    _alias: ($) => seq(optional(keyword('AS')), field('alias', choice($._name, $.string_literal))),
 
     into_clause: ($) =>
       seq(
