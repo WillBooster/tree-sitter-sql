@@ -1491,7 +1491,9 @@ export default grammar({
       ),
 
     _argument_tail: ($) =>
-      prec.right(seq(choice($._word, $.quoted_identifier, $.string_literal, ':'), repeat($._element_token))),
+      prec.right(
+        seq(choice($._word, $.quoted_identifier, $.string_literal, $.numeric_literal, ':'), repeat($._element_token))
+      ),
 
     _call_suffix: ($) =>
       choice(
