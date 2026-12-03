@@ -4266,6 +4266,10 @@
         {
           "type": "string_literal",
           "named": true
+        },
+        {
+          "type": "with_clause",
+          "named": true
         }
       ]
     }
@@ -9187,6 +9191,10 @@
   },
   {
     "type": "MATERIALIZED",
+    "named": false
+  },
+  {
+    "type": "MERGE",
     "named": false
   },
   {

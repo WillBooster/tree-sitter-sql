@@ -819,3 +819,42 @@ SECURITY LABEL ON VIEW active_users IS NULL;
     (identifier)
     (identifier)
     (null)))
+
+================================================================================
+MERGE after common table expressions
+:language(postgresql)
+================================================================================
+
+WITH b AS (SELECT id FROM n) MERGE INTO items t USING b s ON t.id = s.id WHEN MATCHED THEN DELETE;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (generic_statement
+    (with_clause
+      (common_table_expression
+        (identifier)
+        (select_statement
+          (select_clause
+            (select_target
+              (column_reference
+                (identifier)))
+            (from_clause
+              (table_reference
+                (qualified_name
+                  (identifier))))))))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)))

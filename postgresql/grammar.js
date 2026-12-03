@@ -186,7 +186,11 @@ export default grammar({
     // =========================================================================
 
     generic_statement: ($) =>
-      seq(choice($._generic_word, createHead(), keyword('ALTER'), keyword('DROP')), optional($._generic_tail)),
+      choice(
+        seq(choice($._generic_word, createHead(), keyword('ALTER'), keyword('DROP')), optional($._generic_tail)),
+        // MERGE, which may follow common table expressions as the structured statements do.
+        seq($.with_clause, keyword('MERGE'), $._generic_tail)
+      ),
 
     _generic_tail: ($) => repeat1(choice($._generic_token, ',')),
 
