@@ -225,6 +225,7 @@ export default grammar({
         $.create_trigger_statement,
         $.create_event_statement,
         $.alter_event_statement,
+        alias($._alter_view_statement, $.generic_statement),
         $.drop_statement,
         $.set_statement,
         $.use_statement,
@@ -437,11 +438,27 @@ export default grammar({
         field('body', $._body_statement)
       ),
 
+    // ALTER with the definer and security options of an event or view, which tools such as HeidiSQL write.
+    _alter_head: ($) =>
+      seq(
+        keyword('ALTER'),
+        repeat(
+          choice(
+            seq(keyword('ALGORITHM'), '=', word($)),
+            seq(keyword('DEFINER'), '=', $.user_name),
+            seq(keywords('SQL SECURITY'), word($))
+          )
+        )
+      ),
+
+    // ALTER VIEW keeps its options and query as tokens.
+    _alter_view_statement: ($) => seq($._alter_head, keyword('VIEW'), repeat($._generic_token)),
+
     // ALTER EVENT with a new body keeps its options as tokens but parses the body, which may hold semicolons.
     alter_event_statement: ($) =>
       prec.right(
         seq(
-          keyword('ALTER'),
+          $._alter_head,
           keyword('EVENT'),
           field('name', $.qualified_name),
           optional(seq(choice(word($), keyword('ON')), repeat($._generic_token))),

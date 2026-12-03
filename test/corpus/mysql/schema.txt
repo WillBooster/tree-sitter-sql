@@ -594,7 +594,6 @@ DROP EVENT IF EXISTS ev_cleanup;
     (identifier)
     (identifier)
     (identifier)
-    (identifier)
     (identifier))
   (drop_statement
     (if_exists)

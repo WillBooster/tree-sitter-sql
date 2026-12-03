@@ -124,6 +124,15 @@
           "name": "alter_event_statement"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_alter_view_statement"
+          },
+          "named": true,
+          "value": "generic_statement"
+        },
+        {
           "type": "SYMBOL",
           "name": "drop_statement"
         },
@@ -2358,6 +2367,137 @@
         }
       ]
     },
+    "_alter_head": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Aa][Ll][Tt][Ee][Rr]"
+          },
+          "named": false,
+          "value": "ALTER"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Aa][Ll][Gg][Oo][Rr][Ii][Tt][Hh][Mm]"
+                    },
+                    "named": false,
+                    "value": "ALGORITHM"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "="
+                  },
+                  {
+                    "type": "RESERVED",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "identifier"
+                    },
+                    "context_name": "none"
+                  }
+                ]
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Dd][Ee][Ff][Ii][Nn][Ee][Rr]"
+                    },
+                    "named": false,
+                    "value": "DEFINER"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "="
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "user_name"
+                  }
+                ]
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "PATTERN",
+                          "value": "[Ss][Qq][Ll]"
+                        },
+                        "named": false,
+                        "value": "SQL"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "PATTERN",
+                          "value": "[Ss][Ee][Cc][Uu][Rr][Ii][Tt][Yy]"
+                        },
+                        "named": false,
+                        "value": "SECURITY"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "RESERVED",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "identifier"
+                    },
+                    "context_name": "none"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "_alter_view_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_alter_head"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Vv][Ii][Ee][Ww]"
+          },
+          "named": false,
+          "value": "VIEW"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_generic_token"
+          }
+        }
+      ]
+    },
     "alter_event_statement": {
       "type": "PREC_RIGHT",
       "value": 0,
@@ -2365,13 +2505,8 @@
         "type": "SEQ",
         "members": [
           {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Aa][Ll][Tt][Ee][Rr]"
-            },
-            "named": false,
-            "value": "ALTER"
+            "type": "SYMBOL",
+            "name": "_alter_head"
           },
           {
             "type": "ALIAS",

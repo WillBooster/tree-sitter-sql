@@ -1295,6 +1295,7 @@ ALTER EVENT with options and a compound body
 ================================================================================
 
 ALTER EVENT e ON SCHEDULE EVERY 1 DAY ENABLE;
+ALTER DEFINER=`jobs`@`localhost` EVENT cleanup ON SCHEDULE EVERY 1 DAY DO BEGIN DELETE FROM a; DELETE FROM b; END;
 ALTER EVENT cleanup DO BEGIN SET @count = 0; DELETE FROM staging; END;
 
 --------------------------------------------------------------------------------
@@ -1308,6 +1309,25 @@ ALTER EVENT cleanup DO BEGIN SET @count = 0; DELETE FROM staging; END;
     (numeric_literal)
     (identifier)
     (identifier))
+  (alter_event_statement
+    (user_name
+      (quoted_identifier)
+      (variable))
+    (qualified_name
+      (identifier))
+    (identifier)
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (block
+      (delete_statement
+        (table
+          (qualified_name
+            (identifier))))
+      (delete_statement
+        (table
+          (qualified_name
+            (identifier))))))
   (alter_event_statement
     (qualified_name
       (identifier))
@@ -1332,11 +1352,8 @@ ALTER DEFINER = CURRENT_USER SQL SECURITY INVOKER VIEW active_orders AS SELECT i
 
 (source_file
   (generic_statement
-    (identifier)
-    (identifier)
-    (identifier)
-    (identifier)
-    (identifier)
+    (user_name
+      (identifier))
     (identifier)
     (identifier)
     (identifier)
