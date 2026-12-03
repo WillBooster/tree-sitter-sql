@@ -1385,3 +1385,36 @@ FROM customers t, customers c;
           (identifier))))))
 
 
+
+================================================================================
+COLLATE in expressions
+:language(oracle)
+================================================================================
+
+SELECT a FROM t WHERE name COLLATE BINARY_CI = 'x' ORDER BY a COLLATE BINARY_CI;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_item
+        (column_reference
+          (identifier)))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))))
+      (where_clause
+        (binary_expression
+          (collate_expression
+            (column_reference
+              (identifier))
+            (identifier))
+          (string_literal))))
+    (order_by_clause
+      (ordering_term
+        (collate_expression
+          (column_reference
+            (identifier))
+          (identifier))))))

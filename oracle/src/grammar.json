@@ -9486,6 +9486,10 @@
         {
           "type": "SYMBOL",
           "name": "at_time_zone_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "collate_expression"
         }
       ]
     },
@@ -10290,6 +10294,32 @@
         ]
       }
     },
+    "collate_expression": {
+      "type": "PREC_LEFT",
+      "value": 10,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_expression"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[Cc][Oo][Ll][Ll][Aa][Tt][Ee]"
+            },
+            "named": false,
+            "value": "COLLATE"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_name"
+          }
+        ]
+      }
+    },
     "quantified_expression": {
       "type": "SEQ",
       "members": [
@@ -10531,7 +10561,7 @@
     },
     "member_expression": {
       "type": "PREC",
-      "value": 10,
+      "value": 11,
       "content": {
         "type": "SEQ",
         "members": [
@@ -10577,7 +10607,7 @@
     },
     "cursor_attribute": {
       "type": "PREC",
-      "value": 10,
+      "value": 11,
       "content": {
         "type": "SEQ",
         "members": [
@@ -10607,7 +10637,7 @@
     },
     "function_call": {
       "type": "PREC",
-      "value": 10,
+      "value": 11,
       "content": {
         "type": "SEQ",
         "members": [

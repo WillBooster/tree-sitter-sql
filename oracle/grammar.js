@@ -23,7 +23,8 @@ const PREC = {
   UNARY: 7,
   EXPONENT: 8,
   AT_TIME_ZONE: 9,
-  POSTFIX: 10,
+  COLLATE: 10,
+  POSTFIX: 11,
 };
 
 // The words of Oracle's reserved words (`V$RESERVED_WORDS.RESERVED = 'Y'`) that this grammar uses as keywords.
@@ -1152,7 +1153,8 @@ export default grammar({
         $.like_expression,
         $.between_expression,
         $.in_expression,
-        $.at_time_zone_expression
+        $.at_time_zone_expression,
+        $.collate_expression
       ),
 
     _primary: ($) =>
@@ -1250,6 +1252,8 @@ export default grammar({
         PREC.AT_TIME_ZONE,
         seq($._expression, keyword('AT'), choice(keyword('LOCAL'), seq(keywords('TIME ZONE'), $._expression)))
       ),
+
+    collate_expression: ($) => prec.left(PREC.COLLATE, seq($._expression, keyword('COLLATE'), $._name)),
 
     quantified_expression: ($) =>
       seq(choice(keyword('ANY'), keyword('SOME'), keyword('ALL')), choice($.subquery, $.expression_list)),
