@@ -140,8 +140,9 @@ PARALLEL 4;
         (identifier)
         (column_list
           (identifier))
-        (object_name
-          (identifier))
+        (identifier)
+        (identifier)
+        (identifier)
         (identifier)
         (identifier)
         (identifier))
@@ -1791,6 +1792,7 @@ Key constraints using existing qualified indexes
 
 ALTER TABLE "APP"."ORDERS" ADD CONSTRAINT "ORDERS_PK" PRIMARY KEY ("ID") USING INDEX "APP"."ORDERS_PK_IDX" ENABLE;
 ALTER TABLE orders ADD CONSTRAINT orders_pk PRIMARY KEY (id) USING INDEX TABLESPACE "DataIndexes" ENABLE;
+ALTER TABLE orders ADD CONSTRAINT orders_pk PRIMARY KEY (id) USING INDEX PCTFREE 10 ENABLE;
 
 --------------------------------------------------------------------------------
 
@@ -1803,9 +1805,10 @@ ALTER TABLE orders ADD CONSTRAINT orders_pk PRIMARY KEY (id) USING INDEX TABLESP
       (quoted_identifier)
       (column_list
         (quoted_identifier))
-      (object_name
-        (quoted_identifier)
-        (quoted_identifier))
+      (identifier)
+      (identifier)
+      (quoted_identifier)
+      (quoted_identifier)
       (identifier)))
   (alter_table_statement
     (object_name
@@ -1814,9 +1817,22 @@ ALTER TABLE orders ADD CONSTRAINT orders_pk PRIMARY KEY (id) USING INDEX TABLESP
       (identifier)
       (column_list
         (identifier))
-      (object_name
-        (identifier))
+      (identifier)
+      (identifier)
+      (identifier)
       (quoted_identifier)
+      (identifier)))
+  (alter_table_statement
+    (object_name
+      (identifier))
+    (table_constraint
+      (identifier)
+      (column_list
+        (identifier))
+      (identifier)
+      (identifier)
+      (identifier)
+      (numeric_literal)
       (identifier))))
 
 ================================================================================
