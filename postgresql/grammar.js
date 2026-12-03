@@ -490,7 +490,14 @@ export default grammar({
       ),
 
     // A body in standard SQL holds data manipulation statements only, so the END that closes it cannot start one.
-    atomic_body: ($) => seq(keywords('BEGIN ATOMIC'), repeat(seq(optional($._dml_statement), ';')), keyword('END')),
+    atomic_body: ($) =>
+      seq(
+        keywords('BEGIN ATOMIC'),
+        repeat(seq(optional(choice($._dml_statement, $.return_statement)), ';')),
+        keyword('END')
+      ),
+
+    return_statement: ($) => seq(keyword('RETURN'), $._expression),
 
     returns_clause: ($) =>
       seq(

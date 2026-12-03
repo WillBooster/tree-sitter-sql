@@ -2102,3 +2102,38 @@ CREATE TABLE t (a int, CONSTRAINT nn NOT NULL a);
       (identifier))
     (table_constraint
       (identifier))))
+
+================================================================================
+SQL-standard function body with RETURN
+:language(postgresql)
+================================================================================
+
+CREATE FUNCTION f(a int) RETURNS int BEGIN ATOMIC INSERT INTO log VALUES (a); RETURN a + 1; END;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_function_statement
+    (qualified_name
+      (identifier))
+    (parameter
+      (identifier)
+      (type_name
+        (identifier)))
+    (returns_clause
+      (type_name
+        (identifier)))
+    (atomic_body
+      (insert_statement
+        (qualified_name
+          (identifier))
+        (select_statement
+          (values_clause
+            (row
+              (column_reference
+                (identifier))))))
+      (return_statement
+        (binary_expression
+          (column_reference
+            (identifier))
+          (numeric_literal))))))

@@ -3445,8 +3445,17 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "_dml_statement"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_dml_statement"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "return_statement"
+                      }
+                    ]
                   },
                   {
                     "type": "BLANK"
@@ -3468,6 +3477,24 @@
           },
           "named": false,
           "value": "END"
+        }
+      ]
+    },
+    "return_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Rr][Ee][Tt][Uu][Rr][Nn]"
+          },
+          "named": false,
+          "value": "RETURN"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_expression"
         }
       ]
     },
