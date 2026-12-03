@@ -922,11 +922,11 @@ INSERT INTO archive TABLE public.orders;
           (identifier))))))
 
 ================================================================================
-ROWS FROM with ordinality
+ROWS FROM with ordinality and a column collation
 :language(postgresql)
 ================================================================================
 
-SELECT 1 FROM ROWS FROM (jsonb_to_recordset(d."Tags") AS (name text, value text)) WITH ORDINALITY AS t, rows from_source;
+SELECT 1 FROM ROWS FROM (jsonb_to_recordset(d."Tags") AS (name text COLLATE "C", value text)) WITH ORDINALITY AS t, rows from_source;
 
 --------------------------------------------------------------------------------
 
@@ -948,6 +948,9 @@ SELECT 1 FROM ROWS FROM (jsonb_to_recordset(d."Tags") AS (name text, value text)
             (identifier)
             (type_name
               (identifier))
+            (collate_clause
+              (qualified_name
+                (quoted_identifier)))
             (identifier)
             (type_name
               (identifier))))

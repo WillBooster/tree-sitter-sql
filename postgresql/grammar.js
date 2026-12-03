@@ -890,7 +890,7 @@ export default grammar({
         seq(keyword('AS'), $.column_definition_list)
       ),
 
-    column_definition_list: ($) => parens(commaSep1(seq($._name, $.type_name))),
+    column_definition_list: ($) => parens(commaSep1(seq($._name, $.type_name, optional($.collate_clause)))),
 
     where_clause: ($) => seq(keyword('WHERE'), field('condition', $._expression)),
 
