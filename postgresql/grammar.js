@@ -957,7 +957,7 @@ export default grammar({
     ordering_term: ($) =>
       seq(
         field('value', $._expression),
-        optional(choice($._sort_direction, seq(keyword('USING'), $._operator))),
+        optional(choice($._sort_direction, seq(keyword('USING'), choice($._operator, $.operator_invocation)))),
         optional($._nulls_order)
       ),
 

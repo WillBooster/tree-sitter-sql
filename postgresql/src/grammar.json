@@ -8662,8 +8662,17 @@
                       "value": "USING"
                     },
                     {
-                      "type": "SYMBOL",
-                      "name": "_operator"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_operator"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "operator_invocation"
+                        }
+                      ]
                     }
                   ]
                 }

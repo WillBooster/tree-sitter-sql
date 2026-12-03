@@ -373,7 +373,7 @@ ORDER BY USING operator, LIMIT, OFFSET, and FETCH WITH TIES
 :language(postgresql)
 ================================================================================
 
-SELECT a, b FROM t ORDER BY a USING < NULLS FIRST, b DESC NULLS LAST OFFSET 10 ROWS FETCH NEXT 20 ROWS WITH TIES;
+SELECT a, b FROM t ORDER BY a USING < NULLS FIRST, b DESC NULLS LAST, c USING OPERATOR(pg_catalog.>) OFFSET 10 ROWS FETCH NEXT 20 ROWS WITH TIES;
 
 --------------------------------------------------------------------------------
 
@@ -396,6 +396,11 @@ SELECT a, b FROM t ORDER BY a USING < NULLS FIRST, b DESC NULLS LAST OFFSET 10 R
           (identifier)))
       (ordering_term
         (column_reference
+          (identifier)))
+      (ordering_term
+        (column_reference
+          (identifier))
+        (operator_invocation
           (identifier))))
     (offset_clause
       (numeric_literal))

@@ -6057,6 +6057,10 @@
         {
           "type": "custom_operator",
           "named": true
+        },
+        {
+          "type": "operator_invocation",
+          "named": true
         }
       ]
     }
