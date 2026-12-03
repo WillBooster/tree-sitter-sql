@@ -1227,7 +1227,7 @@ export default grammar({
           PREC.IS,
           seq(
             field('left', $._expression),
-            field('operator', $._is_operator),
+            field('operator', seq(keyword('IS'), optional(keyword('NOT')))),
             field(
               'right',
               alias(
