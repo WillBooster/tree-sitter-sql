@@ -361,7 +361,7 @@ export default grammar({
 
     from_clause: ($) => seq(keyword('FROM'), commaSep1($._table_expression)),
 
-    _table_expression: ($) => choice($._table_primary, $.pivot_table, $.join),
+    _table_expression: ($) => choice($._table_primary, $.join),
 
     pivot_table: ($) => seq($._table_primary, $.pivot_clause, optional($._alias)),
 
@@ -371,7 +371,8 @@ export default grammar({
         seq($.subquery, optional($._alias)),
         seq(keyword('LATERAL'), $.subquery, optional($._alias)),
         seq(alias($._table_call, $.function_call), optional($._alias)),
-        parens($.join)
+        parens($.join),
+        $.pivot_table
       ),
 
     table_reference: ($) =>

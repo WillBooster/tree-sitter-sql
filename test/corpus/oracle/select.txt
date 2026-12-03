@@ -608,6 +608,7 @@ PIVOT and UNPIVOT kept as tokens
 SELECT r.reads FROM (SELECT name, value FROM stats) s PIVOT (SUM(s.value) FOR name IN ('reads' AS reads)) r;
 SELECT * FROM TABLE(totals()) UNPIVOT INCLUDE NULLS (amount FOR quarter IN (q1, q2)) u;
 SELECT pivot.a FROM t pivot;
+SELECT d.id FROM dept d JOIN sales PIVOT (SUM(amount) FOR quarter IN ('Q1' AS q1)) p ON d.id = p.id;
 
 --------------------------------------------------------------------------------
 
@@ -681,7 +682,43 @@ SELECT pivot.a FROM t pivot;
         (table_reference
           (object_name
             (identifier))
-          (identifier))))))
+          (identifier)))))
+  (select_statement
+    (select_core
+      (select_item
+        (column_reference
+          (identifier)
+          (identifier)))
+      (from_clause
+        (join
+          (table_reference
+            (object_name
+              (identifier))
+            (identifier))
+          (pivot_table
+            (table_reference
+              (object_name
+                (identifier)))
+            (pivot_clause
+              (token_group
+                (identifier)
+                (token_group
+                  (identifier))
+                (identifier)
+                (identifier)
+                (identifier)
+                (token_group
+                  (string_literal)
+                  (identifier)
+                  (identifier))))
+            (identifier))
+          (binary_expression
+            (column_reference
+              (identifier)
+              (identifier))
+            (column_reference
+              (identifier)
+              (identifier))))))))
 
 ================================================================================
 WITH function before a common table expression

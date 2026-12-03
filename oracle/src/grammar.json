@@ -1594,10 +1594,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "pivot_table"
-        },
-        {
-          "type": "SYMBOL",
           "name": "join"
         }
       ]
@@ -1727,6 +1723,10 @@
               "value": ")"
             }
           ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "pivot_table"
         }
       ]
     },

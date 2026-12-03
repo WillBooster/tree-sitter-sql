@@ -6208,6 +6208,10 @@
             "named": true
           },
           {
+            "type": "pivot_table",
+            "named": true
+          },
+          {
             "type": "quoted_identifier",
             "named": true
           },
@@ -6844,6 +6848,10 @@
           },
           {
             "type": "join",
+            "named": true
+          },
+          {
+            "type": "pivot_table",
             "named": true
           },
           {
@@ -7825,6 +7833,10 @@
         },
         {
           "type": "pivot_clause",
+          "named": true
+        },
+        {
+          "type": "pivot_table",
           "named": true
         },
         {
