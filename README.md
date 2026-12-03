@@ -28,8 +28,10 @@ the small DSL helpers in `common/common.mjs`:
 `sqlite` rejects what SQLite's parser grammar and tokenizer reject, plus single-clause shape checks; semantic,
 compile-time, scope, label, numeric-range, limit, catalog, and cross-clause errors are accepted without `ERROR` nodes.
 The other three grammars favor size and speed over completeness: they target the SQL found in application code and
-schema scripts, give structured trees to its common statements, and parse any other statement as a `generic_statement`
-of words, literals, operators, and parenthesized groups up to the next statement terminator. Rarely written clauses
+schema scripts, give structured trees to its common statements, and parse most other statements as a
+`generic_statement` of words, literals, operators, and parenthesized groups up to the next statement terminator; a
+statement whose body is in another language, such as Oracle's CREATE JAVA SOURCE or CREATE MLE MODULE with inline
+code, is not one of them. Rarely written clauses
 inside structured statements (such as Oracle's MODEL, MATCH_RECOGNIZE, and PIVOT, or PostgreSQL's GROUP BY DISTINCT
 and WHERE CURRENT OF) yield `ERROR` nodes, and some invalid input parses without them:
 
