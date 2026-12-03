@@ -1056,16 +1056,20 @@ export default grammar({
 
     // An argument, or the keyword-separated arguments of CAST, CONVERT, EXTRACT, SUBSTRING, and TRIM.
     _call_argument: ($) =>
-      seq(
-        $._expression,
-        optional(
-          choice(
-            seq(keyword('AS'), $.data_type),
-            seq(keyword('USING'), choice(word($), $.string_literal)),
-            seq(keyword('FROM'), $._expression, optional(seq(keyword('FOR'), $._expression))),
-            seq(keyword('FOR'), $._expression)
+      choice(
+        seq(
+          $._expression,
+          optional(
+            choice(
+              seq(keyword('AS'), $.data_type),
+              seq(keyword('USING'), choice(word($), $.string_literal)),
+              seq(keyword('FROM'), $._expression, optional(seq(keyword('FOR'), $._expression))),
+              seq(keyword('FOR'), $._expression)
+            )
           )
-        )
+        ),
+        // TRIM without a removal string, such as `TRIM(LEADING FROM s)`.
+        seq(keyword('FROM'), $._expression)
       ),
 
     over_clause: ($) => seq(keyword('OVER'), choice($._name, seq('(', optional($.window_definition), ')'))),
