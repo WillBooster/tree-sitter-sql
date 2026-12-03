@@ -1356,7 +1356,30 @@ export default grammar({
           choice(
             $.null,
             $.boolean_literal,
-            // One token, so that WITH does not follow every IS predicate.
+            // IS JSON FORMAT JSON and IS JSON WITH UNIQUE KEYS are tokens, so that their words do not follow every IS
+            // predicate.
+            alias(
+              token(
+                seq(
+                  keywordPattern('JSON'),
+                  /\s+/,
+                  keywordPattern('FORMAT'),
+                  /\s+/,
+                  keywordPattern('JSON'),
+                  optional(
+                    seq(
+                      /\s+/,
+                      choice(keywordPattern('WITH'), keywordPattern('WITHOUT')),
+                      /\s+/,
+                      keywordPattern('UNIQUE'),
+                      /\s+/,
+                      keywordPattern('KEYS')
+                    )
+                  )
+                )
+              ),
+              'JSON FORMAT JSON'
+            ),
             seq(
               alias(
                 token(
