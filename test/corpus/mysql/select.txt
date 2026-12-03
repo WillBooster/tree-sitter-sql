@@ -516,7 +516,7 @@ SELECT * FROM a JOIN b CROSS JOIN c INNER JOIN d;
               (identifier))))))))
 
 ================================================================================
-INTERSECT precedence over UNION and EXCEPT, FOR UPDATE INTO, PRIMARY index hint, ODBC escape, nested joins, and FULL alias
+INTERSECT precedence over UNION, FOR UPDATE INTO, index hint, nested joins, and FULL alias
 :language(mysql)
 ================================================================================
 

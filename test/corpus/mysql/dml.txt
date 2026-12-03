@@ -66,7 +66,7 @@ INSERT INTO users VALUES ROW(1, 'Alice', DEFAULT), ROW(2, 'Bob', 1);
         (numeric_literal)))))
 
 ================================================================================
-INSERT SET, INSERT SELECT, INSERT TABLE, and empty VALUES
+INSERT SET, INSERT SELECT, and empty VALUE
 :language(mysql)
 ================================================================================
 

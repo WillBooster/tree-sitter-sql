@@ -773,7 +773,7 @@ SELECT a BETWEEN 1 AND b LIKE c ESCAPE '\\', x BETWEEN 1 AND 2 = 0, a BETWEEN b 
               (identifier))))))))
 
 ================================================================================
-CAST with DOUBLE PRECISION, AT TIME ZONE, and CHAR BINARY attributes
+CAST with DOUBLE PRECISION and CHAR BINARY attributes
 :language(mysql)
 ================================================================================
 
