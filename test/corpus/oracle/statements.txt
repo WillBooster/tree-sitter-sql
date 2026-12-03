@@ -1128,6 +1128,8 @@ Object types with OID and AUTHID
 
 CREATE TYPE u AUTHID CURRENT_USER AS OBJECT (a NUMBER);
 /
+CREATE OR REPLACE TYPE t OID '19A57209ECB73F91E03400400B40BBE3' AS OBJECT (a NUMBER);
+/
 
 --------------------------------------------------------------------------------
 
@@ -1137,6 +1139,15 @@ CREATE TYPE u AUTHID CURRENT_USER AS OBJECT (a NUMBER);
       (identifier))
     (identifier)
     (identifier)
+    (identifier)
+    (token_group
+      (identifier)
+      (identifier)))
+  (create_type_statement
+    (object_name
+      (identifier))
+    (identifier)
+    (string_literal)
     (identifier)
     (token_group
       (identifier)
