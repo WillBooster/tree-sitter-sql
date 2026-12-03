@@ -46,7 +46,12 @@ const DialectSuites: Record<string, DialectChecks> = {
       ['unclosed block comment', (lines) => 'SELECT /* hello\n'.repeat(lines), 'comment'],
     ],
     cpuTimeCases: [
-      ['unfinished CREATE TABLE with line comments', (count) => `CREATE TABLE t (${'a--x\n'.repeat(count)}`, 500, 5000],
+      [
+        'unfinished CREATE TABLE with line comments',
+        (count) => `CREATE TABLE t (${'a--x\n'.repeat(count)}`,
+        20_000,
+        200_000,
+      ],
     ],
   },
   postgresql: {

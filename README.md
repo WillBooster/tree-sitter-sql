@@ -25,22 +25,29 @@ helpers in `common/common.mjs`:
 | [MySQL](https://dev.mysql.com/doc/refman/8.4/en/sql-statements.html) 8.4                     | `mysql/`      | `tree-sitter-mysql.wasm`      | `LANGUAGE_MYSQL`, `MYSQL_NODE_TYPES`           | `mysql`       |
 | [Oracle Database](https://docs.oracle.com/en/database/oracle/oracle-database/23/sqlrf/) 23ai | `oracle/`     | `tree-sitter-oracle.wasm`     | `LANGUAGE_ORACLE`, `ORACLE_NODE_TYPES`         | `oracle`      |
 
-All four grammars reject what each server's parser grammar and lexer reject (unrecognized tokens, incomplete input,
-syntax errors, raw NUL bytes, and client CLI directives) plus single-clause shape checks. Semantic, compile-time, scope,
-label, numeric-range, limit, catalog, and cross-clause errors are accepted without `ERROR` nodes:
+`sqlite` rejects what SQLite's parser grammar and tokenizer reject, plus single-clause shape checks; semantic,
+compile-time, scope, label, numeric-range, limit, catalog, and cross-clause errors are accepted without `ERROR` nodes.
+The other three grammars favor size and speed: they accept a superset of each server's syntax, give structured trees to
+the statements common in application code, and parse any other statement as a `generic_statement` of words, literals,
+operators, and parenthesized groups up to the next statement terminator:
 
 - `sqlite` follows SQLite's parser (`src/parse.y`) and tokenizer (`src/tokenize.c`) in its default build, except for
   `OVER` as an alias without `AS` before `WINDOW` after a non-call closing parenthesis (such as
   `SELECT (1) OVER WINDOW w AS ()`), a NUL character (which ends input for SQLite's C parser), and invalid UTF-8/UTF-16.
-- `postgresql` follows PostgreSQL 18's parser (`gram.y`) and lexer (`scan.l`). Client `psql` meta-commands (`\c`, `\i`)
-  yield syntax errors.
-- `mysql` follows MySQL 8.4's parser (`sql_yacc.yy`) and lexer (`sql_lex.cc`) in its default SQL mode, including stored
-  programs (`CREATE PROCEDURE`, `CREATE FUNCTION`, `CREATE TRIGGER`, `CREATE EVENT`) and executable versioned comments
-  (`/*! ... */` and `/*!50700 ... */`). Client `mysql` directives (`DELIMITER`, `SOURCE`) yield syntax errors.
-- `oracle` follows Oracle Database 23ai's documented SQL and embedded PL/SQL syntax (`CREATE TRIGGER`, `CREATE FUNCTION`,
-  `CREATE PROCEDURE`, `CREATE PACKAGE`, `CREATE TYPE`, anonymous `DECLARE`/`BEGIN` blocks, and inline `WITH` functions
-  and procedures). Client SQL*Plus directives (`REM`, `SET`, `CONNECT`, `PROMPT`, `SPOOL`, `@`, standalone `/`) yield
-  syntax errors.
+- `postgresql` targets PostgreSQL 18. Queries (WITH, set operations, window functions), INSERT (including ON CONFLICT
+  and RETURNING), UPDATE, DELETE, CREATE TABLE/INDEX/VIEW/MATERIALIZED VIEW/SEQUENCE/FUNCTION/PROCEDURE/TRIGGER, ALTER
+  TABLE, DROP, COMMENT ON, DO, CALL, and EXPLAIN are structured; GRANT, REVOKE, SET, and transaction statements have
+  their own node with a generic tail. Only PostgreSQL's reserved keywords are reserved. Client `psql` meta-commands
+  (`\c`, `\i`) yield syntax errors.
+- `mysql` targets MySQL 8.4 scripts and dumps in the default SQL mode. Queries, data manipulation, table and index
+  definitions, views, and stored programs (procedures, functions, triggers, events, and compound statements) are
+  structured. Executable versioned comments (`/*! ... */`) are read as SQL, and the `mysql` client's `DELIMITER`
+  command is supported, so scripts that define stored programs between `DELIMITER` lines parse.
+- `oracle` targets Oracle Database 23ai SQL and PL/SQL as found in application code. Queries, DML (including RETURNING
+  INTO and LOG ERRORS), CREATE/ALTER TABLE, CREATE INDEX/VIEW, DROP, COMMENT ON, and PL/SQL blocks, subprograms,
+  packages, triggers, and type bodies are structured. Storage, partitioning, and constraint-state clauses and the
+  keyword arguments of built-in functions are kept as token sequences. A `/` line after a terminated statement or
+  PL/SQL unit is accepted.
 
 ## Support Scope
 
