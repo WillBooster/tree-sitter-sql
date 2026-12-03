@@ -1982,3 +1982,30 @@ ALTER DEFAULT PRIVILEGES GRANT "select" ON TABLES TO public;
     (identifier)
     (identifier)
     (identifier)))
+
+================================================================================
+LIKE INCLUDING ALL and constraints attached to an existing index
+:language(postgresql)
+================================================================================
+
+CREATE TABLE clone (LIKE original INCLUDING ALL EXCLUDING INDEXES);
+ALTER TABLE t ADD CONSTRAINT u PRIMARY KEY USING INDEX i;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_table_statement
+    (qualified_name
+      (identifier))
+    (like_clause
+      (qualified_name
+        (identifier))
+      (identifier)))
+  (alter_table_statement
+    (qualified_name
+      (identifier))
+    (add_constraint
+      (constraint_name
+        (identifier))
+      (table_constraint
+        (identifier)))))

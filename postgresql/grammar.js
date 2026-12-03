@@ -9,7 +9,7 @@
 import { commaSep, commaSep1, keyword, keywordPattern, keywords } from '../common/common.mjs';
 
 // The CLI injects the DSL before loading this grammar.
-const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq } =
+const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
 const PREC = {
@@ -297,7 +297,7 @@ export default grammar({
       seq(
         keyword('LIKE'),
         field('table', $.qualified_name),
-        repeat(seq(choice(keyword('INCLUDING'), keyword('EXCLUDING')), $._name))
+        repeat(seq(choice(keyword('INCLUDING'), keyword('EXCLUDING')), choice($._name, keyword('ALL'))))
       ),
 
     column_definition: ($) => seq(field('name', $._name), field('type', $.type_name), repeat($._column_constraint)),
@@ -380,11 +380,14 @@ export default grammar({
 
     table_constraint: ($) =>
       choice(
-        seq(keywords('PRIMARY KEY'), $.column_list, optional($._index_parameters)),
-        seq(keyword('UNIQUE'), optional($._nulls_distinct), $.column_list, optional($._index_parameters)),
+        seq(keywords('PRIMARY KEY'), $._constraint_columns),
+        seq(keyword('UNIQUE'), optional($._nulls_distinct), $._constraint_columns),
         seq(keyword('CHECK'), parens($._expression), optional(keywords('NO INHERIT'))),
         seq(keyword('EXCLUDE'), repeat1($._generic_token))
       ),
+
+    _constraint_columns: ($) =>
+      choice(seq($.column_list, optional($._index_parameters)), seq(keywords('USING INDEX'), $._name)),
 
     _index_parameters: ($) =>
       repeat1(
@@ -793,7 +796,16 @@ export default grammar({
           $.parenthesized_select,
           $.parenthesized_join
         ),
-        optional($._table_alias)
+        optional($._table_alias),
+        optional($.tablesample_clause)
+      ),
+
+    tablesample_clause: ($) =>
+      seq(
+        keyword('TABLESAMPLE'),
+        field('method', $.qualified_name),
+        $.argument_list,
+        optional(seq(keyword('REPEATABLE'), parens($._expression)))
       ),
 
     table_reference: ($) => seq(optional(keyword('ONLY')), field('name', $.qualified_name), optional('*')),
@@ -941,7 +953,48 @@ export default grammar({
         optional(parens($.numeric_literal))
       ),
 
-    typed_literal: ($) => seq(field('type', $.qualified_name), field('value', $.string_literal)),
+    typed_literal: ($) =>
+      prec.right(
+        seq(
+          field('type', $.qualified_name),
+          // One token, so that a column before `WITH DATA` (`CREATE MATERIALIZED VIEW v AS SELECT a WITH DATA`) does not
+          // conflict with a literal of a type such as `TIMESTAMP WITH TIME ZONE`.
+          optional(
+            alias(
+              token(
+                seq(
+                  choice(keywordPattern('WITH'), keywordPattern('WITHOUT')),
+                  /\s+/,
+                  keywordPattern('TIME'),
+                  /\s+/,
+                  keywordPattern('ZONE')
+                )
+              ),
+              $.time_zone_suffix
+            )
+          ),
+          field('value', $.string_literal),
+          optional($.interval_fields)
+        )
+      ),
+
+    // The fields after an interval literal, such as `DAY TO SECOND(3)`.
+    interval_fields: ($) => prec.right(seq($._interval_field, optional(seq(keyword('TO'), $._interval_field)))),
+
+    _interval_field: ($) =>
+      prec.right(
+        seq(
+          choice(
+            keyword('YEAR'),
+            keyword('MONTH'),
+            keyword('DAY'),
+            keyword('HOUR'),
+            keyword('MINUTE'),
+            keyword('SECOND')
+          ),
+          optional(parens($.numeric_literal))
+        )
+      ),
 
     parenthesized_expression: ($) => parens($._expression),
 

@@ -748,3 +748,40 @@ SELECT a, count(*) FROM t GROUP BY (); (SELECT 1 INTO TEMP tmp_a) UNION SELECT 2
               (identifier)))
           (identifier)
           (boolean_literal))))))
+
+================================================================================
+TABLESAMPLE and typed literals of multi-word and interval types
+:language(postgresql)
+================================================================================
+
+SELECT TIMESTAMP WITH TIME ZONE '2020-01-01', INTERVAL '1 2' DAY TO SECOND(3) FROM t AS x TABLESAMPLE BERNOULLI (5) REPEATABLE (1);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_clause
+      (select_target
+        (typed_literal
+          (qualified_name
+            (identifier))
+          (time_zone_suffix)
+          (string_literal)))
+      (select_target
+        (typed_literal
+          (qualified_name
+            (identifier))
+          (string_literal)
+          (interval_fields
+            (numeric_literal))))
+      (from_clause
+        (table_reference
+          (qualified_name
+            (identifier)))
+        (identifier)
+        (tablesample_clause
+          (qualified_name
+            (identifier))
+          (argument_list
+            (numeric_literal))
+          (numeric_literal))))))
