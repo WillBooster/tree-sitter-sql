@@ -206,10 +206,9 @@ export default grammar({
         optional($._statement)
       ),
 
-    // The `mysql` client's DELIMITER command is not supported: DELIMITER is a keyword at a statement start, so a script
-    // that changes the delimiter yields an error there instead of reading the following statements into a generic
-    // statement. Only `DELIMITER ;` parses, and an unquoted run of semicolons such as `DELIMITER ;;` reads as it
-    // followed by empty statements.
+    // The `mysql` client's DELIMITER command is not supported: DELIMITER is a keyword at a statement start, so it does
+    // not begin a generic statement that would read the following statements into it. `DELIMITER ;` parses; a new
+    // delimiter starting with `;`, such as `;;`, reads as `DELIMITER ;` followed by more SQL; any other is an error.
     _delimiter_reset: () => seq(keyword('DELIMITER'), ';'),
 
     _statement: ($) =>
