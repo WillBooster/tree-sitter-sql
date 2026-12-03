@@ -626,11 +626,13 @@ UPDATE remote_orders@warehouse.example.com SET processed = 1;
         (numeric_literal)))))
 
 ================================================================================
-DML target aliased log
+DML target and query sources aliased log
 :language(oracle)
 ================================================================================
 
 DELETE FROM audit_log log WHERE log.id = 1;
+INSERT INTO log_archive SELECT log.id FROM audit_log log WHERE log.archived = 1;
+INSERT INTO log_archive SELECT log.id FROM (SELECT id FROM audit_log) log;
 
 --------------------------------------------------------------------------------
 
@@ -644,4 +646,45 @@ DELETE FROM audit_log log WHERE log.id = 1;
         (column_reference
           (identifier)
           (identifier))
-        (numeric_literal)))))
+        (numeric_literal))))
+  (insert_statement
+    (object_name
+      (identifier))
+    (select_statement
+      (select_core
+        (select_item
+          (column_reference
+            (identifier)
+            (identifier)))
+        (from_clause
+          (table_reference
+            (object_name
+              (identifier))
+            (identifier)))
+        (where_clause
+          (binary_expression
+            (column_reference
+              (identifier)
+              (identifier))
+            (numeric_literal))))))
+  (insert_statement
+    (object_name
+      (identifier))
+    (select_statement
+      (select_core
+        (select_item
+          (column_reference
+            (identifier)
+            (identifier)))
+        (from_clause
+          (subquery
+            (select_statement
+              (select_core
+                (select_item
+                  (column_reference
+                    (identifier)))
+                (from_clause
+                  (table_reference
+                    (object_name
+                      (identifier)))))))
+          (identifier))))))

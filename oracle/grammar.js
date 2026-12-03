@@ -141,7 +141,7 @@ export default grammar({
 
   supertypes: ($) => [$._statement],
 
-  conflicts: ($) => [[$._insert_into], [$.create_table_statement], [$.table_reference]],
+  conflicts: ($) => [[$._insert_into], [$.create_table_statement], [$.table_reference], [$._table_primary]],
 
   rules: {
     source_file: ($) => seq(repeat(choice(seq($._statement, ';'), $._plsql_unit, ';', '/')), optional($._statement)),
@@ -368,7 +368,7 @@ export default grammar({
     _table_primary: ($) =>
       choice(
         $.table_reference,
-        seq($.subquery, optional($._alias)),
+        seq($.subquery, optional(choice($._alias, $._keyword_alias))),
         seq(keyword('LATERAL'), $.subquery, optional($._alias)),
         seq(alias($._table_call, $.function_call), optional($._alias)),
         parens($.join),
@@ -414,7 +414,8 @@ export default grammar({
           alias(keyword('PARTITION'), $.identifier),
           alias(keyword('SUBPARTITION'), $.identifier),
           alias(keyword('PIVOT'), $.identifier),
-          alias(keyword('UNPIVOT'), $.identifier)
+          alias(keyword('UNPIVOT'), $.identifier),
+          alias(keyword('LOG'), $.identifier)
         )
       ),
 

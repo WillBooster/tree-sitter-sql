@@ -1641,8 +1641,17 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "SYMBOL",
-                  "name": "_alias"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_alias"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_keyword_alias"
+                    }
+                  ]
                 },
                 {
                   "type": "BLANK"
@@ -2139,6 +2148,20 @@
               },
               "named": false,
               "value": "UNPIVOT"
+            },
+            "named": true,
+            "value": "identifier"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[Ll][Oo][Gg]"
+              },
+              "named": false,
+              "value": "LOG"
             },
             "named": true,
             "value": "identifier"
@@ -12599,6 +12622,9 @@
     ],
     [
       "table_reference"
+    ],
+    [
+      "_table_primary"
     ]
   ],
   "precedences": [],
