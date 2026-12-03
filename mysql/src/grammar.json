@@ -6599,10 +6599,10 @@
       ]
     },
     "_alias": {
-      "type": "SEQ",
+      "type": "CHOICE",
       "members": [
         {
-          "type": "CHOICE",
+          "type": "SEQ",
           "members": [
             {
               "type": "ALIAS",
@@ -6614,7 +6614,21 @@
               "value": "AS"
             },
             {
-              "type": "BLANK"
+              "type": "FIELD",
+              "name": "alias",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_name"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "string_literal"
+                  }
+                ]
+              }
             }
           ]
         },
@@ -6625,8 +6639,16 @@
             "type": "CHOICE",
             "members": [
               {
+                "type": "RESERVED",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "identifier"
+                },
+                "context_name": "implicit_alias"
+              },
+              {
                 "type": "SYMBOL",
-                "name": "_name"
+                "name": "quoted_identifier"
               },
               {
                 "type": "SYMBOL",
@@ -10910,7 +10932,434 @@
       },
       {
         "type": "PATTERN",
-        "value": "[Ee][Ss][Cc][Aa][Pp][Ee]"
+        "value": "[Ee][Xx][Ii][Ss][Tt][Ss]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ee][Xx][Ii][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ff][Aa][Ll][Ss][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ff][Oo][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ff][Oo][Rr][Cc][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ff][Oo][Rr][Ee][Ii][Gg][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ff][Rr][Oo][Mm]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ff][Uu][Ll][Ll][Tt][Ee][Xx][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ff][Uu][Nn][Cc][Tt][Ii][Oo][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Gg][Ee][Nn][Ee][Rr][Aa][Tt][Ee][Dd]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Gg][Rr][Oo][Uu][Pp]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Hh][Aa][Vv][Ii][Nn][Gg]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Hh][Ii][Gg][Hh]_[Pp][Rr][Ii][Oo][Rr][Ii][Tt][Yy]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ii][Gg][Nn][Oo][Rr][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ii][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ii][Nn][Dd][Ee][Xx]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ii][Nn][Nn][Ee][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ii][Nn][Oo][Uu][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ii][Nn][Tt][Ee][Rr][Ss][Ee][Cc][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ii][Nn][Tt][Ee][Rr][Vv][Aa][Ll]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ii][Nn][Tt][Oo]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ii][Ss]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Jj][Oo][Ii][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Kk][Ee][Yy]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ll][Aa][Tt][Ee][Rr][Aa][Ll]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ll][Ee][Aa][Dd][Ii][Nn][Gg]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ll][Ii][Kk][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ll][Ii][Mm][Ii][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ll][Oo][Cc][Kk]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ll][Oo][Oo][Pp]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ll][Oo][Ww]_[Pp][Rr][Ii][Oo][Rr][Ii][Tt][Yy]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Mm][Aa][Tt][Cc][Hh]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Nn][Aa][Tt][Uu][Rr][Aa][Ll]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Nn][Oo][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Nn][Uu][Ll][Ll]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Oo][Ff]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Oo][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Oo][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Oo][Rr][Dd][Ee][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Oo][Uu][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Oo][Uu][Tt][Ee][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Pp][Aa][Rr][Tt][Ii][Tt][Ii][Oo][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Pp][Rr][Ii][Mm][Aa][Rr][Yy]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Pp][Rr][Oo][Cc][Ee][Dd][Uu][Rr][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Rr][Aa][Nn][Gg][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Rr][Ee][Ff][Ee][Rr][Ee][Nn][Cc][Ee][Ss]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Rr][Ee][Gg][Ee][Xx][Pp]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Rr][Ee][Tt][Uu][Rr][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Rr][Ll][Ii][Kk][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Rr][Oo][Ww][Ss]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ss][Ee][Ll][Ee][Cc][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ss][Ee][Pp][Aa][Rr][Aa][Tt][Oo][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ss][Ee][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ss][Pp][Aa][Tt][Ii][Aa][Ll]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ss][Tt][Oo][Rr][Ee][Dd]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ss][Tt][Rr][Aa][Ii][Gg][Hh][Tt]_[Jj][Oo][Ii][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Tt][Aa][Bb][Ll][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Tt][Hh][Ee][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Tt][Rr][Aa][Ii][Ll][Ii][Nn][Gg]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Tt][Rr][Ii][Gg][Gg][Ee][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Tt][Rr][Uu][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Uu][Nn][Dd][Oo]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Uu][Nn][Ii][Oo][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Uu][Nn][Ii][Qq][Uu][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Uu][Pp][Dd][Aa][Tt][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Uu][Ss][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Uu][Ss][Ii][Nn][Gg]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Vv][Ii][Rr][Tt][Uu][Aa][Ll]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ww][Hh][Ee][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ww][Hh][Ee][Rr][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ww][Hh][Ii][Ll][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ww][Ii][Nn][Dd][Oo][Ww]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ww][Ii][Tt][Hh]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Xx][Oo][Rr]"
+      }
+    ],
+    "none": [],
+    "implicit_alias": [
+      {
+        "type": "PATTERN",
+        "value": "[Aa][Dd][Dd]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Aa][Ll][Ll]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Aa][Ll][Tt][Ee][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Aa][Nn][Dd]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Aa][Ss]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Aa][Ss][Cc]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Bb][Ee][Tt][Ww][Ee][Ee][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Bb][Ii][Nn][Aa][Rr][Yy]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Bb][Oo][Tt][Hh]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Bb][Yy]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Cc][Aa][Ll][Ll]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Cc][Aa][Ss][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Cc][Hh][Aa][Nn][Gg][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Cc][Hh][Ee][Cc][Kk]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Cc][Oo][Ll][Ll][Aa][Tt][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Cc][Oo][Ll][Uu][Mm][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Cc][Oo][Nn][Dd][Ii][Tt][Ii][Oo][Nn]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Cc][Oo][Nn][Ss][Tt][Rr][Aa][Ii][Nn][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Cc][Oo][Nn][Tt][Ii][Nn][Uu][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Cc][Rr][Ee][Aa][Tt][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Cc][Rr][Oo][Ss][Ss]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Cc][Uu][Rr][Ss][Oo][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Dd][Ee][Cc][Ll][Aa][Rr][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Dd][Ee][Ll][Aa][Yy][Ee][Dd]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Dd][Ee][Ll][Ee][Tt][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Dd][Ee][Ss][Cc]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Dd][Ii][Ss][Tt][Ii][Nn][Cc][Tt]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Dd][Ii][Ss][Tt][Ii][Nn][Cc][Tt][Rr][Oo][Ww]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Dd][Ii][Vv]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Dd][Rr][Oo][Pp]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ee][Aa][Cc][Hh]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ee][Ll][Ss][Ee]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ee][Ll][Ss][Ee][Ii][Ff]"
       },
       {
         "type": "PATTERN",
@@ -11207,8 +11656,11 @@
       {
         "type": "PATTERN",
         "value": "[Xx][Oo][Rr]"
+      },
+      {
+        "type": "PATTERN",
+        "value": "[Ee][Ss][Cc][Aa][Pp][Ee]"
       }
-    ],
-    "none": []
+    ]
   }
 }
