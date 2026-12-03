@@ -324,13 +324,18 @@ static bool scan_json_options(TSLexer *lexer) {
 }
 
 // `%TYPE` or `%ROWTYPE` after a type, with optional white space after `%`, read word by word so that a modulo such as
-// `x::int % type_id` keeps its operand.
-static bool scan_type_reference(TSLexer *lexer) {
+// `x::int % type_id` keeps its operand. A `%` that starts a longer operator, such as `%>`, is read as that operator.
+static bool scan_type_reference(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
   char word[16];
   advance(lexer);
+  if (is_op_char(lexer->lookahead)) {
+    scanner->pure_pm_end = 0;
+    return scan_operator(scanner, lexer, valid_symbols, '%');
+  }
   while (is_space(lexer->lookahead)) advance(lexer);
   if (!read_word(lexer, word) || (strcmp(word, "type") != 0 && strcmp(word, "rowtype") != 0)) return false;
   lexer->mark_end(lexer);
+  lexer->result_symbol = TYPE_REFERENCE;
   return true;
 }
 
@@ -357,8 +362,7 @@ bool tree_sitter_postgresql_external_scanner_scan(void *payload, TSLexer *lexer,
   if (at_eof(lexer)) return false;
   int32_t c = lexer->lookahead;
   if (c == '%' && valid_symbols[TYPE_REFERENCE] && !valid_symbols[UNREACHABLE]) {
-    lexer->result_symbol = TYPE_REFERENCE;
-    return scan_type_reference(lexer);
+    return scan_type_reference(scanner, lexer, valid_symbols);
   }
   if (is_op_char(c)) return scan_operator_or_comment(scanner, lexer, valid_symbols, current_byte(lexer));
   scanner->pure_pm_end = 0;
