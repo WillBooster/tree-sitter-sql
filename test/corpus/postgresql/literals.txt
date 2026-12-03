@@ -254,8 +254,7 @@ SELECT TRUE, FALSE, NULL, CURRENT_DATE, CURRENT_TIME(2), CURRENT_TIMESTAMP(6), L
       (select_target
         (current_value))
       (select_target
-        (column_reference
-          (identifier))))))
+        (current_value)))))
 
 ================================================================================
 Positional parameters

@@ -929,6 +929,8 @@ export default grammar({
     _expression: ($) =>
       choice(
         $._literal,
+        // Bare CURRENT_SCHEMA is a value; with parentheses it is a call of the function of that name.
+        alias(keyword('CURRENT_SCHEMA'), $.current_value),
         alias($.qualified_name, $.column_reference),
         $.positional_parameter,
         $.typed_literal,
@@ -1040,7 +1042,7 @@ export default grammar({
     function_call: ($) =>
       prec.right(
         seq(
-          field('name', $.qualified_name),
+          field('name', choice($.qualified_name, alias(keyword('CURRENT_SCHEMA'), $.qualified_name))),
           field('arguments', $.argument_list),
           repeat(
             choice(

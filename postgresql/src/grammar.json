@@ -8502,6 +8502,20 @@
         {
           "type": "ALIAS",
           "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[Cc][Uu][Rr][Rr][Ee][Nn][Tt]_[Ss][Cc][Hh][Ee][Mm][Aa]"
+            },
+            "named": false,
+            "value": "CURRENT_SCHEMA"
+          },
+          "named": true,
+          "value": "current_value"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
             "type": "SYMBOL",
             "name": "qualified_name"
           },
@@ -9288,8 +9302,27 @@
             "type": "FIELD",
             "name": "name",
             "content": {
-              "type": "SYMBOL",
-              "name": "qualified_name"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "qualified_name"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Cc][Uu][Rr][Rr][Ee][Nn][Tt]_[Ss][Cc][Hh][Ee][Mm][Aa]"
+                    },
+                    "named": false,
+                    "value": "CURRENT_SCHEMA"
+                  },
+                  "named": true,
+                  "value": "qualified_name"
+                }
+              ]
             }
           },
           {
