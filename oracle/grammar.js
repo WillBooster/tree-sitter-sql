@@ -593,7 +593,16 @@ export default grammar({
       prec.right(
         seq(
           choice(
-            seq(keyword('DEFAULT'), optional(keywords('ON NULL')), $._default_value),
+            seq(
+              keyword('DEFAULT'),
+              optional(
+                seq(
+                  keywords('ON NULL'),
+                  optional(seq(keywords('FOR INSERT'), choice(keyword('ONLY'), keywords('AND UPDATE'))))
+                )
+              ),
+              $._default_value
+            ),
             seq(keyword('CONSTRAINT'), $._name),
             keywords('NOT NULL'),
             keyword('NULL'),

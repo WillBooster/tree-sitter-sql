@@ -4397,22 +4397,100 @@
                         "type": "SEQ",
                         "members": [
                           {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "PATTERN",
-                              "value": "[Oo][Nn]"
-                            },
-                            "named": false,
-                            "value": "ON"
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "PATTERN",
+                                  "value": "[Oo][Nn]"
+                                },
+                                "named": false,
+                                "value": "ON"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "PATTERN",
+                                  "value": "[Nn][Uu][Ll][Ll]"
+                                },
+                                "named": false,
+                                "value": "NULL"
+                              }
+                            ]
                           },
                           {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "PATTERN",
-                              "value": "[Nn][Uu][Ll][Ll]"
-                            },
-                            "named": false,
-                            "value": "NULL"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "SEQ",
+                                    "members": [
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "PATTERN",
+                                          "value": "[Ff][Oo][Rr]"
+                                        },
+                                        "named": false,
+                                        "value": "FOR"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "PATTERN",
+                                          "value": "[Ii][Nn][Ss][Ee][Rr][Tt]"
+                                        },
+                                        "named": false,
+                                        "value": "INSERT"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "PATTERN",
+                                          "value": "[Oo][Nn][Ll][Yy]"
+                                        },
+                                        "named": false,
+                                        "value": "ONLY"
+                                      },
+                                      {
+                                        "type": "SEQ",
+                                        "members": [
+                                          {
+                                            "type": "ALIAS",
+                                            "content": {
+                                              "type": "PATTERN",
+                                              "value": "[Aa][Nn][Dd]"
+                                            },
+                                            "named": false,
+                                            "value": "AND"
+                                          },
+                                          {
+                                            "type": "ALIAS",
+                                            "content": {
+                                              "type": "PATTERN",
+                                              "value": "[Uu][Pp][Dd][Aa][Tt][Ee]"
+                                            },
+                                            "named": false,
+                                            "value": "UPDATE"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "BLANK"
+                              }
+                            ]
                           }
                         ]
                       },
