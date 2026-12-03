@@ -38,11 +38,12 @@ Rarely written clauses inside structured statements yield `ERROR` nodes, and som
 
 ## Support Scope
 
-This repository maintains only full parsing: valid input yields a correct tree, and input a grammar does not accept
-yields `ERROR` or `MISSING` nodes without crashing, hanging, or taking more than linear time. The grammars do not
-validate SQL: as [Dialects](#dialects) describes, some invalid input parses without them. Incremental parsing is not supported, and no
-queries (highlights, locals, injections, tags) are shipped. Node types, field names, and the trees that error recovery
-produces may change; such changes are released as new major versions.
+This repository maintains only full parsing, optimized for binary size and parse speed: valid code as found in
+real-world projects yields a correct tree, other valid code yields a correct tree or one with `ERROR` or `MISSING`
+nodes, and any input parses without crashing, hanging, or taking more than linear time. Invalid input may parse without
+`ERROR` or `MISSING` nodes. Incremental parsing is not supported, and no queries (highlights, locals, injections, tags)
+are shipped. Node types, field names, and the trees that error recovery produces may change; such changes are released
+as new major versions.
 
 ## Usage
 
