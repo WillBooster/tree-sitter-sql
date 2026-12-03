@@ -30,8 +30,8 @@ compile-time, scope, label, numeric-range, limit, catalog, and cross-clause erro
 The other three grammars favor size and speed over completeness: they target the SQL found in application code and
 schema scripts, give structured trees to its common statements, and parse any other statement as a `generic_statement`
 of words, literals, operators, and parenthesized groups up to the next statement terminator. Rarely written clauses
-inside structured statements (such as Oracle's MODEL, MATCH_RECOGNIZE, and PIVOT, or PostgreSQL's SQL/JSON and XML
-constructors) yield `ERROR` nodes, and some invalid input parses without them:
+inside structured statements (such as Oracle's MODEL, MATCH_RECOGNIZE, and PIVOT, or PostgreSQL's GROUP BY DISTINCT
+and WHERE CURRENT OF) yield `ERROR` nodes, and some invalid input parses without them:
 
 - `sqlite` follows SQLite's parser (`src/parse.y`) and tokenizer (`src/tokenize.c`) in its default build, except for
   `OVER` as an alias without `AS` before `WINDOW` after a non-call closing parenthesis (such as
