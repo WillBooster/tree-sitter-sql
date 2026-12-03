@@ -1353,7 +1353,9 @@ export default grammar({
       choice(
         seq(field('name', $._name), '=>', field('value', $._expression)),
         seq($._expression, optional($._argument_tail)),
-        $.all_columns
+        $.all_columns,
+        // An operation of JSON_TRANSFORM, such as `SET '$.a' = 1`, which starts with a reserved word.
+        prec.right(seq(choice(keyword('SET'), keyword('INSERT'), keyword('UPDATE')), repeat($._element_token)))
       ),
 
     _argument_tail: ($) => prec.right(seq(choice($._word, $.string_literal, ':'), repeat($._element_token))),

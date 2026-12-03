@@ -11146,6 +11146,54 @@
         {
           "type": "SYMBOL",
           "name": "all_columns"
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 0,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Ss][Ee][Tt]"
+                    },
+                    "named": false,
+                    "value": "SET"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Ii][Nn][Ss][Ee][Rr][Tt]"
+                    },
+                    "named": false,
+                    "value": "INSERT"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[Uu][Pp][Dd][Aa][Tt][Ee]"
+                    },
+                    "named": false,
+                    "value": "UPDATE"
+                  }
+                ]
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_element_token"
+                }
+              }
+            ]
+          }
         }
       ]
     },

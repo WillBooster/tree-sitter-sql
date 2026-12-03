@@ -1418,3 +1418,35 @@ SELECT a FROM t WHERE name COLLATE BINARY_CI = 'x' ORDER BY a COLLATE BINARY_CI;
           (column_reference
             (identifier))
           (identifier))))))
+
+================================================================================
+JSON_TRANSFORM operations
+:language(oracle)
+================================================================================
+
+SELECT JSON_TRANSFORM(payload, REMOVE '$.active', SET '$.state' = 'done') FROM t;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier)))
+            (argument
+              (typed_literal
+                (identifier)
+                (string_literal)))
+            (argument
+              (string_literal)
+              (string_literal)))))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier)))))))
