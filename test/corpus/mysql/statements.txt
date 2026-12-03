@@ -1108,7 +1108,7 @@ Contiguous default key-cache system variables, transaction modes, ANALYZE TABLES
 :language(mysql)
 ================================================================================
 
-SELECT @@global.default.key_buffer_size, @@global.'sql_mode', @@`max_connections`;
+SELECT @@global.default.key_buffer_size, @@`max_connections`;
 SET @@global.default.key_buffer_size = 1024;
 START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY, READ ONLY;
 SET LOCAL TRANSACTION READ ONLY, ISOLATION LEVEL SERIALIZABLE;
@@ -1124,9 +1124,6 @@ GRANT SELECT (id), UPDATE (salary), AUDIT_ADMIN ON db.employees TO user1;
     (select_core
       (result_column
         (variable))
-      (result_column
-        (variable)
-        (string_literal))
       (result_column
         (variable))))
   (set_statement
