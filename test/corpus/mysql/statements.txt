@@ -624,7 +624,7 @@ SELECT 1col, 2e_flag FROM 123_items t;
           (identifier))))))
 
 ================================================================================
-ALTER DATABASE, SHOW TABLESPACE/PLUGINS/ENGINES, and KILL CONNECTION
+SHOW ENGINES/PLUGINS/PRIVILEGES/CHARACTER SET/COLLATION and KILL CONNECTION
 :language(mysql)
 ================================================================================
 
@@ -1205,6 +1205,7 @@ DELIMITER "//"
 CREATE DEFINER=CURRENT_USER() PROCEDURE p(OUT v VARCHAR(128)) SET v = @@version//
 DELIMITER ;
 WITH c AS (SELECT id FROM o) DELETE FROM o WHERE id IN (SELECT id FROM c);
+WITH c AS (SELECT id FROM o) UPDATE o SET a = 1 WHERE id IN (SELECT id FROM c);
 
 --------------------------------------------------------------------------------
 
@@ -1243,6 +1244,40 @@ WITH c AS (SELECT id FROM o) DELETE FROM o WHERE id IN (SELECT id FROM c);
     (table
       (qualified_name
         (identifier)))
+    (where_clause
+      (in_expression
+        (column_reference
+          (identifier))
+        (subquery
+          (select_statement
+            (select_core
+              (result_column
+                (column_reference
+                  (identifier)))
+              (from_clause
+                (table
+                  (qualified_name
+                    (identifier))))))))))
+  (update_statement
+    (with_clause
+      (common_table_expression
+        (identifier)
+        (select_statement
+          (select_core
+            (result_column
+              (column_reference
+                (identifier)))
+            (from_clause
+              (table
+                (qualified_name
+                  (identifier))))))))
+    (table
+      (qualified_name
+        (identifier)))
+    (assignment
+      (column_reference
+        (identifier))
+      (numeric_literal))
     (where_clause
       (in_expression
         (column_reference

@@ -1050,7 +1050,7 @@ CREATE TABLE t_ver (
       (identifier))))
 
 ================================================================================
-ALTER TABLE space-separated options, loadable functions, tablespaces, servers, SRS, resource groups, and ALTER INSTANCE
+ALTER TABLE space-separated options, loadable functions, tablespaces, servers, resource groups, and ALTER INSTANCE
 :language(mysql)
 ================================================================================
 
