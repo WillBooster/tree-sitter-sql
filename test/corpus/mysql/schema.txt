@@ -356,6 +356,7 @@ ALTER TABLE orders
   ALTER CHECK chk_amount NOT ENFORCED,
   RENAME INDEX idx_customer TO idx_cust,
   DROP COLUMN remarks,
+  ADD PRIMARY KEY `pk_orders` (id),
   DROP FOREIGN KEY fk_orders_customer,
   CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   ALGORITHM = INPLACE,
@@ -424,6 +425,12 @@ DROP INDEX idx_orders_code ON orders ALGORITHM = INPLACE LOCK = NONE;
       (identifier)
       (identifier)
       (identifier))
+    (alter_action
+      (table_constraint
+        (quoted_identifier)
+        (key_part_list
+          (key_part
+            (identifier)))))
     (alter_action
       (identifier)
       (identifier)
@@ -1010,7 +1017,7 @@ Versioned comments inside DDL and DML statements
 CREATE TABLE t_ver (
   id INT NOT NULL,
   /*!50705 geom GEOMETRY NOT NULL, */
-  PRIMARY KEY (id)
+  PRIMARY KEY pk_id (id)
   /*!50705 , SPATIAL KEY idx_geom (geom) */
 ) /*!50100 TABLESPACE innodb_system */ ENGINE=InnoDB;
 
@@ -1033,6 +1040,7 @@ CREATE TABLE t_ver (
       (data_type
         (identifier)))
     (table_constraint
+      (identifier)
       (key_part_list
         (key_part
           (identifier))))

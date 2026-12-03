@@ -629,9 +629,9 @@ export default grammar({
       seq(
         optional(seq(keyword('CONSTRAINT'), optional(field('name', $._name)))),
         choice(
-          seq(keywords('PRIMARY KEY'), optional($._index_type), $.key_part_list, repeat($._index_option)),
           seq(
             choice(
+              keywords('PRIMARY KEY'),
               seq(keyword('UNIQUE'), optional(choice(keyword('INDEX'), keyword('KEY')))),
               keyword('INDEX'),
               keyword('KEY'),

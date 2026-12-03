@@ -4180,59 +4180,31 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Pp][Rr][Ii][Mm][Aa][Rr][Yy]"
-                      },
-                      "named": false,
-                      "value": "PRIMARY"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "[Kk][Ee][Yy]"
-                      },
-                      "named": false,
-                      "value": "KEY"
-                    }
-                  ]
-                },
-                {
                   "type": "CHOICE",
                   "members": [
                     {
-                      "type": "SYMBOL",
-                      "name": "_index_type"
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Pp][Rr][Ii][Mm][Aa][Rr][Yy]"
+                          },
+                          "named": false,
+                          "value": "PRIMARY"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Kk][Ee][Yy]"
+                          },
+                          "named": false,
+                          "value": "KEY"
+                        }
+                      ]
                     },
-                    {
-                      "type": "BLANK"
-                    }
-                  ]
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "key_part_list"
-                },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_index_option"
-                  }
-                }
-              ]
-            },
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "CHOICE",
-                  "members": [
                     {
                       "type": "SEQ",
                       "members": [
