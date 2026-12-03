@@ -793,7 +793,9 @@ export default grammar({
           choice(keyword('PROCEDURE'), keyword('FUNCTION')),
           field('name', $.object_name),
           optional($.parameter_list),
-          optional(seq(keyword('RETURN'), field('return_type', $.type_name))),
+          optional(
+            seq(keyword('RETURN'), field('return_type', choice($.type_name, alias($._self_as_result, $.type_name))))
+          ),
           optional(seq($._word, repeat($._element_token)))
         )
       ),
@@ -892,6 +894,9 @@ export default grammar({
         $.subprogram_declaration,
         alias($._subprogram_definition, $.subprogram_definition)
       ),
+
+    // The return type of a constructor.
+    _self_as_result: () => keywords('SELF AS RESULT'),
 
     subprogram_declaration: ($) => seq($._subprogram_heading, ';'),
 

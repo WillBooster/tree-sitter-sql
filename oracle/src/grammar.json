@@ -6329,8 +6329,22 @@
                     "type": "FIELD",
                     "name": "return_type",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "type_name"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "type_name"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_self_as_result"
+                          },
+                          "named": true,
+                          "value": "type_name"
+                        }
+                      ]
                     }
                   }
                 ]
@@ -7254,6 +7268,38 @@
           },
           "named": true,
           "value": "subprogram_definition"
+        }
+      ]
+    },
+    "_self_as_result": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ss][Ee][Ll][Ff]"
+          },
+          "named": false,
+          "value": "SELF"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Aa][Ss]"
+          },
+          "named": false,
+          "value": "AS"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Rr][Ee][Ss][Uu][Ll][Tt]"
+          },
+          "named": false,
+          "value": "RESULT"
         }
       ]
     },

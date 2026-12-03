@@ -917,3 +917,36 @@ CREATE OR REPLACE TRIGGER t BEFORE INSERT ON x REFERENCING NEW AS NEW OLD AS OLD
     (identifier)
     (block
       (null_statement))))
+
+================================================================================
+Constructors returning SELF AS RESULT
+:language(oracle)
+================================================================================
+
+CREATE OR REPLACE TYPE BODY tp AS
+  CONSTRUCTOR FUNCTION tp(p_a NUMBER) RETURN SELF AS RESULT IS BEGIN SELF.a := p_a; RETURN; END;
+END;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_package_statement
+    (object_name
+      (identifier))
+    (identifier)
+    (object_name
+      (identifier))
+    (parameter_list
+      (parameter
+        (identifier)
+        (type_name
+          (identifier))))
+    (type_name)
+    (block
+      (assignment_statement
+        (column_reference
+          (identifier)
+          (identifier))
+        (column_reference
+          (identifier)))
+      (return_statement))))

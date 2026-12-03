@@ -8028,7 +8028,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "identifier",
@@ -9693,6 +9693,10 @@
     "named": false
   },
   {
+    "type": "RESULT",
+    "named": false
+  },
+  {
     "type": "RETURN",
     "named": false
   },
@@ -9738,6 +9742,10 @@
   },
   {
     "type": "SELECT",
+    "named": false
+  },
+  {
+    "type": "SELF",
     "named": false
   },
   {
