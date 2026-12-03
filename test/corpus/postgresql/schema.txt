@@ -2071,3 +2071,34 @@ CREATE TABLE u (a TEXT COMPRESSION lz4 STORAGE MAIN);
         (identifier))
       (storage_clause
         (identifier)))))
+
+================================================================================
+Unlogged materialized views and named NOT NULL table constraints
+:language(postgresql)
+================================================================================
+
+CREATE UNLOGGED MATERIALIZED VIEW v AS SELECT 1;
+CREATE TABLE t (a int, CONSTRAINT nn NOT NULL a);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_view_statement
+    (temporary)
+    (qualified_name
+      (identifier))
+    (select_statement
+      (select_clause
+        (select_target
+          (numeric_literal)))))
+  (create_table_statement
+    (qualified_name
+      (identifier))
+    (column_definition
+      (identifier)
+      (type_name
+        (identifier)))
+    (constraint_name
+      (identifier))
+    (table_constraint
+      (identifier))))

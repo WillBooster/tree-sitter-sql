@@ -386,6 +386,7 @@ export default grammar({
         seq(keywords('PRIMARY KEY'), $._constraint_columns),
         seq(keyword('UNIQUE'), optional($._nulls_distinct), $._constraint_columns),
         seq(keyword('CHECK'), parens($._expression), optional(keywords('NO INHERIT'))),
+        seq(keywords('NOT NULL'), $._name, optional(keywords('NO INHERIT'))),
         seq(keyword('EXCLUDE'), repeat1($._generic_token))
       ),
 
@@ -458,8 +459,9 @@ export default grammar({
     _view_head: ($) =>
       seq(
         createHead(),
+        optional($.temporary),
         choice(
-          seq(optional($.temporary), optional(keyword('RECURSIVE')), keyword('VIEW')),
+          seq(optional(keyword('RECURSIVE')), keyword('VIEW')),
           seq(keywords('MATERIALIZED VIEW'), optional($.if_not_exists))
         ),
         field('name', $.qualified_name),
