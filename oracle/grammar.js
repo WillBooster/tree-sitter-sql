@@ -1517,6 +1517,7 @@ export default grammar({
         seq(keywords('WITHIN GROUP'), parens($.order_by_clause)),
         seq(keyword('KEEP'), $.token_group),
         seq(choice(keyword('IGNORE'), keyword('RESPECT')), keyword('NULLS')),
+        seq(alias(token(seq(keywordPattern('FILTER'), /\s*\(/)), 'FILTER ('), $.where_clause, ')'),
         $.over_clause
       ),
 

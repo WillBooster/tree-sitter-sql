@@ -4960,6 +4960,10 @@
         {
           "type": "token_group",
           "named": true
+        },
+        {
+          "type": "where_clause",
+          "named": true
         }
       ]
     }
@@ -10872,6 +10876,10 @@
   },
   {
     "type": "FETCH",
+    "named": false
+  },
+  {
+    "type": "FILTER (",
     "named": false
   },
   {

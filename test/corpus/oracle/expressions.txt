@@ -670,7 +670,7 @@ Analytic OVER, KEEP DENSE_RANK, LISTAGG WITHIN GROUP, JSON and XML functions
 ================================================================================
 
 SELECT
-  SUM(sal) OVER (PARTITION BY dept_id ORDER BY hire_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW),
+  SUM(sal) FILTER (WHERE sal > 0) OVER (PARTITION BY dept_id ORDER BY hire_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW),
   FIRST_VALUE(sal IGNORE NULLS) OVER (PARTITION BY dept_id ORDER BY hire_date),
   MIN(sal) KEEP (DENSE_RANK FIRST ORDER BY hire_date) OVER (PARTITION BY dept_id),
   LISTAGG(DISTINCT ename, ', ' ON OVERFLOW TRUNCATE '...' WITH COUNT) WITHIN GROUP (ORDER BY ename),
@@ -697,6 +697,11 @@ FROM emp;
             (argument
               (column_reference
                 (identifier))))
+          (where_clause
+            (binary_expression
+              (column_reference
+                (identifier))
+              (numeric_literal)))
           (over_clause
             (window_specification
               (column_reference

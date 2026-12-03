@@ -12175,6 +12175,40 @@
           ]
         },
         {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "TOKEN",
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "PATTERN",
+                      "value": "[Ff][Ii][Ll][Tt][Ee][Rr]"
+                    },
+                    {
+                      "type": "PATTERN",
+                      "value": "\\s*\\("
+                    }
+                  ]
+                }
+              },
+              "named": false,
+              "value": "FILTER ("
+            },
+            {
+              "type": "SYMBOL",
+              "name": "where_clause"
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
           "type": "SYMBOL",
           "name": "over_clause"
         }
