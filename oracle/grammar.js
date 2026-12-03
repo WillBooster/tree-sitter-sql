@@ -368,9 +368,8 @@ export default grammar({
     _table_primary: ($) =>
       choice(
         $.table_reference,
-        seq($.subquery, optional(choice($._alias, $._keyword_alias))),
-        seq(keyword('LATERAL'), $.subquery, optional($._alias)),
-        seq(alias($._table_call, $.function_call), optional($._alias)),
+        seq(optional(keyword('LATERAL')), $.subquery, optional($._source_alias)),
+        seq(alias($._table_call, $.function_call), optional($._source_alias)),
         parens($.join),
         $.pivot_table
       ),
@@ -382,7 +381,7 @@ export default grammar({
         optional($.partition_extension),
         optional($.sample_clause),
         optional($.flashback_query_clause),
-        optional(choice($._alias, $._keyword_alias))
+        optional($._source_alias)
       ),
 
     // A PIVOT or UNPIVOT clause kept as tokens.
@@ -406,6 +405,8 @@ export default grammar({
     flashback_query_clause: ($) => seq(keywords('AS OF'), choice(keyword('TIMESTAMP'), keyword('SCN')), $._expression),
 
     // A table alias named like a table suffix keyword; the token after it tells the two apart.
+    _source_alias: ($) => choice($._alias, $._keyword_alias),
+
     _keyword_alias: ($) =>
       field(
         'alias',
