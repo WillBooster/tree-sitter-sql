@@ -1374,3 +1374,36 @@ ALTER TABLE hw_orders ALGORITHM = DEFAULT, LOCK = NONE, DISCARD TABLESPACE;
     (alter_action
       (identifier)
       (identifier))))
+
+================================================================================
+Generic ALTER TABLE actions with signs and qualified names, and DROP with CASCADE
+:language(mysql)
+================================================================================
+
+ALTER TABLE t ALTER COLUMN a SET DEFAULT -1, RENAME TO `db2`.`t`;
+DROP TABLE IF EXISTS a, b CASCADE;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (alter_table_statement
+    (qualified_name
+      (identifier))
+    (alter_action
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (numeric_literal))
+    (alter_action
+      (identifier)
+      (identifier)
+      (quoted_identifier)
+      (quoted_identifier)))
+  (drop_statement
+    (if_exists)
+    (qualified_name
+      (identifier))
+    (qualified_name
+      (identifier))))

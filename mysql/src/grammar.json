@@ -195,6 +195,19 @@
       "type": "CHOICE",
       "members": [
         {
+          "type": "SYMBOL",
+          "name": "_generic_element"
+        },
+        {
+          "type": "STRING",
+          "value": ","
+        }
+      ]
+    },
+    "_generic_element": {
+      "type": "CHOICE",
+      "members": [
+        {
           "type": "RESERVED",
           "content": {
             "type": "SYMBOL",
@@ -217,10 +230,6 @@
         {
           "type": "SYMBOL",
           "name": "_generic_group"
-        },
-        {
-          "type": "STRING",
-          "value": ","
         },
         {
           "type": "STRING",
@@ -4480,9 +4489,10 @@
           ]
         },
         {
-          "type": "REPEAT1",
+          "type": "PREC_RIGHT",
+          "value": 0,
           "content": {
-            "type": "CHOICE",
+            "type": "SEQ",
             "members": [
               {
                 "type": "RESERVED",
@@ -4493,20 +4503,11 @@
                 "context_name": "none"
               },
               {
-                "type": "SYMBOL",
-                "name": "quoted_identifier"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_literal"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_generic_group"
-              },
-              {
-                "type": "STRING",
-                "value": "="
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_generic_element"
+                }
               }
             ]
           }
@@ -4685,6 +4686,37 @@
                   }
                 ]
               }
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Cc][Aa][Ss][Cc][Aa][Dd][Ee]"
+                  },
+                  "named": false,
+                  "value": "CASCADE"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Rr][Ee][Ss][Tt][Rr][Ii][Cc][Tt]"
+                  },
+                  "named": false,
+                  "value": "RESTRICT"
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
             }
           ]
         }
@@ -10555,11 +10587,7 @@
           },
           {
             "type": "PATTERN",
-            "value": "[xX]'[0-9a-fA-F]*'"
-          },
-          {
-            "type": "PATTERN",
-            "value": "[bB]'[01]*'"
+            "value": "(_[A-Za-z0-9]+[\\t\\n\\r ]*)?([xX]'[0-9a-fA-F]*'|[bB]'[01]*')"
           }
         ]
       }

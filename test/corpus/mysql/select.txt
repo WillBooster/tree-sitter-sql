@@ -693,7 +693,6 @@ SELECT * FROM JSON_TABLE('[{}]', '$[*]' COLUMNS (x INT PATH '$.x' DEFAULT _utf8m
           (identifier)
           (string_literal)
           (identifier)
-          (identifier)
           (string_literal)
           (identifier)
           (identifier)

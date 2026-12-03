@@ -119,8 +119,6 @@ SELECT X'', x'00ff', X'4D7953514C', 0x0, 0x1a2B3c, _latin1 X'4142', _utf8mb4 0x4
       (result_column
         (numeric_literal))
       (result_column
-        (column_reference
-          (identifier))
         (string_literal))
       (result_column
         (column_reference
@@ -137,8 +135,6 @@ SELECT X'', x'00ff', X'4D7953514C', 0x0, 0x1a2B3c, _latin1 X'4142', _utf8mb4 0x4
       (result_column
         (numeric_literal))
       (result_column
-        (column_reference
-          (identifier))
         (string_literal))
       (result_column
         (column_reference

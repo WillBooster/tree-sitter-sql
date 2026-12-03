@@ -233,14 +233,15 @@ export default grammar({
     generic_statement: ($) =>
       prec.right(seq(choice(word($), keyword('CREATE'), keyword('ALTER'), keyword('DROP')), repeat($._generic_token))),
 
-    _generic_token: ($) =>
+    _generic_token: ($) => choice($._generic_element, ','),
+
+    _generic_element: ($) =>
       choice(
         word($),
         $.quoted_identifier,
         $._literal,
         $.variable,
         $._generic_group,
-        ',',
         '.',
         '=',
         ':=',
@@ -625,7 +626,7 @@ export default grammar({
           optional($._column_position)
         ),
         seq(keyword('ADD'), keyword('PARTITION'), $._generic_group),
-        repeat1(choice(word($), $.quoted_identifier, $._literal, $._generic_group, '='))
+        prec.right(seq(word($), repeat($._generic_element)))
       ),
 
     _column_position: ($) => choice(keyword('FIRST'), seq(keyword('AFTER'), $._name)),
@@ -645,7 +646,8 @@ export default grammar({
           keyword('SCHEMA')
         ),
         optional($.if_exists),
-        commaSep1($.qualified_name)
+        commaSep1($.qualified_name),
+        optional(choice(keyword('CASCADE'), keyword('RESTRICT')))
       ),
 
     use_statement: ($) => seq(keyword('USE'), field('name', $._name)),
@@ -1226,8 +1228,7 @@ export default grammar({
       token(
         choice(
           new RegExp(`([nN]|_[A-Za-z0-9]+[\\t\\n\\r ]*)?${STRING}([\\t\\n\\r ]*${STRING})*`),
-          /[xX]'[0-9a-fA-F]*'/,
-          /[bB]'[01]*'/
+          /(_[A-Za-z0-9]+[\t\n\r ]*)?([xX]'[0-9a-fA-F]*'|[bB]'[01]*')/
         )
       ),
 
