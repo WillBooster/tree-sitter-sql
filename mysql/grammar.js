@@ -674,15 +674,11 @@ export default grammar({
         optional($.partition_clause),
         optional(choice($.column_list, seq('(', ')'))),
         choice(
-          seq(
-            choice(
-              seq($.values_clause, optional(seq(keyword('AS'), $._name, optional($.column_list)))),
-              seq(keyword('SET'), commaSep1($.assignment))
-            ),
-            optional(seq(keywords('ON DUPLICATE KEY UPDATE'), commaSep1($.assignment)))
-          ),
+          seq($.values_clause, optional(seq(keyword('AS'), $._name, optional($.column_list)))),
+          seq(keyword('SET'), commaSep1($.assignment)),
           $.select_statement
-        )
+        ),
+        optional(seq(keywords('ON DUPLICATE KEY UPDATE'), commaSep1($.assignment)))
       ),
 
     values_clause: ($) => seq(choice(keyword('VALUES'), keyword('VALUE')), commaSep1($.row)),
@@ -1204,7 +1200,8 @@ export default grammar({
           // oxlint-disable-next-line no-control-regex -- excludes NUL.
           /#[^\n\u0000]*/,
           // oxlint-disable-next-line no-control-regex -- `--` starts a comment only before white space or a control character.
-          /--[\u0001-\u0020\u007F][^\n\u0000]*/,
+          // A newline right after `--` ends the comment.
+          /--(\n|[\u0001-\u0009\u000B-\u0020\u007F][^\n\u0000]*)/,
           // A block comment, except one starting with `/*!`, which MySQL executes.
           // oxlint-disable-next-line no-control-regex -- excludes NUL.
           /\/\*(\*|[^!*\u0000][^*\u0000]*\*)(\*|[^*/\u0000][^*\u0000]*\*)*\//

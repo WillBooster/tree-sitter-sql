@@ -318,6 +318,7 @@ FROM t1;
 (source_file
   (comment)
   (comment)
+  (comment)
   (select_statement
     (select_core
       (comment)

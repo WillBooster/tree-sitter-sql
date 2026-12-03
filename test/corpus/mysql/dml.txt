@@ -426,3 +426,46 @@ UPDATE ((a)) SET x = 1 LIMIT 1;
       (numeric_literal))
     (limit_clause
       (numeric_literal))))
+
+================================================================================
+INSERT SELECT with ON DUPLICATE KEY UPDATE after an empty line comment
+:language(mysql)
+================================================================================
+
+--
+INSERT INTO t (a) SELECT a FROM u JOIN v ON u.a = v.a ON DUPLICATE KEY UPDATE a = 2;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (insert_statement
+    (qualified_name
+      (identifier))
+    (column_list
+      (identifier))
+    (select_statement
+      (select_core
+        (result_column
+          (column_reference
+            (identifier)))
+        (from_clause
+          (table
+            (qualified_name
+              (identifier)))
+          (join
+            (join_operator)
+            (table
+              (qualified_name
+                (identifier)))
+            (binary_expression
+              (column_reference
+                (identifier)
+                (identifier))
+              (column_reference
+                (identifier)
+                (identifier)))))))
+    (assignment
+      (column_reference
+        (identifier))
+      (numeric_literal))))
