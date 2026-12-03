@@ -11240,6 +11240,15 @@
           },
           "named": false,
           "value": "ESCAPE"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Oo][Vv][Ee][Rr][Ll][Aa][Pp][Ss]"
+          },
+          "named": false,
+          "value": "OVERLAPS"
         }
       ]
     },

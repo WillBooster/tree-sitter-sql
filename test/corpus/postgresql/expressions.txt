@@ -1332,11 +1332,12 @@ CREATE TABLE a (s name DEFAULT current_schema);
         (current_value)))))
 
 ================================================================================
-SQL/JSON and XML function clauses kept as tokens
+SQL/JSON function clauses kept as tokens
 :language(postgresql)
 ================================================================================
 
-SELECT JSON_ARRAYAGG(a.id ORDER BY a.id ABSENT ON NULL RETURNING JSONB), JSON_OBJECT(RETURNING JSONB), JSON_OBJECT('id': a.id, 'flags': ARRAY[true, false]), JSON_OBJECT($1 VALUE a.name RETURNING JSONB), JSON_ARRAY(a.id NULL ON NULL) FROM a CROSS JOIN LATERAL JSON_TABLE(a.items, '$[*]' COLUMNS (sku text PATH '$.sku')) jt;
+SELECT JSON_ARRAYAGG(a.id ORDER BY a.id ABSENT ON NULL RETURNING JSONB) FROM a;
+SELECT JSON_OBJECT(RETURNING JSONB), JSON_OBJECT('id': a.id, 'flags': ARRAY[true, false]), JSON_OBJECT($1 VALUE a.name RETURNING JSONB), JSON_ARRAY(a.id NULL ON NULL) FROM a CROSS JOIN LATERAL JSON_TABLE(a.items, '$[*]' COLUMNS (sku text PATH '$.sku')) jt;
 
 --------------------------------------------------------------------------------
 
@@ -1360,6 +1361,12 @@ SELECT JSON_ARRAYAGG(a.id ORDER BY a.id ABSENT ON NULL RETURNING JSONB), JSON_OB
             (null)
             (identifier)
             (identifier))))
+      (from_clause
+        (table_reference
+          (qualified_name
+            (identifier))))))
+  (select_statement
+    (select_clause
       (select_target
         (function_call
           (qualified_name
@@ -1421,3 +1428,39 @@ SELECT JSON_ARRAYAGG(a.id ORDER BY a.id ABSENT ON NULL RETURNING JSONB), JSON_OB
                 (identifier)
                 (string_literal))))
           (identifier))))))
+
+================================================================================
+OVERLAPS
+:language(postgresql)
+================================================================================
+
+SELECT (a.s, a.e) OVERLAPS (b.s, b.e) FROM a, b;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_clause
+      (select_target
+        (binary_expression
+          (row_expression
+            (column_reference
+              (identifier)
+              (identifier))
+            (column_reference
+              (identifier)
+              (identifier)))
+          (row_expression
+            (column_reference
+              (identifier)
+              (identifier))
+            (column_reference
+              (identifier)
+              (identifier)))))
+      (from_clause
+        (table_reference
+          (qualified_name
+            (identifier)))
+        (table_reference
+          (qualified_name
+            (identifier)))))))

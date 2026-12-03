@@ -1185,11 +1185,13 @@ export default grammar({
 
     _is_operator: () => prec.right(seq(keyword('IS'), optional(keyword('NOT')), optional(keywords('DISTINCT FROM')))),
 
-    // `ESCAPE` binds as a pattern operator, so that it applies to the pattern match before it.
+    // `ESCAPE` binds as a pattern operator, so that it applies to the pattern match before it. `OVERLAPS` compares two
+    // periods.
     _pattern_operator: () =>
       choice(
         seq(optional(keyword('NOT')), choice(keyword('IN'), keyword('LIKE'), keyword('ILIKE'), keywords('SIMILAR TO'))),
-        keyword('ESCAPE')
+        keyword('ESCAPE'),
+        keyword('OVERLAPS')
       ),
 
     _comparison_operator: () => choice('=', '<>', '!=', '<', '<=', '>', '>='),
