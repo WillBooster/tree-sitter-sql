@@ -4719,7 +4719,7 @@
           "named": true
         },
         {
-          "type": "pivot_clause",
+          "type": "pivot_table",
           "named": true
         },
         {
@@ -6162,7 +6162,7 @@
             "named": true
           },
           {
-            "type": "pivot_clause",
+            "type": "pivot_table",
             "named": true
           },
           {
@@ -6205,10 +6205,6 @@
           },
           {
             "type": "join",
-            "named": true
-          },
-          {
-            "type": "pivot_clause",
             "named": true
           },
           {
@@ -6848,10 +6844,6 @@
           },
           {
             "type": "join",
-            "named": true
-          },
-          {
-            "type": "pivot_clause",
             "named": true
           },
           {
@@ -7795,6 +7787,52 @@
       "types": [
         {
           "type": "token_group",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "pivot_table",
+    "named": true,
+    "fields": {
+      "alias": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "quoted_identifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "join",
+          "named": true
+        },
+        {
+          "type": "pivot_clause",
+          "named": true
+        },
+        {
+          "type": "subquery",
+          "named": true
+        },
+        {
+          "type": "table_reference",
           "named": true
         }
       ]
@@ -8951,10 +8989,6 @@
         },
         {
           "type": "partition_extension",
-          "named": true
-        },
-        {
-          "type": "pivot_clause",
           "named": true
         },
         {

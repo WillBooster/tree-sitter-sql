@@ -1594,7 +1594,36 @@
         },
         {
           "type": "SYMBOL",
+          "name": "pivot_table"
+        },
+        {
+          "type": "SYMBOL",
           "name": "join"
+        }
+      ]
+    },
+    "pivot_table": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_table_primary"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "pivot_clause"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_alias"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },
@@ -1611,18 +1640,6 @@
             {
               "type": "SYMBOL",
               "name": "subquery"
-            },
-            {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "pivot_clause"
-                },
-                {
-                  "type": "BLANK"
-                }
-              ]
             },
             {
               "type": "CHOICE",
@@ -1775,18 +1792,6 @@
             {
               "type": "SYMBOL",
               "name": "flashback_query_clause"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "pivot_clause"
             },
             {
               "type": "BLANK"
@@ -12587,6 +12592,9 @@
     ],
     [
       "create_table_statement"
+    ],
+    [
+      "table_reference"
     ]
   ],
   "precedences": [],

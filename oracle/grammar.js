@@ -141,7 +141,7 @@ export default grammar({
 
   supertypes: ($) => [$._statement],
 
-  conflicts: ($) => [[$._insert_into], [$.create_table_statement]],
+  conflicts: ($) => [[$._insert_into], [$.create_table_statement], [$.table_reference]],
 
   rules: {
     source_file: ($) => seq(repeat(choice(seq($._statement, ';'), $._plsql_unit, ';', '/')), optional($._statement)),
@@ -361,12 +361,14 @@ export default grammar({
 
     from_clause: ($) => seq(keyword('FROM'), commaSep1($._table_expression)),
 
-    _table_expression: ($) => choice($._table_primary, $.join),
+    _table_expression: ($) => choice($._table_primary, $.pivot_table, $.join),
+
+    pivot_table: ($) => seq($._table_primary, $.pivot_clause, optional($._alias)),
 
     _table_primary: ($) =>
       choice(
         $.table_reference,
-        seq($.subquery, optional($.pivot_clause), optional($._alias)),
+        seq($.subquery, optional($._alias)),
         seq(keyword('LATERAL'), $.subquery, optional($._alias)),
         seq(alias($._table_call, $.function_call), optional($._alias)),
         parens($.join)
@@ -379,7 +381,6 @@ export default grammar({
         optional($.partition_extension),
         optional($.sample_clause),
         optional($.flashback_query_clause),
-        optional($.pivot_clause),
         optional(choice($._alias, $._keyword_alias))
       ),
 

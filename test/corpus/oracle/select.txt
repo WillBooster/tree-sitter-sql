@@ -605,8 +605,8 @@ PIVOT and UNPIVOT kept as tokens
 :language(oracle)
 ================================================================================
 
-SELECT * FROM (SELECT name, value FROM stats) PIVOT (SUM(value) FOR name IN ('reads' AS reads));
-SELECT * FROM sales UNPIVOT INCLUDE NULLS (amount FOR quarter IN (q1, q2)) u;
+SELECT r.reads FROM (SELECT name, value FROM stats) s PIVOT (SUM(s.value) FOR name IN ('reads' AS reads)) r;
+SELECT * FROM TABLE(totals()) UNPIVOT INCLUDE NULLS (amount FOR quarter IN (q1, q2)) u;
 SELECT pivot.a FROM t pivot;
 
 --------------------------------------------------------------------------------
@@ -614,40 +614,53 @@ SELECT pivot.a FROM t pivot;
 (source_file
   (select_statement
     (select_core
-      (select_item)
+      (select_item
+        (column_reference
+          (identifier)
+          (identifier)))
       (from_clause
-        (subquery
-          (select_statement
-            (select_core
-              (select_item
-                (column_reference
-                  (identifier)))
-              (select_item
-                (column_reference
-                  (identifier)))
-              (from_clause
-                (table_reference
-                  (object_name
-                    (identifier)))))))
-        (pivot_clause
-          (token_group
-            (identifier)
+        (pivot_table
+          (subquery
+            (select_statement
+              (select_core
+                (select_item
+                  (column_reference
+                    (identifier)))
+                (select_item
+                  (column_reference
+                    (identifier)))
+                (from_clause
+                  (table_reference
+                    (object_name
+                      (identifier)))))))
+          (identifier)
+          (pivot_clause
             (token_group
-              (identifier))
-            (identifier)
-            (identifier)
-            (identifier)
-            (token_group
-              (string_literal)
               (identifier)
-              (identifier)))))))
+              (token_group
+                (identifier)
+                (identifier))
+              (identifier)
+              (identifier)
+              (identifier)
+              (token_group
+                (string_literal)
+                (identifier)
+                (identifier))))
+          (identifier)))))
   (select_statement
     (select_core
       (select_item)
       (from_clause
-        (table_reference
-          (object_name
-            (identifier))
+        (pivot_table
+          (function_call
+            (identifier)
+            (argument_list
+              (argument
+                (function_call
+                  (column_reference
+                    (identifier))
+                  (argument_list)))))
           (pivot_clause
             (token_group
               (identifier)
