@@ -1004,7 +1004,24 @@ export default grammar({
         optional($._editionable),
         keyword('PACKAGE'),
         choice(
-          seq(keyword('BODY'), optional($.if_not_exists), field('name', $.object_name)),
+          seq(
+            keyword('BODY'),
+            optional($.if_not_exists),
+            field('name', $.object_name),
+            // The SHARING clause of an application container's package body, as one token.
+            optional(
+              alias(
+                token(
+                  seq(
+                    keywordPattern('SHARING'),
+                    /\s*=\s*/,
+                    choice(keywordPattern('METADATA'), keywordPattern('DATA'), keywordPattern('NONE'))
+                  )
+                ),
+                'SHARING'
+              )
+            )
+          ),
           // A specification, whose options such as AUTHID tell a specification named body from a package body.
           seq(
             choice(

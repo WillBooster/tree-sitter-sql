@@ -7789,6 +7789,52 @@
                     "type": "SYMBOL",
                     "name": "object_name"
                   }
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "TOKEN",
+                        "content": {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "PATTERN",
+                              "value": "[Ss][Hh][Aa][Rr][Ii][Nn][Gg]"
+                            },
+                            {
+                              "type": "PATTERN",
+                              "value": "\\s*=\\s*"
+                            },
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "PATTERN",
+                                  "value": "[Mm][Ee][Tt][Aa][Dd][Aa][Tt][Aa]"
+                                },
+                                {
+                                  "type": "PATTERN",
+                                  "value": "[Dd][Aa][Tt][Aa]"
+                                },
+                                {
+                                  "type": "PATTERN",
+                                  "value": "[Nn][Oo][Nn][Ee]"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "named": false,
+                      "value": "SHARING"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
                 }
               ]
             },
