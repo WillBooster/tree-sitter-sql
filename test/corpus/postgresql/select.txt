@@ -477,6 +477,74 @@ VALUES (1, 'a'), (2, 'b') ORDER BY 1 LIMIT 1; TABLE ONLY my_table ORDER BY 1; TA
       (numeric_literal))))
 
 ================================================================================
+WITH RECURSIVE with SEARCH and CYCLE
+:language(postgresql)
+================================================================================
+
+WITH RECURSIVE t(id) AS (SELECT id FROM n UNION ALL SELECT n.id FROM n JOIN t ON n.parent = t.id) SEARCH DEPTH FIRST BY id SET ord CYCLE id SET looped USING trail SELECT * FROM t WHERE NOT looped ORDER BY ord;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (with_clause
+      (common_table_expression
+        (identifier)
+        (column_list
+          (identifier))
+        (select_statement
+          (compound_query
+            (select_clause
+              (select_target
+                (column_reference
+                  (identifier)))
+              (from_clause
+                (table_reference
+                  (qualified_name
+                    (identifier)))))
+            (select_clause
+              (select_target
+                (column_reference
+                  (identifier)
+                  (identifier)))
+              (from_clause
+                (table_reference
+                  (qualified_name
+                    (identifier)))
+                (join_clause
+                  (table_reference
+                    (qualified_name
+                      (identifier)))
+                  (binary_expression
+                    (column_reference
+                      (identifier)
+                      (identifier))
+                    (column_reference
+                      (identifier)
+                      (identifier))))))))
+        (search_clause
+          (identifier)
+          (identifier))
+        (cycle_clause
+          (identifier)
+          (identifier)
+          (identifier))))
+    (select_clause
+      (all_columns)
+      (from_clause
+        (table_reference
+          (qualified_name
+            (identifier))))
+      (where_clause
+        (unary_expression
+          (column_reference
+            (identifier)))))
+    (order_by_clause
+      (ordering_term
+        (column_reference
+          (identifier))))))
+
+================================================================================
 WITH RECURSIVE materialized CTE
 :language(postgresql)
 ================================================================================

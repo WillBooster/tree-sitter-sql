@@ -770,7 +770,32 @@ export default grammar({
         optional($.column_list),
         keyword('AS'),
         optional(seq(optional(keyword('NOT')), keyword('MATERIALIZED'))),
-        parens($._dml_statement)
+        parens($._dml_statement),
+        optional($.search_clause),
+        optional($.cycle_clause)
+      ),
+
+    // The traversal order of a recursive common table expression.
+    search_clause: ($) =>
+      seq(
+        keyword('SEARCH'),
+        choice(keyword('DEPTH'), keyword('BREADTH')),
+        keywords('FIRST BY'),
+        commaSep1($._name),
+        keyword('SET'),
+        $._name
+      ),
+
+    // The cycle detection of a recursive common table expression.
+    cycle_clause: ($) =>
+      seq(
+        keyword('CYCLE'),
+        commaSep1($._name),
+        keyword('SET'),
+        $._name,
+        optional(seq(keyword('TO'), $._literal, keyword('DEFAULT'), $._literal)),
+        keyword('USING'),
+        $._name
       ),
 
     values_clause: ($) => seq(keyword('VALUES'), commaSep1($.row)),

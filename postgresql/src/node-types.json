@@ -2639,6 +2639,10 @@
           "named": true
         },
         {
+          "type": "cycle_clause",
+          "named": true
+        },
+        {
           "type": "delete_statement",
           "named": true
         },
@@ -2648,6 +2652,10 @@
         },
         {
           "type": "merge_statement",
+          "named": true
+        },
+        {
+          "type": "search_clause",
           "named": true
         },
         {
@@ -3296,6 +3304,45 @@
       "types": [
         {
           "type": "numeric_literal",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "cycle_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "bit_string_literal",
+          "named": true
+        },
+        {
+          "type": "boolean_literal",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "null",
+          "named": true
+        },
+        {
+          "type": "numeric_literal",
+          "named": true
+        },
+        {
+          "type": "quoted_identifier",
+          "named": true
+        },
+        {
+          "type": "string_literal",
           "named": true
         }
       ]
@@ -7138,6 +7185,25 @@
     }
   },
   {
+    "type": "search_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "quoted_identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "select_clause",
     "named": true,
     "fields": {},
@@ -9054,6 +9120,10 @@
     "named": false
   },
   {
+    "type": "BREADTH",
+    "named": false
+  },
+  {
     "type": "BY",
     "named": false
   },
@@ -9150,6 +9220,10 @@
     "named": false
   },
   {
+    "type": "CYCLE",
+    "named": false
+  },
+  {
     "type": "DATA",
     "named": false
   },
@@ -9171,6 +9245,10 @@
   },
   {
     "type": "DELETE",
+    "named": false
+  },
+  {
+    "type": "DEPTH",
     "named": false
   },
   {
@@ -9635,6 +9713,10 @@
   },
   {
     "type": "ROWTYPE",
+    "named": false
+  },
+  {
+    "type": "SEARCH",
     "named": false
   },
   {
