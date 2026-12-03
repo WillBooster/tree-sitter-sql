@@ -8401,6 +8401,10 @@
     "named": false
   },
   {
+    "type": "VALUES ROW",
+    "named": false
+  },
+  {
     "type": "VIEW",
     "named": false
   },

@@ -732,7 +732,7 @@ export default grammar({
 
     values_clause: ($) => seq(choice(keyword('VALUES'), keyword('VALUE')), commaSep1($.row)),
 
-    row: ($) => prec(1, seq(optional(keyword('ROW')), '(', commaSep($._value), ')')),
+    row: ($) => seq(optional(keyword('ROW')), '(', commaSep($._value), ')'),
 
     // A value to insert or assign, which may be DEFAULT, the column's default.
     _value: ($) => choice($._expression, alias(keyword('DEFAULT'), $.default)),
@@ -793,9 +793,18 @@ export default grammar({
 
     _query: ($) => choice($.select_core, $.parenthesized_query, $.compound_query, $.table_value_constructor),
 
-    // `VALUES ROW(...), ...` as a query, whose rows need ROW, unlike the rows of INSERT.
+    // `VALUES ROW(...), ...` as a query, whose rows need ROW, unlike the rows of INSERT. `VALUES ROW` is one token, so
+    // that `(VALUES(col))` in an upsert still reads as a call.
     table_value_constructor: ($) =>
-      prec.right(seq(keyword('VALUES'), commaSep1(seq(keyword('ROW'), '(', commaSep($._value), ')')))),
+      prec.right(
+        seq(
+          alias(token(seq(keywordPattern('VALUES'), /\s+/, keywordPattern('ROW'))), 'VALUES ROW'),
+          '(',
+          commaSep($._value),
+          ')',
+          repeat(seq(',', keyword('ROW'), '(', commaSep($._value), ')'))
+        )
+      ),
 
     parenthesized_query: ($) => seq('(', $.select_statement, ')'),
 

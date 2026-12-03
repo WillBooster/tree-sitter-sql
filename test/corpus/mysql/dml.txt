@@ -5,7 +5,7 @@ INSERT VALUES with row alias and ON DUPLICATE KEY UPDATE
 
 INSERT HIGH_PRIORITY IGNORE INTO users PARTITION (p0) (id, name, visits)
 VALUES (1, 'Alice', DEFAULT), (2, 'Bob', 1) AS incoming (id, name, visits)
-ON DUPLICATE KEY UPDATE name = incoming.name, visits := visits + VALUES(visits);
+ON DUPLICATE KEY UPDATE name = incoming.name, visits := visits + (VALUES(visits));
 INSERT INTO users VALUES ROW(1, 'Alice', DEFAULT), ROW(2, 'Bob', 1);
 
 --------------------------------------------------------------------------------
@@ -46,19 +46,19 @@ INSERT INTO users VALUES ROW(1, 'Alice', DEFAULT), ROW(2, 'Bob', 1);
       (binary_expression
         (column_reference
           (identifier))
-        (function_call
-          (identifier)
-          (column_reference
-            (identifier))))))
+        (parenthesized_expression
+          (function_call
+            (identifier)
+            (column_reference
+              (identifier)))))))
   (insert_statement
     (qualified_name
       (identifier))
-    (values_clause
-      (row
+    (select_statement
+      (table_value_constructor
         (numeric_literal)
         (string_literal)
-        (default))
-      (row
+        (default)
         (numeric_literal)
         (string_literal)
         (numeric_literal)))))
