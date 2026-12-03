@@ -1186,6 +1186,7 @@ DECLARE
   $IF DBMS_DB_VERSION.VERSION >= 18 $THEN n PLS_INTEGER := 1; $ELSE n PLS_INTEGER := 2; $END
 BEGIN
   $IF $$debug $THEN logger.log($$PLSQL_UNIT); $END
+  $IF DBMS_DB_VERSION.VERSION < 12 $THEN $ERROR 'unsupported' $END $END
   NULL;
 END;
 /
@@ -1211,4 +1212,9 @@ END;
         (identifier)
         (token_group
           (inquiry_directive)))
+      (conditional_compilation
+        (identifier)
+        (identifier)
+        (numeric_literal)
+        (string_literal))
       (null_statement))))

@@ -1216,12 +1216,19 @@ export default grammar({
         $.case_expression
       ),
 
-    // A `$IF ... $THEN ... $ELSE ... $END` block of declarations or statements, kept as tokens.
+    // A `$IF ... $THEN ... $ELSE ... $END` block of whole declarations or statements, kept as tokens.
     conditional_compilation: ($) =>
       seq(
         /\$[Ii][Ff]/,
         repeat(
-          choice($._token, ';', /\$([Tt][Hh][Ee][Nn]|[Ee][Ll][Ss][Ee]|[Ee][Ll][Ss][Ii][Ff])/, $.conditional_compilation)
+          choice(
+            $._token,
+            ';',
+            /\$([Tt][Hh][Ee][Nn]|[Ee][Ll][Ss][Ee]|[Ee][Ll][Ss][Ii][Ff])/,
+            $.conditional_compilation,
+            // An error directive, which has its own $END.
+            seq(/\$[Ee][Rr][Rr][Oo][Rr]/, repeat($._token), /\$[Ee][Nn][Dd]/)
+          )
         ),
         /\$[Ee][Nn][Dd]/
       ),

@@ -9913,6 +9913,26 @@
               {
                 "type": "SYMBOL",
                 "name": "conditional_compilation"
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "PATTERN",
+                    "value": "\\$[Ee][Rr][Rr][Oo][Rr]"
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_token"
+                    }
+                  },
+                  {
+                    "type": "PATTERN",
+                    "value": "\\$[Ee][Nn][Dd]"
+                  }
+                ]
               }
             ]
           }
