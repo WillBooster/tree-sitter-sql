@@ -981,26 +981,24 @@ export default grammar({
         optional(parens($.numeric_literal))
       ),
 
+    // One token, so that an expression before `WITH DATA` (`CREATE MATERIALIZED VIEW v AS SELECT a::timestamp WITH
+    // DATA`) does not conflict with a type such as `TIMESTAMP WITH TIME ZONE`.
+    time_zone_suffix: () =>
+      token(
+        seq(
+          choice(keywordPattern('WITH'), keywordPattern('WITHOUT')),
+          /\s+/,
+          keywordPattern('TIME'),
+          /\s+/,
+          keywordPattern('ZONE')
+        )
+      ),
+
     typed_literal: ($) =>
       prec.right(
         seq(
           field('type', $.qualified_name),
-          // One token, so that a column before `WITH DATA` (`CREATE MATERIALIZED VIEW v AS SELECT a WITH DATA`) does not
-          // conflict with a literal of a type such as `TIMESTAMP WITH TIME ZONE`.
-          optional(
-            alias(
-              token(
-                seq(
-                  choice(keywordPattern('WITH'), keywordPattern('WITHOUT')),
-                  /\s+/,
-                  keywordPattern('TIME'),
-                  /\s+/,
-                  keywordPattern('ZONE')
-                )
-              ),
-              $.time_zone_suffix
-            )
-          ),
+          optional($.time_zone_suffix),
           field('value', $.string_literal),
           optional($.interval_fields)
         )
@@ -1192,7 +1190,7 @@ export default grammar({
             choice(
               keyword('VARYING'),
               parens(commaSep1(choice(seq(optional('-'), $.numeric_literal), $.string_literal, $._name))),
-              seq(choice(keyword('WITH'), keyword('WITHOUT')), keywords('TIME ZONE')),
+              $.time_zone_suffix,
               $.interval_fields,
               seq('%', choice(keyword('TYPE'), keyword('ROWTYPE'))),
               seq('[', optional($.numeric_literal), ']'),

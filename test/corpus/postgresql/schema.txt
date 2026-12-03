@@ -39,7 +39,8 @@ CREATE TABLE accounts (id BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 100 IN
       (identifier)
       (type_name
         (identifier)
-        (numeric_literal))
+        (numeric_literal)
+        (time_zone_suffix))
       (default_constraint
         (current_value)))
     (column_definition
@@ -2137,3 +2138,42 @@ CREATE FUNCTION f(a int) RETURNS int BEGIN ATOMIC INSERT INTO log VALUES (a); RE
           (column_reference
             (identifier))
           (numeric_literal))))))
+
+================================================================================
+Casts to time zone types and WITH DATA after a cast
+:language(postgresql)
+================================================================================
+
+CREATE MATERIALIZED VIEW m AS SELECT now()::timestamp WITH DATA;
+SELECT x::timestamp with time zone FROM t;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_view_statement
+    (qualified_name
+      (identifier))
+    (select_statement
+      (select_clause
+        (select_target
+          (cast_expression
+            (function_call
+              (qualified_name
+                (identifier))
+              (argument_list))
+            (type_name
+              (identifier))))))
+    (with_data))
+  (select_statement
+    (select_clause
+      (select_target
+        (cast_expression
+          (column_reference
+            (identifier))
+          (type_name
+            (identifier)
+            (time_zone_suffix))))
+      (from_clause
+        (table_reference
+          (qualified_name
+            (identifier)))))))

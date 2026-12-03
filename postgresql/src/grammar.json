@@ -8808,6 +8808,43 @@
         }
       ]
     },
+    "time_zone_suffix": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PATTERN",
+                "value": "[Ww][Ii][Tt][Hh]"
+              },
+              {
+                "type": "PATTERN",
+                "value": "[Ww][Ii][Tt][Hh][Oo][Uu][Tt]"
+              }
+            ]
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\s+"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[Tt][Ii][Mm][Ee]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\s+"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[Zz][Oo][Nn][Ee]"
+          }
+        ]
+      }
+    },
     "typed_literal": {
       "type": "PREC_RIGHT",
       "value": 0,
@@ -8826,46 +8863,8 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "TOKEN",
-                  "content": {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "PATTERN",
-                            "value": "[Ww][Ii][Tt][Hh]"
-                          },
-                          {
-                            "type": "PATTERN",
-                            "value": "[Ww][Ii][Tt][Hh][Oo][Uu][Tt]"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "PATTERN",
-                        "value": "\\s+"
-                      },
-                      {
-                        "type": "PATTERN",
-                        "value": "[Tt][Ii][Mm][Ee]"
-                      },
-                      {
-                        "type": "PATTERN",
-                        "value": "\\s+"
-                      },
-                      {
-                        "type": "PATTERN",
-                        "value": "[Zz][Oo][Nn][Ee]"
-                      }
-                    ]
-                  }
-                },
-                "named": true,
-                "value": "time_zone_suffix"
+                "type": "SYMBOL",
+                "name": "time_zone_suffix"
               },
               {
                 "type": "BLANK"
@@ -11191,55 +11190,8 @@
                   ]
                 },
                 {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Ww][Ii][Tt][Hh]"
-                          },
-                          "named": false,
-                          "value": "WITH"
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Ww][Ii][Tt][Hh][Oo][Uu][Tt]"
-                          },
-                          "named": false,
-                          "value": "WITHOUT"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Tt][Ii][Mm][Ee]"
-                          },
-                          "named": false,
-                          "value": "TIME"
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Zz][Oo][Nn][Ee]"
-                          },
-                          "named": false,
-                          "value": "ZONE"
-                        }
-                      ]
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "time_zone_suffix"
                 },
                 {
                   "type": "SYMBOL",

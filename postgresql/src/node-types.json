@@ -8031,6 +8031,10 @@
         {
           "type": "string_literal",
           "named": true
+        },
+        {
+          "type": "time_zone_suffix",
+          "named": true
         }
       ]
     }
@@ -9654,10 +9658,6 @@
   },
   {
     "type": "WITHIN",
-    "named": false
-  },
-  {
-    "type": "WITHOUT",
     "named": false
   },
   {
