@@ -871,6 +871,33 @@
     }
   },
   {
+    "type": "atomic_body",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "delete_statement",
+          "named": true
+        },
+        {
+          "type": "insert_statement",
+          "named": true
+        },
+        {
+          "type": "select_statement",
+          "named": true
+        },
+        {
+          "type": "update_statement",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "begin_statement",
     "named": true,
     "fields": {},
@@ -2322,7 +2349,34 @@
           "named": true
         },
         {
+          "type": "storage_clause",
+          "named": true
+        },
+        {
           "type": "unique_constraint",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "column_definition_list",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "quoted_identifier",
+          "named": true
+        },
+        {
+          "type": "type_name",
           "named": true
         }
       ]
@@ -2599,6 +2653,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "atomic_body",
+          "named": true
+        },
         {
           "type": "bit_string_literal",
           "named": true
@@ -3316,6 +3374,10 @@
       "required": false,
       "types": [
         {
+          "type": "column_definition_list",
+          "named": true
+        },
+        {
           "type": "column_list",
           "named": true
         },
@@ -3830,6 +3892,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "column_definition_list",
+          "named": true
+        },
         {
           "type": "column_list",
           "named": true
@@ -4501,11 +4567,7 @@
         "required": false,
         "types": [
           {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "quoted_identifier",
+            "type": "qualified_name",
             "named": true
           }
         ]
@@ -4620,6 +4682,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "generic_group",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -4856,6 +4928,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "column_definition_list",
+          "named": true
+        },
         {
           "type": "column_list",
           "named": true
@@ -5967,6 +6043,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "column_definition_list",
+          "named": true
+        },
         {
           "type": "column_list",
           "named": true
@@ -7145,6 +7225,25 @@
       "types": [
         {
           "type": "_statement",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "storage_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "quoted_identifier",
           "named": true
         }
       ]
@@ -8564,6 +8663,10 @@
     "named": false
   },
   {
+    "type": "ATOMIC",
+    "named": false
+  },
+  {
     "type": "BEFORE",
     "named": false
   },
@@ -8621,6 +8724,10 @@
   },
   {
     "type": "COMMIT",
+    "named": false
+  },
+  {
+    "type": "COMPRESSION",
     "named": false
   },
   {
@@ -9197,6 +9304,10 @@
   },
   {
     "type": "STATEMENT",
+    "named": false
+  },
+  {
+    "type": "STORAGE",
     "named": false
   },
   {

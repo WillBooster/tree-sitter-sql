@@ -314,8 +314,11 @@ export default grammar({
         $.references_clause,
         $.deferrable_clause,
         $.collate_clause,
-        $.generated_constraint
+        $.generated_constraint,
+        $.storage_clause
       ),
+
+    storage_clause: ($) => seq(choice(keyword('STORAGE'), keyword('COMPRESSION')), choice($._name, keyword('DEFAULT'))),
 
     constraint_name: ($) => seq(keyword('CONSTRAINT'), field('name', $._name)),
 
@@ -435,7 +438,7 @@ export default grammar({
     index_element: ($) =>
       seq(
         field('value', $._expression),
-        optional(field('operator_class', $._name)),
+        optional(seq(field('operator_class', $.qualified_name), optional(alias($._generic_group, $.generic_group)))),
         optional($._sort_direction),
         optional($._nulls_order)
       ),
@@ -481,8 +484,11 @@ export default grammar({
         choice(keyword('FUNCTION'), keyword('PROCEDURE')),
         field('name', $.qualified_name),
         parens(commaSep($.parameter)),
-        repeat(choice($.returns_clause, $.function_body, $._generic_token, ','))
+        repeat(choice($.returns_clause, $.function_body, $.atomic_body, $._generic_token, ','))
       ),
+
+    // A body in standard SQL holds data manipulation statements only, so the END that closes it cannot start one.
+    atomic_body: ($) => seq(keywords('BEGIN ATOMIC'), repeat(seq(optional($._dml_statement), ';')), keyword('END')),
 
     returns_clause: ($) =>
       seq(
@@ -812,8 +818,17 @@ export default grammar({
 
     parenthesized_join: ($) => parens($._join_list),
 
+    // A function returning `record` takes a column definition list, such as `AS x(a int)` or `AS (a int)`.
     _table_alias: ($) =>
-      seq(choice(seq(keyword('AS'), field('alias', $._label)), field('alias', $._name)), optional($.column_list)),
+      choice(
+        seq(
+          choice(seq(keyword('AS'), field('alias', $._label)), field('alias', $._name)),
+          optional(choice($.column_list, $.column_definition_list))
+        ),
+        seq(keyword('AS'), $.column_definition_list)
+      ),
+
+    column_definition_list: ($) => parens(commaSep1(seq($._name, $.type_name))),
 
     where_clause: ($) => seq(keyword('WHERE'), field('condition', $._expression)),
 

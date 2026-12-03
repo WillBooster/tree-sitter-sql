@@ -387,7 +387,8 @@ CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS idx_accounts_lower_email ON ONLY 
               (identifier))))
         (qualified_name
           (quoted_identifier)))
-      (identifier))
+      (qualified_name
+        (identifier)))
     (column_list
       (identifier))
     (generic_group
@@ -692,19 +693,17 @@ CREATE OR REPLACE FUNCTION add_tax(amount NUMERIC, rate NUMERIC DEFAULT 0.1) RET
         (identifier)))
     (identifier)
     (identifier)
-    (identifier)
-    (identifier))
-  (insert_statement
-    (qualified_name
-      (identifier))
-    (column_list
-      (identifier))
-    (select_statement
-      (values_clause
-        (row
-          (column_reference
-            (identifier))))))
-  (commit_statement)
+    (atomic_body
+      (insert_statement
+        (qualified_name
+          (identifier))
+        (column_list
+          (identifier))
+        (select_statement
+          (values_clause
+            (row
+              (column_reference
+                (identifier))))))))
   (generic_statement
     (identifier)
     (identifier)
@@ -2035,3 +2034,40 @@ CREATE TABLE t (a INTERVAL DAY TO SECOND(3), b interval HOUR TO MINUTE NOT NULL)
         (identifier)
         (interval_fields))
       (not_null_constraint))))
+
+================================================================================
+Qualified operator classes with parameters and column storage
+:language(postgresql)
+================================================================================
+
+CREATE INDEX i ON t USING gist (v public.gist_trgm_ops (siglen=32));
+CREATE TABLE u (a TEXT COMPRESSION lz4 STORAGE MAIN);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_index_statement
+    (identifier)
+    (qualified_name
+      (identifier))
+    (identifier)
+    (index_element
+      (column_reference
+        (identifier))
+      (qualified_name
+        (identifier)
+        (identifier))
+      (generic_group
+        (identifier)
+        (numeric_literal))))
+  (create_table_statement
+    (qualified_name
+      (identifier))
+    (column_definition
+      (identifier)
+      (type_name
+        (identifier))
+      (storage_clause
+        (identifier))
+      (storage_clause
+        (identifier)))))

@@ -785,3 +785,39 @@ SELECT TIMESTAMP WITH TIME ZONE '2020-01-01', INTERVAL '1 2' DAY TO SECOND(3) FR
           (argument_list
             (numeric_literal))
           (numeric_literal))))))
+
+================================================================================
+Column definition lists after record-returning functions
+:language(postgresql)
+================================================================================
+
+SELECT * FROM json_to_recordset('[]') AS x(a int, b text), f() AS (c int);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_clause
+      (all_columns)
+      (from_clause
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (string_literal)))
+        (identifier)
+        (column_definition_list
+          (identifier)
+          (type_name
+            (identifier))
+          (identifier)
+          (type_name
+            (identifier)))
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list))
+        (column_definition_list
+          (identifier)
+          (type_name
+            (identifier)))))))
