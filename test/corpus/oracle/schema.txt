@@ -1790,6 +1790,7 @@ Key constraints using existing qualified indexes
 ================================================================================
 
 ALTER TABLE "APP"."ORDERS" ADD CONSTRAINT "ORDERS_PK" PRIMARY KEY ("ID") USING INDEX "APP"."ORDERS_PK_IDX" ENABLE;
+ALTER TABLE orders ADD CONSTRAINT orders_pk PRIMARY KEY (id) USING INDEX TABLESPACE "DataIndexes" ENABLE;
 
 --------------------------------------------------------------------------------
 
@@ -1805,4 +1806,15 @@ ALTER TABLE "APP"."ORDERS" ADD CONSTRAINT "ORDERS_PK" PRIMARY KEY ("ID") USING I
       (object_name
         (quoted_identifier)
         (quoted_identifier))
+      (identifier)))
+  (alter_table_statement
+    (object_name
+      (identifier))
+    (table_constraint
+      (identifier)
+      (column_list
+        (identifier))
+      (object_name
+        (identifier))
+      (quoted_identifier)
       (identifier))))

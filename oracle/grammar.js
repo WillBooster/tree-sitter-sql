@@ -627,6 +627,7 @@ export default grammar({
     _element_word: ($) =>
       choice(
         $._word,
+        $.quoted_identifier,
         $.numeric_literal,
         $.string_literal,
         $.token_group,
