@@ -601,6 +601,62 @@ SELECT a FROM t sample, u partition WHERE 1 = 1;
           (numeric_literal))))))
 
 ================================================================================
+WITH function before a common table expression
+:language(oracle)
+================================================================================
+
+WITH FUNCTION f(p NUMBER) RETURN VARCHAR2 IS BEGIN RETURN TO_CHAR(p); END; t AS (SELECT 1 AS n FROM dual) SELECT f(n) FROM t;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (with_clause
+      (subprogram_definition
+        (object_name
+          (identifier))
+        (parameter_list
+          (parameter
+            (identifier)
+            (type_name
+              (identifier))))
+        (type_name
+          (identifier))
+        (block
+          (return_statement
+            (function_call
+              (column_reference
+                (identifier))
+              (argument_list
+                (argument
+                  (column_reference
+                    (identifier))))))))
+      (common_table_expression
+        (identifier)
+        (select_statement
+          (select_core
+            (select_item
+              (numeric_literal)
+              (identifier))
+            (from_clause
+              (table_reference
+                (object_name
+                  (identifier))))))))
+    (select_core
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))))))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier)))))))
+
+================================================================================
 Recursive WITH with SEARCH and CYCLE
 :language(oracle)
 ================================================================================

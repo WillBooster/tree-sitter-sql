@@ -269,7 +269,14 @@ export default grammar({
         )
       ),
 
-    with_clause: ($) => seq(keyword('WITH'), commaSep1($.common_table_expression)),
+    with_clause: ($) =>
+      seq(
+        keyword('WITH'),
+        choice(
+          seq(repeat1(alias($._subprogram_definition, $.subprogram_definition)), commaSep($.common_table_expression)),
+          commaSep1($.common_table_expression)
+        )
+      ),
 
     common_table_expression: ($) =>
       seq(

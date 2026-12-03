@@ -10202,6 +10202,10 @@
         {
           "type": "common_table_expression",
           "named": true
+        },
+        {
+          "type": "subprogram_definition",
+          "named": true
         }
       ]
     }
