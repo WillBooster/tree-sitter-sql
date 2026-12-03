@@ -920,8 +920,10 @@ export default grammar({
     limit_clause: ($) =>
       seq(
         keyword('LIMIT'),
-        field('limit', $._expression),
-        optional(seq(choice(keyword('OFFSET'), ','), field('offset', $._expression)))
+        choice(
+          seq(field('offset', $._expression), ',', field('limit', $._expression)),
+          seq(field('limit', $._expression), optional(seq(keyword('OFFSET'), field('offset', $._expression))))
+        )
       ),
 
     locking_clause: ($) =>
@@ -1228,7 +1230,9 @@ export default grammar({
       token(
         choice(
           new RegExp(`([nN]|_[A-Za-z0-9]+[\\t\\n\\r ]*)?${STRING}([\\t\\n\\r ]*${STRING})*`),
-          /(_[A-Za-z0-9]+[\t\n\r ]*)?([xX]'[0-9a-fA-F]*'|[bB]'[01]*')/
+          /(_[A-Za-z0-9]+[\t\n\r ]*)?([xX]'[0-9a-fA-F]*'|[bB]'[01]*')/,
+          // A hexadecimal or bit-value number after a character set introducer, such as `_binary 0x4142`.
+          /_[A-Za-z0-9]+[\t\n\r ]*(0x[0-9a-fA-F]+|0b[01]+)/
         )
       ),
 

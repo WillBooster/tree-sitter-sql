@@ -701,8 +701,7 @@ SELECT * FROM JSON_TABLE('[{}]', '$[*]' COLUMNS (x INT PATH '$.x' DEFAULT _utf8m
           (identifier)
           (string_literal)
           (identifier)
-          (identifier)
-          (numeric_literal)
+          (string_literal)
           (identifier)
           (identifier)
           (identifier))))))
@@ -767,3 +766,25 @@ CREATE TABLE n (id INT) ENGINE=InnoDB SELECT id FROM o;
           (table
             (qualified_name
               (identifier))))))))
+
+================================================================================
+LIMIT with offset first and introduced hexadecimal numbers
+:language(mysql)
+================================================================================
+
+SELECT _binary 0x4142 FROM t LIMIT 10, 20;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (result_column
+        (string_literal))
+      (from_clause
+        (table
+          (qualified_name
+            (identifier)))))
+    (limit_clause
+      (numeric_literal)
+      (numeric_literal))))
