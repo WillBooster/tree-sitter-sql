@@ -780,11 +780,11 @@ SELECT _binary 0x4142 FROM t LIMIT 10, 20;
   (select_statement
     (select_core
       (result_column
-        (string_literal))
+        value: (string_literal))
       (from_clause
         (table
-          (qualified_name
-            (identifier)))))
+          name: (qualified_name
+            name: (identifier)))))
     (limit_clause
-      (numeric_literal)
-      (numeric_literal))))
+      offset: (numeric_literal)
+      limit: (numeric_literal))))
