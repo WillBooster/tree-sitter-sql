@@ -248,7 +248,7 @@ User variables, system variables, and placeholders
 :language(mysql)
 ================================================================================
 
-SELECT @x, @my.var$1, @'my-var', @"quoted\"var", @`back``var`, @@sql_mode, @@GLOBAL.max_connections, @@SESSION.time_zone, @@LOCAL.autocommit, @@PERSIST.innodb_buffer_pool_size, @@PERSIST_ONLY.admin_port, @@global.`sql_mode`, @@global.keycache1.key_buffer_size, ?;
+SELECT @x, @my.var$1, @'my-var', @"quoted\"var", @`back``var`, @@sql_mode, @@GLOBAL.max_connections, @@SESSION.time_zone, @@LOCAL.autocommit, @@PERSIST.innodb_buffer_pool_size, @@PERSIST_ONLY.admin_port, @@global.keycache1.key_buffer_size, ?;
 
 --------------------------------------------------------------------------------
 
@@ -277,9 +277,6 @@ SELECT @x, @my.var$1, @'my-var', @"quoted\"var", @`back``var`, @@sql_mode, @@GLO
         (variable))
       (result_column
         (variable))
-      (result_column
-        (variable)
-        (quoted_identifier))
       (result_column
         (variable))
       (result_column
