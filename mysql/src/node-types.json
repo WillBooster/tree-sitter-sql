@@ -2911,6 +2911,10 @@
         {
           "type": "parenthesized_query",
           "named": true
+        },
+        {
+          "type": "values_clause",
+          "named": true
         }
       ]
     }

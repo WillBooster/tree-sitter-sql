@@ -81,6 +81,49 @@ SELECT blob_col FROM t LIMIT 1 INTO DUMPFILE '/tmp/blob.bin';
       (string_literal))))
 
 ================================================================================
+VALUES rows as a derived table
+:language(mysql)
+================================================================================
+
+SELECT g.name FROM (VALUES ROW('Novel', 'Literature'), ROW('Essay', 'History')) AS g (name, section) JOIN section s ON s.name = g.section;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (result_column
+        (column_reference
+          (identifier)
+          (identifier)))
+      (from_clause
+        (derived_table
+          (values_clause
+            (row
+              (string_literal)
+              (string_literal))
+            (row
+              (string_literal)
+              (string_literal)))
+          (identifier)
+          (column_list
+            (identifier)
+            (identifier)))
+        (join
+          (join_operator)
+          (table
+            (qualified_name
+              (identifier))
+            (identifier))
+          (binary_expression
+            (column_reference
+              (identifier)
+              (identifier))
+            (column_reference
+              (identifier)
+              (identifier))))))))
+
+================================================================================
 Joins, partitions, index hints, and LATERAL derived tables
 :language(mysql)
 ================================================================================

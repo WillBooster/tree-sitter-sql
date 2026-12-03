@@ -933,7 +933,15 @@ export default grammar({
 
     // `((SELECT ...))` in a FROM clause is a derived table in parentheses.
     derived_table: ($) =>
-      prec(1, seq(optional(keyword('LATERAL')), $.parenthesized_query, optional($._alias), optional($.column_list))),
+      prec(
+        1,
+        seq(
+          optional(keyword('LATERAL')),
+          choice($.parenthesized_query, seq('(', $.values_clause, ')')),
+          optional($._alias),
+          optional($.column_list)
+        )
+      ),
 
     // A table function such as JSON_TABLE, whose arguments are not structured.
     table_function: ($) => seq(field('name', $.qualified_name), $._generic_group, optional($._alias)),
