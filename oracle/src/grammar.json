@@ -10879,13 +10879,45 @@
             ]
           },
           {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Ll][Ii][Kk][Ee]"
-            },
-            "named": false,
-            "value": "LIKE"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Ll][Ii][Kk][Ee]"
+                },
+                "named": false,
+                "value": "LIKE"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Ll][Ii][Kk][Ee][Cc]"
+                },
+                "named": false,
+                "value": "LIKEC"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Ll][Ii][Kk][Ee]2"
+                },
+                "named": false,
+                "value": "LIKE2"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Ll][Ii][Kk][Ee]4"
+                },
+                "named": false,
+                "value": "LIKE4"
+              }
+            ]
           },
           {
             "type": "SYMBOL",

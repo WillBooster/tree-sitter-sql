@@ -271,6 +271,7 @@ LIKE with ESCAPE, BETWEEN, IN, and EXISTS
 SELECT
   name LIKE 'A\_%' ESCAPE '\',
   name NOT LIKE 'B%',
+  name LIKEC :pattern,
   sal BETWEEN 1000 + 100 AND 5000 - 200 AND dept_id NOT IN (10, 20),
   EXISTS (SELECT 1 FROM dual)
 FROM emp;
@@ -291,6 +292,11 @@ FROM emp;
           (column_reference
             (identifier))
           (string_literal)))
+      (select_item
+        (like_expression
+          (column_reference
+            (identifier))
+          (bind_variable)))
       (select_item
         (binary_expression
           (between_expression

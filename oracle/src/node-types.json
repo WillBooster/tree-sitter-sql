@@ -11051,6 +11051,18 @@
     "named": false
   },
   {
+    "type": "LIKE2",
+    "named": false
+  },
+  {
+    "type": "LIKE4",
+    "named": false
+  },
+  {
+    "type": "LIKEC",
+    "named": false
+  },
+  {
     "type": "LIMIT",
     "named": false
   },

@@ -1376,7 +1376,7 @@ export default grammar({
         seq(
           $._expression,
           optional(keyword('NOT')),
-          keyword('LIKE'),
+          choice(keyword('LIKE'), keyword('LIKEC'), keyword('LIKE2'), keyword('LIKE4')),
           $._expression,
           optional(seq(keyword('ESCAPE'), $._expression))
         )
