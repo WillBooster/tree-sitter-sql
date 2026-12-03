@@ -874,7 +874,13 @@ export default grammar({
     group_by_clause: ($) => seq(keywords('GROUP BY'), commaSep1($._grouping_element)),
 
     _grouping_element: ($) =>
-      choice($._expression, seq('(', ')'), seq(keywords('GROUPING SETS'), parens(commaSep1($._grouping_element)))),
+      choice(
+        $._expression,
+        seq('(', ')'),
+        seq(keywords('GROUPING SETS'), parens(commaSep1($._grouping_element))),
+        // A column named grouping, such as the output of GROUPING(), which the token after it tells from GROUPING SETS.
+        alias(keyword('GROUPING'), $.column_reference)
+      ),
 
     having_clause: ($) => seq(keyword('HAVING'), field('condition', $._expression)),
 

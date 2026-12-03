@@ -7820,6 +7820,20 @@
               ]
             }
           ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[Gg][Rr][Oo][Uu][Pp][Ii][Nn][Gg]"
+            },
+            "named": false,
+            "value": "GROUPING"
+          },
+          "named": true,
+          "value": "column_reference"
         }
       ]
     },
