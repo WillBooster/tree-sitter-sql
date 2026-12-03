@@ -277,7 +277,8 @@ export default grammar({
         optional($.column_list),
         keyword('AS'),
         parens($.select_statement),
-        optional($.search_clause)
+        optional($.search_clause),
+        optional($.cycle_clause)
       ),
 
     // The traversal order of a recursive common table expression.
@@ -289,6 +290,19 @@ export default grammar({
         commaSep1($.ordering_term),
         keyword('SET'),
         $._name
+      ),
+
+    // The cycle detection of a recursive common table expression.
+    cycle_clause: ($) =>
+      seq(
+        keyword('CYCLE'),
+        commaSep1($._name),
+        keyword('SET'),
+        $._name,
+        keyword('TO'),
+        $.string_literal,
+        keyword('DEFAULT'),
+        $.string_literal
       ),
 
     _query: ($) => choice($.select_core, $.compound_query, prec(1, $.subquery)),

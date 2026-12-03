@@ -2143,6 +2143,10 @@
           "named": true
         },
         {
+          "type": "cycle_clause",
+          "named": true
+        },
+        {
           "type": "search_clause",
           "named": true
         },
@@ -3019,6 +3023,29 @@
         },
         {
           "type": "type_name",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "cycle_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "quoted_identifier",
+          "named": true
+        },
+        {
+          "type": "string_literal",
           "named": true
         }
       ]
@@ -10453,6 +10480,10 @@
   },
   {
     "type": "CURSOR",
+    "named": false
+  },
+  {
+    "type": "CYCLE",
     "named": false
   },
   {
