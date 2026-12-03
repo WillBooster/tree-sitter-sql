@@ -3567,8 +3567,59 @@
         {
           "type": "STRING",
           "value": ")"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Ee][Nn][Ff][Oo][Rr][Cc][Ee][Dd]"
+                  },
+                  "named": false,
+                  "value": "ENFORCED"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_not_enforced"
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
+    },
+    "_not_enforced": {
+      "type": "ALIAS",
+      "content": {
+        "type": "TOKEN",
+        "content": {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "PATTERN",
+              "value": "[Nn][Oo][Tt]"
+            },
+            {
+              "type": "PATTERN",
+              "value": "\\s+"
+            },
+            {
+              "type": "PATTERN",
+              "value": "[Ee][Nn][Ff][Oo][Rr][Cc][Ee][Dd]"
+            }
+          ]
+        }
+      },
+      "named": false,
+      "value": "NOT ENFORCED"
     },
     "references_clause": {
       "type": "PREC_RIGHT",
@@ -4086,52 +4137,8 @@
               ]
             },
             {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "check_constraint"
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "PATTERN",
-                                "value": "[Nn][Oo][Tt]"
-                              },
-                              "named": false,
-                              "value": "NOT"
-                            },
-                            {
-                              "type": "BLANK"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Ee][Nn][Ff][Oo][Rr][Cc][Ee][Dd]"
-                          },
-                          "named": false,
-                          "value": "ENFORCED"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "BLANK"
-                    }
-                  ]
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "check_constraint"
             }
           ]
         }

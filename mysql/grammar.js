@@ -549,7 +549,11 @@ export default grammar({
 
     _signed_number: ($) => seq(field('operator', choice('-', '+')), field('operand', $.numeric_literal)),
 
-    check_constraint: ($) => seq(keyword('CHECK'), '(', $._expression, ')'),
+    check_constraint: ($) =>
+      seq(keyword('CHECK'), '(', $._expression, ')', optional(choice(keyword('ENFORCED'), $._not_enforced))),
+
+    // One token, so that a column's NOT NULL after a CHECK constraint does not conflict with NOT ENFORCED.
+    _not_enforced: () => alias(token(seq(keywordPattern('NOT'), /\s+/, keywordPattern('ENFORCED'))), 'NOT ENFORCED'),
 
     references_clause: ($) =>
       prec.right(
@@ -594,7 +598,7 @@ export default grammar({
             repeat($._index_option)
           ),
           seq(keywords('FOREIGN KEY'), optional(field('name', $._name)), $.column_list, $.references_clause),
-          seq($.check_constraint, optional(seq(optional(keyword('NOT')), keyword('ENFORCED'))))
+          $.check_constraint
         )
       ),
 
