@@ -462,18 +462,16 @@ export default grammar({
         seq(keywords('CONNECT BY'), optional(keyword('NOCYCLE')), $._expression)
       ),
 
-    group_by_clause: ($) =>
-      seq(
-        keywords('GROUP BY'),
-        commaSep1(
-          choice(
-            $._expression,
-            seq(
-              // One token, so that a column named grouping, such as the output of GROUPING(), still reads as a name.
-              alias(token(seq(keywordPattern('GROUPING'), /\s+/, keywordPattern('SETS'))), 'GROUPING SETS'),
-              parens(commaSep1(choice($._expression, seq('(', ')'))))
-            )
-          )
+    group_by_clause: ($) => seq(keywords('GROUP BY'), commaSep1($._grouping_element)),
+
+    _grouping_element: ($) =>
+      choice(
+        $._expression,
+        seq('(', ')'),
+        seq(
+          // One token, so that a column named grouping, such as the output of GROUPING(), still reads as a name.
+          alias(token(seq(keywordPattern('GROUPING'), /\s+/, keywordPattern('SETS'))), 'GROUPING SETS'),
+          parens(commaSep1($._grouping_element))
         )
       ),
 
