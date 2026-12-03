@@ -1088,7 +1088,9 @@ export default grammar({
         optional(
           choice(
             alias('*', $.all_columns),
-            seq(optional(keyword('DISTINCT')), commaSep1($._argument), optional($.order_by_clause))
+            seq(optional(keyword('DISTINCT')), commaSep1($._argument), optional($.order_by_clause)),
+            // A SQL/JSON constructor without arguments, such as `JSON_OBJECT(RETURNING jsonb)`.
+            seq(choice(keyword('RETURNING'), keyword('WITH')), repeat($._generic_token))
           )
         )
       ),

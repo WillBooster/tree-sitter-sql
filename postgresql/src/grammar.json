@@ -9952,6 +9952,41 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Rr][Ee][Tt][Uu][Rr][Nn][Ii][Nn][Gg]"
+                          },
+                          "named": false,
+                          "value": "RETURNING"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Ww][Ii][Tt][Hh]"
+                          },
+                          "named": false,
+                          "value": "WITH"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_generic_token"
+                      }
+                    }
+                  ]
                 }
               ]
             },
