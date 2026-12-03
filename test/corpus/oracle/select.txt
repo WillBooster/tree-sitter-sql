@@ -514,3 +514,31 @@ SELECT id FROM emp CONNECT BY PRIOR id = mgr START WITH mgr IS NULL;
             (identifier))
           (null))))))
 
+
+================================================================================
+Partition-extended and sampled tables
+:language(oracle)
+================================================================================
+
+SELECT a FROM t PARTITION (p1), u SAMPLE (10) x;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_item
+        (column_reference
+          (identifier)))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))
+          (expression_list
+            (column_reference
+              (identifier))))
+        (table_reference
+          (object_name
+            (identifier))
+          (numeric_literal)
+          (identifier))))))

@@ -325,7 +325,23 @@ export default grammar({
         parens($.join)
       ),
 
-    table_reference: ($) => seq(field('table', $.object_name), optional(seq('@', $._dotted_name)), optional($._alias)),
+    table_reference: ($) =>
+      seq(
+        field('table', $.object_name),
+        optional(seq('@', $._dotted_name)),
+        optional(
+          choice(
+            seq(choice(keyword('PARTITION'), keyword('SUBPARTITION')), optional(keyword('FOR')), $.expression_list),
+            seq(
+              keyword('SAMPLE'),
+              optional(keyword('BLOCK')),
+              parens($._expression),
+              optional(seq(keyword('SEED'), parens($._expression)))
+            )
+          )
+        ),
+        optional($._alias)
+      ),
 
     _table_call: ($) =>
       seq(field('function', choice(alias(keyword('TABLE'), $.identifier), $.object_name)), $.argument_list),
@@ -535,7 +551,14 @@ export default grammar({
     table_element_list: ($) => parens(commaSep1(choice($.column_definition, $.table_constraint))),
 
     column_definition: ($) =>
-      prec.right(seq(field('name', $._name), optional(field('type', $.type_name)), repeat($._column_item))),
+      prec.right(
+        seq(
+          field('name', $._name),
+          optional(field('type', $.type_name)),
+          optional(seq(keyword('COLLATE'), $._name)),
+          repeat($._column_item)
+        )
+      ),
 
     _column_item: ($) =>
       prec.right(
@@ -969,7 +992,7 @@ export default grammar({
         keyword('FORALL'),
         $._name,
         keyword('IN'),
-        $._iteration_range,
+        choice($._iteration_range, seq(choice(keywords('INDICES OF'), keywords('VALUES OF')), $.object_name)),
         optional(keywords('SAVE EXCEPTIONS')),
         choice(seq($._dml_statement, ';'), $.execute_immediate_statement)
       ),

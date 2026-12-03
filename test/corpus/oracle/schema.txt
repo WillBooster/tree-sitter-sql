@@ -1606,3 +1606,30 @@ ALTER SEQUENCE shard_seq RESTART START WITH 100 NOSHARD NOCACHE NOCYCLE;
     (identifier)
     (identifier)))
 
+
+================================================================================
+Column collation
+:language(oracle)
+================================================================================
+
+CREATE TABLE "T" ("NAME" VARCHAR2(100 BYTE) COLLATE "USING_NLS_COMP" NOT NULL ENABLE) DEFAULT COLLATION "USING_NLS_COMP";
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_table_statement
+    (object_name
+      (quoted_identifier))
+    (table_element_list
+      (column_definition
+        (quoted_identifier)
+        (type_name
+          (identifier)
+          (type_arguments
+            (numeric_literal)
+            (identifier)))
+        (quoted_identifier)
+        (identifier)))
+    (identifier)
+    (identifier)
+    (quoted_identifier)))

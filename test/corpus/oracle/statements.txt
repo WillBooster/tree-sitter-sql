@@ -844,3 +844,49 @@ CREATE PACKAGE BODY "body" IS BEGIN NULL; END "body";
       (quoted_identifier))
     (null_statement)
     (quoted_identifier)))
+
+================================================================================
+FORALL over INDICES OF and VALUES OF
+:language(oracle)
+================================================================================
+
+BEGIN
+  FORALL i IN INDICES OF xs INSERT INTO t VALUES (xs(i));
+  FORALL i IN VALUES OF idx INSERT INTO t VALUES (xs(i));
+END;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (anonymous_block
+    (block
+      (forall_statement
+        (identifier)
+        (object_name
+          (identifier))
+        (insert_statement
+          (object_name
+            (identifier))
+          (values_clause
+            (function_call
+              (column_reference
+                (identifier))
+              (argument_list
+                (argument
+                  (column_reference
+                    (identifier))))))))
+      (forall_statement
+        (identifier)
+        (object_name
+          (identifier))
+        (insert_statement
+          (object_name
+            (identifier))
+          (values_clause
+            (function_call
+              (column_reference
+                (identifier))
+              (argument_list
+                (argument
+                  (column_reference
+                    (identifier)))))))))))
