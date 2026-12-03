@@ -709,3 +709,62 @@ SELECT * FROM JSON_TABLE('[{}]', '$[*]' COLUMNS (x INT PATH '$.x' DEFAULT _utf8m
           (identifier))))))
 
 
+
+================================================================================
+Index hints on PRIMARY, OUTFILE options, and views with check options
+:language(mysql)
+================================================================================
+
+CREATE VIEW v AS SELECT id FROM t FORCE INDEX (PRIMARY) WITH LOCAL CHECK OPTION;
+SELECT a INTO OUTFILE 'x.csv' FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\\n' FROM t;
+CREATE TABLE n (id INT) ENGINE=InnoDB SELECT id FROM o;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_view_statement
+    (qualified_name
+      (identifier))
+    (select_statement
+      (select_core
+        (result_column
+          (column_reference
+            (identifier)))
+        (from_clause
+          (table
+            (qualified_name
+              (identifier))
+            (index_hint))))))
+  (select_statement
+    (select_core
+      (result_column
+        (column_reference
+          (identifier)))
+      (into_clause
+        (string_literal)
+        (string_literal)
+        (string_literal)
+        (string_literal))
+      (from_clause
+        (table
+          (qualified_name
+            (identifier))))))
+  (create_table_statement
+    (qualified_name
+      (identifier))
+    (column_definition
+      (identifier)
+      (data_type
+        (identifier)))
+    (table_options
+      (identifier)
+      (identifier))
+    (select_statement
+      (select_core
+        (result_column
+          (column_reference
+            (identifier)))
+        (from_clause
+          (table
+            (qualified_name
+              (identifier))))))))

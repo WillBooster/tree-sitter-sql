@@ -360,7 +360,7 @@ export default grammar({
         )
       ),
 
-    user_name: ($) => seq(choice($._name, $.string_literal), optional($.variable)),
+    user_name: ($) => seq(choice($._name, $.string_literal), optional(choice($.variable, seq('(', ')')))),
 
     create_routine_statement: ($) =>
       seq(
@@ -438,7 +438,14 @@ export default grammar({
         field('name', $.qualified_name),
         optional($.column_list),
         keyword('AS'),
-        $.select_statement
+        $.select_statement,
+        optional(
+          seq(
+            keyword('WITH'),
+            optional(choice(keyword('CASCADED'), keyword('LOCAL'))),
+            alias(keywords('CHECK OPTION'), $.check_option)
+          )
+        )
       ),
 
     create_index_statement: ($) =>
@@ -474,7 +481,13 @@ export default grammar({
         optional($.if_not_exists),
         field('name', $.qualified_name),
         choice(
-          seq('(', commaSep1($._table_element), ')', optional($.table_options)),
+          seq(
+            '(',
+            commaSep1($._table_element),
+            ')',
+            optional($.table_options),
+            optional(seq(optional(keyword('AS')), $.select_statement))
+          ),
           seq(keyword('LIKE'), $.qualified_name),
           seq('(', keyword('LIKE'), $.qualified_name, ')'),
           seq(optional(keyword('AS')), $.select_statement)
@@ -482,7 +495,7 @@ export default grammar({
       ),
 
     // Table options and partitioning.
-    table_options: ($) => repeat1($._generic_token),
+    table_options: ($) => prec.right(repeat1($._generic_token)),
 
     if_not_exists: () => keywords('IF NOT EXISTS'),
 
@@ -695,6 +708,7 @@ export default grammar({
 
     update_statement: ($) =>
       seq(
+        optional($.with_clause),
         keyword('UPDATE'),
         repeat(choice(keyword('LOW_PRIORITY'), keyword('IGNORE'))),
         $._table_references,
@@ -707,6 +721,7 @@ export default grammar({
 
     delete_statement: ($) =>
       seq(
+        optional($.with_clause),
         keyword('DELETE'),
         repeat(choice(keyword('LOW_PRIORITY'), keyword('QUICK'), keyword('IGNORE'))),
         optional(commaSep1($.qualified_name)),
@@ -800,7 +815,27 @@ export default grammar({
         keyword('INTO'),
         choice(
           commaSep1(choice($.variable, $._name)),
-          seq(choice(keyword('OUTFILE'), keyword('DUMPFILE')), $.string_literal)
+          seq(choice(keyword('OUTFILE'), keyword('DUMPFILE')), $.string_literal, repeat($._export_option))
+        )
+      ),
+
+    _export_option: ($) =>
+      choice(
+        seq(choice(keywords('CHARACTER SET'), keyword('CHARSET')), word($)),
+        seq(
+          choice(keyword('FIELDS'), keyword('COLUMNS'), keyword('LINES')),
+          repeat1(
+            seq(
+              choice(
+                keyword('TERMINATED'),
+                seq(optional(keyword('OPTIONALLY')), keyword('ENCLOSED')),
+                keyword('ESCAPED'),
+                keyword('STARTING')
+              ),
+              keyword('BY'),
+              $.string_literal
+            )
+          )
         )
       ),
 
@@ -849,7 +884,7 @@ export default grammar({
         choice(keyword('INDEX'), keyword('KEY')),
         optional(seq(keyword('FOR'), choice(keyword('JOIN'), keywords('ORDER BY'), keywords('GROUP BY')))),
         '(',
-        commaSep($._name),
+        commaSep(choice($._name, keyword('PRIMARY'))),
         ')'
       ),
 
@@ -1165,8 +1200,19 @@ export default grammar({
     // oxlint-disable-next-line no-control-regex -- MySQL rejects a NUL character in an identifier.
     quoted_identifier: () => /`([^`\u0000]|``)+`/,
 
+    // Like an identifier, a variable name holds `$` only before another name character, so that a `$$` delimiter after it
+    // ends the statement.
     variable: () =>
-      token(seq(/@@?/, choice(new RegExp(`[${IDENTIFIER_PART}$.]+`, 'u'), new RegExp(STRING), /`([^`]|``)+`/))),
+      token(
+        seq(
+          /@@?/,
+          choice(
+            new RegExp(`([${IDENTIFIER_PART}.]|\\$[${IDENTIFIER_PART}.])+`, 'u'),
+            new RegExp(STRING),
+            /`([^`]|``)+`/
+          )
+        )
+      ),
 
     // Literals
 

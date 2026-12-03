@@ -50,17 +50,35 @@ static bool skip_word_ignoring_case(TSLexer *lexer, const char *word) {
 
 static bool is_blank(int32_t c) { return c == ' ' || c == '\t'; }
 
+static bool is_quote(int32_t c) { return c == '\'' || c == '"' || c == '`'; }
+
+static bool ends_delimiter(TSLexer *lexer, int32_t quote) {
+  int32_t c = lexer->lookahead;
+  return at_eof(lexer) || c == '\n' || (quote ? c == quote : is_space(c));
+}
+
+// Reads a delimiter into `next`. Like the `mysql` client, a delimiter in quotes may hold spaces and does not include the
+// quotes.
+static bool read_delimiter(TSLexer *lexer, Scanner *next) {
+  int32_t quote = is_quote(lexer->lookahead) ? lexer->lookahead : 0;
+  if (quote) lexer->advance(lexer, false);
+  while (!ends_delimiter(lexer, quote)) {
+    if (next->length == MAX_DELIMITER_LENGTH) return false;
+    next->chars[next->length++] = lexer->lookahead;
+    lexer->advance(lexer, false);
+  }
+  if (!quote) return true;
+  if (lexer->lookahead != quote) return false;
+  lexer->advance(lexer, false);
+  return true;
+}
+
 // `DELIMITER` (in any case), spaces, and the new delimiter, which `;` resets.
 static bool scan_delimiter_command(Scanner *scanner, TSLexer *lexer) {
   if (!skip_word_ignoring_case(lexer, "delimiter") || !is_blank(lexer->lookahead)) return false;
   while (is_blank(lexer->lookahead)) lexer->advance(lexer, false);
   Scanner next = {0};
-  while (!at_eof(lexer) && !is_space(lexer->lookahead)) {
-    if (next.length == MAX_DELIMITER_LENGTH) return false;
-    next.chars[next.length++] = lexer->lookahead;
-    lexer->advance(lexer, false);
-  }
-  if (next.length == 0) return false;
+  if (!read_delimiter(lexer, &next) || next.length == 0) return false;
   if (next.length == 1 && next.chars[0] == ';') next.length = 0;
   *scanner = next;
   lexer->result_symbol = DELIMITER_COMMAND;

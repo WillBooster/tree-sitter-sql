@@ -2761,6 +2761,10 @@
         {
           "type": "where_clause",
           "named": true
+        },
+        {
+          "type": "with_clause",
+          "named": true
         }
       ]
     }
@@ -6604,6 +6608,10 @@
         {
           "type": "where_clause",
           "named": true
+        },
+        {
+          "type": "with_clause",
+          "named": true
         }
       ]
     }
@@ -7438,6 +7446,10 @@
     "named": false
   },
   {
+    "type": "CASCADED",
+    "named": false
+  },
+  {
     "type": "CASE",
     "named": false
   },
@@ -7463,6 +7475,10 @@
   },
   {
     "type": "COLUMN",
+    "named": false
+  },
+  {
+    "type": "COLUMNS",
     "named": false
   },
   {
@@ -7578,6 +7594,10 @@
     "named": false
   },
   {
+    "type": "ENCLOSED",
+    "named": false
+  },
+  {
     "type": "END",
     "named": false
   },
@@ -7587,6 +7607,10 @@
   },
   {
     "type": "ESCAPE",
+    "named": false
+  },
+  {
+    "type": "ESCAPED",
     "named": false
   },
   {
@@ -7607,6 +7631,10 @@
   },
   {
     "type": "FALSE",
+    "named": false
+  },
+  {
+    "type": "FIELDS",
     "named": false
   },
   {
@@ -7746,6 +7774,10 @@
     "named": false
   },
   {
+    "type": "LINES",
+    "named": false
+  },
+  {
     "type": "LOCAL",
     "named": false
   },
@@ -7823,6 +7855,14 @@
   },
   {
     "type": "ON",
+    "named": false
+  },
+  {
+    "type": "OPTION",
+    "named": false
+  },
+  {
+    "type": "OPTIONALLY",
     "named": false
   },
   {
@@ -8026,6 +8066,10 @@
     "named": false
   },
   {
+    "type": "STARTING",
+    "named": false
+  },
+  {
     "type": "STORED",
     "named": false
   },
@@ -8039,6 +8083,10 @@
   },
   {
     "type": "TEMPORARY",
+    "named": false
+  },
+  {
+    "type": "TERMINATED",
     "named": false
   },
   {
