@@ -213,7 +213,8 @@ SELECT
   c IS INFINITE,
   d IS NOT EMPTY,
   f IS NOT TRUE,
-  doc IS JSON
+  doc IS JSON,
+  doc IS JSON strict_check
 FROM dual;
 
 --------------------------------------------------------------------------------
@@ -251,6 +252,12 @@ FROM dual;
           (column_reference
             (identifier))
           (identifier)))
+      (select_item
+        (is_expression
+          (column_reference
+            (identifier))
+          (identifier))
+        (identifier))
       (from_clause
         (table_reference
           (object_name

@@ -6,6 +6,7 @@
 
 enum TokenType {
   ILLEGAL_TOKEN, ERROR_SENTINEL, COMMENT, STRING_LITERAL, QUOTED_IDENTIFIER, NUMBER, SIZE_LITERAL, BIND_VARIABLE,
+  JSON_OPTIONS,
 };
 
 static bool is_digit(int32_t c) { return c >= '0' && c <= '9'; }
@@ -260,6 +261,55 @@ static bool scan_nul_or_comment(TSLexer *lexer, const bool *valid_symbols, bool 
   return false;
 }
 
+// Reads an ASCII word of up to 15 letters in lower case; false when it is empty or a name continues after it.
+static bool read_word(TSLexer *lexer, char *word) {
+  unsigned length = 0;
+  while (length < 15 && (lexer->lookahead | 0x20) >= 'a' && (lexer->lookahead | 0x20) <= 'z') {
+    word[length++] = (char)(lexer->lookahead | 0x20);
+    advance(lexer);
+  }
+  word[length] = 0;
+  return length > 0 && !is_identifier_char(lexer->lookahead);
+}
+
+static bool next_word_is(TSLexer *lexer, const char *expected) {
+  char word[16];
+  if (!is_space(lexer->lookahead)) return false;
+  while (is_space(lexer->lookahead)) advance(lexer);
+  return read_word(lexer, word) && strcmp(word, expected) == 0;
+}
+
+// `JSON` and the options after it in `IS JSON FORMAT JSON STRICT DISALLOW SCALARS WITH UNIQUE KEYS`, read word by word
+// so that an alias such as `strict_check` after a bare `IS JSON` stays whole. The token ends after the last complete
+// option, and there is none without an option.
+static bool scan_json_options(TSLexer *lexer) {
+  char word[16];
+  if (!read_word(lexer, word) || strcmp(word, "json") != 0) return false;
+  bool found = false;
+  int next_group = 0;
+  while (next_group < 4 && is_space(lexer->lookahead)) {
+    while (is_space(lexer->lookahead)) advance(lexer);
+    if (!read_word(lexer, word)) break;
+    if (next_group <= 0 && strcmp(word, "format") == 0) {
+      if (!next_word_is(lexer, "json")) break;
+      next_group = 1;
+    } else if (next_group <= 1 && (strcmp(word, "strict") == 0 || strcmp(word, "lax") == 0)) {
+      next_group = 2;
+    } else if (next_group <= 2 && (strcmp(word, "allow") == 0 || strcmp(word, "disallow") == 0)) {
+      if (!next_word_is(lexer, "scalars")) break;
+      next_group = 3;
+    } else if (next_group <= 3 && (strcmp(word, "with") == 0 || strcmp(word, "without") == 0)) {
+      if (!next_word_is(lexer, "unique") || !next_word_is(lexer, "keys")) break;
+      next_group = 4;
+    } else {
+      break;
+    }
+    lexer->mark_end(lexer);
+    found = true;
+  }
+  return found;
+}
+
 bool tree_sitter_oracle_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   (void)payload;
   skip_spaces(lexer);
@@ -268,6 +318,10 @@ bool tree_sitter_oracle_external_scanner_scan(void *payload, TSLexer *lexer, con
   if (scan_nul_or_comment(lexer, valid_symbols, &peeked_op, &result)) return result;
   if (peeked_op) return false;
   int32_t c = lexer->lookahead;
+  if ((c | 0x20) == 'j' && valid_symbols[JSON_OPTIONS] && !valid_symbols[ERROR_SENTINEL]) {
+    lexer->result_symbol = JSON_OPTIONS;
+    return scan_json_options(lexer);
+  }
   if (c == '\'') return scan_standard_string(lexer, valid_symbols);
   if (is_prefixed_string_start(c)) return scan_prefixed_string(lexer, valid_symbols, c);
   if (c == '"') return scan_quoted_name(lexer, valid_symbols, QUOTED_IDENTIFIER);

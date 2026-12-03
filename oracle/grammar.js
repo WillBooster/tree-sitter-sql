@@ -12,23 +12,6 @@ import { commaSep, commaSep1, keyword, keywordPattern, keywords } from '../commo
 const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
-const jsonFormat = seq(/\s+/, keywordPattern('FORMAT'), /\s+/, keywordPattern('JSON'));
-const jsonMode = seq(/\s+/, choice(keywordPattern('STRICT'), keywordPattern('LAX')));
-const jsonScalars = seq(
-  /\s+/,
-  choice(keywordPattern('ALLOW'), keywordPattern('DISALLOW')),
-  /\s+/,
-  keywordPattern('SCALARS')
-);
-const jsonUnique = seq(
-  /\s+/,
-  choice(keywordPattern('WITH'), keywordPattern('WITHOUT')),
-  /\s+/,
-  keywordPattern('UNIQUE'),
-  /\s+/,
-  keywordPattern('KEYS')
-);
-
 // `**` binds tighter than unary `+` and `-` (PL/SQL Language Reference, Operator Precedence).
 const PREC = {
   OR: 1,
@@ -146,6 +129,7 @@ export default grammar({
     $._number,
     $.size_literal,
     $.bind_variable,
+    $._json_options,
   ],
 
   word: ($) => $.identifier,
@@ -1380,23 +1364,7 @@ export default grammar({
             $.null,
             $.boolean_literal,
             // The options of IS JSON are one token with JSON, so that their words do not follow every IS predicate.
-            seq(
-              alias(
-                token(
-                  seq(
-                    keywordPattern('JSON'),
-                    choice(
-                      seq(jsonFormat, optional(jsonMode), optional(jsonScalars), optional(jsonUnique)),
-                      seq(jsonMode, optional(jsonScalars), optional(jsonUnique)),
-                      seq(jsonScalars, optional(jsonUnique)),
-                      jsonUnique
-                    )
-                  )
-                ),
-                'JSON'
-              ),
-              optional($.token_group)
-            ),
+            seq(alias($._json_options, 'JSON'), optional($.token_group)),
             seq($._word, optional($.token_group))
           )
         )
