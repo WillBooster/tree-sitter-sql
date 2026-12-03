@@ -12,6 +12,17 @@ import { commaSep, commaSep1, keyword, keywordPattern, keywords } from '../commo
 const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
+const jsonFormat = seq(/\s+/, keywordPattern('FORMAT'), /\s+/, keywordPattern('JSON'));
+const jsonMode = seq(/\s+/, choice(keywordPattern('STRICT'), keywordPattern('LAX')));
+const jsonUnique = seq(
+  /\s+/,
+  choice(keywordPattern('WITH'), keywordPattern('WITHOUT')),
+  /\s+/,
+  keywordPattern('UNIQUE'),
+  /\s+/,
+  keywordPattern('KEYS')
+);
+
 // `**` binds tighter than unary `+` and `-` (PL/SQL Language Reference, Operator Precedence).
 const PREC = {
   OR: 1,
@@ -1356,44 +1367,22 @@ export default grammar({
           choice(
             $.null,
             $.boolean_literal,
-            // IS JSON FORMAT JSON and IS JSON WITH UNIQUE KEYS are tokens, so that their words do not follow every IS
-            // predicate.
-            alias(
-              token(
-                seq(
-                  keywordPattern('JSON'),
-                  /\s+/,
-                  keywordPattern('FORMAT'),
-                  /\s+/,
-                  keywordPattern('JSON'),
-                  optional(
-                    seq(
-                      /\s+/,
-                      choice(keywordPattern('WITH'), keywordPattern('WITHOUT')),
-                      /\s+/,
-                      keywordPattern('UNIQUE'),
-                      /\s+/,
-                      keywordPattern('KEYS')
-                    )
-                  )
-                )
-              ),
-              'JSON FORMAT JSON'
-            ),
+            // The options of IS JSON are one token with JSON, so that their words do not follow every IS predicate.
             seq(
               alias(
                 token(
                   seq(
                     keywordPattern('JSON'),
-                    /\s+/,
-                    choice(keywordPattern('WITH'), keywordPattern('WITHOUT')),
-                    /\s+/,
-                    keywordPattern('UNIQUE')
+                    choice(
+                      seq(jsonFormat, optional(jsonMode), optional(jsonUnique)),
+                      seq(jsonMode, optional(jsonUnique)),
+                      jsonUnique
+                    )
                   )
                 ),
-                'JSON UNIQUE'
+                'JSON'
               ),
-              keyword('KEYS')
+              optional($.token_group)
             ),
             seq($._word, optional($.token_group))
           )

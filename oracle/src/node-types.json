@@ -11011,11 +11011,7 @@
     "named": false
   },
   {
-    "type": "JSON FORMAT JSON",
-    "named": false
-  },
-  {
-    "type": "JSON UNIQUE",
+    "type": "JSON",
     "named": false
   },
   {
@@ -11024,10 +11020,6 @@
   },
   {
     "type": "KEY",
-    "named": false
-  },
-  {
-    "type": "KEYS",
     "named": false
   },
   {

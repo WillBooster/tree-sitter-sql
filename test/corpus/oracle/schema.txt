@@ -1666,8 +1666,8 @@ IS JSON check constraints with options
 ================================================================================
 
 CREATE TABLE docs (payload CLOB CHECK (payload IS JSON (STRICT WITH UNIQUE KEYS)));
-CREATE TABLE messages (body CLOB CHECK (body IS JSON WITH UNIQUE KEYS));
-CREATE TABLE blobs (body BLOB CHECK (body IS JSON FORMAT JSON));
+CREATE TABLE messages (body CLOB CHECK (body IS JSON STRICT WITH UNIQUE KEYS));
+CREATE TABLE blobs (body BLOB CHECK (body IS JSON FORMAT JSON (STRICT)));
 
 --------------------------------------------------------------------------------
 
@@ -1710,6 +1710,8 @@ CREATE TABLE blobs (body BLOB CHECK (body IS JSON FORMAT JSON));
           (identifier))
         (is_expression
           (column_reference
+            (identifier))
+          (token_group
             (identifier)))))))
 
 ================================================================================

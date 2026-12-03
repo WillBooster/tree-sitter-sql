@@ -10782,85 +10782,6 @@
                 "name": "boolean_literal"
               },
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "TOKEN",
-                  "content": {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "PATTERN",
-                        "value": "[Jj][Ss][Oo][Nn]"
-                      },
-                      {
-                        "type": "PATTERN",
-                        "value": "\\s+"
-                      },
-                      {
-                        "type": "PATTERN",
-                        "value": "[Ff][Oo][Rr][Mm][Aa][Tt]"
-                      },
-                      {
-                        "type": "PATTERN",
-                        "value": "\\s+"
-                      },
-                      {
-                        "type": "PATTERN",
-                        "value": "[Jj][Ss][Oo][Nn]"
-                      },
-                      {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SEQ",
-                            "members": [
-                              {
-                                "type": "PATTERN",
-                                "value": "\\s+"
-                              },
-                              {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
-                                    "type": "PATTERN",
-                                    "value": "[Ww][Ii][Tt][Hh]"
-                                  },
-                                  {
-                                    "type": "PATTERN",
-                                    "value": "[Ww][Ii][Tt][Hh][Oo][Uu][Tt]"
-                                  }
-                                ]
-                              },
-                              {
-                                "type": "PATTERN",
-                                "value": "\\s+"
-                              },
-                              {
-                                "type": "PATTERN",
-                                "value": "[Uu][Nn][Ii][Qq][Uu][Ee]"
-                              },
-                              {
-                                "type": "PATTERN",
-                                "value": "\\s+"
-                              },
-                              {
-                                "type": "PATTERN",
-                                "value": "[Kk][Ee][Yy][Ss]"
-                              }
-                            ]
-                          },
-                          {
-                            "type": "BLANK"
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                "named": false,
-                "value": "JSON FORMAT JSON"
-              },
-              {
                 "type": "SEQ",
                 "members": [
                   {
@@ -10875,44 +10796,240 @@
                             "value": "[Jj][Ss][Oo][Nn]"
                           },
                           {
-                            "type": "PATTERN",
-                            "value": "\\s+"
-                          },
-                          {
                             "type": "CHOICE",
                             "members": [
                               {
-                                "type": "PATTERN",
-                                "value": "[Ww][Ii][Tt][Hh]"
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "SEQ",
+                                    "members": [
+                                      {
+                                        "type": "PATTERN",
+                                        "value": "\\s+"
+                                      },
+                                      {
+                                        "type": "PATTERN",
+                                        "value": "[Ff][Oo][Rr][Mm][Aa][Tt]"
+                                      },
+                                      {
+                                        "type": "PATTERN",
+                                        "value": "\\s+"
+                                      },
+                                      {
+                                        "type": "PATTERN",
+                                        "value": "[Jj][Ss][Oo][Nn]"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SEQ",
+                                        "members": [
+                                          {
+                                            "type": "PATTERN",
+                                            "value": "\\s+"
+                                          },
+                                          {
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "PATTERN",
+                                                "value": "[Ss][Tt][Rr][Ii][Cc][Tt]"
+                                              },
+                                              {
+                                                "type": "PATTERN",
+                                                "value": "[Ll][Aa][Xx]"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "BLANK"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SEQ",
+                                        "members": [
+                                          {
+                                            "type": "PATTERN",
+                                            "value": "\\s+"
+                                          },
+                                          {
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "PATTERN",
+                                                "value": "[Ww][Ii][Tt][Hh]"
+                                              },
+                                              {
+                                                "type": "PATTERN",
+                                                "value": "[Ww][Ii][Tt][Hh][Oo][Uu][Tt]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "type": "PATTERN",
+                                            "value": "\\s+"
+                                          },
+                                          {
+                                            "type": "PATTERN",
+                                            "value": "[Uu][Nn][Ii][Qq][Uu][Ee]"
+                                          },
+                                          {
+                                            "type": "PATTERN",
+                                            "value": "\\s+"
+                                          },
+                                          {
+                                            "type": "PATTERN",
+                                            "value": "[Kk][Ee][Yy][Ss]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "BLANK"
+                                      }
+                                    ]
+                                  }
+                                ]
                               },
                               {
-                                "type": "PATTERN",
-                                "value": "[Ww][Ii][Tt][Hh][Oo][Uu][Tt]"
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "SEQ",
+                                    "members": [
+                                      {
+                                        "type": "PATTERN",
+                                        "value": "\\s+"
+                                      },
+                                      {
+                                        "type": "CHOICE",
+                                        "members": [
+                                          {
+                                            "type": "PATTERN",
+                                            "value": "[Ss][Tt][Rr][Ii][Cc][Tt]"
+                                          },
+                                          {
+                                            "type": "PATTERN",
+                                            "value": "[Ll][Aa][Xx]"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SEQ",
+                                        "members": [
+                                          {
+                                            "type": "PATTERN",
+                                            "value": "\\s+"
+                                          },
+                                          {
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "PATTERN",
+                                                "value": "[Ww][Ii][Tt][Hh]"
+                                              },
+                                              {
+                                                "type": "PATTERN",
+                                                "value": "[Ww][Ii][Tt][Hh][Oo][Uu][Tt]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "type": "PATTERN",
+                                            "value": "\\s+"
+                                          },
+                                          {
+                                            "type": "PATTERN",
+                                            "value": "[Uu][Nn][Ii][Qq][Uu][Ee]"
+                                          },
+                                          {
+                                            "type": "PATTERN",
+                                            "value": "\\s+"
+                                          },
+                                          {
+                                            "type": "PATTERN",
+                                            "value": "[Kk][Ee][Yy][Ss]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "BLANK"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "PATTERN",
+                                    "value": "\\s+"
+                                  },
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "PATTERN",
+                                        "value": "[Ww][Ii][Tt][Hh]"
+                                      },
+                                      {
+                                        "type": "PATTERN",
+                                        "value": "[Ww][Ii][Tt][Hh][Oo][Uu][Tt]"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "PATTERN",
+                                    "value": "\\s+"
+                                  },
+                                  {
+                                    "type": "PATTERN",
+                                    "value": "[Uu][Nn][Ii][Qq][Uu][Ee]"
+                                  },
+                                  {
+                                    "type": "PATTERN",
+                                    "value": "\\s+"
+                                  },
+                                  {
+                                    "type": "PATTERN",
+                                    "value": "[Kk][Ee][Yy][Ss]"
+                                  }
+                                ]
                               }
                             ]
-                          },
-                          {
-                            "type": "PATTERN",
-                            "value": "\\s+"
-                          },
-                          {
-                            "type": "PATTERN",
-                            "value": "[Uu][Nn][Ii][Qq][Uu][Ee]"
                           }
                         ]
                       }
                     },
                     "named": false,
-                    "value": "JSON UNIQUE"
+                    "value": "JSON"
                   },
                   {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[Kk][Ee][Yy][Ss]"
-                    },
-                    "named": false,
-                    "value": "KEYS"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "token_group"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
                   }
                 ]
               },
