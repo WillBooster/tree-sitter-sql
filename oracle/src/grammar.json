@@ -3152,6 +3152,20 @@
               {
                 "type": "SYMBOL",
                 "name": "column_list"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[Rr][Oo][Ww]"
+                  },
+                  "named": false,
+                  "value": "ROW"
+                },
+                "named": true,
+                "value": "identifier"
               }
             ]
           }
@@ -5040,6 +5054,24 @@
                           },
                           "named": false,
                           "value": "CONSTRAINT"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Pp][Aa][Rr][Tt][Ii][Tt][Ii][Oo][Nn]"
+                          },
+                          "named": false,
+                          "value": "PARTITION"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[Ss][Uu][Bb][Pp][Aa][Rr][Tt][Ii][Tt][Ii][Oo][Nn]"
+                          },
+                          "named": false,
+                          "value": "SUBPARTITION"
                         }
                       ]
                     },
@@ -5995,6 +6027,15 @@
           "name": "anonymous_block"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_labeled_anonymous_block"
+          },
+          "named": true,
+          "value": "anonymous_block"
+        },
+        {
           "type": "SYMBOL",
           "name": "create_subprogram_statement"
         },
@@ -6011,6 +6052,34 @@
     "anonymous_block": {
       "type": "SEQ",
       "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_declare_section"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "block"
+        }
+      ]
+    },
+    "_labeled_anonymous_block": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "label"
+          }
+        },
         {
           "type": "CHOICE",
           "members": [
@@ -10182,6 +10251,10 @@
                 {
                   "type": "SYMBOL",
                   "name": "bind_variable"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "cursor_attribute"
                 }
               ]
             }

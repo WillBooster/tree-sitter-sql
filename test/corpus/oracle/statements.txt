@@ -950,3 +950,53 @@ END;
         (column_reference
           (identifier)))
       (return_statement))))
+
+================================================================================
+Labeled blocks, bulk exception counts, record updates, and partition renames
+:language(oracle)
+================================================================================
+
+<<outer_block>> DECLARE n NUMBER := 1; BEGIN v := SQL%BULK_EXCEPTIONS.COUNT; UPDATE t SET ROW = rec WHERE id = 1; END outer_block;
+/
+ALTER TABLE t RENAME PARTITION p1 TO p2;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (anonymous_block
+    (label
+      (identifier))
+    (variable_declaration
+      (identifier)
+      (type_name
+        (identifier))
+      (numeric_literal))
+    (block
+      (assignment_statement
+        (column_reference
+          (identifier))
+        (member_expression
+          (cursor_attribute
+            (column_reference
+              (identifier))
+            (identifier))
+          (identifier)))
+      (update_statement
+        (object_name
+          (identifier))
+        (set_clause
+          (assignment
+            (identifier)
+            (column_reference
+              (identifier))))
+        (where_clause
+          (binary_expression
+            (column_reference
+              (identifier))
+            (numeric_literal))))
+      (identifier)))
+  (alter_table_statement
+    (object_name
+      (identifier))
+    (identifier)
+    (identifier)))

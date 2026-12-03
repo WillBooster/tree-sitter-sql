@@ -167,6 +167,10 @@
           "named": true
         },
         {
+          "type": "label",
+          "named": true
+        },
+        {
           "type": "pragma",
           "named": true
         },
@@ -490,6 +494,10 @@
           },
           {
             "type": "column_reference",
+            "named": true
+          },
+          {
+            "type": "identifier",
             "named": true
           }
         ]
@@ -5832,6 +5840,10 @@
         "types": [
           {
             "type": "bind_variable",
+            "named": true
+          },
+          {
+            "type": "cursor_attribute",
             "named": true
           },
           {

@@ -461,7 +461,13 @@ export default grammar({
 
     set_clause: ($) => seq(keyword('SET'), commaSep1($.assignment)),
 
-    assignment: ($) => seq(field('left', choice($.column_reference, $.column_list)), '=', field('right', $._value)),
+    // `ROW = record` updates a whole row from a PL/SQL record.
+    assignment: ($) =>
+      seq(
+        field('left', choice($.column_reference, $.column_list, alias(keyword('ROW'), $.identifier))),
+        '=',
+        field('right', $._value)
+      ),
 
     delete_statement: ($) =>
       seq(
@@ -645,7 +651,12 @@ export default grammar({
         seq(
           keyword('RENAME'),
           choice(
-            seq(choice(keyword('COLUMN'), keyword('CONSTRAINT')), $._name, keyword('TO'), $._name),
+            seq(
+              choice(keyword('COLUMN'), keyword('CONSTRAINT'), keyword('PARTITION'), keyword('SUBPARTITION')),
+              $._name,
+              keyword('TO'),
+              $._name
+            ),
             seq(keyword('TO'), $._name)
           )
         ),
@@ -754,9 +765,18 @@ export default grammar({
     // =========================================================================
 
     _plsql_unit: ($) =>
-      choice($.anonymous_block, $.create_subprogram_statement, $.create_package_statement, $.create_trigger_statement),
+      choice(
+        $.anonymous_block,
+        alias($._labeled_anonymous_block, $.anonymous_block),
+        $.create_subprogram_statement,
+        $.create_package_statement,
+        $.create_trigger_statement
+      ),
 
     anonymous_block: ($) => seq(optional($._declare_section), $.block),
+
+    // Inside a block, a label belongs to the statement it precedes.
+    _labeled_anonymous_block: ($) => seq(repeat1($.label), optional($._declare_section), $.block),
 
     _declare_section: ($) => seq(keyword('DECLARE'), repeat($._declaration)),
 
@@ -1227,7 +1247,7 @@ export default grammar({
       prec(
         PREC.POSTFIX,
         seq(
-          field('object', choice($.function_call, $.member_expression, $.bind_variable)),
+          field('object', choice($.function_call, $.member_expression, $.bind_variable, $.cursor_attribute)),
           '.',
           field('member', $._member_name)
         )
