@@ -1099,14 +1099,13 @@ export default grammar({
     _plsql_statement: ($) =>
       choice(
         $.conditional_compilation,
-        seq(repeat1($.label), $._labeled_statement),
-        $._labeled_statement,
-        seq($._dml_statement, ';'),
+        seq(repeat($.label), $._labeled_statement),
         alias($._transaction_statement, $.generic_statement)
       ),
 
     _labeled_statement: ($) =>
       choice(
+        seq($._dml_statement, ';'),
         $.anonymous_block,
         $.assignment_statement,
         $.call_statement,

@@ -8677,7 +8677,7 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "REPEAT1",
+              "type": "REPEAT",
               "content": {
                 "type": "SYMBOL",
                 "name": "label"
@@ -8686,23 +8686,6 @@
             {
               "type": "SYMBOL",
               "name": "_labeled_statement"
-            }
-          ]
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_labeled_statement"
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_dml_statement"
-            },
-            {
-              "type": "STRING",
-              "value": ";"
             }
           ]
         },
@@ -8720,6 +8703,19 @@
     "_labeled_statement": {
       "type": "CHOICE",
       "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_dml_statement"
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            }
+          ]
+        },
         {
           "type": "SYMBOL",
           "name": "anonymous_block"

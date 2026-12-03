@@ -368,6 +368,7 @@ BEGIN
   END LOOP row_loop;
 
   <<done_label>>
+  DELETE FROM staging WHERE expired = 1;
   RETURN;
 END gen_rows;
 
@@ -436,6 +437,14 @@ END gen_rows;
         (identifier))
       (label
         (identifier))
+      (delete_statement
+        (object_name
+          (identifier))
+        (where_clause
+          (binary_expression
+            (column_reference
+              (identifier))
+            (numeric_literal))))
       (return_statement)
       (identifier))))
 
