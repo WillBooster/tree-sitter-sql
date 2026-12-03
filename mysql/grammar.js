@@ -18,8 +18,10 @@ const PREC = {
   XOR: 3,
   AND: 4,
   NOT: 5,
-  BETWEEN: 6,
-  COMPARE: 7,
+  COMPARE: 6,
+  // MySQL's parser takes a BETWEEN, IN, LIKE, or MEMBER OF predicate as an operand of comparisons and IS, unlike its
+  // manual's precedence table.
+  PREDICATE: 7,
   ESCAPE: 8,
   BIT_OR: 9,
   BIT_AND: 10,
@@ -1161,7 +1163,8 @@ export default grammar({
         [PREC.OR, choice(keyword('OR'), '||')],
         [PREC.XOR, keyword('XOR')],
         [PREC.AND, choice(keyword('AND'), '&&')],
-        [PREC.COMPARE, choice('=', '<=>', '<>', '!=', '<', '<=', '>', '>=', keywords('MEMBER OF'))],
+        [PREC.COMPARE, choice('=', '<=>', '<>', '!=', '<', '<=', '>', '>=')],
+        [PREC.PREDICATE, keywords('MEMBER OF')],
         [PREC.BIT_OR, '|'],
         [PREC.BIT_AND, '&'],
         [PREC.SHIFT, choice('<<', '>>')],
@@ -1210,17 +1213,17 @@ export default grammar({
     // An ESCAPE belongs to the LIKE whose pattern it follows.
     like_expression: ($) =>
       choice(
-        prec.left(PREC.COMPARE, seq($._like_head, field('right', $._expression))),
+        prec.left(PREC.PREDICATE, seq($._like_head, field('right', $._expression))),
         seq(
           $._like_head,
           prec(PREC.ESCAPE, seq(field('right', $._expression), keyword('ESCAPE'))),
-          prec.left(PREC.COMPARE, field('escape', $._expression))
+          prec.left(PREC.PREDICATE, field('escape', $._expression))
         )
       ),
 
     _like_head: ($) =>
       prec.left(
-        PREC.COMPARE,
+        PREC.PREDICATE,
         seq(
           field('left', $._expression),
           field(
@@ -1233,9 +1236,10 @@ export default grammar({
         )
       ),
 
+    // The upper bound is itself a predicate, as in `a BETWEEN 1 AND b LIKE c`.
     between_expression: ($) =>
-      prec.left(
-        PREC.BETWEEN,
+      prec.right(
+        PREC.PREDICATE,
         seq(
           field('value', $._expression),
           optional(keyword('NOT')),
@@ -1248,7 +1252,7 @@ export default grammar({
 
     in_expression: ($) =>
       prec.left(
-        PREC.COMPARE,
+        PREC.PREDICATE,
         seq(
           field('value', $._expression),
           optional(keyword('NOT')),

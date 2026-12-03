@@ -743,7 +743,7 @@ BETWEEN bounds and sibling predicate precedence
 :language(mysql)
 ================================================================================
 
-SELECT a BETWEEN 1 AND b LIKE c ESCAPE '\\', x BETWEEN 1 AND 2 = 0, a BETWEEN b AND c IS NOT NULL;
+SELECT a BETWEEN 1 AND b LIKE c ESCAPE '\\', x BETWEEN 1 AND 2 = 0, a BETWEEN b AND c IS NOT NULL, active = rate BETWEEN lo AND hi;
 
 --------------------------------------------------------------------------------
 
@@ -762,20 +762,31 @@ SELECT a BETWEEN 1 AND b LIKE c ESCAPE '\\', x BETWEEN 1 AND 2 = 0, a BETWEEN b 
               (identifier))
             (string_literal))))
       (result_column
-        (between_expression
-          (column_reference
-            (identifier))
-          (numeric_literal)
-          (binary_expression
+        (binary_expression
+          (between_expression
+            (column_reference
+              (identifier))
             (numeric_literal)
-            (numeric_literal))))
+            (numeric_literal))
+          (numeric_literal)))
       (result_column
-        (between_expression
+        (is_expression
+          (between_expression
+            (column_reference
+              (identifier))
+            (column_reference
+              (identifier))
+            (column_reference
+              (identifier)))))
+      (result_column
+        (binary_expression
           (column_reference
             (identifier))
-          (column_reference
-            (identifier))
-          (is_expression
+          (between_expression
+            (column_reference
+              (identifier))
+            (column_reference
+              (identifier))
             (column_reference
               (identifier))))))))
 
