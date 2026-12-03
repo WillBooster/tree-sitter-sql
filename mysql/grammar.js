@@ -954,7 +954,8 @@ export default grammar({
     // A table function such as JSON_TABLE, whose arguments are not structured.
     table_function: ($) => seq(field('name', $.qualified_name), $._generic_group, optional($._alias)),
 
-    join_group: ($) => seq('(', $._table_references, ')'),
+    // The alias of a derived table in extra parentheses, such as `((SELECT 1)) AS t`, follows the outer ones.
+    join_group: ($) => seq('(', $._table_references, ')', optional(seq($._alias, optional($.column_list)))),
 
     where_clause: ($) => seq(keyword('WHERE'), field('condition', $._expression)),
 

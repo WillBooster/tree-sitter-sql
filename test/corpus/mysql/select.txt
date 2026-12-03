@@ -152,7 +152,7 @@ WITH lookup (id) AS (VALUES ROW(1), ROW(2)) SELECT id FROM items WHERE id IN (VA
                 (numeric_literal)))))))))
 
 ================================================================================
-Joins, partitions, index hints, and LATERAL derived tables
+Joins, partitions, index hints, LATERAL derived tables, and doubly parenthesized derived tables
 :language(mysql)
 ================================================================================
 
@@ -164,6 +164,7 @@ RIGHT JOIN t4 ON c.id = t4.id
 STRAIGHT_JOIN t5 ON t4.id = t5.id
 NATURAL LEFT OUTER JOIN t6
 CROSS JOIN LATERAL (SELECT x FROM t7 WHERE t7.id = a.id) AS dt (x);
+SELECT * FROM ((SELECT 1)) AS q (c);
 
 --------------------------------------------------------------------------------
 
@@ -256,7 +257,21 @@ CROSS JOIN LATERAL (SELECT x FROM t7 WHERE t7.id = a.id) AS dt (x);
                         (identifier)))))))
             (identifier)
             (column_list
-              (identifier))))))))
+              (identifier)))))))
+  (select_statement
+    (select_core
+      (all_columns)
+      (from_clause
+        (join_group
+          (derived_table
+            (parenthesized_query
+              (select_statement
+                (select_core
+                  (result_column
+                    (numeric_literal))))))
+          (identifier)
+          (column_list
+            (identifier)))))))
 
 ================================================================================
 JSON_TABLE in FROM clause
