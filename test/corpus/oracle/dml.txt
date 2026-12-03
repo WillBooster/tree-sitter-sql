@@ -283,7 +283,7 @@ WHERE s.token_id = t.token_id;
           (identifier))))))
 
 ================================================================================
-MERGE statement with UPDATE, DELETE WHERE, INSERT, RETURNING, and LOG ERRORS
+MERGE statement with UPDATE, DELETE WHERE, INSERT, and LOG ERRORS
 :language(oracle)
 ================================================================================
 
@@ -297,7 +297,6 @@ WHEN MATCHED THEN UPDATE
 WHEN NOT MATCHED THEN INSERT (b.emp_id, b.bonus)
   VALUES (e.emp_id, e.sal * 0.05)
   WHERE e.sal <= 50000
-RETURNING b.emp_id INTO :emp_id
 LOG ERRORS INTO err$_bonuses REJECT LIMIT 10;
 
 --------------------------------------------------------------------------------
@@ -380,11 +379,6 @@ LOG ERRORS INTO err$_bonuses REJECT LIMIT 10;
             (identifier)
             (identifier))
           (numeric_literal))))
-    (returning_clause
-      (column_reference
-        (identifier)
-        (identifier))
-      (bind_variable))
     (error_logging_clause
       (identifier)
       (identifier)
@@ -484,14 +478,15 @@ END;
           (identifier))))))
 
 ================================================================================
-UPDATE and MERGE targeting column named VALUE and FORALL record element INSERT
+UPDATE and MERGE targeting column named VALUE, MERGE RETURNING, and FORALL record element INSERT
 :language(oracle)
 ================================================================================
 
 UPDATE cfg SET value = 1;
 MERGE INTO cfg USING src ON (cfg.id = src.id)
   WHEN MATCHED THEN UPDATE SET value = src.value
-  WHEN NOT MATCHED THEN INSERT (value) VALUES (src.value);
+  WHEN NOT MATCHED THEN INSERT (value) VALUES (src.value)
+  RETURNING cfg.id INTO :id;
 BEGIN
   FORALL i IN 1..l.COUNT INSERT INTO t VALUES l(i);
 END;
@@ -535,7 +530,12 @@ END;
       (values_clause
         (column_reference
           (identifier)
-          (identifier)))))
+          (identifier))))
+    (returning_clause
+      (column_reference
+        (identifier)
+        (identifier))
+      (bind_variable)))
   (anonymous_block
     (block
       (forall_statement
