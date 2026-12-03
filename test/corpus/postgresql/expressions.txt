@@ -39,7 +39,7 @@ Typecasts, subscripts, slices, and field selection
 :language(postgresql)
 ================================================================================
 
-SELECT a::int[], (arr)[1], arr[1:3], arr[:2], arr[2:], arr[:], (rec).field, (rec).*, a::int % 10 FROM t;
+SELECT a::int[], (arr)[1], arr[1:3], arr[:2], arr[2:], arr[:], (rec).field, (rec).*, a::int % 10, a::int % type_id FROM t;
 
 --------------------------------------------------------------------------------
 
@@ -103,6 +103,15 @@ SELECT a::int[], (arr)[1], arr[1:3], arr[:2], arr[2:], arr[:], (rec).field, (rec
             (type_name
               (identifier)))
           (numeric_literal)))
+      (select_target
+        (binary_expression
+          (cast_expression
+            (column_reference
+              (identifier))
+            (type_name
+              (identifier)))
+          (column_reference
+            (identifier))))
       (from_clause
         (table_reference
           (qualified_name

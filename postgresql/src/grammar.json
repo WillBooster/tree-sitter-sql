@@ -12173,33 +12173,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "STRING",
-                          "value": "%"
-                        },
-                        {
-                          "type": "PATTERN",
-                          "value": "\\s*"
-                        },
-                        {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "PATTERN",
-                              "value": "[Tt][Yy][Pp][Ee]"
-                            },
-                            {
-                              "type": "PATTERN",
-                              "value": "[Rr][Oo][Ww][Tt][Yy][Pp][Ee]"
-                            }
-                          ]
-                        }
-                      ]
-                    }
+                    "type": "SYMBOL",
+                    "name": "_type_reference"
                   },
                   "named": false,
                   "value": "%TYPE"
@@ -12390,6 +12365,10 @@
     {
       "type": "SYMBOL",
       "name": "_json_options"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_type_reference"
     }
   ],
   "inline": [],

@@ -140,6 +140,7 @@ export default grammar({
     $._illegal_token,
     $._unreachable,
     $._json_options,
+    $._type_reference,
   ],
 
   word: ($) => $.identifier,
@@ -1302,8 +1303,7 @@ export default grammar({
               parens(commaSep1(choice(seq(optional('-'), $.numeric_literal), $.string_literal, $._name))),
               $.time_zone_suffix,
               $.interval_fields,
-              // One token, so that `x::int % 10` stays a modulo.
-              alias(token(seq('%', /\s*/, choice(keywordPattern('TYPE'), keywordPattern('ROWTYPE')))), '%TYPE'),
+              alias($._type_reference, '%TYPE'),
               seq('[', optional($.numeric_literal), ']'),
               keyword('ARRAY')
             )
