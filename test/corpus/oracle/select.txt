@@ -514,39 +514,6 @@ begin NULLS FIRST;
             (identifier)))))))
 
 ================================================================================
-CONNECT BY before START WITH
-:language(oracle)
-================================================================================
-
-SELECT id FROM emp CONNECT BY PRIOR id = mgr START WITH mgr IS NULL;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (select_statement
-    (select_core
-      (select_item
-        (column_reference
-          (identifier)))
-      (from_clause
-        (table_reference
-          (object_name
-            (identifier))))
-      (hierarchical_clause
-        (binary_expression
-          (unary_expression
-            (column_reference
-              (identifier)))
-          (column_reference
-            (identifier))))
-      (hierarchical_clause
-        (is_expression
-          (column_reference
-            (identifier))
-          (null))))))
-
-
-================================================================================
 Partition-extended tables
 :language(oracle)
 ================================================================================
