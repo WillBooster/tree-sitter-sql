@@ -724,7 +724,7 @@ export default grammar({
     delete_statement: ($) =>
       seq(
         $._delete_head,
-        optional(seq(keyword('USING'), commaSep1($._from_item))),
+        optional(seq(keyword('USING'), $._join_list)),
         optional($.where_clause),
         optional($.returning_clause)
       ),
