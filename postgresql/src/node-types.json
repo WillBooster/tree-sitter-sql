@@ -566,6 +566,10 @@
           "named": true
         },
         {
+          "type": "custom_operator",
+          "named": true
+        },
+        {
           "type": "default",
           "named": true
         },
@@ -579,6 +583,14 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generic_group",
+          "named": true
+        },
+        {
+          "type": "identifier",
           "named": true
         },
         {
@@ -611,6 +623,10 @@
         },
         {
           "type": "quantified_expression",
+          "named": true
+        },
+        {
+          "type": "quoted_identifier",
           "named": true
         },
         {

@@ -1324,3 +1324,58 @@ CREATE TABLE a (s name DEFAULT current_schema);
         (identifier))
       (default_constraint
         (current_value)))))
+
+================================================================================
+SQL/JSON and XML function clauses kept as tokens
+:language(postgresql)
+================================================================================
+
+SELECT JSON_OBJECT($1 VALUE a.name RETURNING JSONB), JSON_ARRAY(a.id NULL ON NULL) FROM a CROSS JOIN LATERAL JSON_TABLE(a.items, '$[*]' COLUMNS (sku text PATH '$.sku')) jt;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_clause
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (positional_parameter)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier))))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (column_reference
+              (identifier)
+              (identifier))
+            (identifier)
+            (identifier)
+            (null))))
+      (from_clause
+        (table_reference
+          (qualified_name
+            (identifier)))
+        (join_clause
+          (function_call
+            (qualified_name
+              (identifier))
+            (argument_list
+              (column_reference
+                (identifier)
+                (identifier))
+              (string_literal)
+              (identifier)
+              (generic_group
+                (identifier)
+                (identifier)
+                (identifier)
+                (string_literal))))
+          (identifier))))))

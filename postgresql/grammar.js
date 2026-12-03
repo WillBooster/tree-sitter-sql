@@ -1098,7 +1098,10 @@ export default grammar({
         seq(
           optional(choice(keyword('VARIADIC'), keyword('BOTH'), keyword('LEADING'), keyword('TRAILING'))),
           $._expression,
-          repeat(seq(choice(keyword('FROM'), keyword('FOR'), keyword('PLACING')), $._expression))
+          repeat(seq(choice(keyword('FROM'), keyword('FOR'), keyword('PLACING')), $._expression)),
+          // The clauses of SQL/JSON and XML functions, such as `VALUE v`, `RETURNING jsonb`, `NULL ON NULL`, and
+          // `PASSING x COLUMNS (...)`, are kept as tokens.
+          optional(prec.right(seq($._generic_word, repeat($._generic_token))))
         ),
         seq(optional(choice(keyword('BOTH'), keyword('LEADING'), keyword('TRAILING'))), keyword('FROM'), $._expression),
         $.named_argument
