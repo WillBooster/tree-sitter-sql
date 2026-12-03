@@ -40,8 +40,8 @@ and WHERE CURRENT OF) yield `ERROR` nodes, and some invalid input parses without
   `SELECT (1) OVER WINDOW w AS ()`), a NUL character (which ends input for SQLite's C parser), and invalid UTF-8/UTF-16.
 - `postgresql` targets PostgreSQL 18. Queries (WITH, set operations, window functions), INSERT (including ON CONFLICT
   and RETURNING), UPDATE, DELETE, CREATE TABLE/INDEX/VIEW/MATERIALIZED VIEW/SEQUENCE/FUNCTION/PROCEDURE/TRIGGER, ALTER
-  TABLE, DROP, COMMENT ON, DO, CALL, and EXPLAIN are structured; GRANT, REVOKE, SET, and transaction statements have
-  their own node with a generic tail. Only PostgreSQL's reserved keywords are reserved. Client `psql` meta-commands
+  TABLE, DROP TABLE/VIEW/MATERIALIZED VIEW/INDEX/SEQUENCE, COMMENT ON, DO, CALL, and EXPLAIN are structured; MERGE,
+  GRANT, REVOKE, SET, BEGIN/START TRANSACTION, COMMIT/END, and ROLLBACK/ABORT have their own node with a generic tail. Only PostgreSQL's reserved keywords are reserved. Client `psql` meta-commands
   (`\c`, `\i`) yield syntax errors.
 - `mysql` targets MySQL 8.4 scripts and dumps in the default SQL mode. Queries, data manipulation, table and index
   definitions, views, and stored programs (procedures, functions, triggers, events, and compound statements) are
