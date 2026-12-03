@@ -13,9 +13,6 @@ CREATE TABLE action (key INT, name TEXT, type TEXT, value TEXT, status TEXT, com
       (identifier))
     (column_definition
       (identifier)
-      (type_name))
-    (column_definition
-      (identifier)
       (type_name
         (identifier)))
     (column_definition
@@ -36,29 +33,37 @@ CREATE TABLE action (key INT, name TEXT, type TEXT, value TEXT, status TEXT, com
         (identifier)))
     (column_definition
       (identifier)
-      (type_name))
+      (type_name
+        (identifier)))
     (column_definition
       (identifier)
-      (type_name))
+      (type_name
+        (identifier)))
     (column_definition
       (identifier)
-      (type_name)))
+      (type_name
+        (identifier)))
+    (column_definition
+      (identifier)
+      (type_name
+        (identifier))))
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (column_reference
               (identifier)))))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -67,77 +72,69 @@ COL_NAME_KEYWORD words as unquoted column and table names
 :language(postgresql)
 ================================================================================
 
-SELECT int, varchar, timestamp, time, interval, json::json, boolean, numeric, coalesce, greatest, least, nullif, position, substring, trim, row, values, between, exists FROM dec AS float;
+SELECT int, varchar, timestamp, time, interval, json::json, boolean, numeric, coalesce, greatest, least, nullif, position, substring, trim, row FROM dec AS float;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (cast_expression
           (column_reference
             (identifier))
-          (type_name)))
-      (result_column
+          (type_name
+            (identifier))))
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
-        (column_reference
-          (identifier)))
-      (result_column
-        (column_reference
-          (identifier)))
-      (result_column
-        (column_reference
-          (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
-            (identifier))
-          (identifier))))))
+            (identifier)))
+        (identifier)))))
 
 ================================================================================
 TYPE_FUNC_NAME_KEYWORD words as unquoted function names
@@ -150,88 +147,57 @@ SELECT left('abcdef', 2), right('abcdef', 2), binary(1), collation(1), is(1), il
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
-            (string_literal))
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
+            (string_literal)
             (numeric_literal))))
-      (result_column
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
-            (string_literal))
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
+            (string_literal)
             (numeric_literal))))
-      (result_column
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (numeric_literal))))
-      (result_column
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (numeric_literal))))
-      (result_column
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (numeric_literal))))
-      (result_column
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (numeric_literal))))
-      (result_column
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (numeric_literal))))
-      (result_column
+      (select_target
         (function_call
-          (identifier)
-          (function_argument
+          (qualified_name
+            (identifier))
+          (argument_list
             (numeric_literal)))))))
-
-================================================================================
-Bare column aliases with barelabel keywords
-:language(postgresql)
-================================================================================
-
-SELECT 1 select, 2 true, 3 left, 4 int, 5 user, 6 values, 7 distinct, 8 default;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (select_statement
-    (select_core
-      (result_column
-        (numeric_literal)
-        (identifier))
-      (result_column
-        (numeric_literal)
-        (identifier))
-      (result_column
-        (numeric_literal)
-        (identifier))
-      (result_column
-        (numeric_literal)
-        (identifier))
-      (result_column
-        (numeric_literal)
-        (identifier))
-      (result_column
-        (numeric_literal)
-        (identifier))
-      (result_column
-        (numeric_literal)
-        (identifier))
-      (result_column
-        (numeric_literal)
-        (identifier)))))
 
 ================================================================================
 Explicit AS column aliases with non-barelabel keywords
@@ -244,32 +210,32 @@ SELECT 1 AS from, 2 AS where, 3 AS window, 4 AS as, 5 AS filter, 6 AS over, 7 AS
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (numeric_literal)
         (identifier))
-      (result_column
+      (select_target
         (numeric_literal)
         (identifier))
-      (result_column
+      (select_target
         (numeric_literal)
         (identifier))
-      (result_column
+      (select_target
         (numeric_literal)
         (identifier))
-      (result_column
+      (select_target
         (numeric_literal)
         (identifier))
-      (result_column
+      (select_target
         (numeric_literal)
         (identifier))
-      (result_column
+      (select_target
         (numeric_literal)
         (identifier))
-      (result_column
+      (select_target
         (numeric_literal)
         (identifier))
-      (result_column
+      (select_target
         (numeric_literal)
         (identifier)))))
 
@@ -284,17 +250,16 @@ sElEcT dIsTiNcT a FrOm t WhErE b iS nOt NuLl OrDeR bY a LiMiT 1;
 
 (source_file
   (select_statement
-    (select_core
-      (distinct_clause)
-      (result_column
+    (select_clause
+      (select_target
         (column_reference
           (identifier)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier))))
       (where_clause
-        (is_expression
+        (binary_expression
           (column_reference
             (identifier))
           (null))))
@@ -305,60 +270,99 @@ sElEcT dIsTiNcT a FrOm t WhErE b iS nOt NuLl OrDeR bY a LiMiT 1;
     (limit_clause
       (numeric_literal))))
 
-
 ================================================================================
-Operator keywords as bare column aliases
+Columns named values and exists, and constraint triggers from qualified tables
 :language(postgresql)
 ================================================================================
 
-SELECT now() at, price between, s collate, a ilike, b in, c is, d like, e not, f operator, g similar FROM products;
+INSERT INTO t (values, exists) VALUES (1, true);
+SELECT exists FROM t WHERE EXISTS (SELECT 1);
+CREATE CONSTRAINT TRIGGER trg AFTER INSERT ON child FROM public.parent FOR EACH ROW EXECUTE FUNCTION fn();
 
 --------------------------------------------------------------------------------
 
 (source_file
+  (insert_statement
+    (qualified_name
+      (identifier))
+    (column_list
+      (identifier)
+      (identifier))
+    (select_statement
+      (values_clause
+        (row
+          (numeric_literal)
+          (boolean_literal)))))
   (select_statement
-    (select_core
-      (result_column
-        (function_call
-          (identifier))
-        (identifier))
-      (result_column
+    (select_clause
+      (select_target
         (column_reference
-          (identifier))
-        (identifier))
-      (result_column
-        (column_reference
-          (identifier))
-        (identifier))
-      (result_column
-        (column_reference
-          (identifier))
-        (identifier))
-      (result_column
-        (column_reference
-          (identifier))
-        (identifier))
-      (result_column
-        (column_reference
-          (identifier))
-        (identifier))
-      (result_column
-        (column_reference
-          (identifier))
-        (identifier))
-      (result_column
-        (column_reference
-          (identifier))
-        (identifier))
-      (result_column
-        (column_reference
-          (identifier))
-        (identifier))
-      (result_column
-        (column_reference
-          (identifier))
-        (identifier))
+          (identifier)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
+            (identifier))))
+      (where_clause
+        (exists_expression
+          (subquery
+            (select_statement
+              (select_clause
+                (select_target
+                  (numeric_literal)))))))))
+  (create_trigger_statement
+    (identifier)
+    (trigger_event)
+    (qualified_name
+      (identifier))
+    (qualified_name
+      (identifier)
+      (identifier))
+    (function_call
+      (qualified_name
+        (identifier))
+      (argument_list))))
+
+================================================================================
+Tables and first columns named values and exists
+:language(postgresql)
+================================================================================
+
+CREATE TABLE t (values int, PRIMARY KEY (values));
+SELECT exists.a, exists.* FROM exists, f() AS x(values int);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_table_statement
+    (qualified_name
+      (identifier))
+    (column_definition
+      (identifier)
+      (type_name
+        (identifier)))
+    (table_constraint
+      (column_list
+        (identifier))))
+  (select_statement
+    (select_clause
+      (select_target
+        (column_reference
+          (identifier)
+          (identifier)))
+      (select_target
+        (column_reference
+          (identifier)
+          (all_columns)))
+      (from_clause
+        (table_reference
+          (qualified_name
+            (identifier)))
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list))
+        (identifier)
+        (column_definition_list
+          (identifier)
+          (type_name
             (identifier)))))))

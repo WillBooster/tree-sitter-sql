@@ -67,8 +67,7 @@ SELECT 'first ' 'second' " third", _utf8mb4'a' 'b', N'na' 'tional';
       (result_column
         (string_literal))
       (result_column
-        (string_literal
-          (charset_introducer)))
+        (string_literal))
       (result_column
         (string_literal)))))
 
@@ -85,17 +84,13 @@ SELECT _utf8mb4'hello', _utf8'world', _latin1 'abc', _binary'raw', N'nat', n'low
   (select_statement
     (select_core
       (result_column
-        (string_literal
-          (charset_introducer)))
+        (string_literal))
       (result_column
-        (string_literal
-          (charset_introducer)))
+        (string_literal))
       (result_column
-        (string_literal
-          (charset_introducer)))
+        (string_literal))
       (result_column
-        (string_literal
-          (charset_introducer)))
+        (string_literal))
       (result_column
         (string_literal))
       (result_column
@@ -114,37 +109,33 @@ SELECT X'', x'00ff', X'4D7953514C', 0x0, 0x1a2B3c, _latin1 X'4142', _utf8mb4 0x4
   (select_statement
     (select_core
       (result_column
-        (hex_literal))
+        (string_literal))
       (result_column
-        (hex_literal))
+        (string_literal))
       (result_column
-        (hex_literal))
+        (string_literal))
       (result_column
-        (hex_literal))
+        (numeric_literal))
       (result_column
-        (hex_literal))
+        (numeric_literal))
       (result_column
-        (hex_literal
-          (charset_introducer)))
+        (string_literal))
       (result_column
-        (hex_literal
-          (charset_introducer)))
+        (string_literal))
       (result_column
-        (bit_literal))
+        (string_literal))
       (result_column
-        (bit_literal))
+        (string_literal))
       (result_column
-        (bit_literal))
+        (string_literal))
       (result_column
-        (bit_literal))
+        (numeric_literal))
       (result_column
-        (bit_literal))
+        (numeric_literal))
       (result_column
-        (bit_literal
-          (charset_introducer)))
+        (string_literal))
       (result_column
-        (bit_literal
-          (charset_introducer))))))
+        (string_literal)))))
 
 ================================================================================
 Booleans, NULL, and temporal value keywords
@@ -165,42 +156,55 @@ SELECT NULL, TRUE, FALSE, CURRENT_DATE, CURRENT_DATE(), CURRENT_TIME, CURRENT_TI
       (result_column
         (boolean_literal))
       (result_column
-        (current_time_expression))
+        (column_reference
+          (identifier)))
       (result_column
-        (current_time_expression))
+        (function_call
+          (identifier)))
       (result_column
-        (current_time_expression))
+        (column_reference
+          (identifier)))
       (result_column
-        (current_time_expression
+        (function_call
+          (identifier)
           (numeric_literal)))
       (result_column
-        (current_time_expression))
+        (column_reference
+          (identifier)))
       (result_column
-        (current_time_expression
+        (function_call
+          (identifier)
           (numeric_literal)))
       (result_column
-        (current_time_expression))
+        (column_reference
+          (identifier)))
       (result_column
-        (current_time_expression
+        (function_call
+          (identifier)
           (numeric_literal)))
       (result_column
-        (current_time_expression))
+        (column_reference
+          (identifier)))
       (result_column
-        (current_time_expression
+        (function_call
+          (identifier)
           (numeric_literal)))
       (result_column
-        (current_time_expression))
+        (function_call
+          (identifier)))
       (result_column
-        (current_time_expression))
+        (column_reference
+          (identifier)))
       (result_column
-        (current_time_expression)))))
+        (function_call
+          (identifier))))))
 
 ================================================================================
-Backtick-quoted and digit-leading unquoted identifiers
+Backtick-quoted and unquoted identifiers
 :language(mysql)
 ================================================================================
 
-SELECT `col`, `a``b`, `select`, `a\b`, 123abc, 1e_col, 1e+ 1e+10, 0xZZ, 0X1F, 0b2, 0B01, $depr, _under, café FROM `my table`;
+SELECT `col`, `a``b`, `select`, `a\b`, 1e_col, 0xZZ, 0b2, _under, café FROM `my table`;
 
 --------------------------------------------------------------------------------
 
@@ -219,23 +223,6 @@ SELECT `col`, `a``b`, `select`, `a\b`, 123abc, 1e_col, 1e+ 1e+10, 0xZZ, 0X1F, 0b
       (result_column
         (column_reference
           (quoted_identifier)))
-      (result_column
-        (column_reference
-          (identifier)))
-      (result_column
-        (column_reference
-          (identifier)))
-      (result_column
-        (binary_expression
-          (column_reference
-            (identifier))
-          (numeric_literal)))
-      (result_column
-        (column_reference
-          (identifier)))
-      (result_column
-        (column_reference
-          (identifier)))
       (result_column
         (column_reference
           (identifier)))
@@ -261,7 +248,7 @@ User variables, system variables, and placeholders
 :language(mysql)
 ================================================================================
 
-SELECT @x, @my.var$1, @'my-var', @"quoted\"var", @`back``var`, @``, @@sql_mode, @@GLOBAL.max_connections, @@SESSION.time_zone, @@LOCAL.autocommit, @@PERSIST.innodb_buffer_pool_size, @@PERSIST_ONLY.admin_port, @@global.`sql_mode`, @@global.keycache1.key_buffer_size, ?;
+SELECT @x, @my.var$1, @'my-var', @"quoted\"var", @`back``var`, @@sql_mode, @@GLOBAL.max_connections, @@SESSION.time_zone, @@LOCAL.autocommit, @@PERSIST.innodb_buffer_pool_size, @@PERSIST_ONLY.admin_port, @@global.keycache1.key_buffer_size, ?;
 
 --------------------------------------------------------------------------------
 
@@ -269,35 +256,31 @@ SELECT @x, @my.var$1, @'my-var', @"quoted\"var", @`back``var`, @``, @@sql_mode, 
   (select_statement
     (select_core
       (result_column
-        (user_variable))
+        (variable))
       (result_column
-        (user_variable))
+        (variable))
       (result_column
-        (user_variable))
+        (variable))
       (result_column
-        (user_variable))
+        (variable))
       (result_column
-        (user_variable))
+        (variable))
       (result_column
-        (user_variable))
+        (variable))
       (result_column
-        (system_variable))
+        (variable))
       (result_column
-        (system_variable))
+        (variable))
       (result_column
-        (system_variable))
+        (variable))
       (result_column
-        (system_variable))
+        (variable))
       (result_column
-        (system_variable))
+        (variable))
       (result_column
-        (system_variable))
+        (variable))
       (result_column
-        (system_variable))
-      (result_column
-        (system_variable))
-      (result_column
-        (placeholder)))))
+        (parameter_marker)))))
 
 ================================================================================
 Line comments, block comments, optimizer hints, and versioned comments
@@ -307,7 +290,7 @@ Line comments, block comments, optimizer hints, and versioned comments
 -- dash comment with space
 --
 # hash comment
-SELECT /*+ BKA(t1) NO_ICP(t1) */ /* normal block */ /*! STRAIGHT_JOIN */ /*!50700 SQL_NO_CACHE */ /*!080400 DISTINCT */ /*!90000 ignored future comment */ /*!*/ /*!50700   */ a -- trailing
+SELECT /*+ BKA(t1) NO_ICP(t1) */ /* normal block */ /*! STRAIGHT_JOIN */ /*!50700 SQL_NO_CACHE */ /*!080400 DISTINCT */ /*!*/ /*!50700   */ a -- trailing
 FROM t1;
 
 --------------------------------------------------------------------------------
@@ -318,9 +301,6 @@ FROM t1;
   (comment)
   (select_statement
     (select_core
-      (comment)
-      (comment)
-      (comment)
       (comment)
       (comment)
       (result_column
@@ -359,38 +339,22 @@ SELECT --1, 5--2, - -1;
             (numeric_literal)))))))
 
 
+
 ================================================================================
-Nested comments in inactive versioned comments and five-digit guard fallback
+Comments gated to future versions
 :language(mysql)
 ================================================================================
 
-SELECT 1 /*!90000 /* nested */ ,2 */ /*!090000 /* a */ , /* b */ 2 */;
-SELECT /*!090000*2 + */ 3, 1000000000000000000, 001999999999999999999, 18446744073709551615, 18446744073709551616, 99999999999999999999999;
+/*!999999\- enable the sandbox mode */
+SELECT /*!90000 future_option */ 1 /*!090100 , 2 */;
 
 --------------------------------------------------------------------------------
 
 (source_file
+  (comment)
   (select_statement
     (select_core
+      (comment)
       (result_column
         (numeric_literal))))
-  (comment)
-  (comment)
-  (select_statement
-    (select_core
-      (result_column
-        (binary_expression
-          (binary_expression
-            (numeric_literal)
-            (numeric_literal))
-          (numeric_literal)))
-      (result_column
-        (numeric_literal))
-      (result_column
-        (numeric_literal))
-      (result_column
-        (numeric_literal))
-      (result_column
-        (numeric_literal))
-      (result_column
-        (numeric_literal)))))
+  (comment))

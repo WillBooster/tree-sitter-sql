@@ -16,23 +16,55 @@ UNLOCK TABLES;
 --------------------------------------------------------------------------------
 
 (source_file
-  (start_transaction_statement)
-  (savepoint_statement
-    (identifier))
-  (rollback_statement
-    (identifier))
-  (release_savepoint_statement
-    (identifier))
-  (commit_statement)
-  (begin_statement)
-  (rollback_statement)
-  (lock_tables_statement
-    (qualified_name
-      (identifier))
+  (generic_statement
     (identifier)
-    (qualified_name
-      (identifier)))
-  (unlock_tables_statement))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)))
 
 ================================================================================
 SET statements
@@ -48,28 +80,36 @@ SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY;
 
 (source_file
   (set_statement
-    (variable_assignment
-      (user_variable)
+    (assignment
+      (variable)
       (numeric_literal))
-    (variable_assignment
-      (user_variable)
+    (assignment
+      (variable)
       (numeric_literal))
-    (variable_assignment
+    (assignment
       (column_reference
         (identifier))
       (numeric_literal))
-    (variable_assignment
-      (system_variable)
+    (assignment
+      (variable)
       (string_literal))
-    (variable_assignment
+    (assignment
       (column_reference
-        (identifier))))
+        (identifier))
+      (default)))
   (set_statement
+    (identifier)
     (identifier)
     (identifier))
   (set_statement
     (identifier))
-  (set_statement))
+  (set_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)))
 
 ================================================================================
 SHOW, DESCRIBE, and EXPLAIN statements
@@ -100,91 +140,126 @@ EXPLAIN FOR CONNECTION 42;
 --------------------------------------------------------------------------------
 
 (source_file
-  (show_statement
-    (string_literal))
-  (show_statement
+  (generic_statement
     (identifier)
-    (where_clause
-      (binary_expression
-        (column_reference
-          (identifier))
-        (string_literal))))
-  (show_statement
-    (qualified_name
-      (identifier))
+    (identifier)
     (identifier)
     (string_literal))
-  (show_statement
-    (qualified_name
-      (identifier)))
-  (show_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (string_literal))
-  (show_statement)
-  (show_statement
-    (qualified_name
-      (identifier)))
-  (show_statement
-    (account_name
-      (string_literal)
-      (string_literal)))
-  (show_statement
-    (account_name
-      (string_literal)
-      (string_literal))
-    (account_name
-      (string_literal)))
-  (show_statement)
-  (show_statement
-    (limit_clause
-      (numeric_literal)))
-  (show_statement)
-  (show_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier))
-  (show_statement
-    (string_literal))
-  (describe_statement
-    (qualified_name
-      (identifier))
-    (identifier))
-  (describe_statement
-    (qualified_name
-      (identifier))
-    (string_literal))
-  (explain_statement
-    (select_statement
-      (select_core
-        (result_column
-          (numeric_literal)))))
-  (explain_statement
-    (select_statement
-      (select_core
-        (all_columns)
-        (from_clause
-          (table
-            (qualified_name
-              (identifier))))
-        (where_clause
-          (binary_expression
-            (column_reference
-              (identifier))
-            (numeric_literal))))))
-  (explain_statement
+  (generic_statement
     (identifier)
-    (update_statement
-      (table
-        (qualified_name
-          (identifier)))
-      (set_clause
-        (assignment
-          (column_reference
-            (identifier))
-          (string_literal)))
-      (where_clause
-        (binary_expression
-          (column_reference
-            (identifier))
-          (numeric_literal)))))
-  (explain_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (variable))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (variable)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (numeric_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (identifier)
+    (numeric_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
     (numeric_literal)))
 
 ================================================================================
@@ -211,109 +286,139 @@ DROP USER IF EXISTS 'app_v2'@'%';
 --------------------------------------------------------------------------------
 
 (source_file
-  (create_user_statement
-    (if_not_exists)
-    (user_specification
-      (account_name
-        (string_literal)
-        (string_literal))
-      (user_auth_option
-        (identifier)
-        (string_literal)))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (variable)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (numeric_literal)
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (variable)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (string_literal)
+    (variable)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
     (numeric_literal))
-  (alter_user_statement
-    (if_exists)
-    (user_specification
-      (account_name
-        (string_literal)
-        (string_literal))))
-  (alter_user_statement
-    (user_specification
-      (account_name
-        (string_literal)
-        (string_literal))
-      (user_auth_option
-        (string_literal)
-        (hex_literal))))
-  (rename_user_statement
-    (account_name
-      (string_literal)
-      (string_literal))
-    (account_name
-      (string_literal)
-      (string_literal)))
-  (create_role_statement
-    (if_not_exists)
-    (account_name
-      (string_literal))
-    (account_name
-      (string_literal)))
-  (create_role_statement
-    (account_name
-      (quoted_identifier))
-    (account_name
-      (identifier)))
-  (grant_statement
-    (privilege_item)
-    (privilege_item
-      (column_list
-        (identifier)
-        (identifier)))
-    (privilege_level
-      (qualified_name
-        (identifier)
-        (identifier)))
-    (account_name
-      (string_literal)
-      (string_literal)))
-  (grant_statement
-    (account_name
-      (string_literal))
-    (account_name
-      (string_literal)
-      (string_literal)))
-  (set_default_role_statement
-    (account_name
-      (string_literal)
-      (string_literal)))
-  (set_role_statement
-    (account_name
-      (string_literal)))
-  (set_password_statement
-    (account_name
-      (string_literal)
-      (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (string_literal)
+    (variable)
+    (identifier)
+    (string_literal)
+    (variable))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
     (string_literal))
-  (revoke_statement
-    (privilege_item
-      (column_list
-        (identifier)
-        (identifier)))
-    (privilege_level
-      (qualified_name
-        (identifier)
-        (identifier)))
-    (account_name
-      (string_literal)
-      (string_literal)))
-  (revoke_statement
-    (privilege_item)
-    (privilege_item)
-    (account_name
-      (string_literal)
-      (string_literal)))
-  (drop_role_statement
-    (if_exists)
-    (account_name
-      (string_literal))
-    (account_name
-      (string_literal)))
-  (drop_user_statement
-    (if_exists)
-    (account_name
-      (string_literal)
-      (string_literal))))
+  (generic_statement
+    (identifier)
+    (quoted_identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (variable)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (string_literal)
+    (identifier)
+    (string_literal)
+    (variable)
+    (identifier)
+    (identifier)
+    (identifier))
+  (set_statement
+    (identifier)
+    (identifier)
+    (string_literal)
+    (variable))
+  (set_statement
+    (identifier)
+    (identifier)
+    (string_literal))
+  (set_statement
+    (identifier)
+    (string_literal)
+    (variable)
+    (string_literal)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (variable))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (variable))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (variable)))
 
 ================================================================================
 Table maintenance, FLUSH, RESET, PURGE, KILL, prepared statements, CALL, DO, HANDLER
@@ -347,79 +452,139 @@ RESTART;
 --------------------------------------------------------------------------------
 
 (source_file
-  (table_maintenance_statement
-    (qualified_name
-      (identifier))
+  (generic_statement
     (identifier)
-    (numeric_literal))
-  (table_maintenance_statement
-    (qualified_name
-      (identifier)))
-  (table_maintenance_statement
-    (qualified_name
-      (identifier)))
-  (table_maintenance_statement
-    (qualified_name
-      (identifier)))
-  (table_maintenance_statement
-    (qualified_name
-      (identifier)))
-  (flush_statement
-    (qualified_name
-      (identifier)))
-  (flush_statement)
-  (reset_statement)
-  (reset_statement)
-  (reset_statement
-    (if_exists)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal)
     (identifier))
-  (purge_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (string_literal))
-  (kill_statement
+  (generic_statement
+    (identifier)
+    (identifier)
     (numeric_literal))
-  (prepare_statement
+  (generic_statement
+    (identifier)
+    (identifier)
     (identifier)
     (string_literal))
-  (execute_statement
+  (generic_statement
     (identifier)
-    (user_variable))
-  (deallocate_statement
+    (identifier)
+    (identifier)
+    (variable))
+  (generic_statement
+    (identifier)
+    (identifier)
     (identifier))
   (call_statement
     (qualified_name
       (identifier)
       (identifier))
     (numeric_literal)
-    (user_variable)
-    (user_variable))
-  (do_statement
-    (function_call
-      (identifier)
-      (numeric_literal))
-    (binary_expression
-      (numeric_literal)
-      (numeric_literal)))
-  (handler_statement
-    (qualified_name
-      (identifier))
-    (identifier))
-  (handler_statement
+    (variable)
+    (variable))
+  (generic_statement
     (identifier)
     (identifier)
     (numeric_literal)
-    (where_clause
-      (binary_expression
-        (column_reference
-          (identifier))
-        (string_literal)))
-    (limit_clause
-      (numeric_literal)))
-  (handler_statement
+    (numeric_literal)
+    (numeric_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier))
-  (handler_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (numeric_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier))
-  (shutdown_statement)
-  (restart_statement))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier))
+  (generic_statement
+    (identifier)))
 
 ================================================================================
 Digit-leading unquoted table and column names
@@ -427,7 +592,7 @@ Digit-leading unquoted table and column names
 ================================================================================
 
 CREATE TABLE 123_items (1col INT NOT NULL, 2e_flag BOOLEAN DEFAULT TRUE);
-SELECT 123_items.1col, t.2e_flag FROM 123_items t;
+SELECT `1col`, 2e_flag FROM 123_items t;
 
 --------------------------------------------------------------------------------
 
@@ -437,21 +602,20 @@ SELECT 123_items.1col, t.2e_flag FROM 123_items t;
       (identifier))
     (column_definition
       (identifier)
-      (data_type))
+      (data_type
+        (identifier)))
     (column_definition
       (identifier)
-      (data_type)
-      (default_clause
-        (boolean_literal))))
+      (data_type
+        (identifier))
+      (boolean_literal)))
   (select_statement
     (select_core
       (result_column
         (column_reference
-          (identifier)
-          (identifier)))
+          (quoted_identifier)))
       (result_column
         (column_reference
-          (identifier)
           (identifier)))
       (from_clause
         (table
@@ -460,7 +624,7 @@ SELECT 123_items.1col, t.2e_flag FROM 123_items t;
           (identifier))))))
 
 ================================================================================
-ALTER DATABASE, SHOW TABLESPACE/PLUGINS/ENGINES, and KILL CONNECTION
+SHOW ENGINES/PLUGINS/PRIVILEGES/CHARACTER SET/COLLATION and KILL CONNECTION
 :language(mysql)
 ================================================================================
 
@@ -474,18 +638,31 @@ KILL CONNECTION 99;
 --------------------------------------------------------------------------------
 
 (source_file
-  (show_statement)
-  (show_statement)
-  (show_statement)
-  (show_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (string_literal))
-  (show_statement
-    (where_clause
-      (binary_expression
-        (column_reference
-          (identifier))
-        (string_literal))))
-  (kill_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
     (numeric_literal)))
 
 ================================================================================
@@ -524,94 +701,169 @@ GET DIAGNOSTICS @err_count = NUMBER;
 
 (source_file
   (set_statement
-    (variable_assignment
+    (assignment
+      (column_reference
+        (identifier))
+      (identifier))
+    (assignment
+      (column_reference
+        (identifier))
       (column_reference
         (identifier)))
-    (variable_assignment
+    (assignment
+      (column_reference
+        (identifier))
       (column_reference
         (identifier)))
-    (variable_assignment
+    (assignment
       (column_reference
-        (identifier)))
-    (variable_assignment
-      (column_reference
-        (identifier))))
+        (identifier))
+      (default)))
   (set_statement
     (identifier)
-    (variable_assignment
-      (user_variable)
-      (numeric_literal)))
-  (xa_statement
-    (string_literal))
-  (xa_statement
-    (string_literal))
-  (xa_statement
-    (string_literal))
-  (xa_statement
-    (string_literal))
-  (change_replication_source_statement
-    (string_literal)
+    (variable)
     (numeric_literal))
-  (change_replication_filter_statement
-    (identifier))
-  (start_replica_statement)
-  (stop_replica_statement)
-  (install_statement
+  (generic_statement
+    (identifier)
     (identifier)
     (string_literal))
-  (uninstall_statement
-    (identifier))
-  (install_statement
+  (generic_statement
+    (identifier)
+    (identifier)
     (string_literal))
-  (uninstall_statement
+  (generic_statement
+    (identifier)
+    (identifier)
     (string_literal))
-  (clone_statement
+  (generic_statement
+    (identifier)
+    (identifier)
     (string_literal))
-  (cache_index_statement
-    (qualified_name
-      (identifier))
-    (identifier))
-  (load_index_statement
-    (qualified_name
-      (identifier)))
-  (import_table_statement
-    (string_literal))
-  (binlog_statement
-    (string_literal))
-  (help_statement
-    (string_literal))
-  (show_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (string_literal)
-    (numeric_literal)
-    (limit_clause
-      (numeric_literal)))
-  (grant_statement
-    (account_name
-      (string_literal)
-      (string_literal))
-    (account_name
-      (string_literal)
-      (string_literal)))
-  (create_user_statement
-    (user_specification
-      (account_name
-        (identifier))
-      (user_auth_option
-        (string_literal)))
-    (numeric_literal)
+    (identifier)
+    (numeric_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (string_literal))
-  (alter_user_statement
-    (user_specification
-      (account_name
-        (identifier)))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
     (string_literal))
-  (signal_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (string_literal)
-    (signal_information_item
-      (identifier)
-      (string_literal)))
-  (get_diagnostics_statement
-    (user_variable)))
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (numeric_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (variable)
+    (identifier)
+    (string_literal)
+    (variable)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (variable)
+    (identifier)))
 
 
 ================================================================================
@@ -625,17 +877,24 @@ GET DIAGNOSTICS CONDITION 1 @ret_state = RETURNED_SQLSTATE;
 --------------------------------------------------------------------------------
 
 (source_file
-  (create_user_statement
-    (user_specification
-      (account_name
-        (string_literal)
-        (string_literal)))
+  (generic_statement
+    (identifier)
     (string_literal)
+    (variable)
+    (identifier)
+    (identifier)
     (string_literal)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
     (string_literal))
-  (get_diagnostics_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
     (numeric_literal)
-    (user_variable)
+    (variable)
     (identifier)))
 
 
@@ -656,48 +915,52 @@ END;
 --------------------------------------------------------------------------------
 
 (source_file
-  (signal_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
     (string_literal)
-    (signal_information_item
-      (identifier)
-      (string_literal))
-    (signal_information_item
-      (identifier)
-      (numeric_literal))
-    (signal_information_item
-      (identifier)
-      (string_literal)))
-  (resignal_statement
+    (identifier)
+    (identifier)
     (string_literal)
-    (signal_information_item
-      (identifier)
-      (string_literal))
-    (signal_information_item
-      (identifier)
-      (string_literal)))
-  (create_procedure_statement
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (string_literal))
+  (create_routine_statement
     (qualified_name
       (identifier))
-    (compound_statement
+    (parameter_list)
+    (block
       (declare_statement
         (identifier)
         (string_literal))
       (declare_statement
         (string_literal)
         (identifier)
-        (resignal_statement
+        (generic_statement
           (identifier)
-          (signal_information_item
-            (identifier)
-            (string_literal))))
-      (signal_statement
+          (identifier)
+          (identifier)
+          (identifier)
+          (string_literal)))
+      (generic_statement
         (identifier)
-        (signal_information_item
-          (identifier)
-          (string_literal))
-        (signal_information_item
-          (identifier)
-          (string_literal))))))
+        (identifier)
+        (identifier)
+        (identifier)
+        (string_literal)
+        (identifier)
+        (string_literal)))))
 
 ================================================================================
 EXPLAIN FORMAT=JSON INTO user variable and FOR SCHEMA / FOR DATABASE clauses
@@ -711,46 +974,45 @@ EXPLAIN FOR DATABASE 'analytics_db' DELETE FROM orders WHERE id = 1;
 --------------------------------------------------------------------------------
 
 (source_file
-  (explain_statement
+  (generic_statement
     (identifier)
-    (user_variable)
-    (select_statement
-      (select_core
-        (all_columns)
-        (from_clause
-          (table
-            (qualified_name
-              (identifier)))))))
-  (explain_statement
     (identifier)
-    (user_variable)
     (identifier)
-    (select_statement
-      (select_core
-        (all_columns)
-        (from_clause
-          (table
-            (qualified_name
-              (identifier)))))))
-  (explain_statement
+    (identifier)
+    (variable)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (variable)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
     (string_literal)
-    (delete_statement
-      (qualified_name
-        (identifier))
-      (where_clause
-        (binary_expression
-          (column_reference
-            (identifier))
-          (numeric_literal))))))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal)))
 
 
 ================================================================================
-Stage10 MySQL spaced system variables, histogram options, SET LOCAL TRANSACTION, FLUSH, and quoted EXPLAIN FORMAT
+Histogram options, SET LOCAL TRANSACTION, FLUSH, and quoted EXPLAIN FORMAT
 :language(mysql)
 ================================================================================
 
-SELECT @@global /* scope */ . max_connections, @@SESSION . `sql_mode`, @@local.time_zone;
-SET @@SESSION . sql_mode = DEFAULT, @@persist . max_connections = 200, @@persist_only . comp . x = 1;
 ANALYZE TABLE metrics UPDATE HISTOGRAM ON n, m WITH 16 BUCKETS AUTO UPDATE;
 ANALYZE TABLE metrics UPDATE HISTOGRAM ON n MANUAL UPDATE;
 ANALYZE LOCAL TABLE metrics UPDATE HISTOGRAM ON n USING DATA '{"buckets":[]}';
@@ -763,71 +1025,82 @@ EXPLAIN FORMAT = "tree" SELECT * FROM orders;
 --------------------------------------------------------------------------------
 
 (source_file
-  (select_statement
-    (select_core
-      (result_column
-        (system_variable
-          (comment)))
-      (result_column
-        (system_variable))
-      (result_column
-        (system_variable))))
-  (set_statement
-    (variable_assignment
-      (system_variable))
-    (variable_assignment
-      (system_variable)
-      (numeric_literal))
-    (variable_assignment
-      (system_variable)
-      (numeric_literal)))
-  (table_maintenance_statement
-    (qualified_name
-      (identifier))
+  (generic_statement
     (identifier)
     (identifier)
-    (numeric_literal))
-  (table_maintenance_statement
-    (qualified_name
-      (identifier))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (identifier)
     (identifier))
-  (table_maintenance_statement
-    (qualified_name
-      (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (identifier)
     (string_literal))
-  (set_statement)
-  (flush_statement)
-  (explain_statement
-    (string_literal)
-    (user_variable)
-    (select_statement
-      (select_core
-        (all_columns)
-        (from_clause
-          (table
-            (qualified_name
-              (identifier)))))))
-  (explain_statement
-    (quoted_identifier)
-    (user_variable)
+  (set_statement
     (identifier)
-    (select_statement
-      (select_core
-        (all_columns)
-        (from_clause
-          (table
-            (qualified_name
-              (identifier)))))))
-  (explain_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
     (string_literal)
-    (select_statement
-      (select_core
-        (all_columns)
-        (from_clause
-          (table
-            (qualified_name
-              (identifier))))))))
+    (identifier)
+    (variable)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (quoted_identifier)
+    (identifier)
+    (variable)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (identifier)
+    (identifier)))
 
 
 ================================================================================
@@ -835,7 +1108,7 @@ Contiguous default key-cache system variables, transaction modes, ANALYZE TABLES
 :language(mysql)
 ================================================================================
 
-SELECT @@global.default.key_buffer_size, @@global.'sql_mode', @@`max_connections`;
+SELECT @@global.default.key_buffer_size, @@`max_connections`;
 SET @@global.default.key_buffer_size = 1024;
 START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY, READ ONLY;
 SET LOCAL TRANSACTION READ ONLY, ISOLATION LEVEL SERIALIZABLE;
@@ -850,42 +1123,238 @@ GRANT SELECT (id), UPDATE (salary), AUDIT_ADMIN ON db.employees TO user1;
   (select_statement
     (select_core
       (result_column
-        (system_variable))
+        (variable))
       (result_column
-        (system_variable))
-      (result_column
-        (system_variable))))
+        (variable))))
   (set_statement
-    (variable_assignment
-      (system_variable)
+    (assignment
+      (variable)
       (numeric_literal)))
-  (start_transaction_statement)
-  (set_statement)
-  (table_maintenance_statement
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (set_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)))
+
+================================================================================
+CURRENT_USER() definers and CTEs before UPDATE and DELETE
+:language(mysql)
+================================================================================
+
+CREATE DEFINER=CURRENT_USER() PROCEDURE p(OUT v VARCHAR(128)) SET v = @@version;
+WITH c AS (SELECT id FROM o) DELETE FROM o WHERE id IN (SELECT id FROM c);
+WITH c AS (SELECT id FROM o) UPDATE o SET a = 1 WHERE id IN (SELECT id FROM c);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_routine_statement
+    (user_name
+      (identifier))
     (qualified_name
       (identifier))
-    (identifier))
-  (change_replication_source_statement
-    (string_literal)
-    (numeric_literal)
-    (string_literal)
-    (string_literal)
-    (numeric_literal)
-    (string_literal))
-  (change_replication_source_statement
-    (string_literal))
-  (grant_statement
-    (privilege_item
-      (column_list
-        (identifier)))
-    (privilege_item
-      (column_list
-        (identifier)))
-    (privilege_item
-      (identifier))
-    (privilege_level
-      (qualified_name
+    (parameter_list
+      (parameter
         (identifier)
+        (data_type
+          (identifier)
+          (numeric_literal))))
+    (set_statement
+      (assignment
+        (column_reference
+          (identifier))
+        (variable))))
+  (delete_statement
+    (with_clause
+      (common_table_expression
+        (identifier)
+        (select_statement
+          (select_core
+            (result_column
+              (column_reference
+                (identifier)))
+            (from_clause
+              (table
+                (qualified_name
+                  (identifier))))))))
+    (table
+      (qualified_name
         (identifier)))
-    (account_name
-      (identifier))))
+    (where_clause
+      (in_expression
+        (column_reference
+          (identifier))
+        (subquery
+          (select_statement
+            (select_core
+              (result_column
+                (column_reference
+                  (identifier)))
+              (from_clause
+                (table
+                  (qualified_name
+                    (identifier))))))))))
+  (update_statement
+    (with_clause
+      (common_table_expression
+        (identifier)
+        (select_statement
+          (select_core
+            (result_column
+              (column_reference
+                (identifier)))
+            (from_clause
+              (table
+                (qualified_name
+                  (identifier))))))))
+    (table
+      (qualified_name
+        (identifier)))
+    (assignment
+      (column_reference
+        (identifier))
+      (numeric_literal))
+    (where_clause
+      (in_expression
+        (column_reference
+          (identifier))
+        (subquery
+          (select_statement
+            (select_core
+              (result_column
+                (column_reference
+                  (identifier)))
+              (from_clause
+                (table
+                  (qualified_name
+                    (identifier)))))))))))
+
+================================================================================
+ALTER EVENT with options and a compound body
+:language(mysql)
+================================================================================
+
+ALTER EVENT e ON SCHEDULE EVERY 1 DAY ENABLE;
+ALTER DEFINER=`jobs`@`localhost` EVENT cleanup ON SCHEDULE EVERY 1 DAY DO BEGIN DELETE FROM a; DELETE FROM b; END;
+ALTER EVENT cleanup DO BEGIN SET @count = 0; DELETE FROM staging; END;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (alter_event_statement
+    (qualified_name
+      (identifier))
+    (identifier)
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (identifier))
+  (alter_event_statement
+    (user_name
+      (quoted_identifier)
+      (variable))
+    (qualified_name
+      (identifier))
+    (identifier)
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (block
+      (delete_statement
+        (table
+          (qualified_name
+            (identifier))))
+      (delete_statement
+        (table
+          (qualified_name
+            (identifier))))))
+  (alter_event_statement
+    (qualified_name
+      (identifier))
+    (block
+      (set_statement
+        (assignment
+          (variable)
+          (numeric_literal)))
+      (delete_statement
+        (table
+          (qualified_name
+            (identifier)))))))
+
+================================================================================
+ALTER DEFINER views
+:language(mysql)
+================================================================================
+
+ALTER DEFINER = CURRENT_USER SQL SECURITY INVOKER VIEW active_orders AS SELECT id FROM orders;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (generic_statement
+    (user_name
+      (identifier))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)))

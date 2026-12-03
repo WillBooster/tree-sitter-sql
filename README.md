@@ -15,8 +15,8 @@ reject. The supported WillBooster runtime is version 23.0.0 or later in the 23.x
 
 ## Dialects
 
-Each dialect has its own grammar and external scanner in `<dialect>/`, built independently on top of the small DSL
-helpers in `common/common.mjs`:
+Each dialect has its own grammar and, except MySQL, an external scanner in `<dialect>/`, built independently on top of
+the small DSL helpers in `common/common.mjs`:
 
 | Dialect                                                                                      | Directory     | Wasm file                     | Rust constants                                 | Cargo feature |
 | -------------------------------------------------------------------------------------------- | ------------- | ----------------------------- | ---------------------------------------------- | ------------- |
@@ -25,22 +25,16 @@ helpers in `common/common.mjs`:
 | [MySQL](https://dev.mysql.com/doc/refman/8.4/en/sql-statements.html) 8.4                     | `mysql/`      | `tree-sitter-mysql.wasm`      | `LANGUAGE_MYSQL`, `MYSQL_NODE_TYPES`           | `mysql`       |
 | [Oracle Database](https://docs.oracle.com/en/database/oracle/oracle-database/23/sqlrf/) 23ai | `oracle/`     | `tree-sitter-oracle.wasm`     | `LANGUAGE_ORACLE`, `ORACLE_NODE_TYPES`         | `oracle`      |
 
-All four grammars reject what each server's parser grammar and lexer reject (unrecognized tokens, incomplete input,
-syntax errors, raw NUL bytes, and client CLI directives) plus single-clause shape checks. Semantic, compile-time, scope,
-label, numeric-range, limit, catalog, and cross-clause errors are accepted without `ERROR` nodes:
+`sqlite` follows SQLite's parser (`src/parse.y`) and tokenizer (`src/tokenize.c`) in its default build, except for
+`OVER` as an alias without `AS` before `WINDOW` after a non-call closing parenthesis (such as
+`SELECT (1) OVER WINDOW w AS ()`), a NUL character (which ends input for SQLite's C parser), and invalid UTF-8/UTF-16.
+It rejects what SQLite's parser grammar and tokenizer reject, plus single-clause shape checks; semantic, compile-time,
+scope, label, numeric-range, limit, catalog, and cross-clause errors are accepted without `ERROR` nodes.
 
-- `sqlite` follows SQLite's parser (`src/parse.y`) and tokenizer (`src/tokenize.c`) in its default build, except for
-  `OVER` as an alias without `AS` before `WINDOW` after a non-call closing parenthesis (such as
-  `SELECT (1) OVER WINDOW w AS ()`), a NUL character (which ends input for SQLite's C parser), and invalid UTF-8/UTF-16.
-- `postgresql` follows PostgreSQL 18's parser (`gram.y`) and lexer (`scan.l`). Client `psql` meta-commands (`\c`, `\i`)
-  yield syntax errors.
-- `mysql` follows MySQL 8.4's parser (`sql_yacc.yy`) and lexer (`sql_lex.cc`) in its default SQL mode, including stored
-  programs (`CREATE PROCEDURE`, `CREATE FUNCTION`, `CREATE TRIGGER`, `CREATE EVENT`) and executable versioned comments
-  (`/*! ... */` and `/*!50700 ... */`). Client `mysql` directives (`DELIMITER`, `SOURCE`) yield syntax errors.
-- `oracle` follows Oracle Database 23ai's documented SQL and embedded PL/SQL syntax (`CREATE TRIGGER`, `CREATE FUNCTION`,
-  `CREATE PROCEDURE`, `CREATE PACKAGE`, `CREATE TYPE`, anonymous `DECLARE`/`BEGIN` blocks, and inline `WITH` functions
-  and procedures). Client SQL*Plus directives (`REM`, `SET`, `CONNECT`, `PROMPT`, `SPOOL`, `@`, standalone `/`) yield
-  syntax errors.
+The other three grammars favor size and speed over completeness: they target the SQL found in application code and
+schema scripts, give structured trees to its common statements, and parse most other statements as a
+`generic_statement` of words, literals, operators, and parenthesized groups up to the next statement terminator.
+Rarely written clauses inside structured statements yield `ERROR` nodes, and some invalid input parses without them.
 
 ## Support Scope
 

@@ -36,6 +36,10 @@ fn main() {
         let src_dir = std::path::Path::new(dialect).join("src");
         for name in ["parser.c", "scanner.c"] {
             let path = src_dir.join(name);
+            // A grammar without external tokens has no scanner.
+            if !path.exists() {
+                continue;
+            }
             c_config.file(&path);
             println!("cargo:rerun-if-changed={}", path.to_str().unwrap());
         }
@@ -47,12 +51,6 @@ fn main() {
             println!(
                 "cargo:rerun-if-changed={}",
                 src_dir.join(header).to_str().unwrap()
-            );
-        }
-        if dialect == "oracle" {
-            println!(
-                "cargo:rerun-if-changed={}",
-                src_dir.join("mle_scanner.h").to_str().unwrap()
             );
         }
         if dialect == "sqlite" {

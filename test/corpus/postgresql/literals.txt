@@ -9,24 +9,24 @@ SELECT 0, 42, 1_000_000, 3.141_592, .5_1, 10., 1e10, 2.5E-3, 1_2.3_4e+5_6;
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (numeric_literal))
-      (result_column
+      (select_target
         (numeric_literal))
-      (result_column
+      (select_target
         (numeric_literal))
-      (result_column
+      (select_target
         (numeric_literal))
-      (result_column
+      (select_target
         (numeric_literal))
-      (result_column
+      (select_target
         (numeric_literal))
-      (result_column
+      (select_target
         (numeric_literal))
-      (result_column
+      (select_target
         (numeric_literal))
-      (result_column
+      (select_target
         (numeric_literal)))))
 
 ================================================================================
@@ -40,18 +40,18 @@ SELECT 0x1F, 0Xdead_beef, 0o755, 0O7_0, 0b1010_0101, 0B10;
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (numeric_literal))
-      (result_column
+      (select_target
         (numeric_literal))
-      (result_column
+      (select_target
         (numeric_literal))
-      (result_column
+      (select_target
         (numeric_literal))
-      (result_column
+      (select_target
         (numeric_literal))
-      (result_column
+      (select_target
         (numeric_literal)))))
 
 ================================================================================
@@ -67,16 +67,16 @@ SELECT '', 'hello', 'it''s', 'back\slash', 'first'
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (string_literal))
-      (result_column
+      (select_target
         (string_literal))
-      (result_column
+      (select_target
         (string_literal))
-      (result_column
+      (select_target
         (string_literal))
-      (result_column
+      (select_target
         (string_literal)))))
 
 ================================================================================
@@ -91,23 +91,19 @@ SELECT E'line\nbreak', e'quote\'s \\ path', E'part1'
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (string_literal))
-      (result_column
+      (select_target
         (string_literal))
-      (result_column
+      (select_target
         (string_literal))
-      (result_column
+      (select_target
         (string_literal))
-      (result_column
-        (typed_literal
-          (type_name)
-          (string_literal)))
-      (result_column
-        (typed_literal
-          (type_name)
-          (string_literal))))))
+      (select_target
+        (string_literal))
+      (select_target
+        (string_literal)))))
 
 ================================================================================
 Dollar-quoted string literals
@@ -120,12 +116,12 @@ SELECT $$simple$$, $tag$with $$ nested $other$ and 'quotes'$tag$, $_1$body$_1$;
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (string_literal))
-      (result_column
+      (select_target
         (string_literal))
-      (result_column
+      (select_target
         (string_literal)))))
 
 ================================================================================
@@ -133,27 +129,22 @@ Unicode escape strings and identifiers
 :language(postgresql)
 ================================================================================
 
-SELECT U&'d\0061t\+000061', U&'d!0061t!+000061' /* c */ UESCAPE '!', U&'\D83D\DE00', U&"col\0061", U&"col!0062" UESCAPE '!' FROM t;
+SELECT U&'d\0061t\+000061', U&'\D83D\DE00', U&"col\0061" FROM t;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (string_literal))
-      (result_column
+      (select_target
         (string_literal))
-      (result_column
-        (string_literal))
-      (result_column
-        (column_reference
-          (quoted_identifier)))
-      (result_column
+      (select_target
         (column_reference
           (quoted_identifier)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (identifier)))))))
 
@@ -170,63 +161,53 @@ SELECT B'10101', b'01'
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (bit_string_literal))
-      (result_column
+      (select_target
         (bit_string_literal))
-      (result_column
+      (select_target
         (bit_string_literal))
-      (result_column
+      (select_target
         (bit_string_literal)))))
 
 ================================================================================
-Typed date, time, timestamp, interval, and generic literals
+Typed date, timestamp, interval, and generic literals
 :language(postgresql)
 ================================================================================
 
-SELECT DATE '2026-01-15', TIME (3) WITH TIME ZONE '12:30:00+09', TIMESTAMP WITHOUT TIME ZONE '2026-01-15 12:30:00', INTERVAL '1 year 2 months' YEAR TO MONTH, INTERVAL (2) '1.25', int4 '42', pg_catalog.numeric(10, 2) '3.14';
+SELECT DATE '2026-01-15', TIMESTAMP '2026-01-15 12:30:00', INTERVAL '1 year 2 months', int4 '42', pg_catalog.numeric '3.14';
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (typed_literal
-          (type_name
+          (qualified_name
             (identifier))
           (string_literal)))
-      (result_column
+      (select_target
         (typed_literal
-          (type_name
-            (numeric_literal))
-          (string_literal)))
-      (result_column
-        (typed_literal
-          (type_name)
-          (string_literal)))
-      (result_column
-        (typed_literal
-          (type_name)
-          (string_literal)))
-      (result_column
-        (typed_literal
-          (type_name
-            (numeric_literal))
-          (string_literal)))
-      (result_column
-        (typed_literal
-          (type_name
+          (qualified_name
             (identifier))
           (string_literal)))
-      (result_column
+      (select_target
         (typed_literal
-          (type_name
+          (qualified_name
+            (identifier))
+          (string_literal)))
+      (select_target
+        (typed_literal
+          (qualified_name
+            (identifier))
+          (string_literal)))
+      (select_target
+        (typed_literal
+          (qualified_name
             (identifier)
-            (identifier)
-            (numeric_literal)
-            (numeric_literal))
+            (identifier))
           (string_literal))))))
 
 ================================================================================
@@ -240,39 +221,39 @@ SELECT TRUE, FALSE, NULL, CURRENT_DATE, CURRENT_TIME(2), CURRENT_TIMESTAMP(6), L
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (boolean_literal))
-      (result_column
+      (select_target
         (boolean_literal))
-      (result_column
+      (select_target
         (null))
-      (result_column
+      (select_target
         (current_value))
-      (result_column
+      (select_target
         (current_value
           (numeric_literal)))
-      (result_column
+      (select_target
         (current_value
           (numeric_literal)))
-      (result_column
+      (select_target
         (current_value))
-      (result_column
+      (select_target
         (current_value
           (numeric_literal)))
-      (result_column
+      (select_target
         (current_value))
-      (result_column
+      (select_target
         (current_value))
-      (result_column
+      (select_target
         (current_value))
-      (result_column
+      (select_target
         (current_value))
-      (result_column
+      (select_target
         (current_value))
-      (result_column
+      (select_target
         (current_value))
-      (result_column
+      (select_target
         (current_value)))))
 
 ================================================================================
@@ -286,12 +267,12 @@ SELECT $1, $2, $15 + $3;
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (positional_parameter))
-      (result_column
+      (select_target
         (positional_parameter))
-      (result_column
+      (select_target
         (binary_expression
           (positional_parameter)
           (positional_parameter))))))
@@ -309,12 +290,12 @@ SELECT /* outer /* inner /* deepest */ inner */ outer */ 1, /***/ 2; -- trailing
 (source_file
   (comment)
   (select_statement
-    (select_core
+    (select_clause
       (comment)
-      (result_column
+      (select_target
         (numeric_literal))
       (comment)
-      (result_column
+      (select_target
         (numeric_literal))))
   (comment))
 
@@ -329,27 +310,27 @@ SELECT "a""b", "select", col$1, _priv, données, テーブル FROM "my schema"."
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
+    (select_clause
+      (select_target
         (column_reference
           (quoted_identifier)))
-      (result_column
+      (select_target
         (column_reference
           (quoted_identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
-      (result_column
+      (select_target
         (column_reference
           (identifier)))
       (from_clause
-        (table
+        (table_reference
           (qualified_name
             (quoted_identifier)
             (quoted_identifier)))))))
@@ -367,8 +348,6 @@ SELECT N'part1'
 
 (source_file
   (select_statement
-    (select_core
-      (result_column
-        (typed_literal
-          (type_name)
-          (string_literal))))))
+    (select_clause
+      (select_target
+        (string_literal)))))

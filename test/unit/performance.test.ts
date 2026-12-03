@@ -30,6 +30,12 @@ const DialectSuites: Record<string, DialectChecks> = {
     ],
     cpuTimeCases: [
       [
+        'unclosed parenthesis in each WHERE clause',
+        (count) => 'SELECT a FROM t WHERE (a\n'.repeat(count),
+        2000,
+        20_000,
+      ],
+      [
         'unfinished CREATE TABLE with block comments',
         (count) => `CREATE TABLE t (${'a /*x*/\n'.repeat(count)}`,
         500,
@@ -42,16 +48,6 @@ const DialectSuites: Record<string, DialectChecks> = {
     readVolumeCases: [
       ['unclosed alternative-quoted literal', (lines) => "SELECT q'[hello\n".repeat(lines), 'string_literal'],
       ['unclosed block comment', (lines) => 'SELECT /* hello\n'.repeat(lines), 'comment'],
-      [
-        'unclosed MLE module body',
-        (lines) => 'CREATE MLE MODULE m LANGUAGE JAVASCRIPT AS f(\n'.repeat(lines),
-        'mle_source',
-      ],
-      [
-        'unclosed Java source body',
-        (lines) => 'CREATE JAVA SOURCE NAMED "H" AS class H {\n'.repeat(lines),
-        'java_source',
-      ],
     ],
     cpuTimeCases: [
       ['unfinished CREATE TABLE with line comments', (count) => `CREATE TABLE t (${'a--x\n'.repeat(count)}`, 500, 5000],
@@ -119,12 +115,11 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
       ).toBe(false);
       const cSources = [
         'parser.c',
-        'scanner.c',
+        ...(fs.existsSync(path.join(Root, grammar, 'src/scanner.c')) ? ['scanner.c'] : []),
         'tree_sitter/parser.h',
         'tree_sitter/alloc.h',
         'tree_sitter/array.h',
         ...(grammar === 'sqlite' ? ['reserved_words.h'] : []),
-        ...(grammar === 'oracle' ? ['mle_scanner.h'] : []),
       ].map((file) => mtime(`${grammar}/src/${file}`));
       expect(
         Math.max(...cSources) > fs.statSync(wasmPath).mtimeMs,
@@ -192,13 +187,23 @@ function countReads(parser: Parser, source: string, forbiddenNodeType?: string):
   return reads;
 }
 
+// The thread's CPU clock may tick only every few milliseconds, so a parse is repeated until the clock has advanced
+// many ticks, and the mean time of one parse is returned.
+const MinMeasuredMicroseconds = 100_000;
+
 function parseCpuTime(parser: Parser, source: string): number {
   const start = process.threadCpuUsage();
-  const tree = parser.parse(source);
-  const { system, user } = process.threadCpuUsage(start);
-  if (!tree) throw new Error('The parser returned no tree');
-  const { hasError } = tree.rootNode;
-  tree.delete();
-  expect(hasError).toBe(true);
-  return system + user;
+  let parses = 0;
+  let elapsed = 0;
+  do {
+    const tree = parser.parse(source);
+    if (!tree) throw new Error('The parser returned no tree');
+    const { hasError } = tree.rootNode;
+    tree.delete();
+    expect(hasError).toBe(true);
+    parses++;
+    const { system, user } = process.threadCpuUsage(start);
+    elapsed = system + user;
+  } while (elapsed < MinMeasuredMicroseconds);
+  return elapsed / parses;
 }

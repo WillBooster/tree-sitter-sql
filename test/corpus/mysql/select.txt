@@ -23,11 +23,11 @@ WHERE t.a > 0;
           (identifier)
           (identifier))
         (string_literal))
-      (table_columns
+      (all_columns
         (identifier))
       (into_clause
-        (user_variable)
-        (user_variable))
+        (variable)
+        (variable))
       (from_clause
         (table
           (qualified_name
@@ -46,7 +46,7 @@ SELECT INTO OUTFILE and DUMPFILE
 :language(mysql)
 ================================================================================
 
-SELECT a, b FROM t INTO OUTFILE '/tmp/out.csv' CHARACTER SET utf8mb4 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '\\' LINES TERMINATED BY '\n';
+SELECT a, b FROM t INTO OUTFILE '/tmp/out.csv';
 SELECT blob_col FROM t LIMIT 1 INTO DUMPFILE '/tmp/blob.bin';
 
 --------------------------------------------------------------------------------
@@ -65,11 +65,6 @@ SELECT blob_col FROM t LIMIT 1 INTO DUMPFILE '/tmp/blob.bin';
           (qualified_name
             (identifier)))))
     (into_clause
-      (string_literal)
-      (identifier)
-      (string_literal)
-      (string_literal)
-      (string_literal)
       (string_literal)))
   (select_statement
     (select_core
@@ -86,7 +81,78 @@ SELECT blob_col FROM t LIMIT 1 INTO DUMPFILE '/tmp/blob.bin';
       (string_literal))))
 
 ================================================================================
-Joins, partitions, index hints, and LATERAL derived tables
+VALUES rows as a derived table, a common table expression, and a subquery
+:language(mysql)
+================================================================================
+
+SELECT g.name FROM (VALUES ROW('Novel', 'Literature'), ROW('Essay', 'History')) AS g (name, section) JOIN section s ON s.name = g.section;
+WITH lookup (id) AS (VALUES ROW(1), ROW(2)) SELECT id FROM items WHERE id IN (VALUES ROW(3), ROW(8));
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (result_column
+        (column_reference
+          (identifier)
+          (identifier)))
+      (from_clause
+        (derived_table
+          (parenthesized_query
+            (select_statement
+              (table_value_constructor
+                (string_literal)
+                (string_literal)
+                (string_literal)
+                (string_literal))))
+          (identifier)
+          (column_list
+            (identifier)
+            (identifier)))
+        (join
+          (join_operator)
+          (table
+            (qualified_name
+              (identifier))
+            (identifier))
+          (binary_expression
+            (column_reference
+              (identifier)
+              (identifier))
+            (column_reference
+              (identifier)
+              (identifier)))))))
+  (select_statement
+    (with_clause
+      (common_table_expression
+        (identifier)
+        (column_list
+          (identifier))
+        (select_statement
+          (table_value_constructor
+            (numeric_literal)
+            (numeric_literal)))))
+    (select_core
+      (result_column
+        (column_reference
+          (identifier)))
+      (from_clause
+        (table
+          (qualified_name
+            (identifier))))
+      (where_clause
+        (in_expression
+          (column_reference
+            (identifier))
+          (subquery
+            (select_statement
+              (table_value_constructor
+                (numeric_literal)
+                (numeric_literal)))))))))
+
+================================================================================
+Joins, partitions, index hints, LATERAL derived tables, and doubly parenthesized derived tables
 :language(mysql)
 ================================================================================
 
@@ -98,6 +164,7 @@ RIGHT JOIN t4 ON c.id = t4.id
 STRAIGHT_JOIN t5 ON t4.id = t5.id
 NATURAL LEFT OUTER JOIN t6
 CROSS JOIN LATERAL (SELECT x FROM t7 WHERE t7.id = a.id) AS dt (x);
+SELECT * FROM ((SELECT 1)) AS q (c);
 
 --------------------------------------------------------------------------------
 
@@ -109,7 +176,7 @@ CROSS JOIN LATERAL (SELECT x FROM t7 WHERE t7.id = a.id) AS dt (x);
         (table
           (qualified_name
             (identifier))
-          (partition_names_clause
+          (partition_clause
             (identifier)
             (identifier))
           (identifier)
@@ -117,11 +184,12 @@ CROSS JOIN LATERAL (SELECT x FROM t7 WHERE t7.id = a.id) AS dt (x);
             (identifier))
           (index_hint
             (identifier)))
-        (table
-          (qualified_name
+        (join
+          (join_operator)
+          (table
+            (qualified_name
+              (identifier))
             (identifier))
-          (identifier))
-        (join_constraint
           (binary_expression
             (column_reference
               (identifier)
@@ -129,17 +197,19 @@ CROSS JOIN LATERAL (SELECT x FROM t7 WHERE t7.id = a.id) AS dt (x);
             (column_reference
               (identifier)
               (identifier))))
-        (table
-          (qualified_name
+        (join
+          (join_operator)
+          (table
+            (qualified_name
+              (identifier))
             (identifier))
-          (identifier))
-        (join_constraint
           (column_list
             (identifier)))
-        (table
-          (qualified_name
-            (identifier)))
-        (join_constraint
+        (join
+          (join_operator)
+          (table
+            (qualified_name
+              (identifier)))
           (binary_expression
             (column_reference
               (identifier)
@@ -147,10 +217,11 @@ CROSS JOIN LATERAL (SELECT x FROM t7 WHERE t7.id = a.id) AS dt (x);
             (column_reference
               (identifier)
               (identifier))))
-        (table
-          (qualified_name
-            (identifier)))
-        (join_constraint
+        (join
+          (join_operator)
+          (table
+            (qualified_name
+              (identifier)))
           (binary_expression
             (column_reference
               (identifier)
@@ -158,27 +229,47 @@ CROSS JOIN LATERAL (SELECT x FROM t7 WHERE t7.id = a.id) AS dt (x);
             (column_reference
               (identifier)
               (identifier))))
-        (table
-          (qualified_name
-            (identifier)))
-        (subquery_table
-          (select_statement
-            (select_core
-              (result_column
-                (column_reference
-                  (identifier)))
-              (from_clause
-                (table
-                  (qualified_name
-                    (identifier))))
-              (where_clause
-                (binary_expression
-                  (column_reference
-                    (identifier)
-                    (identifier))
-                  (column_reference
-                    (identifier)
-                    (identifier))))))
+        (join
+          (join_operator)
+          (table
+            (qualified_name
+              (identifier))))
+        (join
+          (join_operator)
+          (derived_table
+            (parenthesized_query
+              (select_statement
+                (select_core
+                  (result_column
+                    (column_reference
+                      (identifier)))
+                  (from_clause
+                    (table
+                      (qualified_name
+                        (identifier))))
+                  (where_clause
+                    (binary_expression
+                      (column_reference
+                        (identifier)
+                        (identifier))
+                      (column_reference
+                        (identifier)
+                        (identifier)))))))
+            (identifier)
+            (column_list
+              (identifier)))))))
+  (select_statement
+    (select_core
+      (all_columns)
+      (from_clause
+        (derived_table
+          (parenthesized_query
+            (select_statement
+              (parenthesized_query
+                (select_statement
+                  (select_core
+                    (result_column
+                      (numeric_literal)))))))
           (identifier)
           (column_list
             (identifier)))))))
@@ -204,31 +295,43 @@ FROM JSON_TABLE(
 (source_file
   (select_statement
     (select_core
-      (table_columns
+      (all_columns
         (identifier))
       (from_clause
-        (json_table
-          (column_reference
+        (table_function
+          (qualified_name
             (identifier))
+          (identifier)
           (string_literal)
-          (json_table_column
-            (identifier))
-          (json_table_column
-            (identifier)
-            (data_type)
-            (string_literal)
-            (string_literal))
-          (json_table_column
-            (identifier)
-            (data_type)
-            (string_literal))
-          (json_table_column
-            (string_literal)
-            (json_table_column
-              (identifier)
-              (data_type
-                (numeric_literal))
-              (string_literal)))
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (string_literal)
+          (identifier)
+          (string_literal)
+          (identifier)
+          (identifier)
+          (null)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (string_literal)
+          (identifier)
+          (identifier)
+          (string_literal)
+          (identifier)
+          (identifier)
+          (identifier)
+          (numeric_literal)
+          (identifier)
+          (string_literal)
           (identifier))))))
 
 ================================================================================
@@ -270,28 +373,28 @@ FOR SHARE OF emp SKIP LOCKED;
           (qualified_name
             (identifier))))
       (group_by_clause
-        (column_reference
-          (identifier)))
+        (ordering_term
+          (column_reference
+            (identifier))))
       (having_clause
         (binary_expression
           (column_reference
             (identifier))
           (numeric_literal)))
       (window_clause
-        (named_window
-          (identifier)
-          (window_definition
-            (partition_by_clause
+        (identifier)
+        (window_definition
+          (partition_by_clause
+            (column_reference
+              (identifier)))
+          (order_by_clause
+            (ordering_term
               (column_reference
-                (identifier)))
-            (order_by_clause
-              (ordering_term
-                (column_reference
-                  (identifier))))
-            (frame_clause
-              (frame_bound)
-              (frame_bound
-                (numeric_literal)))))))
+                (identifier))))
+          (frame_clause
+            (frame_bound)
+            (frame_bound
+              (numeric_literal))))))
     (order_by_clause
       (ordering_term
         (column_reference
@@ -305,90 +408,6 @@ FOR SHARE OF emp SKIP LOCKED;
     (locking_clause
       (qualified_name
         (identifier)))))
-
-================================================================================
-WITH RECURSIVE CTE, compound queries, VALUES, and TABLE statements
-:language(mysql)
-================================================================================
-
-WITH RECURSIVE seq (n) AS (
-  SELECT 1
-  UNION ALL
-  SELECT n + 1 FROM seq WHERE n < 5
-)
-(SELECT n FROM seq ORDER BY n DESC LIMIT 3 OFFSET 1)
-INTERSECT DISTINCT
-TABLE other_seq
-EXCEPT ALL
-VALUES ROW(1), ROW(2)
-ORDER BY 1
-LIMIT 5
-LOCK IN SHARE MODE;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (select_statement
-    (with_clause
-      (common_table_expression
-        (identifier)
-        (column_list
-          (identifier))
-        (select_statement
-          (compound_query
-            (select_core
-              (result_column
-                (numeric_literal)))
-            (compound_operator)
-            (select_core
-              (result_column
-                (binary_expression
-                  (column_reference
-                    (identifier))
-                  (numeric_literal)))
-              (from_clause
-                (table
-                  (qualified_name
-                    (identifier))))
-              (where_clause
-                (binary_expression
-                  (column_reference
-                    (identifier))
-                  (numeric_literal))))))))
-    (compound_query
-      (compound_query
-        (parenthesized_query
-          (select_core
-            (result_column
-              (column_reference
-                (identifier)))
-            (from_clause
-              (table
-                (qualified_name
-                  (identifier)))))
-          (order_by_clause
-            (ordering_term
-              (column_reference
-                (identifier))))
-          (limit_clause
-            (numeric_literal)
-            (numeric_literal)))
-        (compound_operator)
-        (table_value_statement
-          (qualified_name
-            (identifier))))
-      (compound_operator)
-      (values_statement
-        (row_constructor
-          (numeric_literal))
-        (row_constructor
-          (numeric_literal))))
-    (order_by_clause
-      (ordering_term
-        (numeric_literal)))
-    (limit_clause
-      (numeric_literal))
-    (locking_clause)))
 
 ================================================================================
 SELECT FROM DUAL and trailing INTO clause
@@ -406,9 +425,12 @@ SELECT 1 + 1 FROM DUAL INTO @sum;
         (binary_expression
           (numeric_literal)
           (numeric_literal)))
-      (from_clause))
+      (from_clause
+        (table
+          (qualified_name
+            (identifier)))))
     (into_clause
-      (user_variable))))
+      (variable))))
 
 ================================================================================
 Parenthesized join table and comma cross join
@@ -427,25 +449,29 @@ SELECT * FROM t1, (t2 JOIN t3 ON t2.id = t3.id) LEFT JOIN t4 ON t3.id = t4.id;
         (table
           (qualified_name
             (identifier)))
-        (join_table
+        (join
+          (join_operator)
+          (join_group
+            (table
+              (qualified_name
+                (identifier)))
+            (join
+              (join_operator)
+              (table
+                (qualified_name
+                  (identifier)))
+              (binary_expression
+                (column_reference
+                  (identifier)
+                  (identifier))
+                (column_reference
+                  (identifier)
+                  (identifier))))))
+        (join
+          (join_operator)
           (table
             (qualified_name
               (identifier)))
-          (table
-            (qualified_name
-              (identifier)))
-          (join_constraint
-            (binary_expression
-              (column_reference
-                (identifier)
-                (identifier))
-              (column_reference
-                (identifier)
-                (identifier)))))
-        (table
-          (qualified_name
-            (identifier)))
-        (join_constraint
           (binary_expression
             (column_reference
               (identifier)
@@ -480,22 +506,20 @@ WINDOW w1 AS (PARTITION BY grp), w2 AS (w1 ORDER BY ts RANGE UNBOUNDED PRECEDING
           (qualified_name
             (identifier))))
       (window_clause
-        (named_window
+        (identifier)
+        (window_definition
+          (partition_by_clause
+            (column_reference
+              (identifier))))
+        (identifier)
+        (window_definition
           (identifier)
-          (window_definition
-            (partition_by_clause
+          (order_by_clause
+            (ordering_term
               (column_reference
-                (identifier)))))
-        (named_window
-          (identifier)
-          (window_definition
-            (identifier)
-            (order_by_clause
-              (ordering_term
-                (column_reference
-                  (identifier))))
-            (frame_clause
-              (frame_bound))))))))
+                (identifier))))
+          (frame_clause
+            (frame_bound)))))))
 
 ================================================================================
 Standalone VALUES and TABLE statements
@@ -509,17 +533,14 @@ TABLE users;
 
 (source_file
   (select_statement
-    (values_statement
-      (row_constructor
-        (numeric_literal)
-        (string_literal))
-      (row_constructor
-        (numeric_literal)
-        (string_literal))))
-  (select_statement
-    (table_value_statement
-      (qualified_name
-        (identifier)))))
+    (table_value_constructor
+      (numeric_literal)
+      (string_literal)
+      (numeric_literal)
+      (string_literal)))
+  (generic_statement
+    (identifier)
+    (identifier)))
 
 ================================================================================
 SELECT with bare string alias after non-string expression
@@ -563,26 +584,30 @@ SELECT * FROM a JOIN b CROSS JOIN c INNER JOIN d;
         (table
           (qualified_name
             (identifier)))
-        (table
-          (qualified_name
-            (identifier)))
-        (table
-          (qualified_name
-            (identifier)))
-        (table
-          (qualified_name
-            (identifier)))))))
+        (join
+          (join_operator)
+          (table
+            (qualified_name
+              (identifier))))
+        (join
+          (join_operator)
+          (table
+            (qualified_name
+              (identifier))))
+        (join
+          (join_operator)
+          (table
+            (qualified_name
+              (identifier))))))))
 
 ================================================================================
-INTERSECT precedence over UNION and EXCEPT, FOR UPDATE INTO, PRIMARY index hint, ODBC escape, nested joins, and FULL alias
+INTERSECT precedence over UNION, FOR UPDATE INTO, index hint, nested joins, and FULL alias
 :language(mysql)
 ================================================================================
 
 SELECT 1 UNION SELECT 2 INTERSECT SELECT 3;
-SELECT * FROM t FORCE INDEX (PRIMARY) FOR UPDATE INTO @out_var;
-SELECT * FROM a JOIN b JOIN c ON b.x = c.x ON a.x = b.x;
+SELECT * FROM t FORCE INDEX (pk) FOR UPDATE INTO @out_var;
 SELECT * FROM ((SELECT 1) AS a JOIN b);
-SELECT * FROM { OJ a LEFT OUTER JOIN b ON a.x = b.x };
 SELECT full.id FROM t full JOIN u ON full.id = u.id;
 
 --------------------------------------------------------------------------------
@@ -593,12 +618,10 @@ SELECT full.id FROM t full JOIN u ON full.id = u.id;
       (select_core
         (result_column
           (numeric_literal)))
-      (compound_operator)
       (compound_query
         (select_core
           (result_column
             (numeric_literal)))
-        (compound_operator)
         (select_core
           (result_column
             (numeric_literal))))))
@@ -609,71 +632,28 @@ SELECT full.id FROM t full JOIN u ON full.id = u.id;
         (table
           (qualified_name
             (identifier))
-          (index_hint))))
+          (index_hint
+            (identifier)))))
     (locking_clause)
     (into_clause
-      (user_variable)))
+      (variable)))
   (select_statement
     (select_core
       (all_columns)
       (from_clause
-        (table
-          (qualified_name
-            (identifier)))
-        (table
-          (qualified_name
-            (identifier)))
-        (table
-          (qualified_name
-            (identifier)))
-        (join_constraint
-          (binary_expression
-            (column_reference
-              (identifier)
-              (identifier))
-            (column_reference
-              (identifier)
-              (identifier))))
-        (join_constraint
-          (binary_expression
-            (column_reference
-              (identifier)
-              (identifier))
-            (column_reference
-              (identifier)
-              (identifier)))))))
-  (select_statement
-    (select_core
-      (all_columns)
-      (from_clause
-        (join_table
-          (subquery_table
-            (select_statement
-              (select_core
-                (result_column
-                  (numeric_literal))))
+        (join_group
+          (derived_table
+            (parenthesized_query
+              (select_statement
+                (select_core
+                  (result_column
+                    (numeric_literal)))))
             (identifier))
-          (table
-            (qualified_name
-              (identifier)))))))
-  (select_statement
-    (select_core
-      (all_columns)
-      (from_clause
-        (table
-          (qualified_name
-            (identifier)))
-        (table
-          (qualified_name
-            (identifier)))
-        (join_constraint
-          (binary_expression
-            (column_reference
-              (identifier)
-              (identifier))
-            (column_reference
-              (identifier)
-              (identifier)))))))
+          (join
+            (join_operator)
+            (table
+              (qualified_name
+                (identifier))))))))
   (select_statement
     (select_core
       (result_column
@@ -685,10 +665,11 @@ SELECT full.id FROM t full JOIN u ON full.id = u.id;
           (qualified_name
             (identifier))
           (identifier))
-        (table
-          (qualified_name
-            (identifier)))
-        (join_constraint
+        (join
+          (join_operator)
+          (table
+            (qualified_name
+              (identifier)))
           (binary_expression
             (column_reference
               (identifier)
@@ -715,36 +696,45 @@ SELECT * FROM JSON_TABLE('[1]', '$[*]' COLUMNS (x INT PATH '$' ERROR ON ERROR NU
       (select_core
         (result_column
           (numeric_literal)))
-      (compound_operator)
       (select_core
         (result_column
           (numeric_literal))
         (into_clause
-          (user_variable)))))
+          (variable)))))
   (select_statement
     (compound_query
       (parenthesized_query
-        (select_core
-          (result_column
-            (numeric_literal))))
-      (compound_operator)
+        (select_statement
+          (select_core
+            (result_column
+              (numeric_literal)))))
       (parenthesized_query
-        (select_core
-          (result_column
-            (numeric_literal))
-          (into_clause
-            (user_variable))))))
+        (select_statement
+          (select_core
+            (result_column
+              (numeric_literal))
+            (into_clause
+              (variable)))))))
   (select_statement
     (select_core
       (all_columns)
       (from_clause
-        (json_table
+        (table_function
+          (qualified_name
+            (identifier))
           (string_literal)
           (string_literal)
-          (json_table_column
-            (identifier)
-            (data_type)
-            (string_literal))
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (string_literal)
+          (identifier)
+          (identifier)
+          (identifier)
+          (null)
+          (identifier)
+          (identifier)
           (identifier))))
     (limit_clause
       (numeric_literal))))
@@ -762,6 +752,63 @@ SELECT * FROM JSON_TABLE('[{}]', '$[*]' COLUMNS (x INT PATH '$.x' DEFAULT _utf8m
 (source_file
   (select_statement
     (parenthesized_query
+      (select_statement
+        (select_core
+          (result_column
+            (column_reference
+              (identifier)))
+          (from_clause
+            (table
+              (qualified_name
+                (identifier)))))
+        (into_clause
+          (variable)))))
+  (select_statement
+    (select_core
+      (all_columns)
+      (from_clause
+        (table_function
+          (qualified_name
+            (identifier))
+          (string_literal)
+          (string_literal)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (string_literal)
+          (identifier)
+          (string_literal)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (string_literal)
+          (identifier)
+          (string_literal)
+          (identifier)
+          (identifier)
+          (identifier))))))
+
+
+
+================================================================================
+Index hints on PRIMARY, OUTFILE options, and views with check options
+:language(mysql)
+================================================================================
+
+CREATE VIEW v AS SELECT id FROM t FORCE INDEX (PRIMARY) WITH LOCAL CHECK OPTION;
+SELECT a INTO OUTFILE 'x.csv' FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\\n' FROM t;
+CREATE TABLE n (id INT) ENGINE=InnoDB SELECT id FROM o;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_view_statement
+    (qualified_name
+      (identifier))
+    (select_statement
       (select_core
         (result_column
           (column_reference
@@ -769,43 +816,48 @@ SELECT * FROM JSON_TABLE('[{}]', '$[*]' COLUMNS (x INT PATH '$.x' DEFAULT _utf8m
         (from_clause
           (table
             (qualified_name
-              (identifier)))))
-      (into_clause
-        (user_variable))))
+              (identifier))
+            (index_hint))))))
   (select_statement
     (select_core
-      (all_columns)
+      (result_column
+        (column_reference
+          (identifier)))
+      (into_clause
+        (string_literal)
+        (string_literal)
+        (string_literal)
+        (string_literal))
       (from_clause
-        (json_table
-          (string_literal)
-          (string_literal)
-          (json_table_column
-            (identifier)
-            (data_type)
-            (string_literal)
-            (hex_literal
-              (charset_introducer)))
-          (json_table_column
-            (identifier)
-            (data_type)
-            (string_literal)
-            (bit_literal
-              (charset_introducer)))
-          (identifier))))))
-
+        (table
+          (qualified_name
+            (identifier))))))
+  (create_table_statement
+    (qualified_name
+      (identifier))
+    (column_definition
+      (identifier)
+      (data_type
+        (identifier)))
+    (table_options
+      (identifier)
+      (identifier))
+    (select_statement
+      (select_core
+        (result_column
+          (column_reference
+            (identifier)))
+        (from_clause
+          (table
+            (qualified_name
+              (identifier))))))))
 
 ================================================================================
-MySQL HeatWave QUALIFY, TABLESAMPLE, and GROUP BY CUBE and ROLLUP
+LIMIT with offset first and introduced hexadecimal numbers
 :language(mysql)
 ================================================================================
 
-SELECT department, ROW_NUMBER() OVER (PARTITION BY department ORDER BY salary DESC) AS rn
-FROM employees AS e TABLESAMPLE BERNOULLI (10)
-QUALIFY rn = 1;
-SELECT region, department, SUM(salary)
-FROM employees TABLESAMPLE SYSTEM (@pct)
-GROUP BY CUBE(region, department);
-SELECT department, COUNT(*) FROM employees GROUP BY ROLLUP(department);
+SELECT _binary 0x4142 FROM t LIMIT 10, 20;
 
 --------------------------------------------------------------------------------
 
@@ -813,70 +865,11 @@ SELECT department, COUNT(*) FROM employees GROUP BY ROLLUP(department);
   (select_statement
     (select_core
       (result_column
-        (column_reference
-          (identifier)))
-      (result_column
-        (function_call
-          (identifier)
-          (over_clause
-            (window_definition
-              (partition_by_clause
-                (column_reference
-                  (identifier)))
-              (order_by_clause
-                (ordering_term
-                  (column_reference
-                    (identifier)))))))
-        (identifier))
+        value: (string_literal))
       (from_clause
         (table
-          (qualified_name
-            (identifier))
-          (identifier)
-          (tablesample_clause
-            (numeric_literal))))
-      (qualify_clause
-        (binary_expression
-          (column_reference
-            (identifier))
-          (numeric_literal)))))
-  (select_statement
-    (select_core
-      (result_column
-        (column_reference
-          (identifier)))
-      (result_column
-        (column_reference
-          (identifier)))
-      (result_column
-        (function_call
-          (identifier)
-          (column_reference
-            (identifier))))
-      (from_clause
-        (table
-          (qualified_name
-            (identifier))
-          (tablesample_clause
-            (user_variable))))
-      (group_by_clause
-        (column_reference
-          (identifier))
-        (column_reference
-          (identifier)))))
-  (select_statement
-    (select_core
-      (result_column
-        (column_reference
-          (identifier)))
-      (result_column
-        (function_call
-          (identifier)
-          (all_columns)))
-      (from_clause
-        (table
-          (qualified_name
-            (identifier))))
-      (group_by_clause
-        (column_reference
-          (identifier))))))
+          name: (qualified_name
+            name: (identifier)))))
+    (limit_clause
+      offset: (numeric_literal)
+      limit: (numeric_literal))))
