@@ -12171,36 +12171,34 @@
                   "name": "interval_fields"
                 },
                 {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": "%"
-                    },
-                    {
-                      "type": "CHOICE",
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "SEQ",
                       "members": [
                         {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Tt][Yy][Pp][Ee]"
-                          },
-                          "named": false,
-                          "value": "TYPE"
+                          "type": "STRING",
+                          "value": "%"
                         },
                         {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Rr][Oo][Ww][Tt][Yy][Pp][Ee]"
-                          },
-                          "named": false,
-                          "value": "ROWTYPE"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "PATTERN",
+                              "value": "[Tt][Yy][Pp][Ee]"
+                            },
+                            {
+                              "type": "PATTERN",
+                              "value": "[Rr][Oo][Ww][Tt][Yy][Pp][Ee]"
+                            }
+                          ]
                         }
                       ]
                     }
-                  ]
+                  },
+                  "named": false,
+                  "value": "%TYPE"
                 },
                 {
                   "type": "SEQ",

@@ -1302,7 +1302,8 @@ export default grammar({
               parens(commaSep1(choice(seq(optional('-'), $.numeric_literal), $.string_literal, $._name))),
               $.time_zone_suffix,
               $.interval_fields,
-              seq('%', choice(keyword('TYPE'), keyword('ROWTYPE'))),
+              // One token, so that `x::int % 10` stays a modulo.
+              alias(token(seq('%', choice(keywordPattern('TYPE'), keywordPattern('ROWTYPE')))), '%TYPE'),
               seq('[', optional($.numeric_literal), ']'),
               keyword('ARRAY')
             )

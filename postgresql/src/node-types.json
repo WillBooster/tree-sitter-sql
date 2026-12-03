@@ -9052,6 +9052,10 @@
     "named": false
   },
   {
+    "type": "%TYPE",
+    "named": false
+  },
+  {
     "type": "(",
     "named": false
   },
@@ -9805,10 +9809,6 @@
   },
   {
     "type": "ROWS FROM (",
-    "named": false
-  },
-  {
-    "type": "ROWTYPE",
     "named": false
   },
   {
