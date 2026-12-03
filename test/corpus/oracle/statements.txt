@@ -1054,3 +1054,31 @@ ALTER TABLE sales ADD PARTITION p202607 VALUES LESS THAN (DATE '2026-08-01');
     (token_group
       (identifier)
       (string_literal))))
+
+================================================================================
+IF NOT EXISTS on PL/SQL units
+:language(oracle)
+================================================================================
+
+CREATE PROCEDURE IF NOT EXISTS hello AS BEGIN NULL; END;
+/
+CREATE PACKAGE IF NOT EXISTS p AS PROCEDURE q; END p;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_subprogram_statement
+    (if_not_exists)
+    (object_name
+      (identifier))
+    (block
+      (null_statement)))
+  (create_package_statement
+    (if_not_exists)
+    (object_name
+      (identifier))
+    (subprogram_declaration
+      (object_name
+        (identifier)))
+    (identifier)))

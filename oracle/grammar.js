@@ -758,6 +758,7 @@ export default grammar({
           orReplace($),
           optional($._editionable),
           keyword('TYPE'),
+          optional($.if_not_exists),
           field('name', $.object_name),
           optional($._options)
         )
@@ -844,6 +845,7 @@ export default grammar({
       prec.right(
         seq(
           choice(keyword('PROCEDURE'), keyword('FUNCTION')),
+          optional($.if_not_exists),
           field('name', $.object_name),
           optional($.parameter_list),
           optional(
@@ -883,6 +885,7 @@ export default grammar({
           seq(
             keyword('PACKAGE'),
             optional(keyword('BODY')),
+            optional($.if_not_exists),
             field('name', $.object_name),
             optional(seq($._word, repeat($._element_token))),
             choice(keyword('IS'), keyword('AS')),
@@ -907,6 +910,7 @@ export default grammar({
         orReplace($),
         optional($._editionable),
         keyword('TRIGGER'),
+        optional($.if_not_exists),
         field('name', $.object_name),
         // The header may hold `REFERENCING NEW AS n`.
         optional(prec.right(seq($._word, repeat(choice($._token, keyword('AS')))))),
