@@ -1099,7 +1099,15 @@ export default grammar({
         keyword('FORALL'),
         $._name,
         keyword('IN'),
-        choice($._iteration_range, seq(choice(keywords('INDICES OF'), keywords('VALUES OF')), $.object_name)),
+        choice(
+          $._iteration_range,
+          seq(
+            keywords('INDICES OF'),
+            $.object_name,
+            optional(prec(PREC.COMPARISON, seq(keyword('BETWEEN'), $._expression, keyword('AND'), $._expression)))
+          ),
+          seq(keywords('VALUES OF'), $.object_name)
+        ),
         optional(keywords('SAVE EXCEPTIONS')),
         choice(seq($._dml_statement, ';'), $.execute_immediate_statement)
       ),

@@ -851,6 +851,7 @@ FORALL over INDICES OF and VALUES OF
 
 BEGIN
   FORALL i IN INDICES OF xs INSERT INTO t VALUES (xs(i));
+  FORALL i IN INDICES OF xs BETWEEN xs.FIRST AND xs.LAST SAVE EXCEPTIONS INSERT INTO t VALUES (xs(i));
   FORALL i IN VALUES OF idx INSERT INTO t VALUES (xs(i));
 END;
 
@@ -862,6 +863,27 @@ END;
       (forall_statement
         (identifier)
         (object_name
+          (identifier))
+        (insert_statement
+          (object_name
+            (identifier))
+          (values_clause
+            (function_call
+              (column_reference
+                (identifier))
+              (argument_list
+                (argument
+                  (column_reference
+                    (identifier))))))))
+      (forall_statement
+        (identifier)
+        (object_name
+          (identifier))
+        (column_reference
+          (identifier)
+          (identifier))
+        (column_reference
+          (identifier)
           (identifier))
         (insert_statement
           (object_name

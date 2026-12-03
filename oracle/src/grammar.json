@@ -8937,53 +8937,100 @@
               "type": "SEQ",
               "members": [
                 {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ii][Nn][Dd][Ii][Cc][Ee][Ss]"
+                      },
+                      "named": false,
+                      "value": "INDICES"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Oo][Ff]"
+                      },
+                      "named": false,
+                      "value": "OF"
+                    }
+                  ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "object_name"
+                },
+                {
                   "type": "CHOICE",
                   "members": [
                     {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Ii][Nn][Dd][Ii][Cc][Ee][Ss]"
+                      "type": "PREC",
+                      "value": 4,
+                      "content": {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "PATTERN",
+                              "value": "[Bb][Ee][Tt][Ww][Ee][Ee][Nn]"
+                            },
+                            "named": false,
+                            "value": "BETWEEN"
                           },
-                          "named": false,
-                          "value": "INDICES"
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Oo][Ff]"
+                          {
+                            "type": "SYMBOL",
+                            "name": "_expression"
                           },
-                          "named": false,
-                          "value": "OF"
-                        }
-                      ]
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "PATTERN",
+                              "value": "[Aa][Nn][Dd]"
+                            },
+                            "named": false,
+                            "value": "AND"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_expression"
+                          }
+                        ]
+                      }
                     },
                     {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Vv][Aa][Ll][Uu][Ee][Ss]"
-                          },
-                          "named": false,
-                          "value": "VALUES"
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "[Oo][Ff]"
-                          },
-                          "named": false,
-                          "value": "OF"
-                        }
-                      ]
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Vv][Aa][Ll][Uu][Ee][Ss]"
+                      },
+                      "named": false,
+                      "value": "VALUES"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Oo][Ff]"
+                      },
+                      "named": false,
+                      "value": "OF"
                     }
                   ]
                 },
