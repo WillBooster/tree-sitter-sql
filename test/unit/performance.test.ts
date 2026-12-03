@@ -38,10 +38,8 @@ const DialectSuites: Record<string, DialectChecks> = {
       [
         'unfinished CREATE TABLE with block comments',
         (count) => `CREATE TABLE t (${'a /*x*/\n'.repeat(count)}`,
-        // The parser reads these lines without recovering from an error, so it takes this many for the thread's CPU
-        // clock, which may tick every few milliseconds, to time them.
-        20_000,
-        200_000,
+        500,
+        5000,
       ],
     ],
   },
@@ -52,12 +50,7 @@ const DialectSuites: Record<string, DialectChecks> = {
       ['unclosed block comment', (lines) => 'SELECT /* hello\n'.repeat(lines), 'comment'],
     ],
     cpuTimeCases: [
-      [
-        'unfinished CREATE TABLE with line comments',
-        (count) => `CREATE TABLE t (${'a--x\n'.repeat(count)}`,
-        20_000,
-        200_000,
-      ],
+      ['unfinished CREATE TABLE with line comments', (count) => `CREATE TABLE t (${'a--x\n'.repeat(count)}`, 500, 5000],
     ],
   },
   postgresql: {
@@ -75,21 +68,11 @@ const DialectSuites: Record<string, DialectChecks> = {
       [
         'unfinished CASE with custom operators',
         (count) => `SELECT CASE ${"'x' ! FETCH REFERENCES ! ".repeat(count)}`,
-        10_000,
-        100_000,
+        200,
+        2000,
       ],
-      [
-        'repeated prefix NOT before reserved keyword',
-        (count) => `SELECT ${'NOT LATERAL '.repeat(count)}`,
-        50_000,
-        500_000,
-      ],
-      [
-        'unfinished CREATE VIEW with line comments',
-        (count) => `CREATE VIEW v (${'a--x\n'.repeat(count)}`,
-        100_000,
-        1_000_000,
-      ],
+      ['repeated prefix NOT before reserved keyword', (count) => `SELECT ${'NOT LATERAL '.repeat(count)}`, 500, 5000],
+      ['unfinished CREATE VIEW with line comments', (count) => `CREATE VIEW v (${'a--x\n'.repeat(count)}`, 500, 5000],
     ],
   },
   sqlite: {
@@ -204,13 +187,23 @@ function countReads(parser: Parser, source: string, forbiddenNodeType?: string):
   return reads;
 }
 
+// The thread's CPU clock may tick only every few milliseconds, so a parse is repeated until the clock has advanced
+// many ticks, and the mean time of one parse is returned.
+const MinMeasuredMicroseconds = 100_000;
+
 function parseCpuTime(parser: Parser, source: string): number {
   const start = process.threadCpuUsage();
-  const tree = parser.parse(source);
-  const { system, user } = process.threadCpuUsage(start);
-  if (!tree) throw new Error('The parser returned no tree');
-  const { hasError } = tree.rootNode;
-  tree.delete();
-  expect(hasError).toBe(true);
-  return system + user;
+  let parses = 0;
+  let elapsed = 0;
+  do {
+    const tree = parser.parse(source);
+    if (!tree) throw new Error('The parser returned no tree');
+    const { hasError } = tree.rootNode;
+    tree.delete();
+    expect(hasError).toBe(true);
+    parses++;
+    const { system, user } = process.threadCpuUsage(start);
+    elapsed = system + user;
+  } while (elapsed < MinMeasuredMicroseconds);
+  return elapsed / parses;
 }
