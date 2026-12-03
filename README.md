@@ -25,34 +25,16 @@ the small DSL helpers in `common/common.mjs`:
 | [MySQL](https://dev.mysql.com/doc/refman/8.4/en/sql-statements.html) 8.4                     | `mysql/`      | `tree-sitter-mysql.wasm`      | `LANGUAGE_MYSQL`, `MYSQL_NODE_TYPES`           | `mysql`       |
 | [Oracle Database](https://docs.oracle.com/en/database/oracle/oracle-database/23/sqlrf/) 23ai | `oracle/`     | `tree-sitter-oracle.wasm`     | `LANGUAGE_ORACLE`, `ORACLE_NODE_TYPES`         | `oracle`      |
 
-`sqlite` rejects what SQLite's parser grammar and tokenizer reject, plus single-clause shape checks; semantic,
-compile-time, scope, label, numeric-range, limit, catalog, and cross-clause errors are accepted without `ERROR` nodes.
+`sqlite` follows SQLite's parser (`src/parse.y`) and tokenizer (`src/tokenize.c`) in its default build, except for
+`OVER` as an alias without `AS` before `WINDOW` after a non-call closing parenthesis (such as
+`SELECT (1) OVER WINDOW w AS ()`), a NUL character (which ends input for SQLite's C parser), and invalid UTF-8/UTF-16.
+It rejects what SQLite's parser grammar and tokenizer reject, plus single-clause shape checks; semantic, compile-time,
+scope, label, numeric-range, limit, catalog, and cross-clause errors are accepted without `ERROR` nodes.
+
 The other three grammars favor size and speed over completeness: they target the SQL found in application code and
 schema scripts, give structured trees to its common statements, and parse most other statements as a
-`generic_statement` of words, literals, operators, and parenthesized groups up to the next statement terminator; a
-statement whose body is in another language, such as Oracle's CREATE JAVA SOURCE or CREATE MLE MODULE with inline
-code, is not one of them. Rarely written clauses
-inside structured statements (such as Oracle's MODEL, MATCH_RECOGNIZE, and PIVOT, or PostgreSQL's GROUP BY DISTINCT
-and WHERE CURRENT OF) yield `ERROR` nodes, and some invalid input parses without them:
-
-- `sqlite` follows SQLite's parser (`src/parse.y`) and tokenizer (`src/tokenize.c`) in its default build, except for
-  `OVER` as an alias without `AS` before `WINDOW` after a non-call closing parenthesis (such as
-  `SELECT (1) OVER WINDOW w AS ()`), a NUL character (which ends input for SQLite's C parser), and invalid UTF-8/UTF-16.
-- `postgresql` targets PostgreSQL 18. Queries (WITH, set operations, window functions), INSERT (including ON CONFLICT
-  and RETURNING), UPDATE, DELETE, CREATE TABLE/INDEX/VIEW/MATERIALIZED VIEW/SEQUENCE/FUNCTION/PROCEDURE/TRIGGER, ALTER
-  TABLE, DROP TABLE/VIEW/MATERIALIZED VIEW/INDEX/SEQUENCE, COMMENT ON, DO, CALL, and EXPLAIN are structured; MERGE,
-  GRANT, REVOKE, SET, BEGIN/START TRANSACTION, COMMIT/END, and ROLLBACK/ABORT have their own node with a generic tail. Only PostgreSQL's reserved keywords are reserved. Client `psql` meta-commands
-  (`\c`, `\i`) yield syntax errors.
-- `mysql` targets MySQL 8.4 scripts and dumps in the default SQL mode. Queries, data manipulation, table and index
-  definitions, views, and stored programs (procedures, functions, triggers, events, and compound statements) are
-  structured. Executable versioned comments (`/*! ... */`) are read as SQL. The `mysql` client's `DELIMITER` command is not
-  supported: `DELIMITER ;` parses, and any other `DELIMITER` line is read as `DELIMITER ;` followed by SQL when the new
-  delimiter starts with `;` (as the `;;` that `mysqldump --routines` writes does), and yields a syntax error otherwise.
-- `oracle` targets Oracle Database 23ai SQL and PL/SQL as found in application code. Queries, DML (including RETURNING
-  INTO and LOG ERRORS), CREATE/ALTER TABLE, CREATE INDEX/VIEW, DROP, COMMENT ON, and PL/SQL blocks, subprograms,
-  packages, triggers, and type bodies are structured. Storage, partitioning, and constraint-state clauses and the
-  keyword arguments of built-in functions are kept as token sequences. A `/` line after a terminated statement or
-  PL/SQL unit is accepted.
+`generic_statement` of words, literals, operators, and parenthesized groups up to the next statement terminator.
+Rarely written clauses inside structured statements yield `ERROR` nodes, and some invalid input parses without them.
 
 ## Support Scope
 
