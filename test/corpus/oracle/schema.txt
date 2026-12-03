@@ -1695,6 +1695,7 @@ Materialized view logs
 
 CREATE MATERIALIZED VIEW LOG ON sales WITH ROWID INCLUDING NEW VALUES;
 DROP MATERIALIZED VIEW LOG ON sales;
+ALTER MATERIALIZED VIEW mv REFRESH FAST ON COMMIT;
 
 --------------------------------------------------------------------------------
 
@@ -1709,4 +1710,12 @@ DROP MATERIALIZED VIEW LOG ON sales;
     (identifier))
   (materialized_view_log_statement
     (object_name
-      (identifier))))
+      (identifier)))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)))

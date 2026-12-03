@@ -671,7 +671,7 @@ export default grammar({
     materialized_view_log_statement: ($) =>
       prec.right(
         seq(
-          choice(keyword('CREATE'), keyword('ALTER'), keyword('DROP')),
+          choice(keyword('CREATE'), keyword('DROP')),
           keywords('MATERIALIZED VIEW LOG ON'),
           field('table', $.object_name),
           optional($._options)
