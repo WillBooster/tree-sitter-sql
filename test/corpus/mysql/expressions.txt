@@ -1051,7 +1051,7 @@ GROUP_CONCAT hex separators and WEIGHT_STRING hex counts
 :language(mysql)
 ================================================================================
 
-SELECT GROUP_CONCAT(x SEPARATOR X'2C'), WEIGHT_STRING('x' AS CHAR(0x02)), WEIGHT_STRING('x' AS BINARY(X'02')) FROM t;
+SELECT GROUP_CONCAT(x SEPARATOR X'2C'), GROUP_CONCAT(x SEPARATOR 0x0A), WEIGHT_STRING('x' AS CHAR(0x02)), WEIGHT_STRING('x' AS BINARY(X'02')) FROM t;
 
 --------------------------------------------------------------------------------
 
@@ -1064,6 +1064,12 @@ SELECT GROUP_CONCAT(x SEPARATOR X'2C'), WEIGHT_STRING('x' AS CHAR(0x02)), WEIGHT
           (column_reference
             (identifier))
           (string_literal)))
+      (result_column
+        (function_call
+          (identifier)
+          (column_reference
+            (identifier))
+          (numeric_literal)))
       (result_column
         (function_call
           (identifier)

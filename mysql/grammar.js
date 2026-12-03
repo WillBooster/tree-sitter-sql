@@ -1045,7 +1045,7 @@ export default grammar({
               ),
               commaSep1($._call_argument),
               optional($.order_by_clause),
-              optional(seq(keyword('SEPARATOR'), $.string_literal))
+              optional(seq(keyword('SEPARATOR'), choice($.string_literal, $.numeric_literal)))
             )
           )
         ),

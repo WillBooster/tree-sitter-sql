@@ -9013,8 +9013,17 @@
                               "value": "SEPARATOR"
                             },
                             {
-                              "type": "SYMBOL",
-                              "name": "string_literal"
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "string_literal"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "numeric_literal"
+                                }
+                              ]
                             }
                           ]
                         },
