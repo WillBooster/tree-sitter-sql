@@ -148,6 +148,7 @@ export default grammar({
     [$.table_reference],
     [$._table_primary],
     [$.select_item],
+    [$.create_package_statement, $._body_name],
   ],
 
   rules: {
@@ -1002,10 +1003,17 @@ export default grammar({
         orReplace($),
         optional($._editionable),
         keyword('PACKAGE'),
-        optional(keyword('BODY')),
-        optional($.if_not_exists),
-        field('name', $.object_name),
-        optional(seq($._word, repeat($._element_token))),
+        choice(
+          seq(keyword('BODY'), optional($.if_not_exists), field('name', $.object_name)),
+          // A specification, whose options such as AUTHID tell a specification named body from a package body.
+          seq(
+            choice(
+              seq(optional($.if_not_exists), field('name', $.object_name)),
+              field('name', alias($._body_name, $.object_name))
+            ),
+            optional(seq($._word, repeat($._element_token)))
+          )
+        ),
         choice(keyword('IS'), keyword('AS')),
         repeat($._declaration),
         optional(seq(keyword('BEGIN'), repeat1($._plsql_statement), optional($.exception_section))),
@@ -1013,6 +1021,8 @@ export default grammar({
         optional($._name),
         ';'
       ),
+
+    _body_name: ($) => alias(keyword('BODY'), $.identifier),
 
     create_type_body_statement: ($) =>
       seq(

@@ -840,9 +840,10 @@ CREATE PACKAGE BODY "body" IS BEGIN NULL; END "body";
         (numeric_literal))
       (identifier)))
   (create_package_statement
-    (comment)
     (object_name
       (identifier))
+    (comment)
+    (identifier)
     (identifier)
     (subprogram_declaration
       (object_name
