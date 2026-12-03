@@ -1198,3 +1198,32 @@ SELECT TRIM(TRAILING FROM name), TRIM(LEADING 'x' FROM s) FROM t;
         (table
           (qualified_name
             (identifier)))))))
+
+================================================================================
+JSON_VALUE clauses kept as tokens
+:language(mysql)
+================================================================================
+
+SELECT JSON_VALUE(doc, '$.n' RETURNING UNSIGNED DEFAULT 0 ON EMPTY) FROM t;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (result_column
+        (function_call
+          (identifier)
+          (column_reference
+            (identifier))
+          (string_literal)
+          (identifier)
+          (identifier)
+          (identifier)
+          (numeric_literal)
+          (identifier)
+          (identifier)))
+      (from_clause
+        (table
+          (qualified_name
+            (identifier)))))))
