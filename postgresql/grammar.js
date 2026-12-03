@@ -222,11 +222,13 @@ export default grammar({
         '::',
         ':',
         '.',
-        '[',
-        ']'
+        alias($._generic_bracket_group, $.generic_group)
       ),
 
     _generic_group: ($) => parens(optional($._generic_tail)),
+
+    // Brackets are balanced like parentheses, so that a comma inside `ARRAY[a, b]` stays in its group.
+    _generic_bracket_group: ($) => seq('[', optional($._generic_tail), ']'),
 
     _generic_word: ($) => reserved('none', $.identifier),
 

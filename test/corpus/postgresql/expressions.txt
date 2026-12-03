@@ -1330,7 +1330,7 @@ SQL/JSON and XML function clauses kept as tokens
 :language(postgresql)
 ================================================================================
 
-SELECT JSON_OBJECT(RETURNING JSONB), JSON_OBJECT('id': a.id), JSON_OBJECT($1 VALUE a.name RETURNING JSONB), JSON_ARRAY(a.id NULL ON NULL) FROM a CROSS JOIN LATERAL JSON_TABLE(a.items, '$[*]' COLUMNS (sku text PATH '$.sku')) jt;
+SELECT JSON_OBJECT(RETURNING JSONB), JSON_OBJECT('id': a.id, 'flags': ARRAY[true, false]), JSON_OBJECT($1 VALUE a.name RETURNING JSONB), JSON_ARRAY(a.id NULL ON NULL) FROM a CROSS JOIN LATERAL JSON_TABLE(a.items, '$[*]' COLUMNS (sku text PATH '$.sku')) jt;
 
 --------------------------------------------------------------------------------
 
@@ -1350,7 +1350,12 @@ SELECT JSON_OBJECT(RETURNING JSONB), JSON_OBJECT('id': a.id), JSON_OBJECT($1 VAL
           (argument_list
             (string_literal)
             (identifier)
-            (identifier))))
+            (identifier)
+            (string_literal)
+            (identifier)
+            (generic_group
+              (boolean_literal)
+              (boolean_literal)))))
       (select_target
         (function_call
           (qualified_name

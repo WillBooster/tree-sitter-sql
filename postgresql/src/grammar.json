@@ -398,12 +398,13 @@
           "value": "."
         },
         {
-          "type": "STRING",
-          "value": "["
-        },
-        {
-          "type": "STRING",
-          "value": "]"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_generic_bracket_group"
+          },
+          "named": true,
+          "value": "generic_group"
         }
       ]
     },
@@ -429,6 +430,31 @@
         {
           "type": "STRING",
           "value": ")"
+        }
+      ]
+    },
+    "_generic_bracket_group": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "["
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_generic_tail"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "]"
         }
       ]
     },
