@@ -124,6 +124,10 @@
           "named": true
         },
         {
+          "type": "object_name",
+          "named": true
+        },
+        {
           "type": "quoted_identifier",
           "named": true
         },
@@ -1891,6 +1895,10 @@
           "named": true
         },
         {
+          "type": "object_name",
+          "named": true
+        },
+        {
           "type": "outer_join_column",
           "named": true
         },
@@ -3283,6 +3291,10 @@
         },
         {
           "type": "numeric_literal",
+          "named": true
+        },
+        {
+          "type": "object_name",
           "named": true
         },
         {
@@ -8267,6 +8279,10 @@
           "named": true
         },
         {
+          "type": "object_name",
+          "named": true
+        },
+        {
           "type": "outer_join_column",
           "named": true
         },
@@ -10507,6 +10523,10 @@
   },
   {
     "type": "USING",
+    "named": false
+  },
+  {
+    "type": "USING INDEX",
     "named": false
   },
   {

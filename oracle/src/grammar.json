@@ -4757,6 +4757,52 @@
         {
           "type": "SYMBOL",
           "name": "token_group"
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 0,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "TOKEN",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "PATTERN",
+                        "value": "[Uu][Ss][Ii][Nn][Gg]"
+                      },
+                      {
+                        "type": "PATTERN",
+                        "value": "\\s+"
+                      },
+                      {
+                        "type": "PATTERN",
+                        "value": "[Ii][Nn][Dd][Ee][Xx]"
+                      }
+                    ]
+                  }
+                },
+                "named": false,
+                "value": "USING INDEX"
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "object_name"
+                  },
+                  {
+                    "type": "BLANK"
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     },

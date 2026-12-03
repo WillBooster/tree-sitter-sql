@@ -9,7 +9,7 @@
 import { commaSep, commaSep1, keyword, keywordPattern, keywords } from '../common/common.mjs';
 
 // The CLI injects the DSL before loading this grammar.
-const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq } =
+const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
 // `**` binds tighter than unary `+` and `-` (PL/SQL Language Reference, Operator Precedence).
@@ -622,7 +622,21 @@ export default grammar({
     _default_value: ($) => prec(PREC.COMPARISON + 1, $._expression),
 
     // Words of constraint states, storage, and other options after a column or constraint clause.
-    _element_word: ($) => choice($._word, $.numeric_literal, $.string_literal, $.token_group),
+    // `USING INDEX` may name an existing index, which may be qualified and quoted. It is one token, so that USING
+    // stays a plain word in other options, such as `ENCRYPT USING 'AES256'`.
+    _element_word: ($) =>
+      choice(
+        $._word,
+        $.numeric_literal,
+        $.string_literal,
+        $.token_group,
+        prec.right(
+          seq(
+            alias(token(seq(keywordPattern('USING'), /\s+/, keywordPattern('INDEX'))), 'USING INDEX'),
+            optional($.object_name)
+          )
+        )
+      ),
 
     table_constraint: ($) =>
       prec.right(

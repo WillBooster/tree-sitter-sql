@@ -140,9 +140,8 @@ PARALLEL 4;
         (identifier)
         (column_list
           (identifier))
-        (identifier)
-        (identifier)
-        (identifier)
+        (object_name
+          (identifier))
         (identifier)
         (identifier)
         (identifier))
@@ -1784,3 +1783,26 @@ CREATE TABLE c (ssn VARCHAR2(11) ENCRYPT USING 'AES256' NO SALT, card NUMBER ENC
         (identifier)
         (type_name
           (identifier))))))
+
+================================================================================
+Key constraints using existing qualified indexes
+:language(oracle)
+================================================================================
+
+ALTER TABLE "APP"."ORDERS" ADD CONSTRAINT "ORDERS_PK" PRIMARY KEY ("ID") USING INDEX "APP"."ORDERS_PK_IDX" ENABLE;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (alter_table_statement
+    (object_name
+      (quoted_identifier)
+      (quoted_identifier))
+    (table_constraint
+      (quoted_identifier)
+      (column_list
+        (quoted_identifier))
+      (object_name
+        (quoted_identifier)
+        (quoted_identifier))
+      (identifier))))
