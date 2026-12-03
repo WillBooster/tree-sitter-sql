@@ -978,7 +978,7 @@ export default grammar({
         )
       ),
 
-    // The fields after an interval literal, such as `DAY TO SECOND(3)`.
+    // The fields of an interval type or literal, such as `DAY TO SECOND(3)`.
     interval_fields: ($) => prec.right(seq($._interval_field, optional(seq(keyword('TO'), $._interval_field)))),
 
     _interval_field: ($) =>
@@ -1165,6 +1165,7 @@ export default grammar({
               keyword('VARYING'),
               parens(commaSep1(choice(seq(optional('-'), $.numeric_literal), $.string_literal, $._name))),
               seq(choice(keyword('WITH'), keyword('WITHOUT')), keywords('TIME ZONE')),
+              $.interval_fields,
               seq('%', choice(keyword('TYPE'), keyword('ROWTYPE'))),
               seq('[', optional($.numeric_literal), ']'),
               keyword('ARRAY')

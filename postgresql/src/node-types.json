@@ -7728,6 +7728,10 @@
           "named": true
         },
         {
+          "type": "interval_fields",
+          "named": true
+        },
+        {
           "type": "numeric_literal",
           "named": true
         },
