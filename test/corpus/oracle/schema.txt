@@ -579,30 +579,31 @@ END trg_orders_biu;
       (identifier))
     (identifier)
     (identifier))
-  (create_package_statement
+  (create_type_body_statement
     (object_name
       (identifier))
     (identifier)
-    (object_name
-      (identifier))
-    (type_name
-      (identifier))
-    (block
-      (return_statement
-        (binary_expression
+    (subprogram_definition
+      (object_name
+        (identifier))
+      (type_name
+        (identifier))
+      (block
+        (return_statement
           (binary_expression
-            (function_call
-              (column_reference
-                (identifier))
-              (argument_list
-                (argument
-                  (column_reference
-                    (identifier)
-                    (identifier)))))
-            (string_literal))
-          (column_reference
-            (identifier)
-            (identifier))))))
+            (binary_expression
+              (function_call
+                (column_reference
+                  (identifier))
+                (argument_list
+                  (argument
+                    (column_reference
+                      (identifier)
+                      (identifier)))))
+              (string_literal))
+            (column_reference
+              (identifier)
+              (identifier)))))))
   (create_package_statement
     (object_name
       (identifier))

@@ -2476,21 +2476,11 @@
     "named": true,
     "fields": {
       "name": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
             "type": "object_name",
-            "named": true
-          }
-        ]
-      },
-      "return_type": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "type_name",
             "named": true
           }
         ]
@@ -2510,10 +2500,6 @@
         },
         {
           "type": "bind_variable",
-          "named": true
-        },
-        {
-          "type": "block",
           "named": true
         },
         {
@@ -2618,10 +2604,6 @@
         },
         {
           "type": "open_statement",
-          "named": true
-        },
-        {
-          "type": "parameter_list",
           "named": true
         },
         {
@@ -2950,6 +2932,44 @@
         },
         {
           "type": "variable_declaration",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "create_type_body_statement",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "object_name",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "if_not_exists",
+          "named": true
+        },
+        {
+          "type": "quoted_identifier",
+          "named": true
+        },
+        {
+          "type": "subprogram_definition",
           "named": true
         }
       ]
@@ -8740,6 +8760,10 @@
         },
         {
           "type": "create_trigger_statement",
+          "named": true
+        },
+        {
+          "type": "create_type_body_statement",
           "named": true
         }
       ]

@@ -890,6 +890,7 @@ export default grammar({
         alias($._labeled_anonymous_block, $.anonymous_block),
         $.create_subprogram_statement,
         $.create_package_statement,
+        $.create_type_body_statement,
         $.create_trigger_statement
       ),
 
@@ -967,25 +968,29 @@ export default grammar({
         keyword('CREATE'),
         orReplace($),
         optional($._editionable),
-        choice(
-          seq(
-            keyword('PACKAGE'),
-            optional(keyword('BODY')),
-            optional($.if_not_exists),
-            field('name', $.object_name),
-            optional(seq($._word, repeat($._element_token))),
-            choice(keyword('IS'), keyword('AS')),
-            repeat($._declaration),
-            optional(seq(keyword('BEGIN'), repeat1($._plsql_statement), optional($.exception_section)))
-          ),
-          seq(
-            keywords('TYPE BODY'),
-            optional($.if_not_exists),
-            field('name', $.object_name),
-            choice(keyword('IS'), keyword('AS')),
-            repeat1(seq(repeat($._word), $._subprogram_definition))
-          )
-        ),
+        keyword('PACKAGE'),
+        optional(keyword('BODY')),
+        optional($.if_not_exists),
+        field('name', $.object_name),
+        optional(seq($._word, repeat($._element_token))),
+        choice(keyword('IS'), keyword('AS')),
+        repeat($._declaration),
+        optional(seq(keyword('BEGIN'), repeat1($._plsql_statement), optional($.exception_section))),
+        keyword('END'),
+        optional($._name),
+        ';'
+      ),
+
+    create_type_body_statement: ($) =>
+      seq(
+        keyword('CREATE'),
+        orReplace($),
+        optional($._editionable),
+        keywords('TYPE BODY'),
+        optional($.if_not_exists),
+        field('name', $.object_name),
+        choice(keyword('IS'), keyword('AS')),
+        repeat1(seq(repeat($._word), alias($._subprogram_definition, $.subprogram_definition))),
         keyword('END'),
         optional($._name),
         ';'

@@ -952,26 +952,27 @@ END;
 --------------------------------------------------------------------------------
 
 (source_file
-  (create_package_statement
+  (create_type_body_statement
     (object_name
       (identifier))
     (identifier)
-    (object_name
-      (identifier))
-    (parameter_list
-      (parameter
-        (identifier)
-        (type_name
-          (identifier))))
-    (type_name)
-    (block
-      (assignment_statement
-        (column_reference
+    (subprogram_definition
+      (object_name
+        (identifier))
+      (parameter_list
+        (parameter
           (identifier)
-          (identifier))
-        (column_reference
-          (identifier)))
-      (return_statement))))
+          (type_name
+            (identifier))))
+      (type_name)
+      (block
+        (assignment_statement
+          (column_reference
+            (identifier)
+            (identifier))
+          (column_reference
+            (identifier)))
+        (return_statement)))))
 
 ================================================================================
 Labeled blocks, bulk exception counts, record updates, and partition renames
@@ -1106,20 +1107,21 @@ CREATE TYPE BODY IF NOT EXISTS point_t AS MEMBER FUNCTION get_x RETURN NUMBER IS
       (object_name
         (identifier)))
     (identifier))
-  (create_package_statement
+  (create_type_body_statement
     (if_not_exists)
     (object_name
       (identifier))
     (identifier)
-    (object_name
-      (identifier))
-    (type_name
-      (identifier))
-    (block
-      (return_statement
-        (column_reference
-          (identifier)
-          (identifier))))))
+    (subprogram_definition
+      (object_name
+        (identifier))
+      (type_name
+        (identifier))
+      (block
+        (return_statement
+          (column_reference
+            (identifier)
+            (identifier)))))))
 
 ================================================================================
 Object types with OID and AUTHID
