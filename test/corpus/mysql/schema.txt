@@ -916,7 +916,7 @@ ALTER TABLE partition maintenance actions
 ALTER TABLE regional_accounts ADD PARTITION (PARTITION p_apac VALUES IN ('JP', 'AU'));
 ALTER TABLE regional_accounts REORGANIZE PARTITION p_apac INTO (PARTITION p_jp VALUES IN ('JP'), PARTITION p_au VALUES IN ('AU'));
 ALTER TABLE regional_accounts TRUNCATE PARTITION p_au;
-ALTER TABLE regional_accounts DROP PARTITION p_au;
+ALTER TABLE regional_accounts DROP PARTITION p_au, p_jp;
 ALTER TABLE hashed_kv COALESCE PARTITION 2;
 ALTER TABLE hashed_kv REMOVE PARTITIONING;
 
@@ -944,7 +944,6 @@ ALTER TABLE hashed_kv REMOVE PARTITIONING;
       (identifier)
       (identifier)
       (identifier)
-      (identifier)
       (string_literal)
       (identifier)
       (identifier)
@@ -956,7 +955,6 @@ ALTER TABLE hashed_kv REMOVE PARTITIONING;
       (identifier))
     (alter_action
       (identifier)
-      (identifier)
       (identifier)))
   (alter_table_statement
     (qualified_name
@@ -969,7 +967,6 @@ ALTER TABLE hashed_kv REMOVE PARTITIONING;
     (qualified_name
       (identifier))
     (alter_action
-      (identifier)
       (identifier)
       (numeric_literal)))
   (alter_table_statement

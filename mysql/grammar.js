@@ -660,7 +660,8 @@ export default grammar({
           $.column_definition,
           optional($._column_position)
         ),
-        prec.right(seq(keyword('ADD'), keyword('PARTITION'), repeat($._generic_element))),
+        // A partition operation, whose operands may be a comma-separated list, as in `DROP PARTITION p1, p2`.
+        prec.right(seq(choice(keyword('ADD'), word($)), keyword('PARTITION'), repeat(choice($._generic_element, ',')))),
         prec.right(seq(word($), repeat($._generic_element)))
       ),
 
