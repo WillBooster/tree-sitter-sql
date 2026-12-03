@@ -8662,6 +8662,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "continue_statement"
+        },
+        {
+          "type": "SYMBOL",
           "name": "return_statement"
         },
         {
@@ -9454,28 +9458,41 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Ee][Xx][Ii][Tt]"
-              },
-              "named": false,
-              "value": "EXIT"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Cc][Oo][Nn][Tt][Ii][Nn][Uu][Ee]"
-              },
-              "named": false,
-              "value": "CONTINUE"
-            }
-          ]
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Ee][Xx][Ii][Tt]"
+          },
+          "named": false,
+          "value": "EXIT"
         },
+        {
+          "type": "SYMBOL",
+          "name": "_loop_control_tail"
+        }
+      ]
+    },
+    "continue_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[Cc][Oo][Nn][Tt][Ii][Nn][Uu][Ee]"
+          },
+          "named": false,
+          "value": "CONTINUE"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_loop_control_tail"
+        }
+      ]
+    },
+    "_loop_control_tail": {
+      "type": "SEQ",
+      "members": [
         {
           "type": "CHOICE",
           "members": [

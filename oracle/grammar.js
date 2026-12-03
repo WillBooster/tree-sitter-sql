@@ -1095,6 +1095,7 @@ export default grammar({
         $.loop_statement,
         $.forall_statement,
         $.exit_statement,
+        $.continue_statement,
         $.return_statement,
         $.raise_statement,
         $.null_statement,
@@ -1183,13 +1184,11 @@ export default grammar({
         choice(seq($._dml_statement, ';'), $.execute_immediate_statement)
       ),
 
-    exit_statement: ($) =>
-      seq(
-        choice(keyword('EXIT'), keyword('CONTINUE')),
-        optional($._name),
-        optional(seq(keyword('WHEN'), $._expression)),
-        ';'
-      ),
+    exit_statement: ($) => seq(keyword('EXIT'), $._loop_control_tail),
+
+    continue_statement: ($) => seq(keyword('CONTINUE'), $._loop_control_tail),
+
+    _loop_control_tail: ($) => seq(optional($._name), optional(seq(keyword('WHEN'), $._expression)), ';'),
 
     return_statement: ($) => seq(keyword('RETURN'), optional($._expression), ';'),
 

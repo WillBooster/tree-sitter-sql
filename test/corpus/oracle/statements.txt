@@ -416,7 +416,7 @@ END gen_rows;
         (numeric_literal)
         (column_reference
           (identifier))
-        (exit_statement
+        (continue_statement
           (identifier)
           (binary_expression
             (column_reference
@@ -732,7 +732,7 @@ END pipe_nums;
               (binary_expression
                 (numeric_literal)
                 (numeric_literal))
-              (exit_statement
+              (continue_statement
                 (identifier)
                 (binary_expression
                   (numeric_literal)
