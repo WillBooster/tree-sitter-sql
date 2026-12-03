@@ -1336,13 +1336,30 @@ SQL/JSON and XML function clauses kept as tokens
 :language(postgresql)
 ================================================================================
 
-SELECT JSON_OBJECT(RETURNING JSONB), JSON_OBJECT('id': a.id, 'flags': ARRAY[true, false]), JSON_OBJECT($1 VALUE a.name RETURNING JSONB), JSON_ARRAY(a.id NULL ON NULL) FROM a CROSS JOIN LATERAL JSON_TABLE(a.items, '$[*]' COLUMNS (sku text PATH '$.sku')) jt;
+SELECT JSON_ARRAYAGG(a.id ORDER BY a.id ABSENT ON NULL RETURNING JSONB), JSON_OBJECT(RETURNING JSONB), JSON_OBJECT('id': a.id, 'flags': ARRAY[true, false]), JSON_OBJECT($1 VALUE a.name RETURNING JSONB), JSON_ARRAY(a.id NULL ON NULL) FROM a CROSS JOIN LATERAL JSON_TABLE(a.items, '$[*]' COLUMNS (sku text PATH '$.sku')) jt;
 
 --------------------------------------------------------------------------------
 
 (source_file
   (select_statement
     (select_clause
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (column_reference
+              (identifier)
+              (identifier))
+            (order_by_clause
+              (ordering_term
+                (column_reference
+                  (identifier)
+                  (identifier))))
+            (identifier)
+            (null)
+            (identifier)
+            (identifier))))
       (select_target
         (function_call
           (qualified_name

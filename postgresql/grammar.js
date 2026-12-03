@@ -1090,7 +1090,19 @@ export default grammar({
         optional(
           choice(
             alias('*', $.all_columns),
-            seq(optional(keyword('DISTINCT')), commaSep1($._argument), optional($.order_by_clause)),
+            seq(
+              optional(keyword('DISTINCT')),
+              commaSep1($._argument),
+              optional(
+                seq(
+                  $.order_by_clause,
+                  // The null policy and result type of JSON_ARRAYAGG.
+                  optional(
+                    seq(choice(keyword('ABSENT'), keyword('NULL'), keyword('RETURNING')), repeat($._generic_token))
+                  )
+                )
+              )
+            ),
             // A SQL/JSON constructor without arguments, such as `JSON_OBJECT(RETURNING jsonb)`.
             seq(choice(keyword('RETURNING'), keyword('WITH')), repeat($._generic_token))
           )
@@ -1103,13 +1115,15 @@ export default grammar({
           optional(choice(keyword('VARIADIC'), keyword('BOTH'), keyword('LEADING'), keyword('TRAILING'))),
           $._expression,
           repeat(seq(choice(keyword('FROM'), keyword('FOR'), keyword('PLACING')), $._expression)),
-          // The clauses of SQL/JSON and XML functions, such as `VALUE v`, `: v`, `RETURNING jsonb`, `NULL ON NULL`, and
-          // `PASSING x COLUMNS (...)`, are kept as tokens.
-          optional(prec.right(seq(choice($._generic_word, ':'), repeat($._generic_token))))
+          optional($._argument_clauses)
         ),
         seq(optional(choice(keyword('BOTH'), keyword('LEADING'), keyword('TRAILING'))), keyword('FROM'), $._expression),
         $.named_argument
       ),
+
+    // The clauses of SQL/JSON and XML functions, such as `VALUE v`, `: v`, `RETURNING jsonb`, `NULL ON NULL`, and
+    // `PASSING x COLUMNS (...)`, kept as tokens.
+    _argument_clauses: ($) => prec.right(seq(choice($._generic_word, ':'), repeat($._generic_token))),
 
     named_argument: ($) => seq(field('name', $._name), choice('=>', ':='), field('value', $._expression)),
 
