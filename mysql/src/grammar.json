@@ -4475,31 +4475,38 @@
           ]
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Aa][Dd][Dd]"
+          "type": "PREC_RIGHT",
+          "value": 0,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Aa][Dd][Dd]"
+                },
+                "named": false,
+                "value": "ADD"
               },
-              "named": false,
-              "value": "ADD"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "[Pp][Aa][Rr][Tt][Ii][Tt][Ii][Oo][Nn]"
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[Pp][Aa][Rr][Tt][Ii][Tt][Ii][Oo][Nn]"
+                },
+                "named": false,
+                "value": "PARTITION"
               },
-              "named": false,
-              "value": "PARTITION"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_generic_group"
-            }
-          ]
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_generic_element"
+                }
+              }
+            ]
+          }
         },
         {
           "type": "PREC_RIGHT",

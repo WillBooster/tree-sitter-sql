@@ -631,7 +631,7 @@ export default grammar({
           $.column_definition,
           optional($._column_position)
         ),
-        seq(keyword('ADD'), keyword('PARTITION'), $._generic_group),
+        prec.right(seq(keyword('ADD'), keyword('PARTITION'), repeat($._generic_element))),
         prec.right(seq(word($), repeat($._generic_element)))
       ),
 

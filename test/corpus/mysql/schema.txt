@@ -1439,3 +1439,20 @@ CREATE TABLE t (a INT CHECK (a > 0) NOT ENFORCED, b INT CHECK (b > 0) NOT NULL);
           (column_reference
             (identifier))
           (numeric_literal))))))
+
+================================================================================
+ADD PARTITION by count
+:language(mysql)
+================================================================================
+
+ALTER TABLE clients ADD PARTITION PARTITIONS 6;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (alter_table_statement
+    (qualified_name
+      (identifier))
+    (alter_action
+      (identifier)
+      (numeric_literal))))
