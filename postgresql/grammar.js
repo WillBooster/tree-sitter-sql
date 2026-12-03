@@ -411,7 +411,8 @@ export default grammar({
 
     foreign_key_constraint: ($) => seq(keywords('FOREIGN KEY'), $.column_list, $.references_clause),
 
-    column_list: ($) => parens(commaSep1($._name)),
+    // VALUES is not reserved, so a column may be named values, even first in an INSERT column list.
+    column_list: ($) => parens(commaSep1(choice($._name, alias(keyword('VALUES'), $.identifier)))),
 
     create_index_statement: ($) =>
       seq(
@@ -533,6 +534,8 @@ export default grammar({
         repeat(
           choice(
             $._generic_word,
+            seq(keyword('FROM'), $.qualified_name),
+            $.quoted_identifier,
             $.deferrable_clause,
             seq(keyword('FOR'), optional(keyword('EACH')), choice(keyword('ROW'), keyword('STATEMENT'))),
             seq(keyword('WHEN'), parens($._expression))
@@ -939,6 +942,8 @@ export default grammar({
         $.row_expression,
         $.subquery,
         $.exists_expression,
+        // EXISTS is not reserved, so a column may be named exists.
+        alias(keyword('EXISTS'), $.column_reference),
         $.array_expression,
         $.quantified_expression,
         $.function_call,

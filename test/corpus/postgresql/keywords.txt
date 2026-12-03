@@ -269,3 +269,54 @@ sElEcT dIsTiNcT a FrOm t WhErE b iS nOt NuLl OrDeR bY a LiMiT 1;
           (identifier))))
     (limit_clause
       (numeric_literal))))
+
+================================================================================
+Columns named values and exists, and constraint triggers from qualified tables
+:language(postgresql)
+================================================================================
+
+INSERT INTO t (values, exists) VALUES (1, true);
+SELECT exists FROM t WHERE EXISTS (SELECT 1);
+CREATE CONSTRAINT TRIGGER trg AFTER INSERT ON child FROM public.parent FOR EACH ROW EXECUTE FUNCTION fn();
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (insert_statement
+    (qualified_name
+      (identifier))
+    (column_list
+      (identifier)
+      (identifier))
+    (select_statement
+      (values_clause
+        (row
+          (numeric_literal)
+          (boolean_literal)))))
+  (select_statement
+    (select_clause
+      (select_target
+        (column_reference))
+      (from_clause
+        (table_reference
+          (qualified_name
+            (identifier))))
+      (where_clause
+        (exists_expression
+          (subquery
+            (select_statement
+              (select_clause
+                (select_target
+                  (numeric_literal)))))))))
+  (create_trigger_statement
+    (identifier)
+    (trigger_event)
+    (qualified_name
+      (identifier))
+    (qualified_name
+      (identifier)
+      (identifier))
+    (function_call
+      (qualified_name
+        (identifier))
+      (argument_list))))
