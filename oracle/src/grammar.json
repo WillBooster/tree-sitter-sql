@@ -12343,6 +12343,35 @@
         "type": "SEQ",
         "members": [
           {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "TOKEN",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "PATTERN",
+                        "value": "[Rr][Ee][Ff]"
+                      },
+                      {
+                        "type": "PATTERN",
+                        "value": "\\s+"
+                      }
+                    ]
+                  }
+                },
+                "named": false,
+                "value": "REF"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
             "type": "SYMBOL",
             "name": "_type_word"
           },

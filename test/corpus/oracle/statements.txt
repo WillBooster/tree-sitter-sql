@@ -6,6 +6,7 @@ Anonymous PL/SQL blocks with loops, CASE statement, and exception handling
 DECLARE
   v_total NUMBER := 0;
   v_step PLS_INTEGER := 1;
+  v_doc REF XMLType;
 BEGIN
   WHILE v_step <= 5 LOOP
     CASE v_step
@@ -36,6 +37,10 @@ END;
       (type_name
         (identifier))
       (numeric_literal))
+    (variable_declaration
+      (identifier)
+      (type_name
+        (identifier)))
     (block
       (loop_statement
         (binary_expression
