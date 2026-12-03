@@ -14,6 +14,12 @@ const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved
 
 const jsonFormat = seq(/\s+/, keywordPattern('FORMAT'), /\s+/, keywordPattern('JSON'));
 const jsonMode = seq(/\s+/, choice(keywordPattern('STRICT'), keywordPattern('LAX')));
+const jsonScalars = seq(
+  /\s+/,
+  choice(keywordPattern('ALLOW'), keywordPattern('DISALLOW')),
+  /\s+/,
+  keywordPattern('SCALARS')
+);
 const jsonUnique = seq(
   /\s+/,
   choice(keywordPattern('WITH'), keywordPattern('WITHOUT')),
@@ -1380,8 +1386,9 @@ export default grammar({
                   seq(
                     keywordPattern('JSON'),
                     choice(
-                      seq(jsonFormat, optional(jsonMode), optional(jsonUnique)),
-                      seq(jsonMode, optional(jsonUnique)),
+                      seq(jsonFormat, optional(jsonMode), optional(jsonScalars), optional(jsonUnique)),
+                      seq(jsonMode, optional(jsonScalars), optional(jsonUnique)),
+                      seq(jsonScalars, optional(jsonUnique)),
                       jsonUnique
                     )
                   )
