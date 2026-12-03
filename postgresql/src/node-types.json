@@ -3464,6 +3464,10 @@
           "named": true
         },
         {
+          "type": "rows_from",
+          "named": true
+        },
+        {
           "type": "table_reference",
           "named": true
         },
@@ -3984,6 +3988,10 @@
         },
         {
           "type": "parenthesized_select",
+          "named": true
+        },
+        {
+          "type": "rows_from",
           "named": true
         },
         {
@@ -5016,6 +5024,10 @@
         },
         {
           "type": "parenthesized_select",
+          "named": true
+        },
+        {
+          "type": "rows_from",
           "named": true
         },
         {
@@ -6193,6 +6205,10 @@
           "named": true
         },
         {
+          "type": "rows_from",
+          "named": true
+        },
+        {
           "type": "table_reference",
           "named": true
         },
@@ -7051,6 +7067,25 @@
         },
         {
           "type": "unary_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "rows_from",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "column_definition_list",
+          "named": true
+        },
+        {
+          "type": "function_call",
           "named": true
         }
       ]
@@ -9516,6 +9551,10 @@
   },
   {
     "type": "ROWS",
+    "named": false
+  },
+  {
+    "type": "ROWS FROM",
     "named": false
   },
   {

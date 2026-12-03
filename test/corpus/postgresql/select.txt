@@ -852,3 +852,38 @@ INSERT INTO archive TABLE public.orders;
         (qualified_name
           (identifier)
           (identifier))))))
+
+================================================================================
+ROWS FROM with ordinality
+:language(postgresql)
+================================================================================
+
+SELECT 1 FROM ROWS FROM (jsonb_to_recordset(d."Tags") AS (name text, value text)) WITH ORDINALITY AS t, rows;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_clause
+      (select_target
+        (numeric_literal))
+      (from_clause
+        (rows_from
+          (function_call
+            (qualified_name
+              (identifier))
+            (argument_list
+              (column_reference
+                (identifier)
+                (quoted_identifier))))
+          (column_definition_list
+            (identifier)
+            (type_name
+              (identifier))
+            (identifier)
+            (type_name
+              (identifier))))
+        (identifier)
+        (table_reference
+          (qualified_name
+            (identifier)))))))

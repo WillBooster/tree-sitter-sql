@@ -826,12 +826,19 @@ export default grammar({
         optional(keyword('LATERAL')),
         choice(
           $.table_reference,
-          seq($.function_call, optional(keywords('WITH ORDINALITY'))),
+          seq(choice($.function_call, $.rows_from), optional(keywords('WITH ORDINALITY'))),
           $.parenthesized_select,
           $.parenthesized_join
         ),
         optional($._table_alias),
         optional($.tablesample_clause)
+      ),
+
+    // `ROWS FROM` is one token, so that a table named rows still parses.
+    rows_from: ($) =>
+      seq(
+        alias(token(seq(keywordPattern('ROWS'), /\s+/, keywordPattern('FROM'))), 'ROWS FROM'),
+        parens(commaSep1(seq($.function_call, optional(seq(keyword('AS'), $.column_definition_list)))))
       ),
 
     tablesample_clause: ($) =>
