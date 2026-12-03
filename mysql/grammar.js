@@ -541,7 +541,16 @@ export default grammar({
     // Type names and their attributes, such as `INT(11) UNSIGNED` or `VARCHAR(10) CHARACTER SET utf8mb4`.
     data_type: ($) =>
       prec.right(
-        seq(word($), repeat(choice(word($), $._type_arguments, seq(keyword('SET'), choice(word($), $.string_literal)))))
+        seq(
+          word($),
+          repeat(
+            choice(
+              word($),
+              $._type_arguments,
+              seq(keyword('SET'), choice(word($), $.quoted_identifier, $.string_literal))
+            )
+          )
+        )
       ),
 
     // A collation name, which MySQL also accepts as a string or as BINARY.

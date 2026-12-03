@@ -3384,6 +3384,10 @@
                         },
                         {
                           "type": "SYMBOL",
+                          "name": "quoted_identifier"
+                        },
+                        {
+                          "type": "SYMBOL",
                           "name": "string_literal"
                         }
                       ]
