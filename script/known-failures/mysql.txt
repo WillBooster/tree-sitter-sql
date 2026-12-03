@@ -1,0 +1,1 @@
+examples/mysql-test-db/sakila/sakila-mv-schema.sql

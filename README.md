@@ -15,8 +15,8 @@ reject. The supported WillBooster runtime is version 23.0.0 or later in the 23.x
 
 ## Dialects
 
-Each dialect has its own grammar and external scanner in `<dialect>/`, built independently on top of the small DSL
-helpers in `common/common.mjs`:
+Each dialect has its own grammar and, except MySQL, an external scanner in `<dialect>/`, built independently on top of
+the small DSL helpers in `common/common.mjs`:
 
 | Dialect                                                                                      | Directory     | Wasm file                     | Rust constants                                 | Cargo feature |
 | -------------------------------------------------------------------------------------------- | ------------- | ----------------------------- | ---------------------------------------------- | ------------- |
@@ -43,8 +43,8 @@ constructors) yield `ERROR` nodes, and some invalid input parses without them:
   (`\c`, `\i`) yield syntax errors.
 - `mysql` targets MySQL 8.4 scripts and dumps in the default SQL mode. Queries, data manipulation, table and index
   definitions, views, and stored programs (procedures, functions, triggers, events, and compound statements) are
-  structured. Executable versioned comments (`/*! ... */`) are read as SQL, and the `mysql` client's `DELIMITER`
-  command is supported, so scripts that define stored programs between `DELIMITER` lines parse.
+  structured. Executable versioned comments (`/*! ... */`) are read as SQL. The `mysql` client's `DELIMITER` command is not
+  supported, so scripts that change the statement delimiter yield syntax errors.
 - `oracle` targets Oracle Database 23ai SQL and PL/SQL as found in application code. Queries, DML (including RETURNING
   INTO and LOG ERRORS), CREATE/ALTER TABLE, CREATE INDEX/VIEW, DROP, COMMENT ON, and PL/SQL blocks, subprograms,
   packages, triggers, and type bodies are structured. Storage, partitioning, and constraint-state clauses and the

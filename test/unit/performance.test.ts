@@ -132,7 +132,7 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
       ).toBe(false);
       const cSources = [
         'parser.c',
-        'scanner.c',
+        ...(fs.existsSync(path.join(Root, grammar, 'src/scanner.c')) ? ['scanner.c'] : []),
         'tree_sitter/parser.h',
         'tree_sitter/alloc.h',
         'tree_sitter/array.h',

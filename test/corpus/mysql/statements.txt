@@ -1197,20 +1197,17 @@ GRANT SELECT (id), UPDATE (salary), AUDIT_ADMIN ON db.employees TO user1;
     (identifier)))
 
 ================================================================================
-Quoted DELIMITER, variables before a delimiter, and CTEs before UPDATE and DELETE
+CURRENT_USER() definers and CTEs before UPDATE and DELETE
 :language(mysql)
 ================================================================================
 
-DELIMITER "//"
-CREATE DEFINER=CURRENT_USER() PROCEDURE p(OUT v VARCHAR(128)) SET v = @@version//
-DELIMITER ;
+CREATE DEFINER=CURRENT_USER() PROCEDURE p(OUT v VARCHAR(128)) SET v = @@version;
 WITH c AS (SELECT id FROM o) DELETE FROM o WHERE id IN (SELECT id FROM c);
 WITH c AS (SELECT id FROM o) UPDATE o SET a = 1 WHERE id IN (SELECT id FROM c);
 
 --------------------------------------------------------------------------------
 
 (source_file
-  (delimiter_command)
   (create_routine_statement
     (user_name
       (identifier))
@@ -1227,7 +1224,6 @@ WITH c AS (SELECT id FROM o) UPDATE o SET a = 1 WHERE id IN (SELECT id FROM c);
         (column_reference
           (identifier))
         (variable))))
-  (delimiter_command)
   (delete_statement
     (with_clause
       (common_table_expression

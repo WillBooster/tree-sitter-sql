@@ -6199,10 +6199,6 @@
         {
           "type": "_statement",
           "named": true
-        },
-        {
-          "type": "delimiter_command",
-          "named": true
         }
       ]
     }
@@ -8208,10 +8204,6 @@
   },
   {
     "type": "default",
-    "named": true
-  },
-  {
-    "type": "delimiter_command",
     "named": true
   },
   {

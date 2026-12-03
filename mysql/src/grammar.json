@@ -19,22 +19,14 @@
                     "name": "_statement"
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "_terminator"
+                    "type": "STRING",
+                    "value": ";"
                   }
                 ]
               },
               {
                 "type": "STRING",
                 "value": ";"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_custom_delimiter"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "delimiter_command"
               }
             ]
           }
@@ -50,19 +42,6 @@
               "type": "BLANK"
             }
           ]
-        }
-      ]
-    },
-    "_terminator": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "STRING",
-          "value": ";"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_custom_delimiter"
         }
       ]
     },
@@ -431,8 +410,8 @@
                         "name": "_body_statement"
                       },
                       {
-                        "type": "SYMBOL",
-                        "name": "_terminator"
+                        "type": "STRING",
+                        "value": ";"
                       }
                     ]
                   }
@@ -521,8 +500,8 @@
                     "name": "_body_statement"
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "_terminator"
+                    "type": "STRING",
+                    "value": ";"
                   }
                 ]
               }
@@ -637,8 +616,8 @@
                     "name": "_body_statement"
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "_terminator"
+                    "type": "STRING",
+                    "value": ";"
                   }
                 ]
               }
@@ -736,8 +715,8 @@
                     "name": "_body_statement"
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "_terminator"
+                    "type": "STRING",
+                    "value": ";"
                   }
                 ]
               }
@@ -841,8 +820,8 @@
                 "name": "_body_statement"
               },
               {
-                "type": "SYMBOL",
-                "name": "_terminator"
+                "type": "STRING",
+                "value": ";"
               }
             ]
           }
@@ -888,8 +867,8 @@
                       "name": "_body_statement"
                     },
                     {
-                      "type": "SYMBOL",
-                      "name": "_terminator"
+                      "type": "STRING",
+                      "value": ";"
                     }
                   ]
                 }
@@ -922,8 +901,8 @@
                         "name": "_body_statement"
                       },
                       {
-                        "type": "SYMBOL",
-                        "name": "_terminator"
+                        "type": "STRING",
+                        "value": ";"
                       }
                     ]
                   }
@@ -1029,8 +1008,8 @@
                       "name": "_body_statement"
                     },
                     {
-                      "type": "SYMBOL",
-                      "name": "_terminator"
+                      "type": "STRING",
+                      "value": ";"
                     }
                   ]
                 }
@@ -1063,8 +1042,8 @@
                         "name": "_body_statement"
                       },
                       {
-                        "type": "SYMBOL",
-                        "name": "_terminator"
+                        "type": "STRING",
+                        "value": ";"
                       }
                     ]
                   }
@@ -10612,7 +10591,7 @@
     },
     "identifier": {
       "type": "PATTERN",
-      "value": "[0-9]*[A-Za-z_\\u0080-\\u{10FFFF}]([A-Za-z0-9_\\u0080-\\u{10FFFF}]|\\$[A-Za-z0-9_\\u0080-\\u{10FFFF}])*",
+      "value": "[0-9]*[A-Za-z_\\u0080-\\u{10FFFF}][A-Za-z0-9_$\\u0080-\\u{10FFFF}]*",
       "flags": "u"
     },
     "quoted_identifier": {
@@ -10633,7 +10612,7 @@
             "members": [
               {
                 "type": "PATTERN",
-                "value": "([A-Za-z0-9_\\u0080-\\u{10FFFF}.]|\\$[A-Za-z0-9_\\u0080-\\u{10FFFF}.])+",
+                "value": "[A-Za-z0-9_$\\u0080-\\u{10FFFF}.]+",
                 "flags": "u"
               },
               {
@@ -10779,22 +10758,10 @@
   ],
   "conflicts": [],
   "precedences": [],
-  "externals": [
-    {
-      "type": "SYMBOL",
-      "name": "delimiter_command"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_custom_delimiter"
-    }
-  ],
+  "externals": [],
   "inline": [],
   "supertypes": [
     "_statement"
-  ],
-  "mergeable_externals": [
-    "_custom_delimiter"
   ],
   "reserved": {
     "global": [

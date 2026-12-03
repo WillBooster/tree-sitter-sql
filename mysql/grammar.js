@@ -145,9 +145,8 @@ const RESERVED = [
   'XOR',
 ];
 
-// MySQL's identifier characters (`ident_map` in sql/sql_lex.cc). A `$` may not end an identifier here, so that an
-// identifier followed by a `$$` statement delimiter, such as `END$$`, ends before it.
-const IDENTIFIER_PART = String.raw`A-Za-z0-9_\u0080-\u{10FFFF}`;
+// MySQL's identifier characters (`ident_map` in sql/sql_lex.cc).
+const IDENTIFIER_PART = String.raw`A-Za-z0-9_$\u0080-\u{10FFFF}`;
 
 /**
  * A quoted literal in which the quote is escaped by doubling it or by a backslash.
@@ -173,19 +172,12 @@ const labeled = ($, body) =>
   seq(optional(seq(field('label', $._name), ':')), body, optional(field('end_label', $._name)));
 
 /** @param {GrammarSymbols<string>} $ */
-const statementList = ($) => repeat1(seq($._body_statement, $._terminator));
+const statementList = ($) => repeat1(seq($._body_statement, ';'));
 
 export default grammar({
   name: 'mysql',
 
   extras: ($) => [/[\t\n\v\f\r ]+/, /\uFEFF/, $.comment, $._version_comment_start, $._version_comment_end],
-
-  externals: ($) => [$.delimiter_command, $._custom_delimiter],
-
-  // The scanner reads a delimiter only at the exact text that the DELIMITER command set, so it may share parse states
-  // with tokens it never coincides with. A zero-width token for the end of the input must not be mergeable: error
-  // recovery then took time quadratic in the input.
-  mergeableExternals: ($) => [$._custom_delimiter],
 
   word: ($) => $.identifier,
 
@@ -199,15 +191,7 @@ export default grammar({
   supertypes: ($) => [$._statement],
 
   rules: {
-    source_file: ($) =>
-      seq(
-        repeat(choice(seq($._statement, $._terminator), ';', $._custom_delimiter, $.delimiter_command)),
-        optional($._statement)
-      ),
-
-    // Every statement, in a stored program as well, ends with the same tokens, so that the parser states within
-    // statements are shared between those contexts.
-    _terminator: ($) => choice(';', $._custom_delimiter),
+    source_file: ($) => seq(repeat(choice(seq($._statement, ';'), ';')), optional($._statement)),
 
     _statement: ($) =>
       choice(
@@ -1213,25 +1197,13 @@ export default grammar({
     // Reserved words are names after a dot.
     _dotted_name: ($) => choice(word($), $.quoted_identifier),
 
-    identifier: () =>
-      new RegExp(`[0-9]*[A-Za-z_\\u0080-\\u{10FFFF}]([${IDENTIFIER_PART}]|\\$[${IDENTIFIER_PART}])*`, 'u'),
+    identifier: () => new RegExp(`[0-9]*[A-Za-z_\\u0080-\\u{10FFFF}][${IDENTIFIER_PART}]*`, 'u'),
 
     // oxlint-disable-next-line no-control-regex -- MySQL rejects a NUL character in an identifier.
     quoted_identifier: () => /`([^`\u0000]|``)+`/,
 
-    // Like an identifier, a variable name holds `$` only before another name character, so that a `$$` delimiter after it
-    // ends the statement.
     variable: () =>
-      token(
-        seq(
-          /@@?/,
-          choice(
-            new RegExp(`([${IDENTIFIER_PART}.]|\\$[${IDENTIFIER_PART}.])+`, 'u'),
-            new RegExp(STRING),
-            /`([^`]|``)+`/
-          )
-        )
-      ),
+      token(seq(/@@?/, choice(new RegExp(`[${IDENTIFIER_PART}.]+`, 'u'), new RegExp(STRING), /`([^`]|``)+`/))),
 
     // Literals
 

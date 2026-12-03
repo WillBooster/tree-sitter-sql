@@ -104,9 +104,11 @@ jobs:
           # Instrument only the grammar, not the runtime.
           clang -std=c11 -Og -g -c -D_POSIX_C_SOURCE=200112L -D_DEFAULT_SOURCE -I.tmp/tree-sitter/lib/include \
             -I.tmp/tree-sitter/lib/src .tmp/tree-sitter/lib/src/lib.c -o .tmp/tree-sitter.o
+          # A grammar without external tokens has no scanner.
+          sources=("$GRAMMAR/src/parser.c")
+          if [[ -f $GRAMMAR/src/scanner.c ]]; then sources+=("$GRAMMAR/src/scanner.c"); fi
           clang -std=c11 -Og -g -fsanitize=fuzzer,address,undefined -I.tmp/tree-sitter/lib/include -I"$GRAMMAR/src" \
-            -DTS_LANG="tree_sitter_$GRAMMAR" .tmp/fuzzer.c "$GRAMMAR/src/parser.c" "$GRAMMAR/src/scanner.c" \
-            .tmp/tree-sitter.o -o .tmp/fuzzer
+            -DTS_LANG="tree_sitter_$GRAMMAR" .tmp/fuzzer.c "${sources[@]}" .tmp/tree-sitter.o -o .tmp/fuzzer
         env:
           GRAMMAR: ${{ matrix.grammar }}
       - name: Fuzz
