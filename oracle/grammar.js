@@ -736,17 +736,13 @@ export default grammar({
           field('name', $.object_name),
           optional($.column_list),
           optional($._options),
+          keyword('AS'),
+          $.select_statement,
           optional(
             seq(
-              keyword('AS'),
-              $.select_statement,
-              optional(
-                seq(
-                  keyword('WITH'),
-                  choice(keywords('READ ONLY'), keywords('CHECK OPTION')),
-                  optional(seq(keyword('CONSTRAINT'), $._name))
-                )
-              )
+              keyword('WITH'),
+              choice(keywords('READ ONLY'), keywords('CHECK OPTION')),
+              optional(seq(keyword('CONSTRAINT'), $._name))
             )
           )
         )
