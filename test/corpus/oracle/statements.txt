@@ -1187,7 +1187,7 @@ DECLARE
 BEGIN
   $IF $$debug $THEN logger.log($$PLSQL_UNIT); $END
   $IF DBMS_DB_VERSION.VERSION < 12 $THEN $ERROR 'unsupported' $END $END
-  NULL;
+  n := $IF $$debug $THEN 0 $ELSE n $END;
 END;
 /
 
@@ -1217,4 +1217,10 @@ END;
         (identifier)
         (numeric_literal)
         (string_literal))
-      (null_statement))))
+      (assignment_statement
+        (column_reference
+          (identifier))
+        (conditional_compilation
+          (inquiry_directive)
+          (numeric_literal)
+          (identifier))))))

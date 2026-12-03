@@ -1227,6 +1227,7 @@ export default grammar({
         $.null,
         $.bind_variable,
         $.inquiry_directive,
+        $.conditional_compilation,
         $.parenthesized_expression,
         $.subquery,
         $.exists_expression,

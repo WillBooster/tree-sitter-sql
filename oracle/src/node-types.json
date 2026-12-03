@@ -260,6 +260,10 @@
             "named": true
           },
           {
+            "type": "conditional_compilation",
+            "named": true
+          },
+          {
             "type": "cursor_attribute",
             "named": true
           },
@@ -368,6 +372,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -571,6 +579,10 @@
             "named": true
           },
           {
+            "type": "conditional_compilation",
+            "named": true
+          },
+          {
             "type": "cursor_attribute",
             "named": true
           },
@@ -709,6 +721,10 @@
             "named": true
           },
           {
+            "type": "conditional_compilation",
+            "named": true
+          },
+          {
             "type": "cursor_attribute",
             "named": true
           },
@@ -818,6 +834,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -932,6 +952,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -1040,6 +1064,10 @@
           },
           {
             "type": "column_reference",
+            "named": true
+          },
+          {
+            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -1220,6 +1248,10 @@
           },
           {
             "type": "column_reference",
+            "named": true
+          },
+          {
+            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -1494,6 +1526,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -1606,6 +1642,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -1763,6 +1803,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -1904,6 +1948,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -3666,6 +3714,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -3792,6 +3844,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -3911,6 +3967,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -4022,6 +4082,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -4130,6 +4194,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -4248,6 +4316,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -4359,6 +4431,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -4467,6 +4543,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -4789,6 +4869,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -4900,6 +4984,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -5008,6 +5096,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -5351,6 +5443,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -5523,6 +5619,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -5673,6 +5773,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -5781,6 +5885,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -5914,6 +6022,10 @@
           },
           {
             "type": "column_reference",
+            "named": true
+          },
+          {
+            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -6139,6 +6251,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -6590,6 +6706,10 @@
             "named": true
           },
           {
+            "type": "conditional_compilation",
+            "named": true
+          },
+          {
             "type": "cursor_attribute",
             "named": true
           },
@@ -6857,6 +6977,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -6965,6 +7089,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -7095,6 +7223,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -7244,6 +7376,10 @@
           },
           {
             "type": "column_reference",
+            "named": true
+          },
+          {
+            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -7398,6 +7534,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -7521,6 +7661,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -7742,6 +7886,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -7853,6 +8001,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -7961,6 +8113,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -8148,6 +8304,10 @@
           },
           {
             "type": "column_reference",
+            "named": true
+          },
+          {
+            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -8574,6 +8734,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -9091,6 +9255,10 @@
             "named": true
           },
           {
+            "type": "conditional_compilation",
+            "named": true
+          },
+          {
             "type": "cursor_attribute",
             "named": true
           },
@@ -9317,6 +9485,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -9453,6 +9625,10 @@
           },
           {
             "type": "column_reference",
+            "named": true
+          },
+          {
+            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -9779,6 +9955,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "cursor_attribute",
           "named": true
         },
@@ -9887,6 +10067,10 @@
         },
         {
           "type": "column_reference",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {

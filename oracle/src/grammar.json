@@ -9980,6 +9980,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "conditional_compilation"
+        },
+        {
+          "type": "SYMBOL",
           "name": "parenthesized_expression"
         },
         {
