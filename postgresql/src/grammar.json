@@ -7985,27 +7985,29 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Gg][Rr][Oo][Uu][Pp][Ii][Nn][Gg]"
-                  },
-                  "named": false,
-                  "value": "GROUPING"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "[Ss][Ee][Tt][Ss]"
-                  },
-                  "named": false,
-                  "value": "SETS"
+              "type": "ALIAS",
+              "content": {
+                "type": "TOKEN",
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "PATTERN",
+                      "value": "[Gg][Rr][Oo][Uu][Pp][Ii][Nn][Gg]"
+                    },
+                    {
+                      "type": "PATTERN",
+                      "value": "\\s+"
+                    },
+                    {
+                      "type": "PATTERN",
+                      "value": "[Ss][Ee][Tt][Ss]"
+                    }
+                  ]
                 }
-              ]
+              },
+              "named": false,
+              "value": "GROUPING SETS"
             },
             {
               "type": "SEQ",
@@ -8046,20 +8048,6 @@
               ]
             }
           ]
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "PATTERN",
-              "value": "[Gg][Rr][Oo][Uu][Pp][Ii][Nn][Gg]"
-            },
-            "named": false,
-            "value": "GROUPING"
-          },
-          "named": true,
-          "value": "column_reference"
         }
       ]
     },

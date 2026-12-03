@@ -962,7 +962,7 @@ GROUP BY a column named grouping
 :language(postgresql)
 ================================================================================
 
-SELECT grouping FROM report_rows GROUP BY grouping, status;
+SELECT grouping FROM report_rows GROUP BY grouping, grouping::text, status;
 
 --------------------------------------------------------------------------------
 
@@ -977,6 +977,12 @@ SELECT grouping FROM report_rows GROUP BY grouping, status;
           (qualified_name
             (identifier))))
       (group_by_clause
-        (column_reference)
+        (column_reference
+          (identifier))
+        (cast_expression
+          (column_reference
+            (identifier))
+          (type_name
+            (identifier)))
         (column_reference
           (identifier))))))

@@ -900,9 +900,11 @@ export default grammar({
       choice(
         $._expression,
         seq('(', ')'),
-        seq(keywords('GROUPING SETS'), parens(commaSep1($._grouping_element))),
-        // A column named grouping, such as the output of GROUPING(), which the token after it tells from GROUPING SETS.
-        alias(keyword('GROUPING'), $.column_reference)
+        seq(
+          // One token, so that a column named grouping, such as the output of GROUPING(), still reads as a name.
+          alias(token(seq(keywordPattern('GROUPING'), /\s+/, keywordPattern('SETS'))), 'GROUPING SETS'),
+          parens(commaSep1($._grouping_element))
+        )
       ),
 
     having_clause: ($) => seq(keyword('HAVING'), field('condition', $._expression)),
