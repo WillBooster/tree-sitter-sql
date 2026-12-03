@@ -2374,36 +2374,6 @@
             "value": "ALTER"
           },
           {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[Dd][Ee][Ff][Ii][Nn][Ee][Rr]"
-                    },
-                    "named": false,
-                    "value": "DEFINER"
-                  },
-                  {
-                    "type": "STRING",
-                    "value": "="
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "user_name"
-                  }
-                ]
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
-          },
-          {
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",

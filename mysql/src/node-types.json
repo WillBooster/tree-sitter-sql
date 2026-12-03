@@ -263,10 +263,6 @@
           "named": true
         },
         {
-          "type": "user_name",
-          "named": true
-        },
-        {
           "type": "variable",
           "named": true
         }

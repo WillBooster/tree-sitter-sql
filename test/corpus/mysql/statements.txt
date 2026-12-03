@@ -1320,3 +1320,27 @@ ALTER EVENT cleanup DO BEGIN SET @count = 0; DELETE FROM staging; END;
         (table
           (qualified_name
             (identifier)))))))
+
+================================================================================
+ALTER DEFINER views
+:language(mysql)
+================================================================================
+
+ALTER DEFINER = CURRENT_USER SQL SECURITY INVOKER VIEW active_orders AS SELECT id FROM orders;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)))

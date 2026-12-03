@@ -442,7 +442,6 @@ export default grammar({
       prec.right(
         seq(
           keyword('ALTER'),
-          optional(seq(keyword('DEFINER'), '=', $.user_name)),
           keyword('EVENT'),
           field('name', $.qualified_name),
           optional(seq(choice(word($), keyword('ON')), repeat($._generic_token))),
