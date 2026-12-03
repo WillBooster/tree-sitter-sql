@@ -3358,12 +3358,70 @@
                 {
                   "type": "SYMBOL",
                   "name": "_type_arguments"
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[Ss][Ee][Tt]"
+                      },
+                      "named": false,
+                      "value": "SET"
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "RESERVED",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "identifier"
+                          },
+                          "context_name": "none"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "string_literal"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
           }
         ]
       }
+    },
+    "_collation": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_name"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "string_literal"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "[Bb][Ii][Nn][Aa][Rr][Yy]"
+            },
+            "named": false,
+            "value": "BINARY"
+          },
+          "named": true,
+          "value": "identifier"
+        }
+      ]
     },
     "_type_arguments": {
       "type": "SEQ",
@@ -3581,7 +3639,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "_name"
+              "name": "_collation"
             }
           ]
         },
@@ -10859,7 +10917,7 @@
             "name": "collation",
             "content": {
               "type": "SYMBOL",
-              "name": "_name"
+              "name": "_collation"
             }
           }
         ]

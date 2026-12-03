@@ -383,7 +383,6 @@ SELECT CASE x WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'other' END,
               (identifier)
               (numeric_literal)
               (identifier)
-              (identifier)
               (identifier)))
           (identifier)))
       (result_column
@@ -826,7 +825,7 @@ Collate binds tighter than comparison and binary operators
 :language(mysql)
 ================================================================================
 
-SELECT a COLLATE utf8mb4_bin = b COLLATE utf8mb4_general_ci;
+SELECT a COLLATE utf8mb4_bin = b COLLATE 'utf8mb4_general_ci';
 
 --------------------------------------------------------------------------------
 
@@ -842,7 +841,7 @@ SELECT a COLLATE utf8mb4_bin = b COLLATE utf8mb4_general_ci;
           (collate_expression
             (column_reference
               (identifier))
-            (identifier)))))))
+            (string_literal)))))))
 
 ================================================================================
 Charset introducer with COLLATE expression

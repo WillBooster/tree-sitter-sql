@@ -1822,6 +1822,10 @@
           {
             "type": "quoted_identifier",
             "named": true
+          },
+          {
+            "type": "string_literal",
+            "named": true
           }
         ]
       },

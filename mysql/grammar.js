@@ -539,7 +539,13 @@ export default grammar({
     column_definition: ($) => seq(field('name', $._name), field('type', $.data_type), repeat($._column_attribute)),
 
     // Type names and their attributes, such as `INT(11) UNSIGNED` or `VARCHAR(10) CHARACTER SET utf8mb4`.
-    data_type: ($) => prec.right(seq(word($), repeat(choice(word($), $._type_arguments)))),
+    data_type: ($) =>
+      prec.right(
+        seq(word($), repeat(choice(word($), $._type_arguments, seq(keyword('SET'), choice(word($), $.string_literal)))))
+      ),
+
+    // A collation name, which MySQL also accepts as a string or as BINARY.
+    _collation: ($) => choice($._name, $.string_literal, alias(keyword('BINARY'), $.identifier)),
 
     _type_arguments: ($) => seq('(', commaSep1(choice($.numeric_literal, $.string_literal)), ')'),
 
@@ -552,7 +558,7 @@ export default grammar({
         seq(optional(keyword('PRIMARY')), keyword('KEY')),
         prec.right(seq(keyword('UNIQUE'), optional(keyword('KEY')))),
         seq(keyword('COMMENT'), $.string_literal),
-        seq(keyword('COLLATE'), $._name),
+        seq(keyword('COLLATE'), $._collation),
         seq(keywords('ON UPDATE'), choice($.column_reference, $.function_call)),
         seq(
           optional(keywords('GENERATED ALWAYS')),
@@ -1209,7 +1215,7 @@ export default grammar({
       ),
 
     collate_expression: ($) =>
-      prec.left(PREC.COLLATE, seq(field('value', $._expression), keyword('COLLATE'), field('collation', $._name))),
+      prec.left(PREC.COLLATE, seq(field('value', $._expression), keyword('COLLATE'), field('collation', $._collation))),
 
     // An ESCAPE belongs to the LIKE whose pattern it follows.
     like_expression: ($) =>

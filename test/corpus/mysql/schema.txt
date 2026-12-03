@@ -85,7 +85,6 @@ CREATE TEMPORARY TABLE IF NOT EXISTS orders (
         (identifier)
         (numeric_literal)
         (identifier)
-        (identifier)
         (identifier))
       (identifier))
     (column_definition
@@ -539,7 +538,7 @@ proc_lbl: BEGIN
   END CASE;
 END proc_lbl;
 
-CREATE FUNCTION fn_double(n INT) RETURNS INT DETERMINISTIC CONTAINS SQL
+CREATE FUNCTION fn_double(n INT) RETURNS VARCHAR(20) CHARACTER SET utf8mb4 DETERMINISTIC CONTAINS SQL
 BEGIN
   RETURN n * 2;
 END;
@@ -774,6 +773,9 @@ DROP EVENT IF EXISTS ev_cleanup;
         (data_type
           (identifier))))
     (data_type
+      (identifier)
+      (numeric_literal)
+      (identifier)
       (identifier))
     (block
       (return_statement
