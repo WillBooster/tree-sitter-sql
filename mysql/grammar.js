@@ -8,7 +8,7 @@
 import { commaSep, commaSep1, keyword, keywords } from '../common/common.mjs';
 
 // The CLI injects the DSL before loading this grammar.
-const { grammar, alias, choice, field, optional, prec, repeat, repeat1, seq, token } =
+const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
 // MySQL's operator precedence, lowest first.
@@ -35,6 +35,118 @@ const PREC = {
   JSON: 18,
 };
 
+// MySQL's reserved words that this grammar also uses as keywords, except those that also name built-in functions, such
+// as LEFT, or stand for a default value, DEFAULT. Other words are identifiers wherever their keyword is not expected.
+const RESERVED = [
+  'ADD',
+  'ALL',
+  'ALTER',
+  'AND',
+  'AS',
+  'ASC',
+  'BETWEEN',
+  'BINARY',
+  'BOTH',
+  'BY',
+  'CALL',
+  'CASE',
+  'CHANGE',
+  'CHECK',
+  'COLLATE',
+  'COLUMN',
+  'CONDITION',
+  'CONSTRAINT',
+  'CONTINUE',
+  'CREATE',
+  'CROSS',
+  'CURSOR',
+  'DECLARE',
+  'DELAYED',
+  'DELETE',
+  'DESC',
+  'DISTINCT',
+  'DISTINCTROW',
+  'DIV',
+  'DROP',
+  'EACH',
+  'ELSE',
+  'ELSEIF',
+  'EXISTS',
+  'EXIT',
+  'FALSE',
+  'FOR',
+  'FORCE',
+  'FOREIGN',
+  'FROM',
+  'FULLTEXT',
+  'FUNCTION',
+  'GENERATED',
+  'GROUP',
+  'HAVING',
+  'HIGH_PRIORITY',
+  'IGNORE',
+  'IN',
+  'INDEX',
+  'INNER',
+  'INOUT',
+  'INTERSECT',
+  'INTERVAL',
+  'INTO',
+  'IS',
+  'JOIN',
+  'KEY',
+  'LATERAL',
+  'LEADING',
+  'LIKE',
+  'LIMIT',
+  'LOCK',
+  'LOOP',
+  'LOW_PRIORITY',
+  'MATCH',
+  'NATURAL',
+  'NOT',
+  'NULL',
+  'OF',
+  'ON',
+  'OR',
+  'ORDER',
+  'OUT',
+  'OUTER',
+  'PARTITION',
+  'PRIMARY',
+  'PROCEDURE',
+  'RANGE',
+  'REFERENCES',
+  'REGEXP',
+  'RETURN',
+  'RLIKE',
+  'ROWS',
+  'SELECT',
+  'SEPARATOR',
+  'SET',
+  'SPATIAL',
+  'STORED',
+  'STRAIGHT_JOIN',
+  'TABLE',
+  'THEN',
+  'TRAILING',
+  'TRIGGER',
+  'TRUE',
+  'UNDO',
+  'UNION',
+  'UNIQUE',
+  'UPDATE',
+  'USE',
+  'USING',
+  'VIRTUAL',
+  'WHEN',
+  'WHERE',
+  'WHILE',
+  'WINDOW',
+  'WITH',
+  'XOR',
+];
+
 // MySQL's identifier characters (`ident_map` in sql/sql_lex.cc).
 const IDENTIFIER_PART = String.raw`A-Za-z0-9_$\u0080-\u{10FFFF}`;
 
@@ -50,6 +162,13 @@ const STRING = `(${escapedQuoted("'")}|${escapedQuoted('"')})`;
 // A name in backticks, as an identifier or a variable name. MySQL rejects a NUL character in it.
 // oxlint-disable-next-line no-control-regex -- excludes NUL.
 const QUOTED_IDENTIFIER = /`([^`\u0000]|``)+`/;
+
+/**
+ * A word that is an identifier, even a reserved word, wherever no keyword is expected.
+ *
+ * @param {GrammarSymbols<string>} $
+ */
+const word = ($) => reserved('none', $.identifier);
 
 /**
  * @param {GrammarSymbols<string>} $
@@ -75,6 +194,11 @@ export default grammar({
   extras: ($) => [/[\t\n\v\f\r ]+/, /\uFEFF/, $.comment, $._version_comment_start, $._version_comment_end],
 
   word: ($) => $.identifier,
+
+  reserved: {
+    global: () => RESERVED.map(keyword),
+    none: () => [],
+  },
 
   supertypes: ($) => [$._statement],
 
@@ -111,15 +235,13 @@ export default grammar({
 
     // A statement that this grammar does not structure: a word, or CREATE, ALTER, or DROP, followed by any tokens.
     generic_statement: ($) =>
-      prec.right(
-        seq(choice($.identifier, keyword('CREATE'), keyword('ALTER'), keyword('DROP')), repeat($._generic_token))
-      ),
+      prec.right(seq(choice(word($), keyword('CREATE'), keyword('ALTER'), keyword('DROP')), repeat($._generic_token))),
 
     _generic_token: ($) => choice($._generic_element, ','),
 
     _generic_element: ($) =>
       choice(
-        $.identifier,
+        word($),
         $.quoted_identifier,
         $._literal,
         $.variable,
@@ -241,9 +363,9 @@ export default grammar({
         optional(keywords('OR REPLACE')),
         repeat(
           choice(
-            seq(keyword('ALGORITHM'), '=', $.identifier),
+            seq(keyword('ALGORITHM'), '=', word($)),
             seq(keyword('DEFINER'), '=', $.user_name),
-            seq(keywords('SQL SECURITY'), $.identifier)
+            seq(keywords('SQL SECURITY'), word($))
           )
         )
       ),
@@ -286,7 +408,7 @@ export default grammar({
         keywords('NO SQL'),
         keywords('READS SQL DATA'),
         keywords('MODIFIES SQL DATA'),
-        seq(keywords('SQL SECURITY'), $.identifier)
+        seq(keywords('SQL SECURITY'), word($))
       ),
 
     create_trigger_statement: ($) =>
@@ -322,9 +444,9 @@ export default grammar({
         keyword('ALTER'),
         repeat(
           choice(
-            seq(keyword('ALGORITHM'), '=', $.identifier),
+            seq(keyword('ALGORITHM'), '=', word($)),
             seq(keyword('DEFINER'), '=', $.user_name),
-            seq(keywords('SQL SECURITY'), $.identifier)
+            seq(keywords('SQL SECURITY'), word($))
           )
         )
       ),
@@ -339,7 +461,7 @@ export default grammar({
           $._alter_head,
           keyword('EVENT'),
           field('name', $.qualified_name),
-          optional(seq(choice($.identifier, keyword('ON')), repeat($._generic_token))),
+          optional(seq(choice(word($), keyword('ON')), repeat($._generic_token))),
           optional(seq(keyword('DO'), field('body', $._body_statement)))
         )
       ),
@@ -373,7 +495,7 @@ export default grammar({
         repeat($._generic_token)
       ),
 
-    _index_type: ($) => seq(keyword('USING'), $.identifier),
+    _index_type: ($) => seq(keyword('USING'), word($)),
 
     key_part_list: ($) => seq('(', commaSep1($.key_part), ')'),
 
@@ -421,12 +543,12 @@ export default grammar({
     data_type: ($) =>
       prec.right(
         seq(
-          $.identifier,
+          word($),
           repeat(
             choice(
-              $.identifier,
+              word($),
               $._type_arguments,
-              seq(keyword('SET'), choice($.identifier, $.quoted_identifier, $.string_literal)),
+              seq(keyword('SET'), choice(word($), $.quoted_identifier, $.string_literal)),
               seq(keyword('COLLATE'), $._collation)
             )
           )
@@ -459,7 +581,7 @@ export default grammar({
         ),
         $.check_constraint,
         $.references_clause,
-        $.identifier,
+        word($),
         $.numeric_literal
       ),
 
@@ -499,7 +621,7 @@ export default grammar({
                   keywords('NO ACTION')
                 )
               ),
-              seq(keyword('MATCH'), $.identifier)
+              seq(keyword('MATCH'), word($))
             )
           )
         )
@@ -528,7 +650,7 @@ export default grammar({
       ),
 
     // Index options, such as `USING BTREE`, `COMMENT 'text'`, or `INVISIBLE`.
-    _index_option: ($) => choice($.identifier, $.quoted_identifier, $.string_literal, $.numeric_literal, '='),
+    _index_option: ($) => choice(word($), $.quoted_identifier, $.string_literal, $.numeric_literal, '='),
 
     alter_table_statement: ($) =>
       seq(
@@ -556,10 +678,8 @@ export default grammar({
           optional($._column_position)
         ),
         // A partition operation, whose operands may be a comma-separated list, as in `DROP PARTITION p1, p2`.
-        prec.right(
-          seq(choice(keyword('ADD'), $.identifier), keyword('PARTITION'), repeat(choice($._generic_element, ',')))
-        ),
-        prec.right(seq($.identifier, repeat($._generic_element)))
+        prec.right(seq(choice(keyword('ADD'), word($)), keyword('PARTITION'), repeat(choice($._generic_element, ',')))),
+        prec.right(seq(word($), repeat($._generic_element)))
       ),
 
     _column_position: ($) => choice(keyword('FIRST'), seq(keyword('AFTER'), $._name)),
@@ -777,7 +897,7 @@ export default grammar({
 
     _export_option: ($) =>
       choice(
-        seq(choice(keywords('CHARACTER SET'), keyword('CHARSET')), $.identifier),
+        seq(choice(keywords('CHARACTER SET'), keyword('CHARSET')), word($)),
         seq(
           choice(keyword('FIELDS'), keyword('COLUMNS'), keyword('LINES')),
           repeat1(
@@ -1001,7 +1121,7 @@ export default grammar({
           optional(
             choice(
               seq(keyword('AS'), $.data_type),
-              seq(keyword('USING'), choice($.identifier, $.string_literal)),
+              seq(keyword('USING'), choice(word($), $.string_literal)),
               seq(keyword('FROM'), $._expression, optional(seq(keyword('FOR'), $._expression))),
               seq(keyword('FOR'), $._expression),
               // The clauses of JSON functions, such as `RETURNING type`, `DEFAULT 0 ON EMPTY`, and `ERROR ON ERROR`.
@@ -1045,7 +1165,7 @@ export default grammar({
         $._generic_group
       ),
 
-    interval_expression: ($) => seq(keyword('INTERVAL'), field('value', $._expression), field('unit', $.identifier)),
+    interval_expression: ($) => seq(keyword('INTERVAL'), field('value', $._expression), field('unit', word($))),
 
     unary_expression: ($) =>
       choice(
@@ -1168,7 +1288,7 @@ export default grammar({
     _name: ($) => choice($.identifier, $.quoted_identifier),
 
     // Reserved words are names after a dot.
-    _dotted_name: ($) => choice($.identifier, $.quoted_identifier),
+    _dotted_name: ($) => choice(word($), $.quoted_identifier),
 
     identifier: () => new RegExp(`[0-9]*[A-Za-z_\\u0080-\\u{10FFFF}][${IDENTIFIER_PART}]*`, 'u'),
 
