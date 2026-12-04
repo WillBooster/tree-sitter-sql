@@ -30,8 +30,13 @@ clone() {
       rm -rf "$dir"
       git init -q "$dir"
     fi
-    # Setting the URL of an existing origin keeps its promisor settings, which fetch the blobs of new sparse paths.
-    git -C "$dir" remote set-url origin "$url" 2> /dev/null || git -C "$dir" remote add origin "$url"
+    # An existing origin keeps its promisor settings, which fetch the blobs of new sparse paths.
+    local current
+    if ! current=$(git -C "$dir" remote get-url origin 2> /dev/null); then
+      git -C "$dir" remote add origin "$url"
+    elif [[ $current != "$url" ]]; then
+      git -C "$dir" remote set-url origin "$url"
+    fi
     local fetch=(fetch -q --depth=1) sparse=(disable)
     if [[ $# -gt 0 ]]; then
       fetch+=(--filter=blob:none)
