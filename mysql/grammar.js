@@ -19,7 +19,7 @@ const PREC = {
   AND: 4,
   NOT: 5,
   COMPARE: 6,
-  // MySQL's parser takes a BETWEEN, IN, LIKE, or MEMBER OF predicate as an operand of comparisons and IS, unlike its
+  // MySQL's parser takes a BETWEEN, IN, or LIKE predicate as an operand of comparisons and IS, unlike its
   // manual's precedence table.
   PREDICATE: 7,
   ESCAPE: 8,
@@ -810,20 +810,7 @@ export default grammar({
     common_table_expression: ($) =>
       seq(field('name', $._name), optional($.column_list), keyword('AS'), '(', $.select_statement, ')'),
 
-    _query: ($) => choice($.select_core, $.parenthesized_query, $.compound_query, $.table_value_constructor),
-
-    // `VALUES ROW(...), ...` as a query, whose rows need ROW, unlike the rows of INSERT. `VALUES ROW` is one token, so
-    // that `(VALUES(col))` in an upsert still reads as a call.
-    table_value_constructor: ($) =>
-      prec.right(
-        seq(
-          alias(token(seq(keywordPattern('VALUES'), /\s+/, keywordPattern('ROW'))), 'VALUES ROW'),
-          '(',
-          commaSep($._value),
-          ')',
-          repeat(seq(',', keyword('ROW'), '(', commaSep($._value), ')'))
-        )
-      ),
+    _query: ($) => choice($.select_core, $.parenthesized_query, $.compound_query),
 
     parenthesized_query: ($) => seq('(', $.select_statement, ')'),
 
@@ -1134,9 +1121,7 @@ export default grammar({
           )
         ),
         // TRIM without a removal string, such as `TRIM(LEADING FROM s)`.
-        seq(keyword('FROM'), $._expression),
-        // The type of `CONVERT(expr, BINARY)`, which the token after it tells from the BINARY operator.
-        alias(keyword('BINARY'), $.data_type)
+        seq(keyword('FROM'), $._expression)
       ),
 
     over_clause: ($) => seq(keyword('OVER'), choice($._name, seq('(', optional($.window_definition), ')'))),
@@ -1181,7 +1166,6 @@ export default grammar({
         [PREC.XOR, keyword('XOR')],
         [PREC.AND, choice(keyword('AND'), '&&')],
         [PREC.COMPARE, choice('=', '<=>', '<>', '!=', '<', '<=', '>', '>=')],
-        [PREC.PREDICATE, keywords('MEMBER OF')],
         [PREC.BIT_OR, '|'],
         [PREC.BIT_AND, '&'],
         [PREC.SHIFT, choice('<<', '>>')],
@@ -1243,13 +1227,7 @@ export default grammar({
         PREC.PREDICATE,
         seq(
           field('left', $._expression),
-          field(
-            'operator',
-            choice(
-              seq(optional(keyword('NOT')), choice(keyword('LIKE'), keyword('REGEXP'), keyword('RLIKE'))),
-              keywords('SOUNDS LIKE')
-            )
-          )
+          field('operator', seq(optional(keyword('NOT')), choice(keyword('LIKE'), keyword('REGEXP'), keyword('RLIKE'))))
         )
       ),
 

@@ -828,7 +828,7 @@
         ]
       },
       "operator": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
@@ -920,15 +920,7 @@
             "named": false
           },
           {
-            "type": "MEMBER",
-            "named": false
-          },
-          {
             "type": "MOD",
-            "named": false
-          },
-          {
-            "type": "OF",
             "named": false
           },
           {
@@ -2193,10 +2185,6 @@
         {
           "type": "select_core",
           "named": true
-        },
-        {
-          "type": "table_value_constructor",
-          "named": true
         }
       ]
     }
@@ -2655,7 +2643,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "identifier",
@@ -4621,10 +4609,6 @@
           {
             "type": "RLIKE",
             "named": false
-          },
-          {
-            "type": "SOUNDS",
-            "named": false
           }
         ]
       },
@@ -6258,10 +6242,6 @@
           "named": true
         },
         {
-          "type": "table_value_constructor",
-          "named": true
-        },
-        {
           "type": "with_clause",
           "named": true
         }
@@ -6558,113 +6538,6 @@
         },
         {
           "type": "typed_literal",
-          "named": true
-        },
-        {
-          "type": "variable",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "table_value_constructor",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "between_expression",
-          "named": true
-        },
-        {
-          "type": "binary_expression",
-          "named": true
-        },
-        {
-          "type": "boolean_literal",
-          "named": true
-        },
-        {
-          "type": "case_expression",
-          "named": true
-        },
-        {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
-          "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "default",
-          "named": true
-        },
-        {
-          "type": "exists_expression",
-          "named": true
-        },
-        {
-          "type": "function_call",
-          "named": true
-        },
-        {
-          "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "interval_expression",
-          "named": true
-        },
-        {
-          "type": "is_expression",
-          "named": true
-        },
-        {
-          "type": "like_expression",
-          "named": true
-        },
-        {
-          "type": "match_expression",
-          "named": true
-        },
-        {
-          "type": "null",
-          "named": true
-        },
-        {
-          "type": "numeric_literal",
-          "named": true
-        },
-        {
-          "type": "parameter_marker",
-          "named": true
-        },
-        {
-          "type": "parenthesized_expression",
-          "named": true
-        },
-        {
-          "type": "row_expression",
-          "named": true
-        },
-        {
-          "type": "string_literal",
-          "named": true
-        },
-        {
-          "type": "subquery",
-          "named": true
-        },
-        {
-          "type": "typed_literal",
-          "named": true
-        },
-        {
-          "type": "unary_expression",
           "named": true
         },
         {
@@ -8053,10 +7926,6 @@
     "named": false
   },
   {
-    "type": "MEMBER",
-    "named": false
-  },
-  {
     "type": "MOD",
     "named": false
   },
@@ -8289,10 +8158,6 @@
     "named": false
   },
   {
-    "type": "SOUNDS",
-    "named": false
-  },
-  {
     "type": "SPATIAL",
     "named": false
   },
@@ -8410,10 +8275,6 @@
   },
   {
     "type": "VALUES",
-    "named": false
-  },
-  {
-    "type": "VALUES ROW",
     "named": false
   },
   {

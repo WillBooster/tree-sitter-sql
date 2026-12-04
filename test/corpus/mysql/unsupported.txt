@@ -1,0 +1,73 @@
+================================================================================
+SOUNDS LIKE yields ERROR
+:language(mysql)
+================================================================================
+
+SELECT name FROM t WHERE name SOUNDS LIKE 'Smith';
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (result_column
+        (column_reference
+          (identifier)))
+      (from_clause
+        (table
+          (qualified_name
+            (identifier))))
+      (where_clause
+        (like_expression
+          (column_reference
+            (identifier))
+          (ERROR
+            (identifier))
+          (string_literal))))))
+
+================================================================================
+MEMBER OF yields ERROR
+:language(mysql)
+================================================================================
+
+SELECT 'a' MEMBER OF (doc) FROM t;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (result_column
+        (string_literal)
+        (identifier))
+      (ERROR
+        (identifier))
+      (from_clause
+        (table
+          (qualified_name
+            (identifier)))))))
+
+================================================================================
+CONVERT to BINARY yields ERROR
+:language(mysql)
+================================================================================
+
+SELECT CONVERT(payload, BINARY) FROM t;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (result_column
+        (function_call
+          (identifier)
+          (column_reference
+            (identifier))
+          (unary_expression
+            (column_reference
+              (MISSING identifier)))))
+      (from_clause
+        (table
+          (qualified_name
+            (identifier)))))))

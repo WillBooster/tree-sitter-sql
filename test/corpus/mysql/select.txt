@@ -81,7 +81,7 @@ SELECT blob_col FROM t LIMIT 1 INTO DUMPFILE '/tmp/blob.bin';
       (string_literal))))
 
 ================================================================================
-VALUES rows as a derived table, a common table expression, and a subquery
+VALUES ROW queries yield ERROR
 :language(mysql)
 ================================================================================
 
@@ -98,18 +98,27 @@ WITH lookup (id) AS (VALUES ROW(1), ROW(2)) SELECT id FROM items WHERE id IN (VA
           (identifier)
           (identifier)))
       (from_clause
-        (derived_table
-          (parenthesized_query
-            (select_statement
-              (table_value_constructor
+        (ERROR
+          (join_group
+            (table_function
+              (qualified_name
+                (identifier))
+              (ERROR
+                (identifier))
+              (string_literal)
+              (string_literal))
+            (join
+              (join_operator)
+              (table_function
+                (qualified_name
+                  (identifier))
                 (string_literal)
-                (string_literal)
-                (string_literal)
-                (string_literal))))
+                (string_literal)))))
+        (table_function
+          (qualified_name
+            (identifier))
           (identifier)
-          (column_list
-            (identifier)
-            (identifier)))
+          (identifier))
         (join
           (join_operator)
           (table
@@ -123,32 +132,34 @@ WITH lookup (id) AS (VALUES ROW(1), ROW(2)) SELECT id FROM items WHERE id IN (VA
             (column_reference
               (identifier)
               (identifier)))))))
-  (select_statement
-    (with_clause
-      (common_table_expression
-        (identifier)
-        (column_list
-          (identifier))
-        (select_statement
-          (table_value_constructor
-            (numeric_literal)
-            (numeric_literal)))))
-    (select_core
-      (result_column
-        (column_reference
-          (identifier)))
-      (from_clause
-        (table
-          (qualified_name
-            (identifier))))
-      (where_clause
-        (in_expression
+  (ERROR
+    (identifier)
+    (column_list
+      (identifier))
+    (ERROR
+      (numeric_literal)
+      (numeric_literal))
+    (select_statement
+      (select_core
+        (result_column
           (column_reference
-            (identifier))
-          (subquery
-            (select_statement
-              (table_value_constructor
-                (numeric_literal)
+            (identifier)))
+        (from_clause
+          (table
+            (qualified_name
+              (identifier))))
+        (where_clause
+          (in_expression
+            (column_reference
+              (identifier))
+            (row_expression
+              (function_call
+                (identifier)
+                (ERROR
+                  (identifier))
+                (numeric_literal))
+              (function_call
+                (identifier)
                 (numeric_literal)))))))))
 
 ================================================================================
@@ -532,12 +543,14 @@ TABLE users;
 --------------------------------------------------------------------------------
 
 (source_file
-  (select_statement
-    (table_value_constructor
-      (numeric_literal)
-      (string_literal)
-      (numeric_literal)
-      (string_literal)))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (numeric_literal)
+    (string_literal)
+    (identifier)
+    (numeric_literal)
+    (string_literal))
   (generic_statement
     (identifier)
     (identifier)))

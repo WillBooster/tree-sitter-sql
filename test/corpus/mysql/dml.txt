@@ -54,11 +54,12 @@ INSERT INTO users VALUES ROW(1, 'Alice', DEFAULT), ROW(2, 'Bob', 1);
   (insert_statement
     (qualified_name
       (identifier))
-    (select_statement
-      (table_value_constructor
+    (values_clause
+      (row
         (numeric_literal)
         (string_literal)
-        (default)
+        (default))
+      (row
         (numeric_literal)
         (string_literal)
         (numeric_literal)))))

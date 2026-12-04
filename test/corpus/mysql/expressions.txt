@@ -125,11 +125,11 @@ SELECT @a := @b := 1 || 2 XOR 3 && 4, a OR b XOR c AND NOT d;
                   (identifier))))))))))
 
 ================================================================================
-Comparison, NULL-safe equal, IS, SOUNDS LIKE, REGEXP, and RLIKE
+Comparison, NULL-safe equal, IS, REGEXP, and RLIKE
 :language(mysql)
 ================================================================================
 
-SELECT a <=> b, a <> b, a != c, x IS NULL, x IS NOT TRUE, y IS UNKNOWN, name SOUNDS LIKE 'Smith', s REGEXP '^a', s NOT RLIKE '[0-9]+';
+SELECT a <=> b, a <> b, a != c, x IS NULL, x IS NOT TRUE, y IS UNKNOWN, s REGEXP '^a', s NOT RLIKE '[0-9]+';
 
 --------------------------------------------------------------------------------
 
@@ -175,19 +175,14 @@ SELECT a <=> b, a <> b, a != c, x IS NULL, x IS NOT TRUE, y IS UNKNOWN, name SOU
         (like_expression
           (column_reference
             (identifier))
-          (string_literal)))
-      (result_column
-        (like_expression
-          (column_reference
-            (identifier))
           (string_literal))))))
 
 ================================================================================
-LIKE with ESCAPE, BETWEEN, IN, MEMBER OF, and quantified comparisons
+LIKE with ESCAPE, BETWEEN, IN, and quantified comparisons
 :language(mysql)
 ================================================================================
 
-SELECT s LIKE '%\_%' ESCAPE '\\', s NOT LIKE 'a%', x BETWEEN 1 + 1 AND 5 + 5 AND y NOT BETWEEN 0 AND 1, x IN (1, 2, 3), y NOT IN (SELECT id FROM t), 'a' MEMBER OF (doc), x >= ANY (SELECT n FROM t), y <> ALL (SELECT n FROM t), z = SOME (SELECT n FROM t);
+SELECT s LIKE '%\_%' ESCAPE '\\', s NOT LIKE 'a%', x BETWEEN 1 + 1 AND 5 + 5 AND y NOT BETWEEN 0 AND 1, x IN (1, 2, 3), y NOT IN (SELECT id FROM t), x >= ANY (SELECT n FROM t), y <> ALL (SELECT n FROM t), z = SOME (SELECT n FROM t);
 
 --------------------------------------------------------------------------------
 
@@ -243,12 +238,6 @@ SELECT s LIKE '%\_%' ESCAPE '\\', s NOT LIKE 'a%', x BETWEEN 1 + 1 AND 5 + 5 AND
                   (table
                     (qualified_name
                       (identifier)))))))))
-      (result_column
-        (binary_expression
-          (string_literal)
-          (parenthesized_expression
-            (column_reference
-              (identifier)))))
       (result_column
         (binary_expression
           (column_reference
@@ -328,7 +317,6 @@ SELECT CASE x WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'other' END,
        CAST('[1,2]' AS UNSIGNED ARRAY),
        CAST(s AS CHAR(20) CHARACTER SET utf8mb4) COLLATE utf8mb4_unicode_ci,
        CONVERT(x, DECIMAL(10, 2)),
-       CONVERT(payload, BINARY),
        CONVERT(s USING utf8mb4),
        MATCH (title, body) AGAINST ('+mysql -oracle' IN BOOLEAN MODE),
        MATCH (title) AGAINST ('database' IN NATURAL LANGUAGE MODE WITH QUERY EXPANSION);
@@ -394,12 +382,6 @@ SELECT CASE x WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'other' END,
             (identifier)
             (numeric_literal)
             (numeric_literal))))
-      (result_column
-        (function_call
-          (identifier)
-          (column_reference
-            (identifier))
-          (data_type)))
       (result_column
         (function_call
           (identifier)
