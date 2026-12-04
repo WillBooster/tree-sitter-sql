@@ -859,9 +859,7 @@ export default grammar({
 
     where_clause: ($) => seq(keyword('WHERE'), field('condition', $._expression)),
 
-    group_by_clause: ($) => seq(keywords('GROUP BY'), commaSep1($._grouping_element)),
-
-    _grouping_element: ($) => choice($._expression, seq('(', ')')),
+    group_by_clause: ($) => seq(keywords('GROUP BY'), commaSep1($._expression)),
 
     having_clause: ($) => seq(keyword('HAVING'), field('condition', $._expression)),
 

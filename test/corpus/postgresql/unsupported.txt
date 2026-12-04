@@ -173,3 +173,72 @@ SELECT * FROM jsonb_to_record('{}') AS x(name text COLLATE "C");
             (identifier))
           (ERROR
             (quoted_identifier)))))))
+
+================================================================================
+Empty grouping sets in GROUP BY yield ERROR
+:language(postgresql)
+================================================================================
+
+SELECT count(*) FROM t GROUP BY ();
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_clause
+      (select_target
+        value: (function_call
+          name: (qualified_name
+            (identifier))
+          arguments: (argument_list
+            (all_columns))))
+      (from_clause
+        (table_reference
+          name: (qualified_name
+            (identifier))))
+      (group_by_clause
+        (parenthesized_expression
+          (column_reference
+            (MISSING identifier)))))))
+
+================================================================================
+CYCLE clauses of WITH RECURSIVE yield ERROR
+:language(postgresql)
+================================================================================
+
+WITH RECURSIVE t(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM t) CYCLE n SET looped USING path SELECT n FROM t;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (ERROR
+    (with_clause
+      (common_table_expression
+        (identifier)
+        (column_list
+          (identifier))
+        (select_statement
+          (compound_query
+            (select_clause
+              (select_target
+                (numeric_literal)))
+            (select_clause
+              (select_target
+                (binary_expression
+                  (column_reference
+                    (identifier))
+                  (numeric_literal)))
+              (from_clause
+                (table_reference
+                  (qualified_name
+                    (identifier)))))))))
+    (identifier)
+    (identifier))
+  (set_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)))

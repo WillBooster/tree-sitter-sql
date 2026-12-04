@@ -7556,7 +7556,7 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "_grouping_element"
+              "name": "_expression"
             },
             {
               "type": "REPEAT",
@@ -7569,32 +7569,10 @@
                   },
                   {
                     "type": "SYMBOL",
-                    "name": "_grouping_element"
+                    "name": "_expression"
                   }
                 ]
               }
-            }
-          ]
-        }
-      ]
-    },
-    "_grouping_element": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_expression"
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "STRING",
-              "value": "("
-            },
-            {
-              "type": "STRING",
-              "value": ")"
             }
           ]
         }

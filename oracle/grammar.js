@@ -332,9 +332,8 @@ export default grammar({
 
     table_reference: ($) => seq(field('table', $.object_name), optional(seq('@', $._dotted_name)), optional($._alias)),
 
-    // `t PARTITION FOR` reads FOR as part of the partition extension, not FOR UPDATE after an alias.
     partition_extension: ($) =>
-      prec(1, seq(choice(keyword('PARTITION'), keyword('SUBPARTITION')), optional(keyword('FOR')), $.expression_list)),
+      seq(choice(keyword('PARTITION'), keyword('SUBPARTITION')), optional(keyword('FOR')), $.expression_list),
 
     _table_call: ($) =>
       seq(field('function', choice(alias(keyword('TABLE'), $.identifier), $.object_name)), $.argument_list),
@@ -374,9 +373,7 @@ export default grammar({
         seq(keywords('CONNECT BY'), optional(keyword('NOCYCLE')), $._expression)
       ),
 
-    group_by_clause: ($) => seq(keywords('GROUP BY'), commaSep1($._grouping_element)),
-
-    _grouping_element: ($) => choice($._expression, seq('(', ')')),
+    group_by_clause: ($) => seq(keywords('GROUP BY'), commaSep1($._expression)),
 
     having_clause: ($) => seq(keyword('HAVING'), $._expression),
 

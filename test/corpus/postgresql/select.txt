@@ -185,7 +185,7 @@ ROLLUP and CUBE
 :language(postgresql)
 ================================================================================
 
-SELECT a, b, GROUPING(a, b), sum(v) FROM t GROUP BY ROLLUP (a, b), CUBE (a, b), () HAVING sum(v) > 0;
+SELECT a, b, GROUPING(a, b), sum(v) FROM t GROUP BY ROLLUP (a, b), CUBE (a, b) HAVING sum(v) > 0;
 
 --------------------------------------------------------------------------------
 
@@ -747,11 +747,11 @@ SELECT * FROM a LEFT JOIN b ON a.x = b.x, ((t JOIN u ON true)) x, extract(epoch 
 
 
 ================================================================================
-Empty grouping set, SELECT INTO before UNION, and table named rows
+SELECT INTO before UNION, and a table named rows
 :language(postgresql)
 ================================================================================
 
-SELECT a, count(*) FROM t GROUP BY (); (SELECT 1 INTO TEMP tmp_a) UNION SELECT 2; SELECT * FROM rows, rows AS r JOIN rows s ON true;
+SELECT a, count(*) FROM t GROUP BY a; (SELECT 1 INTO TEMP tmp_a) UNION SELECT 2; SELECT * FROM rows, rows AS r JOIN rows s ON true;
 
 --------------------------------------------------------------------------------
 
@@ -771,7 +771,9 @@ SELECT a, count(*) FROM t GROUP BY (); (SELECT 1 INTO TEMP tmp_a) UNION SELECT 2
         (table_reference
           (qualified_name
             (identifier))))
-      (group_by_clause)))
+      (group_by_clause
+        (column_reference
+          (identifier)))))
   (select_statement
     (compound_query
       (parenthesized_select
