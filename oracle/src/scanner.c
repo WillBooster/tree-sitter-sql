@@ -317,11 +317,39 @@ static bool scan_slash_line(TSLexer *lexer, const bool *valid_symbols) {
   return lexer->lookahead == '\n' || at_eof(lexer);
 }
 
+// Skips the rest of a comment after its first character; false when a block comment is unterminated.
+static bool skip_comment_rest(TSLexer *lexer, int32_t first) {
+  if (first == '-') {
+    while (lexer->lookahead != '\n' && !at_eof(lexer)) advance(lexer);
+    return true;
+  }
+  advance(lexer);
+  int32_t previous = 0;
+  while (!(previous == '*' && lexer->lookahead == '/')) {
+    if (at_eof(lexer)) return false;
+    previous = lexer->lookahead;
+    advance(lexer);
+  }
+  advance(lexer);
+  return true;
+}
+
+// Skips spaces and comments; false when a comment is unterminated or a lone `-` or `/` follows.
+static bool skip_trivia(TSLexer *lexer) {
+  for (;;) {
+    while (is_space(lexer->lookahead)) advance(lexer);
+    int32_t first = lexer->lookahead;
+    if (first != '-' && first != '/') return true;
+    advance(lexer);
+    if (lexer->lookahead != (first == '-' ? '-' : '*') || !skip_comment_rest(lexer, first)) return false;
+  }
+}
+
 // The `(` of `(SELF AS supertype)`, which is followed by a name and AS.
 static bool scan_generalized_invocation_start(TSLexer *lexer) {
   advance(lexer);
   lexer->mark_end(lexer);
-  while (is_space(lexer->lookahead)) advance(lexer);
+  if (!skip_trivia(lexer)) return false;
   if (lexer->lookahead == '"') {
     do advance(lexer);
     while (lexer->lookahead != '"' && lexer->lookahead != '\n' && !at_eof(lexer));
@@ -331,8 +359,9 @@ static bool scan_generalized_invocation_start(TSLexer *lexer) {
     if (!is_identifier_start(lexer->lookahead)) return false;
     skip_identifier_chars(lexer);
   }
+  char word[16];
   lexer->result_symbol = GENERALIZED_INVOCATION_START;
-  return next_word_is(lexer, "as");
+  return skip_trivia(lexer) && read_word(lexer, word) && strcmp(word, "as") == 0;
 }
 
 bool tree_sitter_oracle_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {

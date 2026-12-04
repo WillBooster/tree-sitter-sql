@@ -48,6 +48,24 @@ static bool scan_custom_delimiter(Scanner *scanner, TSLexer *lexer) {
   return true;
 }
 
+// Reads the delimiter that a DELIMITER command sets, which the client also takes quoted, as in `DELIMITER '//'`,
+// keeping what is between the quotes; returns its length, or 0 when there is none.
+static unsigned read_delimiter(TSLexer *lexer, char *text) {
+  int32_t quote = lexer->lookahead == '\'' || lexer->lookahead == '"' || lexer->lookahead == '`' ? lexer->lookahead : 0;
+  if (quote) advance(lexer);
+  unsigned length = 0;
+  // A NUL ends the delimiter, so that it never matches the end of the input, where the lookahead is 0 too.
+  while (lexer->lookahead != 0 && (quote ? lexer->lookahead != quote && lexer->lookahead != '\n' : !is_space(lexer->lookahead))) {
+    if (length < MAX_DELIMITER_LENGTH) text[length] = (char)lexer->lookahead;
+    length++;
+    advance(lexer);
+  }
+  if (!quote) return length;
+  if (lexer->lookahead != quote) return 0;
+  advance(lexer);
+  return length;
+}
+
 // `DELIMITER` and the word after it, which becomes the delimiter.
 static bool scan_delimiter_command(Scanner *scanner, TSLexer *lexer) {
   for (const char *letter = "delimiter"; *letter; letter++) {
@@ -56,22 +74,8 @@ static bool scan_delimiter_command(Scanner *scanner, TSLexer *lexer) {
   }
   if (lexer->lookahead != ' ' && lexer->lookahead != '\t') return false;
   while (lexer->lookahead == ' ' || lexer->lookahead == '\t') advance(lexer);
-  // The client also takes the delimiter quoted, as in `DELIMITER '//'`, and keeps what is between the quotes.
-  int32_t quote = lexer->lookahead == '\'' || lexer->lookahead == '"' || lexer->lookahead == '`' ? lexer->lookahead : 0;
-  if (quote) advance(lexer);
   char text[MAX_DELIMITER_LENGTH];
-  unsigned length = 0;
-  while (quote ? lexer->lookahead != quote && lexer->lookahead != '\n' : !is_space(lexer->lookahead)) {
-    // A NUL ends the delimiter, so that it never matches the end of the input, where the lookahead is 0 too.
-    if (lexer->lookahead == 0) break;
-    if (length < MAX_DELIMITER_LENGTH) text[length] = (char)lexer->lookahead;
-    length++;
-    advance(lexer);
-  }
-  if (quote) {
-    if (lexer->lookahead != quote) return false;
-    advance(lexer);
-  }
+  unsigned length = read_delimiter(lexer, text);
   if (length == 0) return false;
   bool semicolon = length == 1 && text[0] == ';';
   scanner->length = semicolon || length > MAX_DELIMITER_LENGTH ? 0 : (uint8_t)length;
