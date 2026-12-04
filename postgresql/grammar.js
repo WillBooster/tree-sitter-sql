@@ -7,7 +7,7 @@
 // read as a generic sequence of words, literals, operators, and parenthesized groups up to the next `;`. Rarely written
 // clauses inside structured statements are left out for size, so they yield ERROR nodes.
 
-import { commaSep, commaSep1, keyword, keywordPattern, keywords } from '../common/common.mjs';
+import { commaSep, commaSep1, keyword, keywords } from '../common/common.mjs';
 
 // The CLI injects the DSL before loading this grammar.
 const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
@@ -122,6 +122,7 @@ const parens = (rule) => seq('(', rule, ')');
 const createHead = () => seq(keyword('CREATE'), optional(seq(keyword('OR'), keyword('REPLACE'))));
 
 export default grammar({
+  caseInsensitiveKeywords: true,
   name: 'postgresql',
 
   extras: ($) => [/[ \t\n\r\f\v]+/, $.comment],
@@ -146,7 +147,7 @@ export default grammar({
   word: ($) => $.identifier,
 
   reserved: {
-    global: () => RESERVED_KEYWORDS.map(keywordPattern),
+    global: () => RESERVED_KEYWORDS.map(keyword),
     // Generic statement words, column labels, and names after `.`.
     none: () => [],
   },
@@ -880,7 +881,7 @@ export default grammar({
     // `ROWS FROM (` is one token, so that a table named rows, even with an alias starting with `from`, still parses.
     rows_from: ($) =>
       seq(
-        alias(token(seq(keywordPattern('ROWS'), /\s+/, keywordPattern('FROM'), /\s*\(/)), 'ROWS FROM ('),
+        alias(token(seq(keyword('ROWS'), /\s+/, keyword('FROM'), /\s*\(/)), 'ROWS FROM ('),
         commaSep1(seq($.function_call, optional(seq(keyword('AS'), $.column_definition_list)))),
         ')'
       ),
@@ -919,7 +920,7 @@ export default grammar({
         seq('(', ')'),
         seq(
           // One token, so that a column named grouping, such as the output of GROUPING(), still reads as a name.
-          alias(token(seq(keywordPattern('GROUPING'), /\s+/, keywordPattern('SETS'))), 'GROUPING SETS'),
+          alias(token(seq(keyword('GROUPING'), /\s+/, keyword('SETS'))), 'GROUPING SETS'),
           parens(commaSep1($._grouping_element))
         )
       ),
@@ -1061,15 +1062,7 @@ export default grammar({
     // One token, so that an expression before `WITH DATA` (`CREATE MATERIALIZED VIEW v AS SELECT a::timestamp WITH
     // DATA`) does not conflict with a type such as `TIMESTAMP WITH TIME ZONE`.
     time_zone_suffix: () =>
-      token(
-        seq(
-          choice(keywordPattern('WITH'), keywordPattern('WITHOUT')),
-          /\s+/,
-          keywordPattern('TIME'),
-          /\s+/,
-          keywordPattern('ZONE')
-        )
-      ),
+      token(seq(choice(keyword('WITH'), keyword('WITHOUT')), /\s+/, keyword('TIME'), /\s+/, keyword('ZONE'))),
 
     typed_literal: ($) =>
       prec.right(
@@ -1241,13 +1234,7 @@ export default grammar({
               alias(
                 choice(
                   $._json_options,
-                  token(
-                    seq(
-                      choice(...['NFC', 'NFD', 'NFKC', 'NFKD'].map(keywordPattern)),
-                      /\s+/,
-                      keywordPattern('NORMALIZED')
-                    )
-                  )
+                  token(seq(choice(...['NFC', 'NFD', 'NFKC', 'NFKD'].map(keyword)), /\s+/, keyword('NORMALIZED')))
                 ),
                 $.identifier
               )

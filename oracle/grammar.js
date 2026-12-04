@@ -6,7 +6,7 @@
 // units. Administrative statements and some clauses are accepted as generic token sequences instead of being parsed
 // precisely, and other rarely written clauses are left out for size, so they yield ERROR nodes.
 
-import { commaSep, commaSep1, keyword, keywordPattern, keywords } from '../common/common.mjs';
+import { commaSep, commaSep1, keyword, keywords } from '../common/common.mjs';
 
 // The CLI injects the DSL before loading this grammar.
 const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
@@ -114,6 +114,7 @@ const binary = (precedence, operand, operator) =>
 const orReplace = ($) => optional($._or_replace);
 
 export default grammar({
+  caseInsensitiveKeywords: true,
   name: 'oracle',
 
   extras: ($) => [/[\t\n\f\r ][\t\n\v\f\r ]*/, /\uFEFF/, $.comment],
@@ -140,7 +141,7 @@ export default grammar({
 
   // The set with the highest index applies where several meet, so a word that may be any word wins there.
   reserved: {
-    global: () => RESERVED.map(keywordPattern),
+    global: () => RESERVED.map(keyword),
     any_word: () => [],
   },
 
@@ -509,7 +510,7 @@ export default grammar({
         seq('(', ')'),
         seq(
           // One token, so that a column named grouping, such as the output of GROUPING(), still reads as a name.
-          alias(token(seq(keywordPattern('GROUPING'), /\s+/, keywordPattern('SETS'))), 'GROUPING SETS'),
+          alias(token(seq(keyword('GROUPING'), /\s+/, keyword('SETS'))), 'GROUPING SETS'),
           parens(commaSep1($._grouping_element))
         )
       ),
@@ -1026,11 +1027,7 @@ export default grammar({
             optional(
               alias(
                 token(
-                  seq(
-                    keywordPattern('SHARING'),
-                    /\s*=\s*/,
-                    choice(keywordPattern('METADATA'), keywordPattern('DATA'), keywordPattern('NONE'))
-                  )
+                  seq(keyword('SHARING'), /\s*=\s*/, choice(keyword('METADATA'), keyword('DATA'), keyword('NONE')))
                 ),
                 'SHARING'
               )
@@ -1081,7 +1078,7 @@ export default grammar({
         optional($._options_with_as),
         choice(
           seq(optional($._declare_section), $.block),
-          seq(keywords('CALL'), repeat($._token), ';'),
+          seq(keyword('CALL'), repeat($._token), ';'),
           seq(
             keywords('COMPOUND TRIGGER'),
             repeat($._declaration),
@@ -1403,12 +1400,7 @@ export default grammar({
         binary(
           PREC.COMPARISON,
           $._expression,
-          alias(
-            token(
-              seq(optional(seq(keywordPattern('NOT'), /\s+/)), keywordPattern('MEMBER'), /\s+/, keywordPattern('OF'))
-            ),
-            'MEMBER OF'
-          )
+          alias(token(seq(optional(seq(keyword('NOT'), /\s+/)), keyword('MEMBER'), /\s+/, keyword('OF'))), 'MEMBER OF')
         ),
         binary(
           PREC.ADDITIVE,
@@ -1416,11 +1408,11 @@ export default grammar({
           alias(
             token(
               seq(
-                keywordPattern('MULTISET'),
+                keyword('MULTISET'),
                 /\s+/,
-                choice(keywordPattern('UNION'), keywordPattern('INTERSECT'), keywordPattern('EXCEPT')),
+                choice(keyword('UNION'), keyword('INTERSECT'), keyword('EXCEPT')),
                 // A modifier ends with the space after it, so that a name such as allowed_names stays whole.
-                optional(seq(/\s+/, choice(keywordPattern('ALL'), keywordPattern('DISTINCT')), /\s/))
+                optional(seq(/\s+/, choice(keyword('ALL'), keyword('DISTINCT')), /\s/))
               )
             ),
             'MULTISET'
@@ -1531,8 +1523,7 @@ export default grammar({
     cursor_attribute: ($) => prec(PREC.POSTFIX, seq(choice($.column_reference, $.bind_variable), '%', $._word)),
 
     // The SET function of a nested table; its name and parenthesis are one token, so that SET stays a keyword elsewhere.
-    _set_call: ($) =>
-      seq(alias(token(seq(keywordPattern('SET'), /\s*\(/)), 'SET ('), field('arguments', $._expression), ')'),
+    _set_call: ($) => seq(alias(token(seq(keyword('SET'), /\s*\(/)), 'SET ('), field('arguments', $._expression), ')'),
 
     // Calls also cover collection elements, object constructors, and the special forms of built-in functions, whose
     // keyword-separated arguments are kept as tokens after the leading expression of each argument.
@@ -1594,7 +1585,7 @@ export default grammar({
         seq(keywords('WITHIN GROUP'), parens($.order_by_clause)),
         seq(keyword('KEEP'), $.token_group),
         seq(choice(keyword('IGNORE'), keyword('RESPECT')), keyword('NULLS')),
-        seq(alias(token(seq(keywordPattern('FILTER'), /\s*\(/)), 'FILTER ('), $.where_clause, ')'),
+        seq(alias(token(seq(keyword('FILTER'), /\s*\(/)), 'FILTER ('), $.where_clause, ')'),
         $.over_clause
       ),
 
@@ -1638,7 +1629,7 @@ export default grammar({
         seq(
           // An object reference, as in `REF customer_t`. One token with the space after it, so that REF does not start
           // a separate path through every type.
-          optional(alias(token(seq(keywordPattern('REF'), /\s+/)), 'REF')),
+          optional(alias(token(seq(keyword('REF'), /\s+/)), 'REF')),
           $._type_word,
           repeat(seq('.', $._type_word)),
           optional(

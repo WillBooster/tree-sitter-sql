@@ -5,11 +5,22 @@
 // MySQL 8.4 SQL grammar for real-world scripts and dumps. Queries, data manipulation, table definitions, and stored
 // programs have structured rules; other statements parse as a generic statement, a word followed by any tokens.
 
-import { commaSep, commaSep1, keyword, keywordPattern, keywords } from '../common/common.mjs';
+import { commaSep, commaSep1 } from '../common/common.mjs';
 
 // The CLI injects the DSL before loading this grammar.
 const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
+
+// With contextual reserved words, ASCII patterns generate fewer MySQL parser states than keyword literals.
+/** @param {string} word */
+const keywordPattern = (word) =>
+  new RegExp(word.replaceAll(/[A-Za-z]/g, (letter) => `[${letter.toUpperCase()}${letter.toLowerCase()}]`));
+
+/** @param {string} word */
+const keyword = (word) => alias(keywordPattern(word), word.toUpperCase());
+
+/** @param {string} phrase */
+const keywords = (phrase) => seq(...phrase.split(' ').map(keyword));
 
 // MySQL's operator precedence, lowest first.
 const PREC = {
