@@ -76,8 +76,11 @@ static unsigned read_delimiter(TSLexer *lexer, int32_t *text) {
   unsigned length = 0, bytes = 0;
   // A NUL ends the delimiter, so that it never matches the end of the input, where the lookahead is 0 too.
   while (lexer->lookahead != 0 && (quote ? lexer->lookahead != quote && lexer->lookahead != '\n' : !is_space(lexer->lookahead))) {
+    unsigned before = bytes;
     bytes += utf8_length(lexer->lookahead);
     if (bytes <= MAX_DELIMITER_LENGTH) text[length++] = lexer->lookahead;
+    // The client cuts this character's bytes, which no input character matches.
+    else if (before < MAX_DELIMITER_LENGTH) text[length++] = -1;
     advance(lexer);
   }
   if (quote) {
