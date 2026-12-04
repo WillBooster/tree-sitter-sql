@@ -322,8 +322,15 @@ static bool scan_generalized_invocation_start(TSLexer *lexer) {
   advance(lexer);
   lexer->mark_end(lexer);
   while (is_space(lexer->lookahead)) advance(lexer);
-  if (!is_identifier_start(lexer->lookahead)) return false;
-  skip_identifier_chars(lexer);
+  if (lexer->lookahead == '"') {
+    do advance(lexer);
+    while (lexer->lookahead != '"' && lexer->lookahead != '\n' && !at_eof(lexer));
+    if (lexer->lookahead != '"') return false;
+    advance(lexer);
+  } else {
+    if (!is_identifier_start(lexer->lookahead)) return false;
+    skip_identifier_chars(lexer);
+  }
   lexer->result_symbol = GENERALIZED_INVOCATION_START;
   return next_word_is(lexer, "as");
 }
