@@ -1064,7 +1064,7 @@ export default grammar({
         optional($._options_with_as),
         choice(
           seq(optional($._declare_section), $.block),
-          seq(keywords('CALL'), repeat($._token), ';'),
+          seq(keyword('CALL'), repeat($._token), ';'),
           seq(
             keywords('COMPOUND TRIGGER'),
             repeat($._declaration),

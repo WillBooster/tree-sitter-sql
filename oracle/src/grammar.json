@@ -6678,13 +6678,8 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": "CALL"
-                    }
-                  ]
+                  "type": "STRING",
+                  "value": "CALL"
                 },
                 {
                   "type": "REPEAT",
