@@ -79,8 +79,8 @@ static unsigned read_delimiter(TSLexer *lexer, int32_t *text) {
     unsigned before = bytes;
     bytes += utf8_length(lexer->lookahead);
     if (bytes <= MAX_DELIMITER_LENGTH) text[length++] = lexer->lookahead;
-    // The client cuts this character's bytes, which no input character matches.
-    else if (before < MAX_DELIMITER_LENGTH) text[length++] = -1;
+    // The client cuts this character's bytes, which no lookahead matches: the lexer reports an undecodable byte as -1.
+    else if (before < MAX_DELIMITER_LENGTH) text[length++] = INT32_MAX;
     advance(lexer);
   }
   if (quote) {
