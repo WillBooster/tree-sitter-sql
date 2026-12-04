@@ -7,7 +7,7 @@
 // and its tokenizer, src/tokenize.c, and also reject what SQLite rejects while parsing, beyond those two files (e.g. an
 // unknown join type, or ORDER BY on a SELECT before UNION).
 
-import { commaSep, commaSep1, keyword, keywordPattern, keywords } from '../common/common.mjs';
+import { commaSep, commaSep1, keyword, keywords } from '../common/common.mjs';
 
 // The CLI injects the DSL before loading this grammar.
 const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
@@ -154,6 +154,7 @@ const triggerInsert = ($, head) =>
 const triggerDelete = ($, target) => seq(keywords('DELETE FROM'), field('table', target), optional($.where_clause));
 
 export default grammar({
+  caseInsensitiveKeywords: true,
   name: 'sqlite',
 
   // A byte order mark is white space anywhere.
@@ -174,12 +175,12 @@ export default grammar({
   word: ($) => $.identifier,
 
   reserved: {
-    global: () => RESERVED.map(keywordPattern),
+    global: () => RESERVED.map(keyword),
     // `ids` in parse.y: the alias that follows an expression or a table without `AS`, a type name, or a collation.
-    ids: () => [...RESERVED, ...JOIN_KEYWORDS, 'INDEXED'].map(keywordPattern),
-    window_name: () => [...RESERVED, 'FILTER', 'INDEXED'].map(keywordPattern),
+    ids: () => [...RESERVED, ...JOIN_KEYWORDS, 'INDEXED'].map(keyword),
+    window_name: () => [...RESERVED, 'FILTER', 'INDEXED'].map(keyword),
     // `id` in parse.y: an identifier as a default value.
-    id: () => [...RESERVED, ...JOIN_KEYWORDS].map(keywordPattern),
+    id: () => [...RESERVED, ...JOIN_KEYWORDS].map(keyword),
   },
 
   supertypes: ($) => [$._statement],
