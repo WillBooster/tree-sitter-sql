@@ -11,7 +11,7 @@ import { commaSep, commaSep1 } from '../common/common.mjs';
 const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
-// Pattern tokens keep this dialect's contextual reserved-word table smaller than literal keyword tokens.
+// With contextual reserved words, ASCII patterns generate fewer MySQL parser states than keyword literals.
 /** @param {string} word */
 const keywordPattern = (word) =>
   new RegExp(word.replaceAll(/[A-Za-z]/g, (letter) => `[${letter.toUpperCase()}${letter.toLowerCase()}]`));
