@@ -18,6 +18,7 @@ enum TokenType {
   ILLEGAL_TOKEN,
   UNREACHABLE,
   JSON_OPTIONS,
+  TYPE_REFERENCE,
 };
 
 // The end of the current run of `+` and `-` characters that PostgreSQL's lexer splits into one-character operators;
@@ -322,6 +323,18 @@ static bool scan_json_options(TSLexer *lexer) {
   return found;
 }
 
+// `%TYPE` or `%ROWTYPE` after a routine's return type, with optional white space after `%`. The grammar expects it
+// nowhere else, so a cast leaves `% type` to an operator.
+static bool scan_type_reference(TSLexer *lexer) {
+  char word[16];
+  advance(lexer);
+  while (is_space(lexer->lookahead)) advance(lexer);
+  if (!read_word(lexer, word) || (strcmp(word, "type") != 0 && strcmp(word, "rowtype") != 0)) return false;
+  lexer->mark_end(lexer);
+  lexer->result_symbol = TYPE_REFERENCE;
+  return true;
+}
+
 void *tree_sitter_postgresql_external_scanner_create(void) { return ts_calloc(1, sizeof(Scanner)); }
 
 void tree_sitter_postgresql_external_scanner_destroy(void *payload) { ts_free(payload); }
@@ -344,6 +357,9 @@ bool tree_sitter_postgresql_external_scanner_scan(void *payload, TSLexer *lexer,
   while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
   if (at_eof(lexer)) return false;
   int32_t c = lexer->lookahead;
+  if (c == '%' && valid_symbols[TYPE_REFERENCE] && !valid_symbols[UNREACHABLE]) {
+    return scan_type_reference(lexer);
+  }
   if (is_op_char(c)) return scan_operator_or_comment(scanner, lexer, valid_symbols, current_byte(lexer));
   scanner->pure_pm_end = 0;
   if ((c | 0x20) == 'j' && valid_symbols[JSON_OPTIONS] && !valid_symbols[UNREACHABLE]) {

@@ -140,6 +140,7 @@ export default grammar({
     $._illegal_token,
     $._unreachable,
     $._json_options,
+    $._type_reference,
   ],
 
   word: ($) => $.identifier,
@@ -510,7 +511,11 @@ export default grammar({
     returns_clause: ($) =>
       seq(
         keyword('RETURNS'),
-        choice(seq(optional(keyword('SETOF')), $.type_name), seq(keyword('TABLE'), parens(commaSep1($.parameter))))
+        choice(
+          // `%TYPE` after a return type, which the routine's token tail would otherwise absorb.
+          prec.right(seq(optional(keyword('SETOF')), $.type_name, optional(alias($._type_reference, '%TYPE')))),
+          seq(keyword('TABLE'), parens(commaSep1($.parameter)))
+        )
       ),
 
     parameter: ($) =>
