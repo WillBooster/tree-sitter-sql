@@ -56,11 +56,19 @@ static bool scan_delimiter_command(Scanner *scanner, TSLexer *lexer) {
   }
   if (lexer->lookahead != ' ' && lexer->lookahead != '\t') return false;
   while (lexer->lookahead == ' ' || lexer->lookahead == '\t') advance(lexer);
+  // The client also takes the delimiter quoted, as in `DELIMITER '//'`, and keeps what is between the quotes.
+  int32_t quote = lexer->lookahead == '\'' || lexer->lookahead == '"' || lexer->lookahead == '`' ? lexer->lookahead : 0;
+  if (quote) advance(lexer);
   char text[MAX_DELIMITER_LENGTH];
   unsigned length = 0;
-  while (!is_space(lexer->lookahead) && !at_eof(lexer)) {
+  while (quote ? lexer->lookahead != quote && lexer->lookahead != '\n' : !is_space(lexer->lookahead)) {
+    if (at_eof(lexer)) break;
     if (length < MAX_DELIMITER_LENGTH) text[length] = (char)lexer->lookahead;
     length++;
+    advance(lexer);
+  }
+  if (quote) {
+    if (lexer->lookahead != quote) return false;
     advance(lexer);
   }
   if (length == 0) return false;
