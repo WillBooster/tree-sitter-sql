@@ -140,7 +140,6 @@ export default grammar({
     $._illegal_token,
     $._unreachable,
     $._json_options,
-    $._type_reference,
   ],
 
   word: ($) => $.identifier,
@@ -323,11 +322,8 @@ export default grammar({
         $.references_clause,
         $.deferrable_clause,
         $.collate_clause,
-        $.generated_constraint,
-        $.storage_clause
+        $.generated_constraint
       ),
-
-    storage_clause: ($) => seq(choice(keyword('STORAGE'), keyword('COMPRESSION')), choice($._name, keyword('DEFAULT'))),
 
     constraint_name: ($) => seq(keyword('CONSTRAINT'), field('name', $._name)),
 
@@ -514,10 +510,7 @@ export default grammar({
     returns_clause: ($) =>
       seq(
         keyword('RETURNS'),
-        choice(
-          prec.right(seq(optional(keyword('SETOF')), $.type_name, optional(alias($._type_reference, '%TYPE')))),
-          seq(keyword('TABLE'), parens(commaSep1($.parameter)))
-        )
+        choice(seq(optional(keyword('SETOF')), $.type_name), seq(keyword('TABLE'), parens(commaSep1($.parameter))))
       ),
 
     parameter: ($) =>
@@ -526,7 +519,6 @@ export default grammar({
         optional(field('name', $._name)),
         optional($._parameter_mode),
         field('type', $.type_name),
-        optional(alias($._type_reference, '%TYPE')),
         optional(seq(choice(keyword('DEFAULT'), '='), field('default', $._expression)))
       ),
 
@@ -750,11 +742,7 @@ export default grammar({
         repeat(choice($.limit_clause, $.offset_clause, $.fetch_clause, $.locking_clause))
       ),
 
-    _query: ($) => choice($.select_clause, $.values_clause, $.table_query, $.parenthesized_select, $.compound_query),
-
-    // `TABLE t`, short for `SELECT * FROM t`.
-    table_query: ($) =>
-      seq(keyword('TABLE'), optional(keyword('ONLY')), field('table', $.qualified_name), optional('*')),
+    _query: ($) => choice($.select_clause, $.values_clause, $.parenthesized_select, $.compound_query),
 
     parenthesized_select: ($) => parens($.select_statement),
 
@@ -774,32 +762,7 @@ export default grammar({
         optional($.column_list),
         keyword('AS'),
         optional(seq(optional(keyword('NOT')), keyword('MATERIALIZED'))),
-        parens($._dml_statement),
-        optional($.search_clause),
-        optional($.cycle_clause)
-      ),
-
-    // The traversal order of a recursive common table expression.
-    search_clause: ($) =>
-      seq(
-        keyword('SEARCH'),
-        choice(keyword('DEPTH'), keyword('BREADTH')),
-        keywords('FIRST BY'),
-        commaSep1($._name),
-        keyword('SET'),
-        $._name
-      ),
-
-    // The cycle detection of a recursive common table expression.
-    cycle_clause: ($) =>
-      seq(
-        keyword('CYCLE'),
-        commaSep1($._name),
-        keyword('SET'),
-        $._name,
-        optional(seq(keyword('TO'), $._expression, keyword('DEFAULT'), $._expression)),
-        keyword('USING'),
-        $._name
+        parens($._dml_statement)
       ),
 
     values_clause: ($) => seq(keyword('VALUES'), commaSep1($.row)),
@@ -862,8 +825,7 @@ export default grammar({
           $.parenthesized_select,
           $.parenthesized_join
         ),
-        optional($._table_alias),
-        optional($.tablesample_clause)
+        optional($._table_alias)
       ),
 
     // `ROWS FROM (` is one token, so that a table named rows, even with an alias starting with `from`, still parses.
@@ -872,14 +834,6 @@ export default grammar({
         alias(token(seq(keywordPattern('ROWS'), /\s+/, keywordPattern('FROM'), /\s*\(/)), 'ROWS FROM ('),
         commaSep1(seq($.function_call, optional(seq(keyword('AS'), $.column_definition_list)))),
         ')'
-      ),
-
-    tablesample_clause: ($) =>
-      seq(
-        keyword('TABLESAMPLE'),
-        field('method', $.qualified_name),
-        $.argument_list,
-        optional(seq(keyword('REPEATABLE'), parens($._expression)))
       ),
 
     table_reference: ($) => seq(optional(keyword('ONLY')), field('name', $.qualified_name), optional('*')),
@@ -896,22 +850,13 @@ export default grammar({
         seq(keyword('AS'), $.column_definition_list)
       ),
 
-    column_definition_list: ($) => parens(commaSep1(seq($._name, $.type_name, optional($.collate_clause)))),
+    column_definition_list: ($) => parens(commaSep1(seq($._name, $.type_name))),
 
     where_clause: ($) => seq(keyword('WHERE'), field('condition', $._expression)),
 
     group_by_clause: ($) => seq(keywords('GROUP BY'), commaSep1($._grouping_element)),
 
-    _grouping_element: ($) =>
-      choice(
-        $._expression,
-        seq('(', ')'),
-        seq(
-          // One token, so that a column named grouping, such as the output of GROUPING(), still reads as a name.
-          alias(token(seq(keywordPattern('GROUPING'), /\s+/, keywordPattern('SETS'))), 'GROUPING SETS'),
-          parens(commaSep1($._grouping_element))
-        )
-      ),
+    _grouping_element: ($) => choice($._expression, seq('(', ')')),
 
     having_clause: ($) => seq(keyword('HAVING'), field('condition', $._expression)),
 
@@ -954,7 +899,7 @@ export default grammar({
     ordering_term: ($) =>
       seq(
         field('value', $._expression),
-        optional(choice($._sort_direction, seq(keyword('USING'), choice($._operator, $.operator_invocation)))),
+        optional(choice($._sort_direction, seq(keyword('USING'), $._operator))),
         optional($._nulls_order)
       ),
 
@@ -1248,13 +1193,11 @@ export default grammar({
 
     _is_operator: () => prec.right(seq(keyword('IS'), optional(keyword('NOT')), optional(keywords('DISTINCT FROM')))),
 
-    // `ESCAPE` binds as a pattern operator, so that it applies to the pattern match before it. `OVERLAPS` compares two
-    // periods.
+    // `ESCAPE` binds as a pattern operator, so that it applies to the pattern match before it.
     _pattern_operator: () =>
       choice(
         seq(optional(keyword('NOT')), choice(keyword('IN'), keyword('LIKE'), keyword('ILIKE'), keywords('SIMILAR TO'))),
-        keyword('ESCAPE'),
-        keyword('OVERLAPS')
+        keyword('ESCAPE')
       ),
 
     _comparison_operator: () => choice('=', '<>', '!=', '<', '<=', '>', '>='),

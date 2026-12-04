@@ -1483,7 +1483,7 @@ SELECT JSON_OBJECT(RETURNING JSONB), JSON_OBJECT('id': a.id, 'flags': ARRAY[true
           (identifier))))))
 
 ================================================================================
-OVERLAPS
+OVERLAPS yields ERROR
 :language(postgresql)
 ================================================================================
 
@@ -1492,10 +1492,10 @@ SELECT (a.s, a.e) OVERLAPS (b.s, b.e) FROM a, b;
 --------------------------------------------------------------------------------
 
 (source_file
-  (select_statement
-    (select_clause
-      (select_target
-        (binary_expression
+  (ERROR
+    (select_statement
+      (select_clause
+        (select_target
           (row_expression
             (column_reference
               (identifier)
@@ -1503,17 +1503,15 @@ SELECT (a.s, a.e) OVERLAPS (b.s, b.e) FROM a, b;
             (column_reference
               (identifier)
               (identifier)))
-          (row_expression
-            (column_reference
-              (identifier)
-              (identifier))
-            (column_reference
-              (identifier)
-              (identifier)))))
-      (from_clause
-        (table_reference
-          (qualified_name
-            (identifier)))
-        (table_reference
-          (qualified_name
-            (identifier)))))))
+          (identifier))
+        (ERROR
+          (identifier)
+          (identifier))
+        (select_target
+          (column_reference
+            (identifier)
+            (identifier))))))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)))

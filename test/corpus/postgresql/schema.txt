@@ -1037,11 +1037,11 @@ CREATE OR REPLACE AGGREGATE array_accum (anycompatible) (sfunc = array_append, s
     (identifier)))
 
 ================================================================================
-Routine parameter modes, %TYPE, func_name keywords, definitions, and languages
+Routine parameter modes, func_name keywords, definitions, and languages
 :language(postgresql)
 ================================================================================
 
-CREATE FUNCTION left(blkno OUT bigint, a IN t.c%TYPE, b INOUT int, c VARIADIC int[]) RETURNS SETOF s.t.c % TYPE LANGUAGE c AS 'a'; CREATE FUNCTION s.coalesce(int) RETURNS int LANGUAGE sql RETURN $1; CREATE OPERATOR <-> (LEFTARG = int2, RIGHTARG = int2, PROCEDURE = int2_dist, COMMUTATOR = '<->', HASHES, MERGES); ALTER OPERATOR = (ltree, ltree) SET (HASHES); CREATE AGGREGATE left(x IN int) (SFUNC = f, STYPE = int, FINALFUNC_EXTRA); CREATE OR REPLACE TRUSTED PROCEDURAL LANGUAGE plperl HANDLER h INLINE i VALIDATOR v; ALTER PROCEDURAL LANGUAGE plperl OWNER TO CURRENT_USER; ALTER LARGE OBJECT 42 OWNER TO CURRENT_USER;
+CREATE FUNCTION left(blkno OUT bigint, a IN text, b INOUT int, c VARIADIC int[]) RETURNS SETOF s.t LANGUAGE c AS 'a'; CREATE FUNCTION s.coalesce(int) RETURNS int LANGUAGE sql RETURN $1; CREATE OPERATOR <-> (LEFTARG = int2, RIGHTARG = int2, PROCEDURE = int2_dist, COMMUTATOR = '<->', HASHES, MERGES); ALTER OPERATOR = (ltree, ltree) SET (HASHES); CREATE AGGREGATE left(x IN int) (SFUNC = f, STYPE = int, FINALFUNC_EXTRA); CREATE OR REPLACE TRUSTED PROCEDURAL LANGUAGE plperl HANDLER h INLINE i VALIDATOR v; ALTER PROCEDURAL LANGUAGE plperl OWNER TO CURRENT_USER; ALTER LARGE OBJECT 42 OWNER TO CURRENT_USER;
 
 --------------------------------------------------------------------------------
 
@@ -1056,7 +1056,6 @@ CREATE FUNCTION left(blkno OUT bigint, a IN t.c%TYPE, b INOUT int, c VARIADIC in
     (parameter
       (identifier)
       (type_name
-        (identifier)
         (identifier)))
     (parameter
       (identifier)
@@ -1068,7 +1067,6 @@ CREATE FUNCTION left(blkno OUT bigint, a IN t.c%TYPE, b INOUT int, c VARIADIC in
         (identifier)))
     (returns_clause
       (type_name
-        (identifier)
         (identifier)
         (identifier)))
     (identifier)
@@ -2037,12 +2035,11 @@ CREATE TABLE t (a INTERVAL DAY TO SECOND(3), b interval HOUR TO MINUTE NOT NULL)
       (not_null_constraint))))
 
 ================================================================================
-Qualified operator classes with parameters and column storage
+Qualified operator classes with parameters
 :language(postgresql)
 ================================================================================
 
 CREATE INDEX i ON t USING gist (v public.gist_trgm_ops (siglen=32));
-CREATE TABLE u (a TEXT COMPRESSION lz4 STORAGE MAIN);
 
 --------------------------------------------------------------------------------
 
@@ -2060,18 +2057,7 @@ CREATE TABLE u (a TEXT COMPRESSION lz4 STORAGE MAIN);
         (identifier))
       (generic_group
         (identifier)
-        (numeric_literal))))
-  (create_table_statement
-    (qualified_name
-      (identifier))
-    (column_definition
-      (identifier)
-      (type_name
-        (identifier))
-      (storage_clause
-        (identifier))
-      (storage_clause
-        (identifier)))))
+        (numeric_literal)))))
 
 ================================================================================
 Unlogged materialized views and named NOT NULL table constraints

@@ -181,11 +181,11 @@ SELECT * FROM a INNER JOIN b ON a.id = b.id LEFT OUTER JOIN c USING (id) RIGHT J
               (identifier))))))))
 
 ================================================================================
-ROLLUP, CUBE, and GROUPING SETS
+ROLLUP and CUBE
 :language(postgresql)
 ================================================================================
 
-SELECT a, b, GROUPING(a, b), sum(v) FROM t GROUP BY GROUPING SETS (ROLLUP (a, b), CUBE (a, b), ()) HAVING sum(v) > 0;
+SELECT a, b, GROUPING(a, b), sum(v) FROM t GROUP BY ROLLUP (a, b), CUBE (a, b), () HAVING sum(v) > 0;
 
 --------------------------------------------------------------------------------
 
@@ -373,7 +373,7 @@ ORDER BY USING operator, LIMIT, OFFSET, and FETCH WITH TIES
 :language(postgresql)
 ================================================================================
 
-SELECT a, b FROM t ORDER BY a USING < NULLS FIRST, b DESC NULLS LAST, c USING OPERATOR(pg_catalog.>) OFFSET 10 ROWS FETCH NEXT 20 ROWS WITH TIES;
+SELECT a, b FROM t ORDER BY a USING < NULLS FIRST, b DESC NULLS LAST OFFSET 10 ROWS FETCH NEXT 20 ROWS WITH TIES;
 
 --------------------------------------------------------------------------------
 
@@ -396,11 +396,6 @@ SELECT a, b FROM t ORDER BY a USING < NULLS FIRST, b DESC NULLS LAST, c USING OP
           (identifier)))
       (ordering_term
         (column_reference
-          (identifier)))
-      (ordering_term
-        (column_reference
-          (identifier))
-        (operator_invocation
           (identifier))))
     (offset_clause
       (numeric_literal))
@@ -445,11 +440,11 @@ SELECT * FROM accounts a JOIN ledgers l ON l.acc_id = a.id FOR NO KEY UPDATE OF 
         (identifier)))))
 
 ================================================================================
-Top-level VALUES and TABLE queries
+Top-level VALUES queries
 :language(postgresql)
 ================================================================================
 
-VALUES (1, 'a'), (2, 'b') ORDER BY 1 LIMIT 1; TABLE ONLY my_table ORDER BY 1; TABLE my_table * LIMIT 5;
+VALUES (1, 'a'), (2, 'b') ORDER BY 1 LIMIT 1;
 
 --------------------------------------------------------------------------------
 
@@ -466,23 +461,10 @@ VALUES (1, 'a'), (2, 'b') ORDER BY 1 LIMIT 1; TABLE ONLY my_table ORDER BY 1; TA
       (ordering_term
         (numeric_literal)))
     (limit_clause
-      (numeric_literal)))
-  (select_statement
-    (table_query
-      (qualified_name
-        (identifier)))
-    (order_by_clause
-      (ordering_term
-        (numeric_literal))))
-  (select_statement
-    (table_query
-      (qualified_name
-        (identifier)))
-    (limit_clause
       (numeric_literal))))
 
 ================================================================================
-WITH RECURSIVE with SEARCH and CYCLE
+SEARCH and CYCLE clauses of WITH RECURSIVE yield ERROR
 :language(postgresql)
 ================================================================================
 
@@ -491,7 +473,7 @@ WITH RECURSIVE t(id) AS (SELECT id FROM n UNION ALL SELECT n.id FROM n JOIN t ON
 --------------------------------------------------------------------------------
 
 (source_file
-  (select_statement
+  (ERROR
     (with_clause
       (common_table_expression
         (identifier)
@@ -526,28 +508,27 @@ WITH RECURSIVE t(id) AS (SELECT id FROM n UNION ALL SELECT n.id FROM n JOIN t ON
                       (identifier))
                     (column_reference
                       (identifier)
-                      (identifier))))))))
-        (search_clause
-          (identifier)
-          (identifier))
-        (cycle_clause
-          (identifier)
-          (identifier)
-          (identifier))))
-    (select_clause
-      (all_columns)
-      (from_clause
-        (table_reference
-          (qualified_name
-            (identifier))))
-      (where_clause
-        (unary_expression
-          (column_reference
-            (identifier)))))
-    (order_by_clause
-      (ordering_term
-        (column_reference
-          (identifier))))))
+                      (identifier))))))))))
+    (identifier)
+    (identifier)
+    (identifier))
+  (set_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)))
 
 ================================================================================
 WITH RECURSIVE materialized CTE
@@ -824,11 +805,11 @@ SELECT a, count(*) FROM t GROUP BY (); (SELECT 1 INTO TEMP tmp_a) UNION SELECT 2
           (boolean_literal))))))
 
 ================================================================================
-TABLESAMPLE and typed literals of multi-word and interval types
+Typed literals of multi-word and interval types
 :language(postgresql)
 ================================================================================
 
-SELECT TIMESTAMP WITH TIME ZONE '2020-01-01', INTERVAL '1 2' DAY TO SECOND(3) FROM t AS x TABLESAMPLE BERNOULLI (5) REPEATABLE (1);
+SELECT TIMESTAMP WITH TIME ZONE '2020-01-01', INTERVAL '1 2' DAY TO SECOND(3) FROM t AS x;
 
 --------------------------------------------------------------------------------
 
@@ -852,13 +833,7 @@ SELECT TIMESTAMP WITH TIME ZONE '2020-01-01', INTERVAL '1 2' DAY TO SECOND(3) FR
         (table_reference
           (qualified_name
             (identifier)))
-        (identifier)
-        (tablesample_clause
-          (qualified_name
-            (identifier))
-          (argument_list
-            (numeric_literal))
-          (numeric_literal))))))
+        (identifier)))))
 
 ================================================================================
 Column definition lists after record-returning functions
@@ -897,7 +872,7 @@ SELECT * FROM json_to_recordset('[]') AS x(a int, b text), f() AS (c int);
             (identifier)))))))
 
 ================================================================================
-TABLE queries
+TABLE queries yield ERROR
 :language(postgresql)
 ================================================================================
 
@@ -909,29 +884,32 @@ INSERT INTO archive TABLE public.orders;
 (source_file
   (create_table_statement
     (temporary)
+    (ERROR
+      (qualified_name
+        (quoted_identifier)))
     (qualified_name
+      (quoted_identifier)
       (quoted_identifier))
-    (select_statement
-      (table_query
-        (qualified_name
-          (quoted_identifier)
-          (quoted_identifier))))
-    (with_data))
+    (identifier)
+    (identifier)
+    (identifier))
   (insert_statement
     (qualified_name
+      (identifier)
+      (ERROR
+        (identifier)
+        (identifier))
       (identifier))
     (select_statement
-      (table_query
-        (qualified_name
-          (identifier)
-          (identifier))))))
+      (select_clause
+        (MISSING "SELECT")))))
 
 ================================================================================
-ROWS FROM with ordinality and a column collation
+ROWS FROM with ordinality
 :language(postgresql)
 ================================================================================
 
-SELECT 1 FROM ROWS FROM (jsonb_to_recordset(d."Tags") AS (name text COLLATE "C", value text)) WITH ORDINALITY AS t, rows from_source;
+SELECT 1 FROM ROWS FROM (jsonb_to_recordset(d."Tags") AS (name text, value text)) WITH ORDINALITY AS t, rows from_source;
 
 --------------------------------------------------------------------------------
 
@@ -953,9 +931,6 @@ SELECT 1 FROM ROWS FROM (jsonb_to_recordset(d."Tags") AS (name text COLLATE "C",
             (identifier)
             (type_name
               (identifier))
-            (collate_clause
-              (qualified_name
-                (quoted_identifier)))
             (identifier)
             (type_name
               (identifier))))

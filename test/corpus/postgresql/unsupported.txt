@@ -1,0 +1,175 @@
+================================================================================
+%TYPE references in routine parameters yield ERROR
+:language(postgresql)
+================================================================================
+
+CREATE FUNCTION f(a IN t.c%TYPE) RETURNS int LANGUAGE sql AS 'select 1';
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_function_statement
+    (qualified_name
+      (identifier))
+    (parameter
+      (identifier)
+      (ERROR
+        (type_name
+          (identifier)
+          (identifier)))
+      (type_name
+        (identifier)))
+    (returns_clause
+      (type_name
+        (identifier)))
+    (identifier)
+    (identifier)
+    (function_body
+      (string_literal))))
+
+================================================================================
+Column STORAGE and COMPRESSION yield ERROR
+:language(postgresql)
+================================================================================
+
+CREATE TABLE u (a TEXT COMPRESSION lz4 STORAGE MAIN);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_table_statement
+    (qualified_name
+      (identifier))
+    (column_definition
+      (identifier)
+      (ERROR
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier))
+      (type_name
+        (identifier)))))
+
+================================================================================
+GROUPING SETS yields ERROR
+:language(postgresql)
+================================================================================
+
+SELECT a, sum(v) FROM t GROUP BY GROUPING SETS ((a), ());
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_clause
+      (select_target
+        (column_reference
+          (identifier)))
+      (select_target
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (column_reference
+              (identifier)))))
+      (from_clause
+        (table_reference
+          (qualified_name
+            (identifier))))
+      (group_by_clause
+        (function_call
+          (qualified_name
+            (identifier))
+          (ERROR
+            (identifier))
+          (argument_list
+            (parenthesized_expression
+              (column_reference
+                (identifier)))
+            (parenthesized_expression
+              (column_reference
+                (MISSING identifier)))))))))
+
+================================================================================
+ORDER BY USING OPERATOR() yields ERROR
+:language(postgresql)
+================================================================================
+
+SELECT a FROM t ORDER BY a USING OPERATOR(pg_catalog.>);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_clause
+      (select_target
+        (column_reference
+          (identifier)))
+      (from_clause
+        (table_reference
+          (qualified_name
+            (identifier)))))
+    (order_by_clause
+      (ordering_term
+        (column_reference
+          (identifier)))))
+  (ERROR
+    (operator_invocation
+      (identifier))))
+
+================================================================================
+TABLESAMPLE yields ERROR
+:language(postgresql)
+================================================================================
+
+SELECT * FROM t AS x TABLESAMPLE BERNOULLI (5) REPEATABLE (1);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_clause
+      (all_columns)
+      (from_clause
+        (table_reference
+          (qualified_name
+            (identifier)))
+        (identifier)
+        (column_definition_list
+          (MISSING "(")
+          (identifier)
+          (ERROR
+            (type_name
+              (identifier)
+              (numeric_literal)))
+          (type_name
+            (identifier)
+            (numeric_literal))
+          (MISSING ")"))))))
+
+================================================================================
+COLLATE in a column definition list yields ERROR
+:language(postgresql)
+================================================================================
+
+SELECT * FROM jsonb_to_record('{}') AS x(name text COLLATE "C");
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_clause
+      (all_columns)
+      (from_clause
+        (function_call
+          (qualified_name
+            (identifier))
+          (argument_list
+            (string_literal)))
+        (identifier)
+        (column_definition_list
+          (identifier)
+          (type_name
+            (identifier))
+          (ERROR
+            (quoted_identifier)))))))
