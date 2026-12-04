@@ -67,6 +67,13 @@ static bool scan_custom_delimiter(Scanner *scanner, TSLexer *lexer, const int32_
 
 static unsigned utf8_length(int32_t c) { return c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4; }
 
+// Whether the lookahead still belongs to a delimiter argument opened by `quote` (0 when unquoted). A NUL ends it, so
+// that it never matches the end of the input, where the lookahead is 0 too.
+static bool in_delimiter(TSLexer *lexer, int32_t quote) {
+  int32_t c = lexer->lookahead;
+  return c != 0 && (quote ? c != quote && c != '\n' : !is_space(c));
+}
+
 // Reads the delimiter that a DELIMITER command sets, which the client also takes quoted, as in `DELIMITER '//'`,
 // keeping what is between the quotes; returns how many of its characters fit in the client's 15 bytes of UTF-8, or 0
 // when there is none.
@@ -74,8 +81,7 @@ static unsigned read_delimiter(TSLexer *lexer, int32_t *text) {
   int32_t quote = lexer->lookahead == '\'' || lexer->lookahead == '"' || lexer->lookahead == '`' ? lexer->lookahead : 0;
   if (quote) advance(lexer);
   unsigned length = 0, bytes = 0;
-  // A NUL ends the delimiter, so that it never matches the end of the input, where the lookahead is 0 too.
-  while (lexer->lookahead != 0 && (quote ? lexer->lookahead != quote && lexer->lookahead != '\n' : !is_space(lexer->lookahead))) {
+  for (; in_delimiter(lexer, quote); advance(lexer)) {
     unsigned before = bytes;
     bytes += utf8_length(lexer->lookahead);
     // The client compares bytes, testing a match only at the first byte of a character, so a delimiter matches by code
@@ -83,12 +89,10 @@ static unsigned read_delimiter(TSLexer *lexer, int32_t *text) {
     // value). Any other delimiter, and one whose last character the 15 bytes cut, never matches.
     bool matchable = lexer->lookahead > 0 && (length > 0 || lexer->lookahead < 0x80) && bytes <= MAX_DELIMITER_LENGTH;
     if (before < MAX_DELIMITER_LENGTH) text[length++] = matchable ? lexer->lookahead : INT32_MAX;
-    advance(lexer);
   }
-  if (quote) {
-    if (lexer->lookahead != quote) return 0;
-    advance(lexer);
-  }
+  if (!quote) return length;
+  if (lexer->lookahead != quote) return 0;
+  advance(lexer);
   return length;
 }
 
