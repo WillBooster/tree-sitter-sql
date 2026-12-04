@@ -1,0 +1,214 @@
+================================================================================
+LOG ERRORS yields ERROR
+:language(oracle)
+================================================================================
+
+INSERT INTO t VALUES (1) LOG ERRORS INTO err$_t REJECT LIMIT UNLIMITED;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (ERROR
+    (ERROR
+      (object_name
+        (identifier))
+      (values_clause
+        (numeric_literal))
+      (identifier)
+      (identifier))
+    (object_name
+      (identifier))
+    (ERROR
+      (identifier))
+    (identifier)
+    (identifier)))
+
+================================================================================
+LIKEC, LIKE2, and LIKE4 yield ERROR
+:language(oracle)
+================================================================================
+
+SELECT name FROM emp WHERE name LIKEC :pattern;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_item
+        (column_reference
+          (identifier)))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))))
+      (where_clause
+        (column_reference
+          (identifier)))))
+  (ERROR
+    (identifier)
+    (bind_variable)))
+
+================================================================================
+Aggregate FILTER clauses yield ERROR
+:language(oracle)
+================================================================================
+
+SELECT COUNT(*) FILTER (WHERE status = 'OPEN') FROM tickets;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list))
+        (identifier))
+      (ERROR)
+      (where_clause
+        (binary_expression
+          (column_reference
+            (identifier))
+          (string_literal)))))
+  (ERROR
+    (identifier)))
+
+================================================================================
+REF object types yield ERROR
+:language(oracle)
+================================================================================
+
+DECLARE
+  v_doc REF XMLType;
+BEGIN
+  NULL;
+END;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (anonymous_block
+    (variable_declaration
+      (identifier)
+      (ERROR
+        (type_name
+          (identifier)))
+      (type_name
+        (identifier)))
+    (block
+      (null_statement))))
+
+================================================================================
+RETURNING on MERGE yields ERROR
+:language(oracle)
+================================================================================
+
+MERGE INTO t USING s ON (t.id = s.id) WHEN MATCHED THEN UPDATE SET v = s.v RETURNING t.id INTO :id;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (merge_statement
+    (object_name
+      (identifier))
+    (table_reference
+      (object_name
+        (identifier)))
+    (parenthesized_expression
+      (binary_expression
+        (column_reference
+          (identifier)
+          (identifier))
+        (column_reference
+          (identifier)
+          (identifier))))
+    (merge_when_clause
+      (set_clause
+        (assignment
+          (column_reference
+            (identifier))
+          (column_reference
+            (identifier)
+            (identifier))))))
+  (ERROR
+    (identifier)
+    (identifier)
+    (bind_variable)))
+
+================================================================================
+SAMPLE and AS OF table suffixes yield ERROR
+:language(oracle)
+================================================================================
+
+SELECT * FROM sales SAMPLE BLOCK (10) SEED (42) s, t AS OF TIMESTAMP (SYSTIMESTAMP - 1);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_item)
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))
+          (identifier)))))
+  (ERROR
+    (identifier)
+    (identifier)
+    (identifier)
+    (ERROR
+      (table_reference
+        (object_name
+          (identifier))
+        (ERROR)
+        (identifier)))
+    (object_name
+      (identifier)))
+  (ERROR))
+
+================================================================================
+GROUPING SETS yields ERROR
+:language(oracle)
+================================================================================
+
+SELECT a, SUM(v) FROM t GROUP BY GROUPING SETS ((a), ());
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))))))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))))
+      (group_by_clause
+        (function_call
+          (column_reference
+            (identifier))
+          (ERROR
+            (identifier))
+          (argument_list
+            (argument
+              (parenthesized_expression
+                (column_reference
+                  (identifier))))
+            (argument
+              (parenthesized_expression
+                (column_reference
+                  (MISSING identifier))))))))))

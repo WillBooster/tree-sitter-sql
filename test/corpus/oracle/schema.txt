@@ -935,7 +935,7 @@ DROP DIMENSION IF EXISTS customers_dim;
     (identifier)))
 
 ================================================================================
-Compound DML trigger
+Compound DML triggers yield ERROR
 :language(oracle)
 ================================================================================
 
@@ -967,22 +967,27 @@ END trg_emp_compound;
     (identifier)
     (identifier)
     (identifier)
-    (variable_declaration
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal)
+    (ERROR
       (identifier)
-      (type_name
-        (identifier))
-      (numeric_literal))
-    (timing_point_section
-      (identifier)
+      (identifier))
+    (block
       (assignment_statement
         (column_reference
           (identifier))
         (numeric_literal))
-      (identifier)
-      (identifier))
-    (timing_point_section
-      (identifier)
-      (identifier)
+      (ERROR
+        (identifier))
+      (identifier)))
+  (ERROR
+    (identifier)
+    (identifier))
+  (anonymous_block
+    (block
       (assignment_statement
         (column_reference
           (identifier))
@@ -990,10 +995,10 @@ END trg_emp_compound;
           (column_reference
             (identifier))
           (numeric_literal)))
-      (identifier)
-      (identifier)
-      (identifier))
-    (identifier)))
+      (ERROR
+        (identifier)
+        (identifier))
+      (identifier))))
 
 ================================================================================
 Default expressions followed by NOT NULL

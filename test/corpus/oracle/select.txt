@@ -290,13 +290,13 @@ START WITH mgr_id IS NULL;
           (null))))))
 
 ================================================================================
-GROUP BY ROLLUP, CUBE, GROUPING SETS, (), a column named grouping, and HAVING
+GROUP BY ROLLUP, CUBE, (), a column named grouping, and HAVING
 :language(oracle)
 ================================================================================
 
 SELECT dept_id, job_id, SUM(sal) OVER (PARTITION BY dept_id ORDER BY job_id)
 FROM emp
-GROUP BY GROUPING SETS (ROLLUP (dept_id, job_id), CUBE (dept_id), ())
+GROUP BY ROLLUP (dept_id, job_id), CUBE (dept_id), ()
 HAVING SUM(sal) > 1000;
 SELECT grouping, COUNT(*) FROM r GROUP BY grouping;
 SELECT COUNT(*) FROM book GROUP BY ();
@@ -514,7 +514,7 @@ begin NULLS FIRST;
             (identifier)))))))
 
 ================================================================================
-Partition-extended tables
+Partition-extended tables in queries yield ERROR
 :language(oracle)
 ================================================================================
 
@@ -532,53 +532,26 @@ SELECT a FROM t PARTITION (p1), u PARTITION FOR (2020) x;
         (table_reference
           (object_name
             (identifier))
-          (partition_extension
-            (expression_list
-              (column_reference
-                (identifier)))))
+          (identifier))
+        (ERROR
+          (identifier))
         (table_reference
           (object_name
             (identifier))
-          (partition_extension
-            (expression_list
-              (numeric_literal)))
-          (identifier))))))
+          (identifier)))))
+  (ERROR
+    (identifier)))
 
 ================================================================================
-Sampled and flashback tables, and aliases named like table suffixes
+Tables aliased sample and partition
 :language(oracle)
 ================================================================================
 
-SELECT * FROM sales PARTITION (p) SAMPLE BLOCK (10) SEED (42) s, t AS OF TIMESTAMP (SYSTIMESTAMP - 1);
 SELECT a FROM t sample, u partition WHERE 1 = 1;
 
 --------------------------------------------------------------------------------
 
 (source_file
-  (select_statement
-    (select_core
-      (select_item)
-      (from_clause
-        (table_reference
-          (object_name
-            (identifier))
-          (partition_extension
-            (expression_list
-              (column_reference
-                (identifier))))
-          (sample_clause
-            (numeric_literal)
-            (numeric_literal))
-          (identifier))
-        (table_reference
-          (object_name
-            (identifier))
-          (flashback_query_clause
-            (parenthesized_expression
-              (binary_expression
-                (column_reference
-                  (identifier))
-                (numeric_literal))))))))
   (select_statement
     (select_core
       (select_item
@@ -599,7 +572,7 @@ SELECT a FROM t sample, u partition WHERE 1 = 1;
           (numeric_literal))))))
 
 ================================================================================
-PIVOT and UNPIVOT kept as tokens
+PIVOT and UNPIVOT yield ERROR
 :language(oracle)
 ================================================================================
 
@@ -618,40 +591,34 @@ SELECT d.id FROM dept d JOIN sales PIVOT (SUM(amount) FOR quarter IN ('Q1' AS q1
           (identifier)
           (identifier)))
       (from_clause
-        (pivot_table
-          (subquery
-            (select_statement
-              (select_core
-                (select_item
-                  (column_reference
-                    (identifier)))
-                (select_item
-                  (column_reference
-                    (identifier)))
-                (from_clause
-                  (table_reference
-                    (object_name
-                      (identifier)))))))
-          (identifier)
-          (pivot_clause
-            (token_group
-              (identifier)
-              (token_group
-                (identifier)
-                (identifier))
-              (identifier)
-              (identifier)
-              (identifier)
-              (token_group
-                (string_literal)
-                (identifier)
-                (identifier))))
-          (identifier)))))
+        (subquery
+          (select_statement
+            (select_core
+              (select_item
+                (column_reference
+                  (identifier)))
+              (select_item
+                (column_reference
+                  (identifier)))
+              (from_clause
+                (table_reference
+                  (object_name
+                    (identifier)))))))
+        (identifier))))
+  (ERROR
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (identifier))
   (select_statement
     (select_core
       (select_item)
       (from_clause
-        (pivot_table
+        (ERROR
           (function_call
             (identifier)
             (argument_list
@@ -660,16 +627,22 @@ SELECT d.id FROM dept d JOIN sales PIVOT (SUM(amount) FOR quarter IN ('Q1' AS q1
                   (column_reference
                     (identifier))
                   (argument_list)))))
-          (pivot_clause
-            (token_group
-              (identifier)
+          (identifier)
+          (identifier))
+        (function_call
+          (object_name
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
               (identifier)
               (identifier)
               (identifier)
               (token_group
                 (identifier)
-                (identifier))))
-          (identifier)))))
+                (identifier)))))
+        (identifier))))
   (select_statement
     (select_core
       (select_item
@@ -693,23 +666,27 @@ SELECT d.id FROM dept d JOIN sales PIVOT (SUM(amount) FOR quarter IN ('Q1' AS q1
             (object_name
               (identifier))
             (identifier))
-          (pivot_table
+          (ERROR
             (table_reference
               (object_name
-                (identifier)))
-            (pivot_clause
-              (token_group
-                (identifier)
-                (token_group
+                (identifier))
+              (identifier))
+            (ERROR
+              (function_call
+                (object_name
                   (identifier))
-                (identifier)
-                (identifier)
-                (identifier)
-                (token_group
-                  (string_literal)
-                  (identifier)
-                  (identifier))))
-            (identifier))
+                (argument_list
+                  (argument
+                    (column_reference
+                      (identifier)))))
+              (identifier)
+              (string_literal))
+            (table_reference
+              (object_name
+                (identifier))))
+          (table_reference
+            (object_name
+              (identifier)))
           (binary_expression
             (column_reference
               (identifier)
@@ -719,7 +696,7 @@ SELECT d.id FROM dept d JOIN sales PIVOT (SUM(amount) FOR quarter IN ('Q1' AS q1
               (identifier))))))))
 
 ================================================================================
-WITH function before a common table expression
+PL/SQL functions in a WITH clause yield ERROR
 :language(oracle)
 ================================================================================
 
@@ -730,25 +707,19 @@ WITH FUNCTION f(p NUMBER) RETURN VARCHAR2 IS BEGIN RETURN TO_CHAR(p); END; t AS 
 (source_file
   (select_statement
     (with_clause
-      (subprogram_definition
-        (object_name
+      (ERROR
+        (identifier)
+        (ERROR
           (identifier))
-        (parameter_list
-          (parameter
-            (identifier)
-            (type_name
-              (identifier))))
-        (type_name
+        (column_list
+          (ERROR
+            (identifier))
           (identifier))
-        (block
-          (return_statement
-            (function_call
-              (column_reference
-                (identifier))
-              (argument_list
-                (argument
-                  (column_reference
-                    (identifier))))))))
+        (identifier)
+        (identifier)
+        (column_list
+          (identifier))
+        (identifier))
       (common_table_expression
         (identifier)
         (select_statement
@@ -775,7 +746,7 @@ WITH FUNCTION f(p NUMBER) RETURN VARCHAR2 IS BEGIN RETURN TO_CHAR(p); END; t AS 
             (identifier)))))))
 
 ================================================================================
-Recursive WITH with SEARCH and CYCLE
+SEARCH and CYCLE clauses of recursive WITH yield ERROR
 :language(oracle)
 ================================================================================
 
@@ -784,7 +755,7 @@ WITH t (id, parent) AS (SELECT id, parent FROM n UNION ALL SELECT n.id, n.parent
 --------------------------------------------------------------------------------
 
 (source_file
-  (select_statement
+  (ERROR
     (with_clause
       (common_table_expression
         (identifier)
@@ -827,24 +798,23 @@ WITH t (id, parent) AS (SELECT id, parent FROM n UNION ALL SELECT n.id, n.parent
                       (identifier))
                     (column_reference
                       (identifier)
-                      (identifier))))))))
-        (search_clause
-          (ordering_term
-            (column_reference
-              (identifier)))
-          (identifier))
-        (cycle_clause
-          (identifier)
-          (identifier)
-          (numeric_literal)
-          (numeric_literal))))
-    (select_core
-      (select_item)
-      (from_clause
-        (table_reference
-          (object_name
-            (identifier)))))
-    (order_by_clause
-      (ordering_term
-        (column_reference
-          (identifier))))))
+                      (identifier))))))))))
+    (identifier)
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (numeric_literal)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)))

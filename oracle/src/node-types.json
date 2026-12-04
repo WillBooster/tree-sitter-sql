@@ -120,10 +120,6 @@
           "named": true
         },
         {
-          "type": "inquiry_directive",
-          "named": true
-        },
-        {
           "type": "numeric_literal",
           "named": true
         },
@@ -164,10 +160,6 @@
       "types": [
         {
           "type": "block",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -252,15 +244,7 @@
             "named": true
           },
           {
-            "type": "collate_expression",
-            "named": true
-          },
-          {
             "type": "column_reference",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -277,10 +261,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -367,15 +347,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -396,10 +368,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -486,10 +454,6 @@
           "named": true
         },
         {
-          "type": "inquiry_directive",
-          "named": true
-        },
-        {
           "type": "numeric_literal",
           "named": true
         },
@@ -571,15 +535,7 @@
             "named": true
           },
           {
-            "type": "collate_expression",
-            "named": true
-          },
-          {
             "type": "column_reference",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -600,10 +556,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -713,15 +665,7 @@
             "named": true
           },
           {
-            "type": "collate_expression",
-            "named": true
-          },
-          {
             "type": "column_reference",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -738,10 +682,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -829,15 +769,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -854,10 +786,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -944,15 +872,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -969,10 +889,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -1059,15 +975,7 @@
             "named": true
           },
           {
-            "type": "collate_expression",
-            "named": true
-          },
-          {
             "type": "column_reference",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -1084,10 +992,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -1197,14 +1101,6 @@
             "named": false
           },
           {
-            "type": "MEMBER OF",
-            "named": false
-          },
-          {
-            "type": "MULTISET",
-            "named": false
-          },
-          {
             "type": "OR",
             "named": false
           },
@@ -1251,15 +1147,7 @@
             "named": true
           },
           {
-            "type": "collate_expression",
-            "named": true
-          },
-          {
             "type": "column_reference",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -1276,10 +1164,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -1364,10 +1248,6 @@
         },
         {
           "type": "close_statement",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -1530,15 +1410,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -1555,10 +1427,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -1649,15 +1517,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -1682,10 +1542,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -1775,129 +1631,6 @@
     }
   },
   {
-    "type": "collate_expression",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "at_time_zone_expression",
-          "named": true
-        },
-        {
-          "type": "between_expression",
-          "named": true
-        },
-        {
-          "type": "binary_expression",
-          "named": true
-        },
-        {
-          "type": "bind_variable",
-          "named": true
-        },
-        {
-          "type": "boolean_literal",
-          "named": true
-        },
-        {
-          "type": "case_expression",
-          "named": true
-        },
-        {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
-          "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
-          "named": true
-        },
-        {
-          "type": "cursor_attribute",
-          "named": true
-        },
-        {
-          "type": "exists_expression",
-          "named": true
-        },
-        {
-          "type": "function_call",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
-          "named": true
-        },
-        {
-          "type": "interval_literal",
-          "named": true
-        },
-        {
-          "type": "is_expression",
-          "named": true
-        },
-        {
-          "type": "like_expression",
-          "named": true
-        },
-        {
-          "type": "member_expression",
-          "named": true
-        },
-        {
-          "type": "null",
-          "named": true
-        },
-        {
-          "type": "numeric_literal",
-          "named": true
-        },
-        {
-          "type": "outer_join_column",
-          "named": true
-        },
-        {
-          "type": "parenthesized_expression",
-          "named": true
-        },
-        {
-          "type": "quoted_identifier",
-          "named": true
-        },
-        {
-          "type": "string_literal",
-          "named": true
-        },
-        {
-          "type": "subquery",
-          "named": true
-        },
-        {
-          "type": "typed_literal",
-          "named": true
-        },
-        {
-          "type": "unary_expression",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "column_definition",
     "named": true,
     "fields": {
@@ -1955,15 +1688,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -1984,10 +1709,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -2155,14 +1876,6 @@
           "named": true
         },
         {
-          "type": "cycle_clause",
-          "named": true
-        },
-        {
-          "type": "search_clause",
-          "named": true
-        },
-        {
           "type": "select_statement",
           "named": true
         }
@@ -2238,53 +1951,6 @@
     }
   },
   {
-    "type": "conditional_compilation",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "bind_variable",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
-          "named": true
-        },
-        {
-          "type": "numeric_literal",
-          "named": true
-        },
-        {
-          "type": "quoted_identifier",
-          "named": true
-        },
-        {
-          "type": "size_literal",
-          "named": true
-        },
-        {
-          "type": "string_literal",
-          "named": true
-        },
-        {
-          "type": "token_group",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "continue_statement",
     "named": true,
     "fields": {},
@@ -2317,15 +1983,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -2346,10 +2004,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -2449,10 +2103,6 @@
           "named": true
         },
         {
-          "type": "inquiry_directive",
-          "named": true
-        },
-        {
           "type": "numeric_literal",
           "named": true
         },
@@ -2523,10 +2173,6 @@
           "named": true
         },
         {
-          "type": "conditional_compilation",
-          "named": true
-        },
-        {
           "type": "continue_statement",
           "named": true
         },
@@ -2580,10 +2226,6 @@
         },
         {
           "type": "if_statement",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -2711,10 +2353,6 @@
           "named": true
         },
         {
-          "type": "conditional_compilation",
-          "named": true
-        },
-        {
           "type": "cursor_declaration",
           "named": true
         },
@@ -2728,10 +2366,6 @@
         },
         {
           "type": "if_not_exists",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -2813,10 +2447,6 @@
           "named": true
         },
         {
-          "type": "inquiry_directive",
-          "named": true
-        },
-        {
           "type": "numeric_literal",
           "named": true
         },
@@ -2875,10 +2505,6 @@
           "named": true
         },
         {
-          "type": "conditional_compilation",
-          "named": true
-        },
-        {
           "type": "cursor_declaration",
           "named": true
         },
@@ -2892,10 +2518,6 @@
         },
         {
           "type": "if_not_exists",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -2924,10 +2546,6 @@
         },
         {
           "type": "subprogram_definition",
-          "named": true
-        },
-        {
-          "type": "timing_point_section",
           "named": true
         },
         {
@@ -3015,10 +2633,6 @@
           "named": true
         },
         {
-          "type": "inquiry_directive",
-          "named": true
-        },
-        {
           "type": "numeric_literal",
           "named": true
         },
@@ -3074,10 +2688,6 @@
         },
         {
           "type": "if_not_exists",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -3188,33 +2798,6 @@
     }
   },
   {
-    "type": "cycle_clause",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "numeric_literal",
-          "named": true
-        },
-        {
-          "type": "quoted_identifier",
-          "named": true
-        },
-        {
-          "type": "string_literal",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "delete_statement",
     "named": true,
     "fields": {
@@ -3280,10 +2863,6 @@
           "named": true
         },
         {
-          "type": "error_logging_clause",
-          "named": true
-        },
-        {
           "type": "from_clause",
           "named": true
         },
@@ -3327,10 +2906,6 @@
         },
         {
           "type": "if_exists",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -3382,10 +2957,6 @@
         },
         {
           "type": "close_statement",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -3524,15 +3095,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -3585,10 +3148,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -3687,37 +3246,6 @@
     }
   },
   {
-    "type": "error_logging_clause",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "numeric_literal",
-          "named": true
-        },
-        {
-          "type": "quoted_identifier",
-          "named": true
-        },
-        {
-          "type": "string_literal",
-          "named": true
-        },
-        {
-          "type": "token_group",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "exception_declaration",
     "named": true,
     "fields": {
@@ -3763,10 +3291,6 @@
         },
         {
           "type": "close_statement",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -3908,15 +3432,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -3933,10 +3449,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -4038,15 +3550,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -4067,10 +3571,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -4161,15 +3661,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -4186,10 +3678,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -4276,15 +3764,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -4301,10 +3781,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -4391,15 +3867,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -4416,10 +3884,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -4428,121 +3892,6 @@
         },
         {
           "type": "into_clause",
-          "named": true
-        },
-        {
-          "type": "is_expression",
-          "named": true
-        },
-        {
-          "type": "like_expression",
-          "named": true
-        },
-        {
-          "type": "member_expression",
-          "named": true
-        },
-        {
-          "type": "null",
-          "named": true
-        },
-        {
-          "type": "numeric_literal",
-          "named": true
-        },
-        {
-          "type": "outer_join_column",
-          "named": true
-        },
-        {
-          "type": "parenthesized_expression",
-          "named": true
-        },
-        {
-          "type": "string_literal",
-          "named": true
-        },
-        {
-          "type": "subquery",
-          "named": true
-        },
-        {
-          "type": "typed_literal",
-          "named": true
-        },
-        {
-          "type": "unary_expression",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "flashback_query_clause",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "at_time_zone_expression",
-          "named": true
-        },
-        {
-          "type": "between_expression",
-          "named": true
-        },
-        {
-          "type": "binary_expression",
-          "named": true
-        },
-        {
-          "type": "bind_variable",
-          "named": true
-        },
-        {
-          "type": "boolean_literal",
-          "named": true
-        },
-        {
-          "type": "case_expression",
-          "named": true
-        },
-        {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
-          "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
-          "named": true
-        },
-        {
-          "type": "cursor_attribute",
-          "named": true
-        },
-        {
-          "type": "exists_expression",
-          "named": true
-        },
-        {
-          "type": "function_call",
-          "named": true
-        },
-        {
-          "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
-          "named": true
-        },
-        {
-          "type": "interval_literal",
           "named": true
         },
         {
@@ -4625,15 +3974,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -4650,10 +3991,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -4740,15 +4077,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -4777,10 +4106,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -4890,10 +4215,6 @@
           "named": true
         },
         {
-          "type": "pivot_table",
-          "named": true
-        },
-        {
           "type": "subquery",
           "named": true
         },
@@ -4915,116 +4236,12 @@
           {
             "type": "argument_list",
             "named": true
-          },
-          {
-            "type": "at_time_zone_expression",
-            "named": true
-          },
-          {
-            "type": "between_expression",
-            "named": true
-          },
-          {
-            "type": "binary_expression",
-            "named": true
-          },
-          {
-            "type": "bind_variable",
-            "named": true
-          },
-          {
-            "type": "boolean_literal",
-            "named": true
-          },
-          {
-            "type": "case_expression",
-            "named": true
-          },
-          {
-            "type": "collate_expression",
-            "named": true
-          },
-          {
-            "type": "column_reference",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation",
-            "named": true
-          },
-          {
-            "type": "cursor_attribute",
-            "named": true
-          },
-          {
-            "type": "exists_expression",
-            "named": true
-          },
-          {
-            "type": "function_call",
-            "named": true
-          },
-          {
-            "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "inquiry_directive",
-            "named": true
-          },
-          {
-            "type": "interval_literal",
-            "named": true
-          },
-          {
-            "type": "is_expression",
-            "named": true
-          },
-          {
-            "type": "like_expression",
-            "named": true
-          },
-          {
-            "type": "member_expression",
-            "named": true
-          },
-          {
-            "type": "null",
-            "named": true
-          },
-          {
-            "type": "numeric_literal",
-            "named": true
-          },
-          {
-            "type": "outer_join_column",
-            "named": true
-          },
-          {
-            "type": "parenthesized_expression",
-            "named": true
-          },
-          {
-            "type": "string_literal",
-            "named": true
-          },
-          {
-            "type": "subquery",
-            "named": true
-          },
-          {
-            "type": "typed_literal",
-            "named": true
-          },
-          {
-            "type": "unary_expression",
-            "named": true
           }
         ]
       },
       "function": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "column_reference",
@@ -5072,10 +4289,6 @@
         {
           "type": "token_group",
           "named": true
-        },
-        {
-          "type": "where_clause",
-          "named": true
         }
       ]
     }
@@ -5094,10 +4307,6 @@
         },
         {
           "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -5175,15 +4384,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -5200,10 +4401,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -5290,15 +4487,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -5315,10 +4504,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -5405,15 +4590,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -5430,10 +4607,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -5550,15 +4723,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -5619,10 +4784,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -5753,15 +4914,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -5782,10 +4935,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -5925,10 +5074,6 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_list",
           "named": true
         },
@@ -5937,15 +5082,7 @@
           "named": true
         },
         {
-          "type": "conditional_compilation",
-          "named": true
-        },
-        {
           "type": "cursor_attribute",
-          "named": true
-        },
-        {
-          "type": "error_logging_clause",
           "named": true
         },
         {
@@ -5958,10 +5095,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -6083,15 +5216,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -6108,10 +5233,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -6198,15 +5319,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -6227,10 +5340,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -6335,15 +5444,7 @@
             "named": true
           },
           {
-            "type": "collate_expression",
-            "named": true
-          },
-          {
             "type": "column_reference",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -6360,10 +5461,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -6445,10 +5542,6 @@
             "named": true
           },
           {
-            "type": "pivot_table",
-            "named": true
-          },
-          {
             "type": "quoted_identifier",
             "named": true
           },
@@ -6488,10 +5581,6 @@
           },
           {
             "type": "join",
-            "named": true
-          },
-          {
-            "type": "pivot_table",
             "named": true
           },
           {
@@ -6572,15 +5661,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -6597,10 +5678,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -6707,15 +5784,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -6772,10 +5841,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -6913,10 +5978,6 @@
           "named": true
         },
         {
-          "type": "inquiry_directive",
-          "named": true
-        },
-        {
           "type": "numeric_literal",
           "named": true
         },
@@ -7028,15 +6089,7 @@
             "named": true
           },
           {
-            "type": "collate_expression",
-            "named": true
-          },
-          {
             "type": "column_reference",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -7053,10 +6106,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -7138,10 +6187,6 @@
             "named": true
           },
           {
-            "type": "pivot_table",
-            "named": true
-          },
-          {
             "type": "quoted_identifier",
             "named": true
           },
@@ -7199,15 +6244,7 @@
       "required": true,
       "types": [
         {
-          "type": "error_logging_clause",
-          "named": true
-        },
-        {
           "type": "merge_when_clause",
-          "named": true
-        },
-        {
-          "type": "returning_clause",
           "named": true
         }
       ]
@@ -7307,15 +6344,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -7332,10 +6361,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -7422,15 +6447,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -7447,10 +6464,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -7556,15 +6569,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -7581,10 +6586,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -7709,15 +6710,7 @@
             "named": true
           },
           {
-            "type": "collate_expression",
-            "named": true
-          },
-          {
             "type": "column_reference",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -7734,10 +6727,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -7864,15 +6853,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -7889,10 +6870,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -7994,15 +6971,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -8019,10 +6988,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -8077,71 +7042,6 @@
     }
   },
   {
-    "type": "pivot_clause",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "token_group",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "pivot_table",
-    "named": true,
-    "fields": {
-      "alias": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "quoted_identifier",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "function_call",
-          "named": true
-        },
-        {
-          "type": "join",
-          "named": true
-        },
-        {
-          "type": "pivot_clause",
-          "named": true
-        },
-        {
-          "type": "pivot_table",
-          "named": true
-        },
-        {
-          "type": "subquery",
-          "named": true
-        },
-        {
-          "type": "table_reference",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "pragma",
     "named": true,
     "fields": {},
@@ -8155,10 +7055,6 @@
         },
         {
           "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -8281,15 +7177,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -8306,10 +7194,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -8396,15 +7280,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -8421,10 +7297,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -8473,144 +7345,6 @@
         },
         {
           "type": "unary_expression",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "sample_clause",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "at_time_zone_expression",
-          "named": true
-        },
-        {
-          "type": "between_expression",
-          "named": true
-        },
-        {
-          "type": "binary_expression",
-          "named": true
-        },
-        {
-          "type": "bind_variable",
-          "named": true
-        },
-        {
-          "type": "boolean_literal",
-          "named": true
-        },
-        {
-          "type": "case_expression",
-          "named": true
-        },
-        {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
-          "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
-          "named": true
-        },
-        {
-          "type": "cursor_attribute",
-          "named": true
-        },
-        {
-          "type": "exists_expression",
-          "named": true
-        },
-        {
-          "type": "function_call",
-          "named": true
-        },
-        {
-          "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
-          "named": true
-        },
-        {
-          "type": "interval_literal",
-          "named": true
-        },
-        {
-          "type": "is_expression",
-          "named": true
-        },
-        {
-          "type": "like_expression",
-          "named": true
-        },
-        {
-          "type": "member_expression",
-          "named": true
-        },
-        {
-          "type": "null",
-          "named": true
-        },
-        {
-          "type": "numeric_literal",
-          "named": true
-        },
-        {
-          "type": "outer_join_column",
-          "named": true
-        },
-        {
-          "type": "parenthesized_expression",
-          "named": true
-        },
-        {
-          "type": "string_literal",
-          "named": true
-        },
-        {
-          "type": "subquery",
-          "named": true
-        },
-        {
-          "type": "typed_literal",
-          "named": true
-        },
-        {
-          "type": "unary_expression",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "search_clause",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "ordering_term",
-          "named": true
-        },
-        {
-          "type": "quoted_identifier",
           "named": true
         }
       ]
@@ -8702,15 +7436,7 @@
             "named": true
           },
           {
-            "type": "collate_expression",
-            "named": true
-          },
-          {
             "type": "column_reference",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -8727,10 +7453,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -8931,10 +7653,6 @@
           "named": true
         },
         {
-          "type": "inquiry_directive",
-          "named": true
-        },
-        {
           "type": "numeric_literal",
           "named": true
         },
@@ -8999,10 +7717,6 @@
           "named": true
         },
         {
-          "type": "conditional_compilation",
-          "named": true
-        },
-        {
           "type": "cursor_declaration",
           "named": true
         },
@@ -9016,10 +7730,6 @@
         },
         {
           "type": "if_not_exists",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -9132,19 +7842,11 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_list",
           "named": true
         },
         {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -9165,10 +7867,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -9287,146 +7985,11 @@
       "required": false,
       "types": [
         {
-          "type": "flashback_query_clause",
-          "named": true
-        },
-        {
           "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "partition_extension",
           "named": true
         },
         {
           "type": "quoted_identifier",
-          "named": true
-        },
-        {
-          "type": "sample_clause",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "timing_point_section",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "anonymous_block",
-          "named": true
-        },
-        {
-          "type": "assignment_statement",
-          "named": true
-        },
-        {
-          "type": "call_statement",
-          "named": true
-        },
-        {
-          "type": "case_statement",
-          "named": true
-        },
-        {
-          "type": "close_statement",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
-          "named": true
-        },
-        {
-          "type": "continue_statement",
-          "named": true
-        },
-        {
-          "type": "delete_statement",
-          "named": true
-        },
-        {
-          "type": "exception_section",
-          "named": true
-        },
-        {
-          "type": "execute_immediate_statement",
-          "named": true
-        },
-        {
-          "type": "exit_statement",
-          "named": true
-        },
-        {
-          "type": "fetch_statement",
-          "named": true
-        },
-        {
-          "type": "forall_statement",
-          "named": true
-        },
-        {
-          "type": "generic_statement",
-          "named": true
-        },
-        {
-          "type": "goto_statement",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "if_statement",
-          "named": true
-        },
-        {
-          "type": "insert_statement",
-          "named": true
-        },
-        {
-          "type": "label",
-          "named": true
-        },
-        {
-          "type": "loop_statement",
-          "named": true
-        },
-        {
-          "type": "merge_statement",
-          "named": true
-        },
-        {
-          "type": "null_statement",
-          "named": true
-        },
-        {
-          "type": "open_statement",
-          "named": true
-        },
-        {
-          "type": "pipe_row_statement",
-          "named": true
-        },
-        {
-          "type": "raise_statement",
-          "named": true
-        },
-        {
-          "type": "return_statement",
-          "named": true
-        },
-        {
-          "type": "select_statement",
-          "named": true
-        },
-        {
-          "type": "update_statement",
           "named": true
         }
       ]
@@ -9446,10 +8009,6 @@
         },
         {
           "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -9489,10 +8048,6 @@
         },
         {
           "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -9547,10 +8102,6 @@
         },
         {
           "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -9658,15 +8209,7 @@
             "named": true
           },
           {
-            "type": "collate_expression",
-            "named": true
-          },
-          {
             "type": "column_reference",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -9683,10 +8226,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -9833,10 +8372,6 @@
           "named": true
         },
         {
-          "type": "error_logging_clause",
-          "named": true
-        },
-        {
           "type": "from_clause",
           "named": true
         },
@@ -9888,15 +8423,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -9917,10 +8444,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -10031,15 +8554,7 @@
             "named": true
           },
           {
-            "type": "collate_expression",
-            "named": true
-          },
-          {
             "type": "column_reference",
-            "named": true
-          },
-          {
-            "type": "conditional_compilation",
             "named": true
           },
           {
@@ -10056,10 +8571,6 @@
           },
           {
             "type": "in_expression",
-            "named": true
-          },
-          {
-            "type": "inquiry_directive",
             "named": true
           },
           {
@@ -10167,15 +8678,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -10228,10 +8731,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -10362,15 +8861,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -10387,10 +8878,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -10477,15 +8964,7 @@
           "named": true
         },
         {
-          "type": "collate_expression",
-          "named": true
-        },
-        {
           "type": "column_reference",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -10506,10 +8985,6 @@
         },
         {
           "type": "in_expression",
-          "named": true
-        },
-        {
-          "type": "inquiry_directive",
           "named": true
         },
         {
@@ -10589,10 +9064,6 @@
       "types": [
         {
           "type": "common_table_expression",
-          "named": true
-        },
-        {
-          "type": "subprogram_definition",
           "named": true
         }
       ]
@@ -10711,10 +9182,6 @@
     "named": false
   },
   {
-    "type": "AFTER",
-    "named": false
-  },
-  {
     "type": "ALL",
     "named": false
   },
@@ -10763,10 +9230,6 @@
     "named": false
   },
   {
-    "type": "BEFORE",
-    "named": false
-  },
-  {
     "type": "BEGIN",
     "named": false
   },
@@ -10779,15 +9242,7 @@
     "named": false
   },
   {
-    "type": "BLOCK",
-    "named": false
-  },
-  {
     "type": "BODY",
-    "named": false
-  },
-  {
-    "type": "BREADTH",
     "named": false
   },
   {
@@ -10835,10 +9290,6 @@
     "named": false
   },
   {
-    "type": "COMPOUND",
-    "named": false
-  },
-  {
     "type": "CONNECT",
     "named": false
   },
@@ -10875,10 +9326,6 @@
     "named": false
   },
   {
-    "type": "CYCLE",
-    "named": false
-  },
-  {
     "type": "DAY",
     "named": false
   },
@@ -10892,10 +9339,6 @@
   },
   {
     "type": "DELETE",
-    "named": false
-  },
-  {
-    "type": "DEPTH",
     "named": false
   },
   {
@@ -10939,10 +9382,6 @@
     "named": false
   },
   {
-    "type": "ERRORS",
-    "named": false
-  },
-  {
     "type": "ESCAPE",
     "named": false
   },
@@ -10956,10 +9395,6 @@
   },
   {
     "type": "EXCEPTIONS",
-    "named": false
-  },
-  {
-    "type": "EXCLUDE",
     "named": false
   },
   {
@@ -10988,10 +9423,6 @@
   },
   {
     "type": "FETCH",
-    "named": false
-  },
-  {
-    "type": "FILTER (",
     "named": false
   },
   {
@@ -11051,10 +9482,6 @@
     "named": false
   },
   {
-    "type": "GROUPING SETS",
-    "named": false
-  },
-  {
     "type": "GROUPS",
     "named": false
   },
@@ -11083,10 +9510,6 @@
     "named": false
   },
   {
-    "type": "INCLUDE",
-    "named": false
-  },
-  {
     "type": "INDEX",
     "named": false
   },
@@ -11100,10 +9523,6 @@
   },
   {
     "type": "INSERT",
-    "named": false
-  },
-  {
-    "type": "INSTEAD",
     "named": false
   },
   {
@@ -11163,18 +9582,6 @@
     "named": false
   },
   {
-    "type": "LIKE2",
-    "named": false
-  },
-  {
-    "type": "LIKE4",
-    "named": false
-  },
-  {
-    "type": "LIKEC",
-    "named": false
-  },
-  {
     "type": "LIMIT",
     "named": false
   },
@@ -11211,10 +9618,6 @@
     "named": false
   },
   {
-    "type": "MEMBER OF",
-    "named": false
-  },
-  {
     "type": "MERGE",
     "named": false
   },
@@ -11228,10 +9631,6 @@
   },
   {
     "type": "MONTH",
-    "named": false
-  },
-  {
-    "type": "MULTISET",
     "named": false
   },
   {
@@ -11339,10 +9738,6 @@
     "named": false
   },
   {
-    "type": "PIVOT",
-    "named": false
-  },
-  {
     "type": "PRAGMA",
     "named": false
   },
@@ -11384,10 +9779,6 @@
   },
   {
     "type": "READ",
-    "named": false
-  },
-  {
-    "type": "REF",
     "named": false
   },
   {
@@ -11443,10 +9834,6 @@
     "named": false
   },
   {
-    "type": "SAMPLE",
-    "named": false
-  },
-  {
     "type": "SAVE",
     "named": false
   },
@@ -11455,19 +9842,7 @@
     "named": false
   },
   {
-    "type": "SCN",
-    "named": false
-  },
-  {
-    "type": "SEARCH",
-    "named": false
-  },
-  {
     "type": "SECOND",
-    "named": false
-  },
-  {
-    "type": "SEED",
     "named": false
   },
   {
@@ -11484,10 +9859,6 @@
   },
   {
     "type": "SET",
-    "named": false
-  },
-  {
-    "type": "SET (",
     "named": false
   },
   {
@@ -11543,10 +9914,6 @@
     "named": false
   },
   {
-    "type": "TIMESTAMP",
-    "named": false
-  },
-  {
     "type": "TO",
     "named": false
   },
@@ -11572,10 +9939,6 @@
   },
   {
     "type": "UNIQUE",
-    "named": false
-  },
-  {
-    "type": "UNPIVOT",
     "named": false
   },
   {
@@ -11627,23 +9990,11 @@
     "named": false
   },
   {
-    "type": "XML",
-    "named": false
-  },
-  {
     "type": "YEAR",
     "named": false
   },
   {
     "type": "ZONE",
-    "named": false
-  },
-  {
-    "type": "[",
-    "named": false
-  },
-  {
-    "type": "]",
     "named": false
   },
   {
@@ -11668,10 +10019,6 @@
     "named": true
   },
   {
-    "type": "inquiry_directive",
-    "named": true
-  },
-  {
     "type": "quoted_identifier",
     "named": true
   },
@@ -11684,15 +10031,7 @@
     "named": true
   },
   {
-    "type": "{",
-    "named": false
-  },
-  {
     "type": "||",
-    "named": false
-  },
-  {
-    "type": "}",
     "named": false
   },
   {

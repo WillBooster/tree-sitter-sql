@@ -23,8 +23,7 @@ const PREC = {
   UNARY: 7,
   EXPONENT: 8,
   AT_TIME_ZONE: 9,
-  COLLATE: 10,
-  POSTFIX: 11,
+  POSTFIX: 10,
 };
 
 // The words of Oracle's reserved words (`V$RESERVED_WORDS.RESERVED = 'Y'`) that this grammar uses as keywords.
@@ -142,14 +141,7 @@ export default grammar({
 
   supertypes: ($) => [$._statement],
 
-  conflicts: ($) => [
-    [$._insert_into],
-    [$.create_table_statement],
-    [$.table_reference],
-    [$._table_primary],
-    [$.select_item],
-    [$.create_package_statement, $._body_name],
-  ],
+  conflicts: ($) => [[$._insert_into], [$.create_table_statement], [$.create_package_statement, $._body_name]],
 
   rules: {
     source_file: ($) => seq(repeat(choice(seq($._statement, ';'), $._plsql_unit, ';', '/')), optional($._statement)),
@@ -199,27 +191,15 @@ export default grammar({
             keyword('DISASSOCIATE'),
             keyword('ADMINISTER')
           ),
-          repeat($._generic_token)
+          repeat($._token)
         )
-      ),
-
-    // Braces and brackets nest in a generic statement, as in the `JSON{...}` and `[...]` constructors of a duality view.
-    _generic_token: ($) => choice($._element_atom, ',', alias($._generic_group, $.token_group)),
-
-    _generic_group: ($) =>
-      choice(
-        seq('(', repeat($._generic_token), ')'),
-        seq('{', repeat($._generic_token), '}'),
-        seq('[', repeat($._generic_token), ']')
       ),
 
     // Any token but the statement terminator; parentheses nest.
     _token: ($) => choice($._element_token, ','),
 
     // Any token but a comma and the statement terminator.
-    _element_token: ($) => choice($._element_atom, $.token_group),
-
-    _element_atom: ($) =>
+    _element_token: ($) =>
       choice(
         $._word,
         $.quoted_identifier,
@@ -227,7 +207,7 @@ export default grammar({
         $.numeric_literal,
         $.size_literal,
         $.bind_variable,
-        $.inquiry_directive,
+        $.token_group,
         '=',
         '!=',
         '<>',
@@ -288,50 +268,10 @@ export default grammar({
         )
       ),
 
-    with_clause: ($) =>
-      seq(
-        keyword('WITH'),
-        choice(
-          seq(repeat1(alias($._subprogram_definition, $.subprogram_definition)), commaSep($.common_table_expression)),
-          commaSep1($.common_table_expression)
-        )
-      ),
+    with_clause: ($) => seq(keyword('WITH'), commaSep1($.common_table_expression)),
 
     common_table_expression: ($) =>
-      seq(
-        field('name', $._name),
-        optional($.column_list),
-        keyword('AS'),
-        parens($.select_statement),
-        optional($.search_clause),
-        optional($.cycle_clause)
-      ),
-
-    // The traversal order of a recursive common table expression.
-    search_clause: ($) =>
-      seq(
-        keyword('SEARCH'),
-        choice(keyword('DEPTH'), keyword('BREADTH')),
-        keywords('FIRST BY'),
-        commaSep1($.ordering_term),
-        keyword('SET'),
-        $._name
-      ),
-
-    // The cycle detection of a recursive common table expression.
-    cycle_clause: ($) =>
-      seq(
-        keyword('CYCLE'),
-        commaSep1($._name),
-        keyword('SET'),
-        $._name,
-        keyword('TO'),
-        $._cycle_value,
-        keyword('DEFAULT'),
-        $._cycle_value
-      ),
-
-    _cycle_value: ($) => choice($.string_literal, $.numeric_literal),
+      seq(field('name', $._name), optional($.column_list), keyword('AS'), parens($.select_statement)),
 
     _query: ($) => choice($.select_core, $.compound_query, prec(1, $.subquery)),
 
@@ -371,15 +311,7 @@ export default grammar({
       choice(
         '*',
         $.all_columns,
-        seq(
-          field('value', $._expression),
-          optional(
-            choice(
-              seq(optional(keyword('AS')), field('alias', $._name)),
-              field('alias', alias(keyword('LOG'), $.identifier))
-            )
-          )
-        )
+        seq(field('value', $._expression), optional(seq(optional(keyword('AS')), field('alias', $._name))))
       ),
 
     all_columns: ($) => seq($._dotted_name, '.', '*'),
@@ -390,62 +322,15 @@ export default grammar({
 
     _table_expression: ($) => choice($._table_primary, $.join),
 
-    pivot_table: ($) => seq($._table_primary, $.pivot_clause, optional($._alias)),
-
     _table_primary: ($) =>
       choice(
         $.table_reference,
-        seq(optional(keyword('LATERAL')), $.subquery, optional($._source_alias)),
-        seq(alias($._table_call, $.function_call), optional($._source_alias)),
-        parens($.join),
-        $.pivot_table
+        seq(optional(keyword('LATERAL')), $.subquery, optional($._alias)),
+        seq(alias($._table_call, $.function_call), optional($._alias)),
+        parens($.join)
       ),
 
-    table_reference: ($) =>
-      seq(
-        field('table', $.object_name),
-        optional(seq('@', $._dotted_name)),
-        optional($.partition_extension),
-        optional($.sample_clause),
-        optional($.flashback_query_clause),
-        optional($._source_alias)
-      ),
-
-    // A PIVOT or UNPIVOT clause kept as tokens.
-    pivot_clause: ($) =>
-      seq(
-        choice(
-          seq(keyword('PIVOT'), optional(keyword('XML'))),
-          seq(keyword('UNPIVOT'), optional(seq(choice(keyword('INCLUDE'), keyword('EXCLUDE')), keyword('NULLS'))))
-        ),
-        $.token_group
-      ),
-
-    sample_clause: ($) =>
-      seq(
-        keyword('SAMPLE'),
-        optional(keyword('BLOCK')),
-        parens($._expression),
-        optional(seq(keyword('SEED'), parens($._expression)))
-      ),
-
-    flashback_query_clause: ($) => seq(keywords('AS OF'), choice(keyword('TIMESTAMP'), keyword('SCN')), $._expression),
-
-    // A table alias named like a table suffix keyword; the token after it tells the two apart.
-    _source_alias: ($) => choice($._alias, $._keyword_alias),
-
-    _keyword_alias: ($) =>
-      field(
-        'alias',
-        choice(
-          alias(keyword('SAMPLE'), $.identifier),
-          alias(keyword('PARTITION'), $.identifier),
-          alias(keyword('SUBPARTITION'), $.identifier),
-          alias(keyword('PIVOT'), $.identifier),
-          alias(keyword('UNPIVOT'), $.identifier),
-          alias(keyword('LOG'), $.identifier)
-        )
-      ),
+    table_reference: ($) => seq(field('table', $.object_name), optional(seq('@', $._dotted_name)), optional($._alias)),
 
     // `t PARTITION FOR` reads FOR as part of the partition extension, not FOR UPDATE after an alias.
     partition_extension: ($) =>
@@ -491,16 +376,7 @@ export default grammar({
 
     group_by_clause: ($) => seq(keywords('GROUP BY'), commaSep1($._grouping_element)),
 
-    _grouping_element: ($) =>
-      choice(
-        $._expression,
-        seq('(', ')'),
-        seq(
-          // One token, so that a column named grouping, such as the output of GROUPING(), still reads as a name.
-          alias(token(seq(keywordPattern('GROUPING'), /\s+/, keywordPattern('SETS'))), 'GROUPING SETS'),
-          parens(commaSep1($._grouping_element))
-        )
-      ),
+    _grouping_element: ($) => choice($._expression, seq('(', ')')),
 
     having_clause: ($) => seq(keyword('HAVING'), $._expression),
 
@@ -542,12 +418,7 @@ export default grammar({
       seq(
         keyword('INSERT'),
         choice(
-          seq(
-            $._insert_into,
-            choice($.values_clause, $.select_statement),
-            optional($.returning_clause),
-            optional($.error_logging_clause)
-          ),
+          seq($._insert_into, choice($.values_clause, $.select_statement), optional($.returning_clause)),
           seq(
             choice(keyword('ALL'), keyword('FIRST')),
             repeat1(choice($._insert_target, seq(keyword('WHEN'), $._expression, keyword('THEN')), keyword('ELSE'))),
@@ -557,7 +428,7 @@ export default grammar({
       ),
 
     _insert_into: ($) =>
-      seq(keyword('INTO'), field('table', $._dml_target), optional($._dml_alias), optional($.column_list)),
+      seq(keyword('INTO'), field('table', $._dml_target), optional($._alias), optional($.column_list)),
 
     _insert_target: ($) => seq($._insert_into, optional($.values_clause)),
 
@@ -570,12 +441,11 @@ export default grammar({
       seq(
         keyword('UPDATE'),
         field('table', $._dml_target),
-        optional($._dml_alias),
+        optional($._alias),
         $.set_clause,
         optional($.from_clause),
         optional($._dml_where),
-        optional($.returning_clause),
-        optional($.error_logging_clause)
+        optional($.returning_clause)
       ),
 
     set_clause: ($) => seq(keyword('SET'), commaSep1($.assignment)),
@@ -593,15 +463,11 @@ export default grammar({
         keyword('DELETE'),
         optional(keyword('FROM')),
         field('table', $._dml_target),
-        optional($._dml_alias),
+        optional($._alias),
         optional($.from_clause),
         optional($._dml_where),
-        optional($.returning_clause),
-        optional($.error_logging_clause)
+        optional($.returning_clause)
       ),
-
-    // A DML target may have the alias log, which the token after it tells from LOG ERRORS.
-    _dml_alias: ($) => choice($._alias, field('alias', alias(keyword('LOG'), $.identifier))),
 
     _dml_target: ($) =>
       choice(
@@ -629,17 +495,13 @@ export default grammar({
       seq(
         keywords('MERGE INTO'),
         field('table', $._dml_target),
-        optional($._dml_alias),
+        optional($._alias),
         keyword('USING'),
         field('source', $._table_primary),
         keyword('ON'),
         field('condition', $._expression),
-        repeat1($.merge_when_clause),
-        optional($.returning_clause),
-        optional($.error_logging_clause)
+        repeat1($.merge_when_clause)
       ),
-
-    error_logging_clause: ($) => prec.right(seq(keywords('LOG ERRORS'), repeat($._element_word))),
 
     merge_when_clause: ($) =>
       seq(
@@ -952,13 +814,7 @@ export default grammar({
     label: ($) => seq('<<', $._name, '>>'),
 
     create_subprogram_statement: ($) =>
-      seq(
-        keyword('CREATE'),
-        orReplace($),
-        optional($._editionable),
-        // A heading alone names its implementation, as in `AGGREGATE USING type`.
-        choice($._subprogram_definition, seq($._subprogram_heading, ';'))
-      ),
+      seq(keyword('CREATE'), orReplace($), optional($._editionable), $._subprogram_definition),
 
     _subprogram_definition: ($) => seq($._subprogram_heading, $._subprogram_body),
 
@@ -1065,36 +921,11 @@ export default grammar({
         optional($.if_not_exists),
         field('name', $.object_name),
         optional($._options_with_as),
-        choice(
-          seq(optional($._declare_section), $.block),
-          seq(keywords('CALL'), repeat($._token), ';'),
-          seq(
-            keywords('COMPOUND TRIGGER'),
-            repeat($._declaration),
-            repeat1($.timing_point_section),
-            keyword('END'),
-            optional($._name),
-            ';'
-          )
-        )
-      ),
-
-    timing_point_section: ($) =>
-      seq(
-        choice(keyword('BEFORE'), keyword('AFTER'), keywords('INSTEAD OF')),
-        repeat1($._word),
-        keyword('IS'),
-        keyword('BEGIN'),
-        repeat1($._plsql_statement),
-        optional($.exception_section),
-        keyword('END'),
-        repeat($._word),
-        ';'
+        choice(seq(optional($._declare_section), $.block), seq(keywords('CALL'), repeat($._token), ';'))
       ),
 
     _declaration: ($) =>
       choice(
-        $.conditional_compilation,
         $.variable_declaration,
         $.exception_declaration,
         $.cursor_declaration,
@@ -1141,7 +972,7 @@ export default grammar({
     // PL/SQL statements
     // =========================================================================
 
-    _plsql_statement: ($) => choice($.conditional_compilation, seq(repeat($.label), $._labeled_statement)),
+    _plsql_statement: ($) => seq(repeat($.label), $._labeled_statement),
 
     _labeled_statement: ($) =>
       choice(
@@ -1312,15 +1143,13 @@ export default grammar({
         $.like_expression,
         $.between_expression,
         $.in_expression,
-        $.at_time_zone_expression,
-        $.collate_expression
+        $.at_time_zone_expression
       ),
 
     _primary: ($) =>
       choice(
         $.column_reference,
         $.function_call,
-        alias($._set_call, $.function_call),
         $.member_expression,
         $.cursor_attribute,
         $.outer_join_column,
@@ -1331,33 +1160,11 @@ export default grammar({
         $.boolean_literal,
         $.null,
         $.bind_variable,
-        $.inquiry_directive,
-        $.conditional_compilation,
         $.parenthesized_expression,
         $.subquery,
         $.exists_expression,
         $.case_expression
       ),
-
-    // A `$IF ... $THEN ... $ELSE ... $END` block of whole declarations or statements, kept as tokens.
-    conditional_compilation: ($) =>
-      seq(
-        /\$[Ii][Ff]/,
-        repeat(
-          choice(
-            $._token,
-            ';',
-            /\$([Tt][Hh][Ee][Nn]|[Ee][Ll][Ss][Ee]|[Ee][Ll][Ss][Ii][Ff])/,
-            $.conditional_compilation,
-            // An error directive, which has its own $END.
-            seq(/\$[Ee][Rr][Rr][Oo][Rr]/, repeat($._token), /\$[Ee][Nn][Dd]/)
-          )
-        ),
-        /\$[Ee][Nn][Dd]/
-      ),
-
-    // A PL/SQL inquiry directive such as `$$PLSQL_UNIT`.
-    inquiry_directive: () => /\$\$[A-Za-z_][A-Za-z0-9_$#]*/,
 
     unary_expression: ($) =>
       choice(
@@ -1381,34 +1188,6 @@ export default grammar({
             field('left', $._expression),
             field('operator', choice('=', '!=', '<>', '^=', '~=', '<', '<=', '>', '>=')),
             field('right', choice($._expression, $.quantified_expression))
-          )
-        ),
-        // A collection membership test and the MULTISET operators of PL/SQL, each one token so that MEMBER and
-        // MULTISET stay names elsewhere.
-        binary(
-          PREC.COMPARISON,
-          $._expression,
-          alias(
-            token(
-              seq(optional(seq(keywordPattern('NOT'), /\s+/)), keywordPattern('MEMBER'), /\s+/, keywordPattern('OF'))
-            ),
-            'MEMBER OF'
-          )
-        ),
-        binary(
-          PREC.ADDITIVE,
-          $._expression,
-          alias(
-            token(
-              seq(
-                keywordPattern('MULTISET'),
-                /\s+/,
-                choice(keywordPattern('UNION'), keywordPattern('INTERSECT'), keywordPattern('EXCEPT')),
-                // A modifier ends with the space after it, so that a name such as allowed_names stays whole.
-                optional(seq(/\s+/, choice(keywordPattern('ALL'), keywordPattern('DISTINCT')), /\s/))
-              )
-            ),
-            'MULTISET'
           )
         ),
         binary(PREC.ADDITIVE, $._expression, choice('+', '-', '||')),
@@ -1443,7 +1222,7 @@ export default grammar({
         seq(
           $._expression,
           optional(keyword('NOT')),
-          choice(keyword('LIKE'), keyword('LIKEC'), keyword('LIKE2'), keyword('LIKE4')),
+          keyword('LIKE'),
           $._expression,
           optional(seq(keyword('ESCAPE'), $._expression))
         )
@@ -1468,8 +1247,6 @@ export default grammar({
         PREC.AT_TIME_ZONE,
         seq($._expression, keyword('AT'), choice(keyword('LOCAL'), seq(keywords('TIME ZONE'), $._expression)))
       ),
-
-    collate_expression: ($) => prec.left(PREC.COLLATE, seq($._expression, keyword('COLLATE'), $._name)),
 
     quantified_expression: ($) =>
       seq(choice(keyword('ANY'), keyword('SOME'), keyword('ALL')), choice($.subquery, $.expression_list)),
@@ -1506,10 +1283,6 @@ export default grammar({
       ),
 
     cursor_attribute: ($) => prec(PREC.POSTFIX, seq(choice($.column_reference, $.bind_variable), '%', $._word)),
-
-    // The SET function of a nested table; its name and parenthesis are one token, so that SET stays a keyword elsewhere.
-    _set_call: ($) =>
-      seq(alias(token(seq(keywordPattern('SET'), /\s*\(/)), 'SET ('), field('arguments', $._expression), ')'),
 
     // Calls also cover collection elements, object constructors, and the special forms of built-in functions, whose
     // keyword-separated arguments are kept as tokens after the leading expression of each argument.
@@ -1571,7 +1344,6 @@ export default grammar({
         seq(keywords('WITHIN GROUP'), parens($.order_by_clause)),
         seq(keyword('KEEP'), $.token_group),
         seq(choice(keyword('IGNORE'), keyword('RESPECT')), keyword('NULLS')),
-        seq(alias(token(seq(keywordPattern('FILTER'), /\s*\(/)), 'FILTER ('), $.where_clause, ')'),
         $.over_clause
       ),
 
@@ -1613,9 +1385,6 @@ export default grammar({
     type_name: ($) =>
       prec.right(
         seq(
-          // An object reference, as in `REF customer_t`. One token with the space after it, so that REF does not start
-          // a separate path through every type.
-          optional(alias(token(seq(keywordPattern('REF'), /\s+/)), 'REF')),
           $._type_word,
           repeat(seq('.', $._type_word)),
           optional(

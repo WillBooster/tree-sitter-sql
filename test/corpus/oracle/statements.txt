@@ -6,7 +6,6 @@ Anonymous PL/SQL blocks with loops, CASE statement, and exception handling
 DECLARE
   v_total NUMBER := 0;
   v_step PLS_INTEGER := 1;
-  v_doc REF XMLType;
 BEGIN
   WHILE v_step <= 5 LOOP
     CASE v_step
@@ -37,10 +36,6 @@ END;
       (type_name
         (identifier))
       (numeric_literal))
-    (variable_declaration
-      (identifier)
-      (type_name
-        (identifier)))
     (block
       (loop_statement
         (binary_expression
@@ -1177,7 +1172,7 @@ CREATE OR REPLACE TYPE t OID '19A57209ECB73F91E03400400B40BBE3' AS OBJECT (a NUM
       (identifier))))
 
 ================================================================================
-Inquiry directives
+Inquiry directives yield ERROR
 :language(oracle)
 ================================================================================
 
@@ -1197,11 +1192,14 @@ CREATE OR REPLACE PROCEDURE log_execution IS BEGIN logger.log($$PLSQL_UNIT); END
             (identifier)
             (identifier))
           (argument_list
+            (ERROR
+              (UNEXPECTED '$'))
             (argument
-              (inquiry_directive))))))))
+              (column_reference
+                (identifier)))))))))
 
 ================================================================================
-Conditional compilation kept as tokens
+Conditional compilation yields ERROR
 :language(oracle)
 ================================================================================
 
@@ -1217,39 +1215,81 @@ END;
 --------------------------------------------------------------------------------
 
 (source_file
-  (anonymous_block
-    (conditional_compilation
+  (ERROR
+    (ERROR
+      (UNEXPECTED '$'))
+    (variable_declaration
       (identifier)
-      (identifier)
-      (numeric_literal)
-      (identifier)
-      (identifier)
-      (numeric_literal)
-      (identifier)
-      (identifier)
+      (type_name
+        (identifier)
+        (identifier))
+      (ERROR
+        (UNEXPECTED '$')
+        (identifier)
+        (identifier))
       (numeric_literal))
-    (block
-      (conditional_compilation
-        (inquiry_directive)
+    (ERROR
+      (UNEXPECTED '$'))
+    (variable_declaration
+      (identifier)
+      (type_name
+        (identifier))
+      (numeric_literal))
+    (ERROR
+      (UNEXPECTED '$'))
+    (variable_declaration
+      (identifier)
+      (type_name
         (identifier)
-        (identifier)
-        (token_group
-          (inquiry_directive)))
-      (conditional_compilation
-        (identifier)
-        (identifier)
-        (numeric_literal)
-        (string_literal))
-      (assignment_statement
-        (column_reference
+        (ERROR
+          (UNEXPECTED '$')
+          (UNEXPECTED '$')
+          (identifier)
+          (UNEXPECTED '$')
           (identifier))
-        (conditional_compilation
-          (inquiry_directive)
-          (numeric_literal)
-          (identifier))))))
+        (identifier)
+        (type_arguments
+          (ERROR
+            (UNEXPECTED '$'))
+          (identifier))))
+    (ERROR
+      (UNEXPECTED '$'))
+    (variable_declaration
+      (identifier)
+      (ERROR
+        (UNEXPECTED '$')
+        (type_name
+          (identifier))
+        (type_name
+          (identifier)
+          (identifier)))
+      (ERROR
+        (UNEXPECTED '$')
+        (UNEXPECTED '$')
+        (identifier)
+        (string_literal)
+        (UNEXPECTED '$')
+        (UNEXPECTED '$')
+        (type_name
+          (identifier))
+        (ERROR
+          (UNEXPECTED '$')
+          (identifier)
+          (UNEXPECTED '$')
+          (identifier)
+          (UNEXPECTED '$'))
+        (numeric_literal)
+        (UNEXPECTED '$')
+        (type_name
+          (identifier))
+        (identifier)
+        (UNEXPECTED '$'))
+      (type_name
+        (identifier)))
+    (identifier)))
 
 ================================================================================
-Function implemented by a type
+Functions implemented by a type yield ERROR
 :language(oracle)
 ================================================================================
 
@@ -1258,7 +1298,8 @@ CREATE FUNCTION second_max(input NUMBER) RETURN NUMBER PARALLEL_ENABLE AGGREGATE
 --------------------------------------------------------------------------------
 
 (source_file
-  (create_subprogram_statement
+  (generic_statement)
+  (ERROR
     (object_name
       (identifier))
     (parameter_list
@@ -1274,7 +1315,7 @@ CREATE FUNCTION second_max(input NUMBER) RETURN NUMBER PARALLEL_ENABLE AGGREGATE
     (identifier)))
 
 ================================================================================
-JSON relational duality view as a generic statement
+JSON relational duality views yield ERROR
 :language(oracle)
 ================================================================================
 
@@ -1292,38 +1333,47 @@ CREATE JSON RELATIONAL DUALITY VIEW students_v AS SELECT JSON{'_id': s.id, 'cour
     (identifier)
     (identifier)
     (identifier)
+    (ERROR
+      (UNEXPECTED '{'))
+    (string_literal)
+    (identifier)
+    (identifier)
+    (string_literal)
+    (ERROR
+      (UNEXPECTED '['))
+    (identifier)
+    (ERROR
+      (UNEXPECTED '{'))
+    (string_literal)
+    (identifier)
+    (identifier)
+    (string_literal)
     (token_group
+      (identifier)
+      (identifier)
+      (ERROR
+        (UNEXPECTED '{'))
       (string_literal)
       (identifier)
       (identifier)
-      (string_literal)
-      (token_group
-        (identifier)
-        (identifier)
-        (token_group
-          (string_literal)
-          (identifier)
-          (identifier)
-          (string_literal)
-          (token_group
-            (identifier)
-            (identifier)
-            (token_group
-              (string_literal)
-              (identifier)
-              (identifier))
-            (identifier)
-            (identifier)
-            (identifier)))
-        (identifier)
-        (identifier)
-        (identifier)))
+      (ERROR
+        (UNEXPECTED '}'))
+      (identifier)
+      (identifier)
+      (identifier))
+    (ERROR
+      (UNEXPECTED '}'))
+    (identifier)
+    (identifier)
+    (identifier)
+    (ERROR
+      (UNEXPECTED ']'))
     (identifier)
     (identifier)
     (identifier)))
 
 ================================================================================
-PL/SQL collection membership, MULTISET operators, and SET
+PL/SQL collection membership, MULTISET operators, and SET yield ERROR
 :language(oracle)
 ================================================================================
 
@@ -1344,28 +1394,30 @@ END;
       (assignment_statement
         (column_reference
           (identifier))
-        (binary_expression
-          (column_reference
-            (identifier))
-          (column_reference
-            (identifier))))
+        (column_reference
+          (identifier))
+        (ERROR
+          (identifier)
+          (identifier)))
       (assignment_statement
         (column_reference
           (identifier))
-        (binary_expression
-          (column_reference
-            (identifier))
-          (column_reference
-            (identifier))))
+        (ERROR
+          (identifier)
+          (identifier)
+          (identifier))
+        (column_reference
+          (identifier)))
       (assignment_statement
         (column_reference
           (identifier))
-        (function_call
+        (ERROR)
+        (parenthesized_expression
           (column_reference
             (identifier))))
       (if_statement
-        (binary_expression
-          (string_literal)
-          (column_reference
-            (identifier)))
+        (string_literal)
+        (ERROR
+          (identifier)
+          (identifier))
         (null_statement)))))

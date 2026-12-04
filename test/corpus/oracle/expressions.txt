@@ -271,7 +271,6 @@ LIKE with ESCAPE, BETWEEN, IN, and EXISTS
 SELECT
   name LIKE 'A\_%' ESCAPE '\',
   name NOT LIKE 'B%',
-  name LIKEC :pattern,
   sal BETWEEN 1000 + 100 AND 5000 - 200 AND dept_id NOT IN (10, 20),
   EXISTS (SELECT 1 FROM dual)
 FROM emp;
@@ -292,11 +291,6 @@ FROM emp;
           (column_reference
             (identifier))
           (string_literal)))
-      (select_item
-        (like_expression
-          (column_reference
-            (identifier))
-          (bind_variable)))
       (select_item
         (binary_expression
           (between_expression
@@ -683,7 +677,7 @@ Analytic OVER, KEEP DENSE_RANK, LISTAGG WITHIN GROUP, JSON and XML functions
 ================================================================================
 
 SELECT
-  SUM(sal) FILTER (WHERE sal > 0) OVER (PARTITION BY dept_id ORDER BY hire_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW),
+  SUM(sal) OVER (PARTITION BY dept_id ORDER BY hire_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW),
   FIRST_VALUE(sal IGNORE NULLS) OVER (PARTITION BY dept_id ORDER BY hire_date),
   MIN(sal) KEEP (DENSE_RANK FIRST ORDER BY hire_date) OVER (PARTITION BY dept_id),
   LISTAGG(DISTINCT ename, ', ' ON OVERFLOW TRUNCATE '...' WITH COUNT) WITHIN GROUP (ORDER BY ename),
@@ -710,11 +704,6 @@ FROM emp;
             (argument
               (column_reference
                 (identifier))))
-          (where_clause
-            (binary_expression
-              (column_reference
-                (identifier))
-              (numeric_literal)))
           (over_clause
             (window_specification
               (column_reference
@@ -1384,7 +1373,7 @@ FROM customers t, customers c;
 
 
 ================================================================================
-COLLATE in expressions
+COLLATE in expressions yields ERROR
 :language(oracle)
 ================================================================================
 
@@ -1404,16 +1393,18 @@ SELECT a FROM t WHERE name COLLATE BINARY_CI = 'x' ORDER BY a COLLATE BINARY_CI;
             (identifier))))
       (where_clause
         (binary_expression
-          (collate_expression
-            (column_reference
-              (identifier))
+          (column_reference
+            (identifier))
+          (ERROR
+            (identifier)
             (identifier))
           (string_literal))))
     (order_by_clause
+      (ERROR
+        (identifier)
+        (identifier))
       (ordering_term
-        (collate_expression
-          (column_reference
-            (identifier))
+        (column_reference
           (identifier))))))
 
 ================================================================================

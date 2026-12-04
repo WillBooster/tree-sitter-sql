@@ -1,12 +1,11 @@
 ================================================================================
-Single-table INSERT with multi-row VALUES, RETURNING INTO, and LOG ERRORS
+Single-table INSERT with multi-row VALUES and RETURNING INTO
 :language(oracle)
 ================================================================================
 
 INSERT INTO employees (emp_id, ename, hire_date)
 VALUES (1, 'Alice', SYSDATE), (2, 'Bob', DEFAULT)
-RETURNING emp_id INTO :out_id
-LOG ERRORS INTO err$_employees ('load_batch') REJECT LIMIT UNLIMITED;
+RETURNING emp_id INTO :out_id;
 
 --------------------------------------------------------------------------------
 
@@ -29,15 +28,7 @@ LOG ERRORS INTO err$_employees ('load_batch') REJECT LIMIT UNLIMITED;
     (returning_clause
       (column_reference
         (identifier))
-      (bind_variable))
-    (error_logging_clause
-      (identifier)
-      (identifier)
-      (token_group
-        (string_literal))
-      (identifier)
-      (identifier)
-      (identifier))))
+      (bind_variable))))
 
 ================================================================================
 Multi-table unconditional and conditional INSERT ALL and INSERT FIRST
@@ -283,7 +274,7 @@ WHERE s.token_id = t.token_id;
           (identifier))))))
 
 ================================================================================
-MERGE statement with UPDATE, DELETE WHERE, INSERT, and LOG ERRORS
+MERGE statement with UPDATE, DELETE WHERE, and INSERT
 :language(oracle)
 ================================================================================
 
@@ -296,8 +287,7 @@ WHEN MATCHED THEN UPDATE
   DELETE WHERE e.sal > 50000
 WHEN NOT MATCHED THEN INSERT (b.emp_id, b.bonus)
   VALUES (e.emp_id, e.sal * 0.05)
-  WHERE e.sal <= 50000
-LOG ERRORS INTO err$_bonuses REJECT LIMIT 10;
+  WHERE e.sal <= 50000;
 
 --------------------------------------------------------------------------------
 
@@ -378,13 +368,7 @@ LOG ERRORS INTO err$_bonuses REJECT LIMIT 10;
           (column_reference
             (identifier)
             (identifier))
-          (numeric_literal))))
-    (error_logging_clause
-      (identifier)
-      (identifier)
-      (identifier)
-      (identifier)
-      (numeric_literal))))
+          (numeric_literal))))))
 
 ================================================================================
 INSERT INTO with CTE subquery
@@ -478,15 +462,14 @@ END;
           (identifier))))))
 
 ================================================================================
-UPDATE and MERGE targeting column named VALUE, MERGE RETURNING, and FORALL record element INSERT
+UPDATE and MERGE targeting column named VALUE, and FORALL record element INSERT
 :language(oracle)
 ================================================================================
 
 UPDATE cfg SET value = 1;
 MERGE INTO cfg USING src ON (cfg.id = src.id)
   WHEN MATCHED THEN UPDATE SET value = src.value
-  WHEN NOT MATCHED THEN INSERT (value) VALUES (src.value)
-  RETURNING cfg.id INTO :id;
+  WHEN NOT MATCHED THEN INSERT (value) VALUES (src.value);
 BEGIN
   FORALL i IN 1..l.COUNT INSERT INTO t VALUES l(i);
 END;
@@ -530,12 +513,7 @@ END;
       (values_clause
         (column_reference
           (identifier)
-          (identifier))))
-    (returning_clause
-      (column_reference
-        (identifier)
-        (identifier))
-      (bind_variable)))
+          (identifier)))))
   (anonymous_block
     (block
       (forall_statement
@@ -640,7 +618,7 @@ DELETE FROM audit_log log WHERE log.id = 1;
 INSERT INTO log_archive SELECT log.id FROM audit_log log WHERE log.archived = 1;
 INSERT INTO log_archive SELECT log.id FROM (SELECT id FROM audit_log) log;
 INSERT INTO log_archive SELECT log.id FROM TABLE(pending_logs()) log;
-INSERT INTO log_archive SELECT id log FROM audit_log LOG ERRORS INTO err$_log_archive;
+INSERT INTO log_archive SELECT id log FROM audit_log;
 
 --------------------------------------------------------------------------------
 
@@ -727,7 +705,4 @@ INSERT INTO log_archive SELECT id log FROM audit_log LOG ERRORS INTO err$_log_ar
         (from_clause
           (table_reference
             (object_name
-              (identifier))))))
-    (error_logging_clause
-      (identifier)
-      (identifier))))
+              (identifier))))))))
