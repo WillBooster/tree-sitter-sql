@@ -26,13 +26,18 @@ clone() {
   shift 3
   if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$commit" ||
     $(git -C "$dir" sparse-checkout list 2> /dev/null) != "$(printf '%s\n' "$@")" ]]; then
-    rm -rf "$dir"
-    git init -q "$dir"
+    if [[ ! -d $dir/.git ]]; then
+      rm -rf "$dir"
+      git init -q "$dir"
+    fi
+    git -C "$dir" remote remove origin 2> /dev/null || true
     git -C "$dir" remote add origin "$url"
     local filter=()
     if [[ $# -gt 0 ]]; then
       git -C "$dir" sparse-checkout set --no-cone "$@"
       filter=(--filter=blob:none)
+    else
+      git -C "$dir" sparse-checkout disable
     fi
     local attempt
     for attempt in 1 2 3 4; do
