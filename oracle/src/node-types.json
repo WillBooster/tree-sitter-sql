@@ -276,6 +276,10 @@
             "named": true
           },
           {
+            "type": "generalized_invocation",
+            "named": true
+          },
+          {
             "type": "in_expression",
             "named": true
           },
@@ -388,6 +392,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -599,6 +607,10 @@
             "named": true
           },
           {
+            "type": "generalized_invocation",
+            "named": true
+          },
+          {
             "type": "in_expression",
             "named": true
           },
@@ -737,6 +749,10 @@
             "named": true
           },
           {
+            "type": "generalized_invocation",
+            "named": true
+          },
+          {
             "type": "in_expression",
             "named": true
           },
@@ -850,6 +866,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -968,6 +988,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -1080,6 +1104,10 @@
           },
           {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "generalized_invocation",
             "named": true
           },
           {
@@ -1275,6 +1303,10 @@
             "named": true
           },
           {
+            "type": "generalized_invocation",
+            "named": true
+          },
+          {
             "type": "in_expression",
             "named": true
           },
@@ -1443,6 +1475,10 @@
           "named": true
         },
         {
+          "type": "pragma",
+          "named": true
+        },
+        {
           "type": "quoted_identifier",
           "named": true
         },
@@ -1551,6 +1587,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -1674,6 +1714,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -1831,6 +1875,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },
@@ -1976,6 +2024,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -2338,6 +2390,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -3453,6 +3509,10 @@
           "named": true
         },
         {
+          "type": "pragma",
+          "named": true
+        },
+        {
           "type": "raise_statement",
           "named": true
         },
@@ -3572,6 +3632,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "generic_statement",
           "named": true
         },
@@ -3649,6 +3713,10 @@
         },
         {
           "type": "pipe_row_statement",
+          "named": true
+        },
+        {
+          "type": "pragma",
           "named": true
         },
         {
@@ -3838,6 +3906,10 @@
           "named": true
         },
         {
+          "type": "pragma",
+          "named": true
+        },
+        {
           "type": "quoted_identifier",
           "named": true
         },
@@ -3929,6 +4001,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -4062,6 +4138,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },
@@ -4185,6 +4265,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -4300,6 +4384,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -4412,6 +4500,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -4534,6 +4626,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -4646,6 +4742,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -4769,6 +4869,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -4965,6 +5069,10 @@
             "named": true
           },
           {
+            "type": "generalized_invocation",
+            "named": true
+          },
+          {
             "type": "in_expression",
             "named": true
           },
@@ -5075,6 +5183,29 @@
         },
         {
           "type": "where_clause",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "generalized_invocation",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "quoted_identifier",
+          "named": true
+        },
+        {
+          "type": "type_name",
           "named": true
         }
       ]
@@ -5199,6 +5330,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -5314,6 +5449,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -5426,6 +5565,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -5606,6 +5749,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "generic_statement",
           "named": true
         },
@@ -5683,6 +5830,10 @@
         },
         {
           "type": "pipe_row_statement",
+          "named": true
+        },
+        {
+          "type": "pragma",
           "named": true
         },
         {
@@ -5778,6 +5929,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -5957,6 +6112,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -6107,6 +6266,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -6219,6 +6382,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -6356,6 +6523,10 @@
           },
           {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "generalized_invocation",
             "named": true
           },
           {
@@ -6596,6 +6767,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -6755,6 +6930,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "generic_statement",
           "named": true
         },
@@ -6836,6 +7015,10 @@
         },
         {
           "type": "pipe_row_statement",
+          "named": true
+        },
+        {
+          "type": "pragma",
           "named": true
         },
         {
@@ -6974,6 +7157,10 @@
             "named": true
           },
           {
+            "type": "generalized_invocation",
+            "named": true
+          },
+          {
             "type": "member_expression",
             "named": true
           }
@@ -7049,6 +7236,10 @@
           },
           {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "generalized_invocation",
             "named": true
           },
           {
@@ -7331,6 +7522,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -7443,6 +7638,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -7577,6 +7776,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -7730,6 +7933,10 @@
           },
           {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "generalized_invocation",
             "named": true
           },
           {
@@ -7888,6 +8095,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -8015,6 +8226,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -8305,6 +8520,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -8420,6 +8639,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -8532,6 +8755,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -8723,6 +8950,10 @@
           },
           {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "generalized_invocation",
             "named": true
           },
           {
@@ -8920,6 +9151,10 @@
       "types": [
         {
           "type": "bind_variable",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -9157,6 +9392,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -9414,6 +9653,10 @@
           "named": true
         },
         {
+          "type": "pragma",
+          "named": true
+        },
+        {
           "type": "raise_statement",
           "named": true
         },
@@ -9442,6 +9685,10 @@
       "types": [
         {
           "type": "bind_variable",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -9682,6 +9929,10 @@
             "named": true
           },
           {
+            "type": "generalized_invocation",
+            "named": true
+          },
+          {
             "type": "in_expression",
             "named": true
           },
@@ -9916,6 +10167,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -10052,6 +10307,10 @@
           },
           {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "generalized_invocation",
             "named": true
           },
           {
@@ -10215,6 +10474,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "generic_statement",
           "named": true
         },
@@ -10292,6 +10555,10 @@
         },
         {
           "type": "pipe_row_statement",
+          "named": true
+        },
+        {
+          "type": "pragma",
           "named": true
         },
         {
@@ -10383,6 +10650,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -10498,6 +10769,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {

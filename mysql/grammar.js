@@ -159,7 +159,10 @@ const RESERVED = [
 ];
 
 // MySQL's identifier characters (`ident_map` in sql/sql_lex.cc).
-const IDENTIFIER_PART = String.raw`A-Za-z0-9_$\u0080-\u{10FFFF}`;
+const IDENTIFIER_PART_WITHOUT_DOLLAR = String.raw`A-Za-z0-9_\u0080-\u{10FFFF}`;
+// Identifier characters in which a `$` is followed by another identifier character (or, in a variable, a `.`), so that
+// `END$$` and `@v$$` end with the delimiter `$$`.
+const IDENTIFIER_PARTS = `([${IDENTIFIER_PART_WITHOUT_DOLLAR}]|\\$+[${IDENTIFIER_PART_WITHOUT_DOLLAR}])`;
 
 /**
  * A quoted literal in which the quote is escaped by doubling it or by a backslash.
@@ -201,6 +204,14 @@ const statementList = ($) => repeat1(seq($._body_statement, ';'));
 export default grammar({
   name: 'mysql',
 
+  // Scripts for the mysql client set a delimiter such as `$$` with a DELIMITER command to keep the semicolons in the body
+  // of a stored program; the scanner reads that command and then the delimiter, which ends a statement as `;` does.
+  externals: ($) => [$.delimiter_command, $._custom_delimiter],
+
+  // The mysql client ends a statement at the delimiter wherever it stands, so a state that merges with one accepting
+  // `_custom_delimiter` may read it too.
+  mergeableExternals: ($) => [$._custom_delimiter],
+
   extras: ($) => [/[\t\n\v\f\r ]+/, /\uFEFF/, $.comment, $._version_comment_start, $._version_comment_end],
 
   word: ($) => $.identifier,
@@ -214,12 +225,9 @@ export default grammar({
 
   rules: {
     source_file: ($) =>
-      seq(
-        repeat(choice(seq($._statement, ';'), alias($._delimiter_reset, $.generic_statement), ';')),
-        optional($._statement)
-      ),
+      seq(repeat(choice(seq($._statement, $._delimiter), $.delimiter_command, $._delimiter)), optional($._statement)),
 
-    _delimiter_reset: () => seq(keyword('DELIMITER'), ';'),
+    _delimiter: ($) => choice(';', $._custom_delimiter),
 
     _statement: ($) =>
       choice(
@@ -534,12 +542,12 @@ export default grammar({
           ),
           seq(keyword('LIKE'), $.qualified_name),
           seq('(', keyword('LIKE'), $.qualified_name, ')'),
-          seq(optional(keyword('AS')), $.select_statement)
+          seq(optional($.table_options), optional(keyword('AS')), $.select_statement)
         )
       ),
 
     // Table options and partitioning.
-    table_options: ($) => prec.right(repeat1($._generic_token)),
+    table_options: ($) => prec.right(seq(word($), repeat($._generic_token))),
 
     if_not_exists: () => keywords('IF NOT EXISTS'),
 
@@ -1300,12 +1308,21 @@ export default grammar({
     // Reserved words are names after a dot.
     _dotted_name: ($) => choice(word($), $.quoted_identifier),
 
-    identifier: () => new RegExp(`[0-9]*[A-Za-z_\\u0080-\\u{10FFFF}][${IDENTIFIER_PART}]*`, 'u'),
+    identifier: () => new RegExp(`[0-9]*[A-Za-z_\\u0080-\\u{10FFFF}]${IDENTIFIER_PARTS}*`, 'u'),
 
     quoted_identifier: () => QUOTED_IDENTIFIER,
 
     variable: () =>
-      token(seq(/@@?/, choice(new RegExp(`[${IDENTIFIER_PART}.]+`, 'u'), new RegExp(STRING), QUOTED_IDENTIFIER))),
+      token(
+        seq(
+          /@@?/,
+          choice(
+            new RegExp(`([${IDENTIFIER_PART_WITHOUT_DOLLAR}.]|\\$+[${IDENTIFIER_PART_WITHOUT_DOLLAR}.])+`, 'u'),
+            new RegExp(STRING),
+            QUOTED_IDENTIFIER
+          )
+        )
+      ),
 
     // Literals
 

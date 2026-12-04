@@ -5182,6 +5182,10 @@
           "named": true
         },
         {
+          "type": "join_clause",
+          "named": true
+        },
+        {
           "type": "parenthesized_join",
           "named": true
         },
@@ -9529,6 +9533,10 @@
   },
   {
     "type": "INOUT",
+    "named": false
+  },
+  {
+    "type": "INPUT",
     "named": false
   },
   {

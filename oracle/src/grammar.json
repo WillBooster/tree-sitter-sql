@@ -20,8 +20,22 @@
                     "name": "_statement"
                   },
                   {
-                    "type": "STRING",
-                    "value": ";"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": ";"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_slash_line"
+                        },
+                        "named": false,
+                        "value": "/"
+                      }
+                    ]
                   }
                 ]
               },
@@ -1494,8 +1508,17 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "SYMBOL",
-                "name": "_table_call"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_table_call"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_parenthesized_table_call"
+                  }
+                ]
               },
               "named": true,
               "value": "function_call"
@@ -1913,6 +1936,23 @@
           }
         ]
       }
+    },
+    "_parenthesized_table_call": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_table_call"
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
     },
     "_table_call": {
       "type": "SEQ",
@@ -5969,14 +6009,32 @@
                 "type": "SEQ",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "_word"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_word"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "conditional_compilation"
+                      }
+                    ]
                   },
                   {
                     "type": "REPEAT",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "_element_token"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_element_token"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "conditional_compilation"
+                        }
+                      ]
                     }
                   }
                 ]
@@ -7157,6 +7215,10 @@
         {
           "type": "SYMBOL",
           "name": "conditional_compilation"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "pragma"
         },
         {
           "type": "SEQ",
@@ -8472,6 +8534,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "generalized_invocation"
+        },
+        {
+          "type": "SYMBOL",
           "name": "subquery"
         },
         {
@@ -8494,50 +8560,87 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_token"
-              },
-              {
-                "type": "STRING",
-                "value": ";"
-              },
-              {
-                "type": "PATTERN",
-                "value": "\\$([Tt][Hh][Ee][Nn]|[Ee][Ll][Ss][Ee]|[Ee][Ll][Ss][Ii][Ff])"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "conditional_compilation"
-              },
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "PATTERN",
-                    "value": "\\$[Ee][Rr][Rr][Oo][Rr]"
-                  },
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_token"
-                    }
-                  },
-                  {
-                    "type": "PATTERN",
-                    "value": "\\$[Ee][Nn][Dd]"
-                  }
-                ]
-              }
-            ]
+            "type": "SYMBOL",
+            "name": "_conditional_token"
           }
         },
         {
           "type": "PATTERN",
           "value": "\\$[Ee][Nn][Dd]"
+        }
+      ]
+    },
+    "_conditional_token": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_element_atom"
+        },
+        {
+          "type": "STRING",
+          "value": ","
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        },
+        {
+          "type": "PATTERN",
+          "value": "\\$([Tt][Hh][Ee][Nn]|[Ee][Ll][Ss][Ee]|[Ee][Ll][Ss][Ii][Ff])"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "conditional_compilation"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "PATTERN",
+              "value": "\\$[Ee][Rr][Rr][Oo][Rr]"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_token"
+              }
+            },
+            {
+              "type": "PATTERN",
+              "value": "\\$[Ee][Nn][Dd]"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_conditional_group"
+          },
+          "named": true,
+          "value": "token_group"
+        }
+      ]
+    },
+    "_conditional_group": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_conditional_token"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
         }
       ]
     },
@@ -9643,6 +9746,10 @@
                 {
                   "type": "SYMBOL",
                   "name": "cursor_attribute"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "generalized_invocation"
                 }
               ]
             }
@@ -9661,6 +9768,36 @@
           }
         ]
       }
+    },
+    "generalized_invocation": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_generalized_invocation_start"
+          },
+          "named": false,
+          "value": "("
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_name"
+        },
+        {
+          "type": "STRING",
+          "value": "AS"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "type_name"
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
     },
     "cursor_attribute": {
       "type": "PREC",
@@ -10788,11 +10925,22 @@
     {
       "type": "SYMBOL",
       "name": "_json_options"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_slash_line"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_generalized_invocation_start"
     }
   ],
   "inline": [],
   "supertypes": [
     "_statement"
+  ],
+  "mergeable_externals": [
+    "_slash_line"
   ],
   "reserved": {
     "global": [
@@ -10823,10 +10971,6 @@
       {
         "type": "STRING",
         "value": "ASC"
-      },
-      {
-        "type": "STRING",
-        "value": "AUDIT"
       },
       {
         "type": "STRING",
@@ -11003,10 +11147,6 @@
       {
         "type": "STRING",
         "value": "ROW"
-      },
-      {
-        "type": "STRING",
-        "value": "ROWS"
       },
       {
         "type": "STRING",

@@ -6,7 +6,7 @@
 
 enum TokenType {
   ILLEGAL_TOKEN, ERROR_SENTINEL, COMMENT, STRING_LITERAL, QUOTED_IDENTIFIER, NUMBER, SIZE_LITERAL, BIND_VARIABLE,
-  JSON_OPTIONS,
+  JSON_OPTIONS, SLASH_LINE, GENERALIZED_INVOCATION_START,
 };
 
 static bool is_digit(int32_t c) { return c >= '0' && c <= '9'; }
@@ -52,9 +52,6 @@ static bool next_char(TSLexer *lexer, int32_t *out, bool *has_nul) {
 
 static bool is_space(int32_t c) {
   return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v' || c == 0xFEFF;
-}
-static void skip_spaces(TSLexer *lexer) {
-  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
 }
 
 // During error recovery (`ERROR_SENTINEL` is valid only in `ERROR_STATE`), emitting `COMMENT` triggers `SHIFT_EXTRA`
@@ -310,10 +307,77 @@ static bool scan_json_options(TSLexer *lexer) {
   return found;
 }
 
+// A `/` alone on its line, which SQL*Plus reads as the end of a statement, or a block comment at the start of a line.
+static bool scan_slash_line(TSLexer *lexer, const bool *valid_symbols) {
+  advance(lexer);
+  if (lexer->lookahead == '*') return scan_block_comment(lexer, valid_symbols);
+  lexer->mark_end(lexer);
+  while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\r') advance(lexer);
+  lexer->result_symbol = SLASH_LINE;
+  return lexer->lookahead == '\n' || at_eof(lexer);
+}
+
+// Skips the rest of a comment after its first character; false when a block comment is unterminated.
+static bool skip_comment_rest(TSLexer *lexer, int32_t first) {
+  if (first == '-') {
+    while (lexer->lookahead != '\n' && !at_eof(lexer)) advance(lexer);
+    return true;
+  }
+  advance(lexer);
+  int32_t previous = 0;
+  while (!(previous == '*' && lexer->lookahead == '/')) {
+    if (at_eof(lexer)) return false;
+    previous = lexer->lookahead;
+    advance(lexer);
+  }
+  advance(lexer);
+  return true;
+}
+
+// Skips spaces and comments; false when a comment is unterminated or a lone `-` or `/` follows.
+static bool skip_trivia(TSLexer *lexer) {
+  for (;;) {
+    while (is_space(lexer->lookahead)) advance(lexer);
+    int32_t first = lexer->lookahead;
+    if (first != '-' && first != '/') return true;
+    advance(lexer);
+    if (lexer->lookahead != (first == '-' ? '-' : '*') || !skip_comment_rest(lexer, first)) return false;
+  }
+}
+
+// The `(` of `(SELF AS supertype)`, which is followed by a name and AS.
+static bool scan_generalized_invocation_start(TSLexer *lexer) {
+  advance(lexer);
+  lexer->mark_end(lexer);
+  if (!skip_trivia(lexer)) return false;
+  if (lexer->lookahead == '"') {
+    do advance(lexer);
+    while (lexer->lookahead != '"' && lexer->lookahead != '\n' && !at_eof(lexer));
+    if (lexer->lookahead != '"') return false;
+    advance(lexer);
+  } else {
+    if (!is_identifier_start(lexer->lookahead)) return false;
+    skip_identifier_chars(lexer);
+  }
+  char word[16];
+  lexer->result_symbol = GENERALIZED_INVOCATION_START;
+  return skip_trivia(lexer) && read_word(lexer, word) && strcmp(word, "as") == 0;
+}
+
 bool tree_sitter_oracle_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   (void)payload;
-  skip_spaces(lexer);
+  bool line_start = false;
+  while (is_space(lexer->lookahead)) {
+    line_start = line_start || lexer->lookahead == '\n';
+    lexer->advance(lexer, true);
+  }
   lexer->mark_end(lexer);
+  if (line_start && lexer->lookahead == '/' && valid_symbols[SLASH_LINE] && !valid_symbols[ERROR_SENTINEL]) {
+    return scan_slash_line(lexer, valid_symbols);
+  }
+  if (lexer->lookahead == '(' && valid_symbols[GENERALIZED_INVOCATION_START] && !valid_symbols[ERROR_SENTINEL]) {
+    return scan_generalized_invocation_start(lexer);
+  }
   bool peeked_op = false, result = false;
   if (scan_nul_or_comment(lexer, valid_symbols, &peeked_op, &result)) return result;
   if (peeked_op) return false;

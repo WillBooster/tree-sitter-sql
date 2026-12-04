@@ -1,2 +1,6 @@
 examples/flowable/modules/flowable-engine/src/main/resources/org/flowable/db/upgrade/flowable.oracle.upgradestep.52.to.53.history.sql
 examples/flowable/modules/flowable-event-registry/src/main/resources/org/flowable/eventregistry/db/upgrade/flowable.oracle.upgradestep.6710.to.6720.eventregistry.sql
+examples/method5/examples/ASM Forecast.sql
+examples/utplsql/source/core/annotations/ut_annotation_cache_manager.pkb
+examples/utplsql/source/core/ut_suite_cache_manager.pkb
+examples/utplsql/source/core/ut_suite_manager.pkb
