@@ -160,7 +160,9 @@ const RESERVED = [
 
 // MySQL's identifier characters (`ident_map` in sql/sql_lex.cc).
 const IDENTIFIER_PART_WITHOUT_DOLLAR = String.raw`A-Za-z0-9_\u0080-\u{10FFFF}`;
-const IDENTIFIER_PART = `${IDENTIFIER_PART_WITHOUT_DOLLAR}$`;
+// Identifier characters in which a `$` is followed by another identifier character, so that `END$$` and `@v$$` end
+// with the delimiter `$$`.
+const IDENTIFIER_PARTS = `([${IDENTIFIER_PART_WITHOUT_DOLLAR}]|\\$+[${IDENTIFIER_PART_WITHOUT_DOLLAR}])`;
 
 /**
  * A quoted literal in which the quote is escaped by doubling it or by a backslash.
@@ -1306,17 +1308,12 @@ export default grammar({
     // Reserved words are names after a dot.
     _dotted_name: ($) => choice(word($), $.quoted_identifier),
 
-    // A `$` is followed by another identifier character, so that `END$$` ends with the delimiter `$$`.
-    identifier: () =>
-      new RegExp(
-        `[0-9]*[A-Za-z_\\u0080-\\u{10FFFF}]([${IDENTIFIER_PART_WITHOUT_DOLLAR}]|\\$+[${IDENTIFIER_PART_WITHOUT_DOLLAR}])*`,
-        'u'
-      ),
+    identifier: () => new RegExp(`[0-9]*[A-Za-z_\\u0080-\\u{10FFFF}]${IDENTIFIER_PARTS}*`, 'u'),
 
     quoted_identifier: () => QUOTED_IDENTIFIER,
 
     variable: () =>
-      token(seq(/@@?/, choice(new RegExp(`[${IDENTIFIER_PART}.]+`, 'u'), new RegExp(STRING), QUOTED_IDENTIFIER))),
+      token(seq(/@@?/, choice(new RegExp(`(${IDENTIFIER_PARTS}|\\.)+`, 'u'), new RegExp(STRING), QUOTED_IDENTIFIER))),
 
     // Literals
 
