@@ -29,19 +29,19 @@ void tree_sitter_mysql_external_scanner_destroy(void *payload) { ts_free(payload
 
 unsigned tree_sitter_mysql_external_scanner_serialize(void *payload, char *buffer) {
   const Scanner *scanner = (const Scanner *)payload;
-  memcpy(buffer, scanner->text, scanner->length);
+  if (scanner->length > 0) memcpy(buffer, scanner->text, scanner->length);
   return scanner->length;
 }
 
 void tree_sitter_mysql_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
   Scanner *scanner = (Scanner *)payload;
   scanner->length = length <= MAX_DELIMITER_LENGTH ? (uint8_t)length : 0;
-  memcpy(scanner->text, buffer, scanner->length);
+  if (scanner->length > 0) memcpy(scanner->text, buffer, scanner->length);
 }
 
 static bool scan_custom_delimiter(Scanner *scanner, TSLexer *lexer) {
   for (unsigned i = 0; i < scanner->length; i++) {
-    if (lexer->lookahead != (unsigned char)scanner->text[i]) return false;
+    if (lexer->lookahead != (unsigned char)scanner->text[i] || at_eof(lexer)) return false;
     advance(lexer);
   }
   lexer->result_symbol = CUSTOM_DELIMITER;
@@ -62,7 +62,8 @@ static bool scan_delimiter_command(Scanner *scanner, TSLexer *lexer) {
   char text[MAX_DELIMITER_LENGTH];
   unsigned length = 0;
   while (quote ? lexer->lookahead != quote && lexer->lookahead != '\n' : !is_space(lexer->lookahead)) {
-    if (at_eof(lexer)) break;
+    // A NUL ends the delimiter, so that it never matches the end of the input, where the lookahead is 0 too.
+    if (lexer->lookahead == 0) break;
     if (length < MAX_DELIMITER_LENGTH) text[length] = (char)lexer->lookahead;
     length++;
     advance(lexer);
