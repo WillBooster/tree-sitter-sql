@@ -24,7 +24,7 @@ INSERT INTO t VALUES (1) LOG ERRORS INTO err$_t REJECT LIMIT UNLIMITED;
     (identifier)))
 
 ================================================================================
-LIKEC, LIKE2, and LIKE4 yield ERROR
+LIKEC yields ERROR
 :language(oracle)
 ================================================================================
 
@@ -188,3 +188,143 @@ SELECT a, SUM(v) FROM t GROUP BY GROUPING SETS ((a), ());
               (parenthesized_expression
                 (column_reference
                   (MISSING identifier))))))))))
+
+================================================================================
+Empty grouping sets yield ERROR
+:language(oracle)
+================================================================================
+
+SELECT COUNT(*) FROM book GROUP BY ();
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_item
+        value: (function_call
+          function: (column_reference
+            (identifier))
+          arguments: (argument_list)))
+      (from_clause
+        (table_reference
+          table: (object_name
+            (identifier))))
+      (group_by_clause
+        (parenthesized_expression
+          (column_reference
+            (MISSING identifier)))))))
+
+================================================================================
+Pipelined functions implemented by a type yield ERROR
+:language(oracle)
+================================================================================
+
+CREATE FUNCTION get_books(cat CLOB) RETURN book_set_t PIPELINED USING book_methods;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (generic_statement)
+  (ERROR
+    (object_name
+      (identifier))
+    (parameter_list
+      (parameter
+        (identifier)
+        (type_name
+          (identifier))))
+    (type_name
+      (identifier))
+    (identifier)
+    (identifier)
+    (identifier)))
+
+================================================================================
+CYCLE clauses of recursive WITH yield ERROR
+:language(oracle)
+================================================================================
+
+WITH t (id) AS (SELECT id FROM n) CYCLE id SET is_cycle TO 'Y' DEFAULT 'N' SELECT * FROM t;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (ERROR
+    (with_clause
+      (common_table_expression
+        (identifier)
+        (column_list
+          (identifier))
+        (select_statement
+          (select_core
+            (select_item
+              (column_reference
+                (identifier)))
+            (from_clause
+              (table_reference
+                (object_name
+                  (identifier))))))))
+    (identifier)
+    (identifier))
+  (generic_statement
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (identifier)
+    (identifier)))
+
+================================================================================
+LIKE2 yields ERROR
+:language(oracle)
+================================================================================
+
+SELECT name FROM emp WHERE name LIKE2 :pattern;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_item
+        (column_reference
+          (identifier)))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))))
+      (where_clause
+        (column_reference
+          (identifier)))))
+  (ERROR
+    (identifier)
+    (bind_variable)))
+
+================================================================================
+LIKE4 yields ERROR
+:language(oracle)
+================================================================================
+
+SELECT name FROM emp WHERE name LIKE4 :pattern;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_item
+        (column_reference
+          (identifier)))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))))
+      (where_clause
+        (column_reference
+          (identifier)))))
+  (ERROR
+    (identifier)
+    (bind_variable)))
