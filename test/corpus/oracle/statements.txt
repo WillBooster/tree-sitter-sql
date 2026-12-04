@@ -1419,6 +1419,7 @@ CREATE TYPE BODY t AS
   BEGIN
     PRAGMA INLINE(f, 'YES');
     (SELF AS base_t).init(rows);
+    $IF $$b $THEN rows := nvl($IF $$a $THEN x $ELSE y $END, 0); $END
     RETURN nvl($IF $$a $THEN x $ELSE y $END, 0) + (SELF AS base_t).size_of();
   END;
 END;
@@ -1463,6 +1464,16 @@ END;
               (argument
                 (column_reference
                   (identifier))))))
+        (conditional_compilation
+          (inquiry_directive)
+          (identifier)
+          (identifier)
+          (token_group
+            (conditional_compilation
+              (inquiry_directive)
+              (identifier)
+              (identifier))
+            (numeric_literal)))
         (return_statement
           (binary_expression
             (function_call
