@@ -49,10 +49,14 @@ static bool scan_custom_delimiter(Scanner *scanner, TSLexer *lexer) {
 }
 
 // Reads the delimiter that a DELIMITER command sets, which the client also takes quoted, as in `DELIMITER '//'`,
-// keeping what is between the quotes; returns its length, or 0 when there is none.
+// keeping what is between the quotes; returns its length, or 0 when there is none. Spaces that start a quoted delimiter
+// are left out, since the scanner skips spaces before it matches the delimiter.
 static unsigned read_delimiter(TSLexer *lexer, char *text) {
   int32_t quote = lexer->lookahead == '\'' || lexer->lookahead == '"' || lexer->lookahead == '`' ? lexer->lookahead : 0;
-  if (quote) advance(lexer);
+  if (quote) {
+    advance(lexer);
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') advance(lexer);
+  }
   unsigned length = 0;
   // A NUL ends the delimiter, so that it never matches the end of the input, where the lookahead is 0 too.
   while (lexer->lookahead != 0 && (quote ? lexer->lookahead != quote && lexer->lookahead != '\n' : !is_space(lexer->lookahead))) {
@@ -77,6 +81,8 @@ static bool scan_delimiter_command(Scanner *scanner, TSLexer *lexer) {
   char text[MAX_DELIMITER_LENGTH];
   unsigned length = read_delimiter(lexer, text);
   if (length == 0) return false;
+  // The client reads the rest of the command's line as part of the command.
+  while (lexer->lookahead != '\n' && !at_eof(lexer)) advance(lexer);
   bool semicolon = length == 1 && text[0] == ';';
   scanner->length = semicolon || length > MAX_DELIMITER_LENGTH ? 0 : (uint8_t)length;
   memcpy(scanner->text, text, scanner->length);
