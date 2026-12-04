@@ -245,7 +245,7 @@ CYCLE clauses of recursive WITH yield ERROR
 :language(oracle)
 ================================================================================
 
-WITH t (id) AS (SELECT id FROM n) CYCLE id SET is_cycle TO 'Y' DEFAULT 'N' SELECT * FROM t;
+WITH t (id, parent) AS (SELECT id, parent FROM n UNION ALL SELECT n.id, n.parent FROM n JOIN t ON n.parent = t.id) CYCLE id SET is_cycle TO 'Y' DEFAULT 'N' SELECT * FROM t;
 
 --------------------------------------------------------------------------------
 
@@ -255,16 +255,45 @@ WITH t (id) AS (SELECT id FROM n) CYCLE id SET is_cycle TO 'Y' DEFAULT 'N' SELEC
       (common_table_expression
         (identifier)
         (column_list
+          (identifier)
           (identifier))
         (select_statement
-          (select_core
-            (select_item
-              (column_reference
-                (identifier)))
-            (from_clause
-              (table_reference
-                (object_name
-                  (identifier))))))))
+          (compound_query
+            (select_core
+              (select_item
+                (column_reference
+                  (identifier)))
+              (select_item
+                (column_reference
+                  (identifier)))
+              (from_clause
+                (table_reference
+                  (object_name
+                    (identifier)))))
+            (select_core
+              (select_item
+                (column_reference
+                  (identifier)
+                  (identifier)))
+              (select_item
+                (column_reference
+                  (identifier)
+                  (identifier)))
+              (from_clause
+                (join
+                  (table_reference
+                    (object_name
+                      (identifier)))
+                  (table_reference
+                    (object_name
+                      (identifier)))
+                  (binary_expression
+                    (column_reference
+                      (identifier)
+                      (identifier))
+                    (column_reference
+                      (identifier)
+                      (identifier))))))))))
     (identifier)
     (identifier))
   (generic_statement
