@@ -32,16 +32,16 @@ clone() {
     fi
     # Setting the URL of an existing origin keeps its promisor settings, which fetch the blobs of new sparse paths.
     git -C "$dir" remote set-url origin "$url" 2> /dev/null || git -C "$dir" remote add origin "$url"
-    local filter=()
+    local filter=() sparse=(disable)
     if [[ $# -gt 0 ]]; then
-      git -C "$dir" sparse-checkout set --no-cone "$@"
       filter=(--filter=blob:none)
-    else
-      git -C "$dir" sparse-checkout disable
+      sparse=(set --no-cone "$@")
     fi
+    # Changing the sparse paths of a blob-less checkout fetches the blobs they add, so it is retried too.
     local attempt
     for attempt in 1 2 3 4; do
-      if git -C "$dir" fetch -q --depth=1 "${filter[@]}" origin "$commit" &&
+      if git -C "$dir" sparse-checkout "${sparse[@]}" &&
+        git -C "$dir" fetch -q --depth=1 "${filter[@]}" origin "$commit" &&
         git -C "$dir" checkout -q -f --detach "$commit"; then
         break
       fi
