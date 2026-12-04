@@ -77,31 +77,6 @@ SELECT COUNT(*) FILTER (WHERE status = 'OPEN') FROM tickets;
     (identifier)))
 
 ================================================================================
-REF object types yield ERROR
-:language(oracle)
-================================================================================
-
-DECLARE
-  v_doc REF XMLType;
-BEGIN
-  NULL;
-END;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (anonymous_block
-    (variable_declaration
-      (identifier)
-      (ERROR
-        (type_name
-          (identifier)))
-      (type_name
-        (identifier)))
-    (block
-      (null_statement))))
-
-================================================================================
 RETURNING on MERGE yields ERROR
 :language(oracle)
 ================================================================================
@@ -166,8 +141,9 @@ SELECT * FROM sales SAMPLE BLOCK (10) SEED (42) s, t AS OF TIMESTAMP (SYSTIMESTA
           (identifier))
         (ERROR)
         (identifier)))
-    (object_name
-      (identifier)))
+    (table_reference
+      (object_name
+        (identifier))))
   (ERROR))
 
 ================================================================================

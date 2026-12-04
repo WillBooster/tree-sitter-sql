@@ -1385,6 +1385,9 @@ export default grammar({
     type_name: ($) =>
       prec.right(
         seq(
+          // An object reference, as in `REF customer_t`. One token with the space after it, so that REF does not start
+          // a separate path through every type.
+          optional(alias(token(seq(keywordPattern('REF'), /\s+/)), 'REF')),
           $._type_word,
           repeat(seq('.', $._type_word)),
           optional(
