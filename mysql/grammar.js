@@ -5,7 +5,7 @@
 // MySQL 8.4 SQL grammar for real-world scripts and dumps. Queries, data manipulation, table definitions, and stored
 // programs have structured rules; other statements parse as a generic statement, a word followed by any tokens.
 
-import { commaSep, commaSep1, keyword, keywordPattern, keywords } from '../common/common.mjs';
+import { commaSep, commaSep1, keyword, keywords } from '../common/common.mjs';
 
 // The CLI injects the DSL before loading this grammar.
 const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
@@ -188,6 +188,7 @@ const assignmentParts = ($) => [
 const statementList = ($) => repeat1(seq($._body_statement, ';'));
 
 export default grammar({
+  caseInsensitiveKeywords: true,
   name: 'mysql',
 
   extras: ($) => [/[\t\n\v\f\r ]+/, /\uFEFF/, $.comment, $._version_comment_start, $._version_comment_end],
@@ -195,7 +196,7 @@ export default grammar({
   word: ($) => $.identifier,
 
   reserved: {
-    global: () => RESERVED.map(keywordPattern),
+    global: () => RESERVED.map(keyword),
     none: () => [],
   },
 
@@ -599,7 +600,7 @@ export default grammar({
       seq(keyword('CHECK'), '(', $._expression, ')', optional(choice(keyword('ENFORCED'), $._not_enforced))),
 
     // One token, so that a column's NOT NULL after a CHECK constraint does not conflict with NOT ENFORCED.
-    _not_enforced: () => alias(token(seq(keywordPattern('NOT'), /\s+/, keywordPattern('ENFORCED'))), 'NOT ENFORCED'),
+    _not_enforced: () => alias(token(seq(keyword('NOT'), /\s+/, keyword('ENFORCED'))), 'NOT ENFORCED'),
 
     references_clause: ($) =>
       prec.right(
@@ -817,7 +818,7 @@ export default grammar({
     table_value_constructor: ($) =>
       prec.right(
         seq(
-          alias(token(seq(keywordPattern('VALUES'), /\s+/, keywordPattern('ROW'))), 'VALUES ROW'),
+          alias(token(seq(keyword('VALUES'), /\s+/, keyword('ROW'))), 'VALUES ROW'),
           '(',
           commaSep($._value),
           ')',
@@ -1314,13 +1315,7 @@ export default grammar({
       ),
 
     typed_literal: () =>
-      token(
-        seq(
-          choice(keywordPattern('DATE'), keywordPattern('TIME'), keywordPattern('TIMESTAMP')),
-          /[\t\n\r ]*/,
-          new RegExp(STRING)
-        )
-      ),
+      token(seq(choice(keyword('DATE'), keyword('TIME'), keyword('TIMESTAMP')), /[\t\n\r ]*/, new RegExp(STRING))),
 
     comment: () =>
       token(

@@ -99,7 +99,7 @@ In Rust, depend on [willbooster-tree-sitter-sql](https://crates.io/crates/willbo
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) version 26.3.0 or later in the 26.x series:
 
 ```sh
-cargo add willbooster-tree-sitter@23 --rename tree-sitter
+cargo add willbooster-tree-sitter@26.3.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-sql --rename tree-sitter-sql
 ```
 
