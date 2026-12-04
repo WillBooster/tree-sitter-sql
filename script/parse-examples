@@ -30,22 +30,27 @@ clone() {
       rm -rf "$dir"
       git init -q "$dir"
     fi
-    # An existing origin keeps its promisor settings, which fetch the blobs of new sparse paths.
-    local current
-    if ! current=$(git -C "$dir" config --get remote.origin.url); then
-      git -C "$dir" remote add origin "$url"
-    elif [[ $current != "$url" ]]; then
-      git -C "$dir" remote set-url origin "$url"
-    fi
+    # Points origin at the URL, keeping an existing origin and its promisor settings, which fetch the blobs of new
+    # sparse paths.
+    set_origin() {
+      local current
+      if ! current=$(git -C "$dir" config --get remote.origin.url); then
+        git -C "$dir" remote add origin "$url"
+      elif [[ $current != "$url" ]]; then
+        git -C "$dir" remote set-url origin "$url"
+      fi
+    }
     local fetch=(fetch -q --depth=1) sparse=(disable)
     if [[ $# -gt 0 ]]; then
       fetch+=(--filter=blob:none)
       sparse=(set --no-cone "$@")
     fi
-    # Changing the sparse paths of a blob-less checkout fetches the blobs they add, so it is retried too.
+    # Overlapping runs may contend on Git's locks, and changing the sparse paths of a blob-less checkout fetches the
+    # blobs they add, so these steps are retried with the fetch.
     local attempt
     for attempt in 1 2 3 4; do
-      if git -C "$dir" sparse-checkout "${sparse[@]}" &&
+      if set_origin &&
+        git -C "$dir" sparse-checkout "${sparse[@]}" &&
         git -C "$dir" "${fetch[@]}" origin "$commit" &&
         git -C "$dir" checkout -q -f --detach "$commit"; then
         break
