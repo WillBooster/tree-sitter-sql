@@ -67,7 +67,7 @@ static unsigned read_delimiter(TSLexer *lexer, char *text) {
 }
 
 // `DELIMITER` and the word after it, which becomes the delimiter.
-static bool scan_delimiter_command(Scanner *scanner, TSLexer *lexer) {
+static bool scan_delimiter_command(Scanner *scanner, TSLexer *lexer, bool whole_line) {
   for (const char *letter = "delimiter"; *letter; letter++) {
     if ((lexer->lookahead | 0x20) != *letter) return false;
     advance(lexer);
@@ -77,8 +77,7 @@ static bool scan_delimiter_command(Scanner *scanner, TSLexer *lexer) {
   char text[MAX_DELIMITER_LENGTH];
   unsigned length = read_delimiter(lexer, text);
   if (length == 0) return false;
-  // The client reads the rest of the command's line as part of the command.
-  while (lexer->lookahead != '\n' && !at_eof(lexer)) advance(lexer);
+  while (whole_line && lexer->lookahead != '\n' && !at_eof(lexer)) advance(lexer);
   bool semicolon = length == 1 && text[0] == ';';
   scanner->length = semicolon ? 0 : (uint8_t)(length < MAX_DELIMITER_LENGTH ? length : MAX_DELIMITER_LENGTH);
   memcpy(scanner->text, text, scanner->length);
@@ -90,7 +89,16 @@ bool tree_sitter_mysql_external_scanner_scan(void *payload, TSLexer *lexer, cons
   Scanner *scanner = (Scanner *)payload;
   bool delimiter = valid_symbols[CUSTOM_DELIMITER] && scanner->length > 0;
   if (!delimiter && !valid_symbols[DELIMITER_COMMAND]) return false;
-  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+  bool line_start = false;
+  unsigned skipped = 0;
+  while (is_space(lexer->lookahead)) {
+    line_start = line_start || lexer->lookahead == '\n';
+    skipped++;
+    lexer->advance(lexer, true);
+  }
   if (delimiter && lexer->lookahead == (unsigned char)scanner->text[0]) return scan_custom_delimiter(scanner, lexer);
-  return valid_symbols[DELIMITER_COMMAND] && (lexer->lookahead | 0x20) == 'd' && scan_delimiter_command(scanner, lexer);
+  if (!valid_symbols[DELIMITER_COMMAND] || (lexer->lookahead | 0x20) != 'd') return false;
+  // The client reads a DELIMITER command that starts a line to the end of the line, and one after a statement on the
+  // same line to the delimiter's end.
+  return scan_delimiter_command(scanner, lexer, line_start || lexer->get_column(lexer) == skipped);
 }
