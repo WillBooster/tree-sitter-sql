@@ -276,6 +276,10 @@
             "named": true
           },
           {
+            "type": "generalized_invocation",
+            "named": true
+          },
+          {
             "type": "in_expression",
             "named": true
           },
@@ -388,6 +392,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -599,6 +607,10 @@
             "named": true
           },
           {
+            "type": "generalized_invocation",
+            "named": true
+          },
+          {
             "type": "in_expression",
             "named": true
           },
@@ -737,6 +749,10 @@
             "named": true
           },
           {
+            "type": "generalized_invocation",
+            "named": true
+          },
+          {
             "type": "in_expression",
             "named": true
           },
@@ -850,6 +866,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -968,6 +988,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -1080,6 +1104,10 @@
           },
           {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "generalized_invocation",
             "named": true
           },
           {
@@ -1272,6 +1300,10 @@
           },
           {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "generalized_invocation",
             "named": true
           },
           {
@@ -1558,6 +1590,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -1678,6 +1714,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -1835,6 +1875,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },
@@ -1980,6 +2024,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -2342,6 +2390,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -3580,6 +3632,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "generic_statement",
           "named": true
         },
@@ -3948,6 +4004,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -4078,6 +4138,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },
@@ -4201,6 +4265,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -4316,6 +4384,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -4428,6 +4500,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -4550,6 +4626,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -4662,6 +4742,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -4785,6 +4869,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -4978,6 +5066,10 @@
           },
           {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "generalized_invocation",
             "named": true
           },
           {
@@ -5238,6 +5330,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -5353,6 +5449,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -5465,6 +5565,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -5642,6 +5746,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -5824,6 +5932,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -6000,6 +6112,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -6150,6 +6266,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -6262,6 +6382,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -6399,6 +6523,10 @@
           },
           {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "generalized_invocation",
             "named": true
           },
           {
@@ -6639,6 +6767,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -6795,6 +6927,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -7103,6 +7239,10 @@
             "named": true
           },
           {
+            "type": "generalized_invocation",
+            "named": true
+          },
+          {
             "type": "in_expression",
             "named": true
           },
@@ -7382,6 +7522,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -7494,6 +7638,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -7628,6 +7776,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -7781,6 +7933,10 @@
           },
           {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "generalized_invocation",
             "named": true
           },
           {
@@ -7939,6 +8095,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -8066,6 +8226,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -8356,6 +8520,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -8471,6 +8639,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -8583,6 +8755,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -8774,6 +8950,10 @@
           },
           {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "generalized_invocation",
             "named": true
           },
           {
@@ -9212,6 +9392,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -9745,6 +9929,10 @@
             "named": true
           },
           {
+            "type": "generalized_invocation",
+            "named": true
+          },
+          {
             "type": "in_expression",
             "named": true
           },
@@ -9979,6 +10167,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -10115,6 +10307,10 @@
           },
           {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "generalized_invocation",
             "named": true
           },
           {
@@ -10275,6 +10471,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {
@@ -10453,6 +10653,10 @@
           "named": true
         },
         {
+          "type": "generalized_invocation",
+          "named": true
+        },
+        {
           "type": "in_expression",
           "named": true
         },
@@ -10565,6 +10769,10 @@
         },
         {
           "type": "function_call",
+          "named": true
+        },
+        {
+          "type": "generalized_invocation",
           "named": true
         },
         {

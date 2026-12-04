@@ -1345,6 +1345,7 @@ export default grammar({
         $.inquiry_directive,
         $.conditional_compilation,
         $.parenthesized_expression,
+        $.generalized_invocation,
         $.subquery,
         $.exists_expression,
         $.case_expression

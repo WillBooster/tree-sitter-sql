@@ -8534,6 +8534,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "generalized_invocation"
+        },
+        {
+          "type": "SYMBOL",
           "name": "subquery"
         },
         {
