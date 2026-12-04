@@ -7,8 +7,8 @@
 
 enum TokenType { DELIMITER_COMMAND, CUSTOM_DELIMITER };
 
-// The longest delimiter that is kept; a DELIMITER command setting a longer one leaves statements ended only by `;`.
-#define MAX_DELIMITER_LENGTH 16
+// The mysql client keeps the first 15 bytes of a longer delimiter (`com_delimiter` in client/mysql.cc).
+#define MAX_DELIMITER_LENGTH 15
 
 // The delimiter that the last DELIMITER command set, at which the mysql client ends statements. It is empty while the
 // delimiter is `;`, which the grammar lexes itself.
@@ -84,7 +84,7 @@ static bool scan_delimiter_command(Scanner *scanner, TSLexer *lexer) {
   // The client reads the rest of the command's line as part of the command.
   while (lexer->lookahead != '\n' && !at_eof(lexer)) advance(lexer);
   bool semicolon = length == 1 && text[0] == ';';
-  scanner->length = semicolon || length > MAX_DELIMITER_LENGTH ? 0 : (uint8_t)length;
+  scanner->length = semicolon ? 0 : (uint8_t)(length < MAX_DELIMITER_LENGTH ? length : MAX_DELIMITER_LENGTH);
   memcpy(scanner->text, text, scanner->length);
   lexer->result_symbol = DELIMITER_COMMAND;
   return true;
