@@ -160,8 +160,8 @@ const RESERVED = [
 
 // MySQL's identifier characters (`ident_map` in sql/sql_lex.cc).
 const IDENTIFIER_PART_WITHOUT_DOLLAR = String.raw`A-Za-z0-9_\u0080-\u{10FFFF}`;
-// Identifier characters in which a `$` is followed by another identifier character, so that `END$$` and `@v$$` end
-// with the delimiter `$$`.
+// Identifier characters in which a `$` is followed by another identifier character (or, in a variable, a `.`), so that
+// `END$$` and `@v$$` end with the delimiter `$$`.
 const IDENTIFIER_PARTS = `([${IDENTIFIER_PART_WITHOUT_DOLLAR}]|\\$+[${IDENTIFIER_PART_WITHOUT_DOLLAR}])`;
 
 /**
@@ -1313,7 +1313,16 @@ export default grammar({
     quoted_identifier: () => QUOTED_IDENTIFIER,
 
     variable: () =>
-      token(seq(/@@?/, choice(new RegExp(`(${IDENTIFIER_PARTS}|\\.)+`, 'u'), new RegExp(STRING), QUOTED_IDENTIFIER))),
+      token(
+        seq(
+          /@@?/,
+          choice(
+            new RegExp(`([${IDENTIFIER_PART_WITHOUT_DOLLAR}.]|\\$+[${IDENTIFIER_PART_WITHOUT_DOLLAR}.])+`, 'u'),
+            new RegExp(STRING),
+            QUOTED_IDENTIFIER
+          )
+        )
+      ),
 
     // Literals
 
