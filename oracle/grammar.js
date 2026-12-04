@@ -36,7 +36,6 @@ const RESERVED = [
   'ANY',
   'AS',
   'ASC',
-  'AUDIT',
   'BETWEEN',
   'BY',
   'CHECK',
@@ -81,7 +80,6 @@ const RESERVED = [
   'RENAME',
   'REVOKE',
   'ROW',
-  'ROWS',
   'SELECT',
   'SET',
   'START',
@@ -130,7 +128,13 @@ export default grammar({
     $.size_literal,
     $.bind_variable,
     $._json_options,
+    $._slash_line,
+    $._generalized_invocation_start,
   ],
+
+  // SQL*Plus ends a statement at a `/` alone on its line wherever it stands, so a state that merges with one accepting
+  // `_slash_line` may read it too.
+  mergeableExternals: ($) => [$._slash_line],
 
   word: ($) => $.identifier,
 
@@ -152,7 +156,12 @@ export default grammar({
   ],
 
   rules: {
-    source_file: ($) => seq(repeat(choice(seq($._statement, ';'), $._plsql_unit, ';', '/')), optional($._statement)),
+    // SQL*Plus runs the statement before a line holding only `/`, which therefore ends a statement without `;`.
+    source_file: ($) =>
+      seq(
+        repeat(choice(seq($._statement, choice(';', alias($._slash_line, '/'))), $._plsql_unit, ';', '/')),
+        optional($._statement)
+      ),
 
     _statement: ($) =>
       choice(
@@ -396,7 +405,7 @@ export default grammar({
       choice(
         $.table_reference,
         seq(optional(keyword('LATERAL')), $.subquery, optional($._source_alias)),
-        seq(alias($._table_call, $.function_call), optional($._source_alias)),
+        seq(alias(choice($._table_call, $._parenthesized_table_call), $.function_call), optional($._source_alias)),
         parens($.join),
         $.pivot_table
       ),
@@ -450,6 +459,9 @@ export default grammar({
     // `t PARTITION FOR` reads FOR as part of the partition extension, not FOR UPDATE after an alias.
     partition_extension: ($) =>
       prec(1, seq(choice(keyword('PARTITION'), keyword('SUBPARTITION')), optional(keyword('FOR')), $.expression_list)),
+
+    // A table function or SQL macro may be called in parentheses, as in `FROM (pkg.macro(x)) m`.
+    _parenthesized_table_call: ($) => parens($._table_call),
 
     _table_call: ($) =>
       seq(field('function', choice(alias(keyword('TABLE'), $.identifier), $.object_name)), $.argument_list),
@@ -972,7 +984,9 @@ export default grammar({
           optional(
             seq(keyword('RETURN'), field('return_type', choice($.type_name, alias($._self_as_result, $.type_name))))
           ),
-          optional(seq($._word, repeat($._element_token)))
+          optional(
+            seq(choice($._word, $.conditional_compilation), repeat(choice($._element_token, $.conditional_compilation)))
+          )
         )
       ),
 
@@ -1141,7 +1155,7 @@ export default grammar({
     // PL/SQL statements
     // =========================================================================
 
-    _plsql_statement: ($) => choice($.conditional_compilation, seq(repeat($.label), $._labeled_statement)),
+    _plsql_statement: ($) => choice($.conditional_compilation, $.pragma, seq(repeat($.label), $._labeled_statement)),
 
     _labeled_statement: ($) =>
       choice(
@@ -1340,21 +1354,22 @@ export default grammar({
       ),
 
     // A `$IF ... $THEN ... $ELSE ... $END` block of whole declarations or statements, kept as tokens.
-    conditional_compilation: ($) =>
-      seq(
-        /\$[Ii][Ff]/,
-        repeat(
-          choice(
-            $._token,
-            ';',
-            /\$([Tt][Hh][Ee][Nn]|[Ee][Ll][Ss][Ee]|[Ee][Ll][Ss][Ii][Ff])/,
-            $.conditional_compilation,
-            // An error directive, which has its own $END.
-            seq(/\$[Ee][Rr][Rr][Oo][Rr]/, repeat($._token), /\$[Ee][Nn][Dd]/)
-          )
-        ),
-        /\$[Ee][Nn][Dd]/
+    conditional_compilation: ($) => seq(/\$[Ii][Ff]/, repeat($._conditional_token), /\$[Ee][Nn][Dd]/),
+
+    _conditional_token: ($) =>
+      choice(
+        $._element_atom,
+        ',',
+        ';',
+        /\$([Tt][Hh][Ee][Nn]|[Ee][Ll][Ss][Ee]|[Ee][Ll][Ss][Ii][Ff])/,
+        $.conditional_compilation,
+        // An error directive, which has its own $END.
+        seq(/\$[Ee][Rr][Rr][Oo][Rr]/, repeat($._token), /\$[Ee][Nn][Dd]/),
+        alias($._conditional_group, $.token_group)
       ),
+
+    // A group may hold a directive, as in `nvl($IF $$a $THEN x $ELSE y $END, z)`.
+    _conditional_group: ($) => parens(repeat($._conditional_token)),
 
     // A PL/SQL inquiry directive such as `$$PLSQL_UNIT`.
     inquiry_directive: () => /\$\$[A-Za-z_][A-Za-z0-9_$#]*/,
@@ -1499,11 +1514,19 @@ export default grammar({
       prec(
         PREC.POSTFIX,
         seq(
-          field('object', choice($.function_call, $.member_expression, $.bind_variable, $.cursor_attribute)),
+          field(
+            'object',
+            choice($.function_call, $.member_expression, $.bind_variable, $.cursor_attribute, $.generalized_invocation)
+          ),
           '.',
           field('member', $._member_name)
         )
       ),
+
+    // `(SELF AS supertype)`, which calls the supertype's implementation of a method. The scanner reads its parenthesis
+    // only before a name and AS, so that a parenthesis elsewhere needs no parse states for it.
+    generalized_invocation: ($) =>
+      seq(alias($._generalized_invocation_start, '('), $._name, keyword('AS'), $.type_name, ')'),
 
     cursor_attribute: ($) => prec(PREC.POSTFIX, seq(choice($.column_reference, $.bind_variable), '%', $._word)),
 

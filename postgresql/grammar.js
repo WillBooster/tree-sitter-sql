@@ -499,7 +499,16 @@ export default grammar({
         choice(keyword('FUNCTION'), keyword('PROCEDURE')),
         field('name', $.qualified_name),
         parens(commaSep($.parameter)),
-        repeat(choice($.returns_clause, $.function_body, $.atomic_body, $._generic_token, ','))
+        repeat(
+          choice(
+            $.returns_clause,
+            keywords('RETURNS NULL ON NULL INPUT'),
+            $.function_body,
+            $.atomic_body,
+            $._generic_token,
+            ','
+          )
+        )
       ),
 
     atomic_body: ($) =>
@@ -831,26 +840,28 @@ export default grammar({
 
     _join_list: ($) => seq($._from_item, repeat(choice(seq(',', $._from_item), $.join_clause))),
 
+    // A join that takes a condition may nest the joins written before it, as in `a JOIN b JOIN c ON p ON q`; a cross or
+    // natural join takes none, so an `ON` after it belongs to the enclosing statement, as in `ON CONFLICT`.
     join_clause: ($) =>
-      prec.right(
-        seq(
-          $._join_operator,
-          $._from_item,
-          optional(choice(seq(keyword('ON'), field('condition', $._expression)), seq(keyword('USING'), $.column_list)))
-        )
-      ),
-
-    _join_operator: () =>
-      seq(
-        optional(keyword('NATURAL')),
-        optional(
-          choice(
-            keyword('INNER'),
-            keyword('CROSS'),
-            seq(choice(keyword('LEFT'), keyword('RIGHT'), keyword('FULL')), optional(keyword('OUTER')))
+      choice(
+        prec.right(
+          seq(
+            optional($._join_kind),
+            keyword('JOIN'),
+            $._from_item,
+            repeat($.join_clause),
+            optional(
+              choice(seq(keyword('ON'), field('condition', $._expression)), seq(keyword('USING'), $.column_list))
+            )
           )
         ),
-        keyword('JOIN')
+        seq(choice(keyword('CROSS'), seq(keyword('NATURAL'), optional($._join_kind))), keyword('JOIN'), $._from_item)
+      ),
+
+    _join_kind: () =>
+      choice(
+        keyword('INNER'),
+        seq(choice(keyword('LEFT'), keyword('RIGHT'), keyword('FULL')), optional(keyword('OUTER')))
       ),
 
     _from_item: ($) =>

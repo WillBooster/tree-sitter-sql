@@ -1443,6 +1443,10 @@
           "named": true
         },
         {
+          "type": "pragma",
+          "named": true
+        },
+        {
           "type": "quoted_identifier",
           "named": true
         },
@@ -3453,6 +3457,10 @@
           "named": true
         },
         {
+          "type": "pragma",
+          "named": true
+        },
+        {
           "type": "raise_statement",
           "named": true
         },
@@ -3652,6 +3660,10 @@
           "named": true
         },
         {
+          "type": "pragma",
+          "named": true
+        },
+        {
           "type": "raise_statement",
           "named": true
         },
@@ -3835,6 +3847,10 @@
         },
         {
           "type": "pipe_row_statement",
+          "named": true
+        },
+        {
+          "type": "pragma",
           "named": true
         },
         {
@@ -5081,6 +5097,29 @@
     }
   },
   {
+    "type": "generalized_invocation",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "quoted_identifier",
+          "named": true
+        },
+        {
+          "type": "type_name",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "generic_statement",
     "named": true,
     "fields": {},
@@ -5683,6 +5722,10 @@
         },
         {
           "type": "pipe_row_statement",
+          "named": true
+        },
+        {
+          "type": "pragma",
           "named": true
         },
         {
@@ -6839,6 +6882,10 @@
           "named": true
         },
         {
+          "type": "pragma",
+          "named": true
+        },
+        {
           "type": "quoted_identifier",
           "named": true
         },
@@ -6971,6 +7018,10 @@
           },
           {
             "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "generalized_invocation",
             "named": true
           },
           {
@@ -8923,6 +8974,10 @@
           "named": true
         },
         {
+          "type": "conditional_compilation",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },
@@ -9414,6 +9469,10 @@
           "named": true
         },
         {
+          "type": "pragma",
+          "named": true
+        },
+        {
           "type": "raise_statement",
           "named": true
         },
@@ -9442,6 +9501,10 @@
       "types": [
         {
           "type": "bind_variable",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation",
           "named": true
         },
         {
@@ -10292,6 +10355,10 @@
         },
         {
           "type": "pipe_row_statement",
+          "named": true
+        },
+        {
+          "type": "pragma",
           "named": true
         },
         {

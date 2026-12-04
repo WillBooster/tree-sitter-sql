@@ -1,0 +1,81 @@
+#include "tree_sitter/alloc.h"
+#include "tree_sitter/parser.h"
+
+#include <stdbool.h>
+#include <stdint.h>
+#include <string.h>
+
+enum TokenType { DELIMITER_COMMAND, CUSTOM_DELIMITER };
+
+// The longest delimiter that is kept; a DELIMITER command setting a longer one leaves statements ended only by `;`.
+#define MAX_DELIMITER_LENGTH 16
+
+// The delimiter that the last DELIMITER command set, at which the mysql client ends statements. It is empty while the
+// delimiter is `;`, which the grammar lexes itself.
+typedef struct {
+  uint8_t length;
+  char text[MAX_DELIMITER_LENGTH];
+} Scanner;
+
+static bool is_space(int32_t c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v'; }
+
+static void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
+
+static bool at_eof(TSLexer *lexer) { return lexer->lookahead == 0 && lexer->eof(lexer); }
+
+void *tree_sitter_mysql_external_scanner_create(void) { return ts_calloc(1, sizeof(Scanner)); }
+
+void tree_sitter_mysql_external_scanner_destroy(void *payload) { ts_free(payload); }
+
+unsigned tree_sitter_mysql_external_scanner_serialize(void *payload, char *buffer) {
+  const Scanner *scanner = (const Scanner *)payload;
+  memcpy(buffer, scanner->text, scanner->length);
+  return scanner->length;
+}
+
+void tree_sitter_mysql_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
+  Scanner *scanner = (Scanner *)payload;
+  scanner->length = length <= MAX_DELIMITER_LENGTH ? (uint8_t)length : 0;
+  memcpy(scanner->text, buffer, scanner->length);
+}
+
+static bool scan_custom_delimiter(Scanner *scanner, TSLexer *lexer) {
+  for (unsigned i = 0; i < scanner->length; i++) {
+    if (lexer->lookahead != (unsigned char)scanner->text[i]) return false;
+    advance(lexer);
+  }
+  lexer->result_symbol = CUSTOM_DELIMITER;
+  return true;
+}
+
+// `DELIMITER` and the word after it, which becomes the delimiter.
+static bool scan_delimiter_command(Scanner *scanner, TSLexer *lexer) {
+  for (const char *letter = "delimiter"; *letter; letter++) {
+    if ((lexer->lookahead | 0x20) != *letter) return false;
+    advance(lexer);
+  }
+  if (lexer->lookahead != ' ' && lexer->lookahead != '\t') return false;
+  while (lexer->lookahead == ' ' || lexer->lookahead == '\t') advance(lexer);
+  char text[MAX_DELIMITER_LENGTH];
+  unsigned length = 0;
+  while (!is_space(lexer->lookahead) && !at_eof(lexer)) {
+    if (length < MAX_DELIMITER_LENGTH) text[length] = (char)lexer->lookahead;
+    length++;
+    advance(lexer);
+  }
+  if (length == 0) return false;
+  bool semicolon = length == 1 && text[0] == ';';
+  scanner->length = semicolon || length > MAX_DELIMITER_LENGTH ? 0 : (uint8_t)length;
+  memcpy(scanner->text, text, scanner->length);
+  lexer->result_symbol = DELIMITER_COMMAND;
+  return true;
+}
+
+bool tree_sitter_mysql_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
+  Scanner *scanner = (Scanner *)payload;
+  bool delimiter = valid_symbols[CUSTOM_DELIMITER] && scanner->length > 0;
+  if (!delimiter && !valid_symbols[DELIMITER_COMMAND]) return false;
+  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+  if (delimiter && lexer->lookahead == (unsigned char)scanner->text[0]) return scan_custom_delimiter(scanner, lexer);
+  return valid_symbols[DELIMITER_COMMAND] && (lexer->lookahead | 0x20) == 'd' && scan_delimiter_command(scanner, lexer);
+}
