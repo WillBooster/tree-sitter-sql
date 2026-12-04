@@ -51,6 +51,10 @@ typedef struct {
 
 #define TS_LANGUAGE_FLAG_WASM 0x01u
 #define TS_LANGUAGE_FLAG_UNPARSEABLE 0x02u
+#define TS_LANGUAGE_FLAG_WIDE_ACTIONS 0x04u
+#define TS_LANGUAGE_FLAG_EXTRA_RETURNS 0x08u
+#define TS_LANGUAGE_FLAG_BLOCK_TABLE 0x10u
+#define TS_LANGUAGE_FLAG_ROLE_SITE_OFFSETS 0x20u
 
 typedef struct TSLexer TSLexer;
 
@@ -84,6 +88,20 @@ struct TSLexer {
   uint32_t (*get_display_column)(TSLexer *, uint32_t tab_width);
   void (*get_checkpoint)(const TSLexer *, TSLexerCheckpoint *);
   void (*get_mark_end_checkpoint)(const TSLexer *, TSLexerCheckpoint *);
+  /**
+   * Returns the input from the lookahead on as code units of `*size` bytes (1 for UTF-8, 2 for UTF-16) in the host's
+   * byte order, and sets `*count` to the number of them that `advance_units` may consume, which is 0 where the input
+   * cannot be read this way. The address may be unaligned, so read a 2-byte unit with `memcpy`. The units and
+   * `count` hold until the next call of `advance`, `advance_units`, `get_column` or `get_display_column`, each of
+   * which may read the input again; peek again after one of them.
+   */
+  const void *(*peek_units)(const TSLexer *, uint32_t *count, uint32_t *size);
+  /**
+   * Consumes the next `count` units that `peek_units` returned, each of which must be an ASCII character.
+   * `line_feeds` is the number of `\n` among them and `tail` the number of units after the last `\n`, which is
+   * not read when there is none.
+   */
+  void (*advance_units)(TSLexer *, uint32_t count, uint32_t line_feeds, uint32_t tail);
 };
 
 typedef enum {
@@ -99,6 +117,7 @@ typedef union {
     uint8_t type;
     TSStateId state;
     bool extra;
+    bool starts_extra;
   } shift;
   struct {
     uint8_t type;
@@ -113,8 +132,15 @@ typedef union {
 typedef struct {
   uint16_t lex_state;
   uint16_t lex_state_after_extra;
-  uint16_t external_lex_state;
-  uint16_t external_lex_state_after_extra;
+  union {
+    uint16_t external_lex_state;
+    // For a no-lookahead mode, the ordinary return action when physical EOF has a different action.
+    uint16_t extra_return_action;
+  };
+  union {
+    uint16_t external_lex_state_after_extra;
+    uint16_t extra_eof_lex_state;
+  };
   uint16_t reserved_word_set_id;
 } TSLexerMode;
 
@@ -123,8 +149,16 @@ typedef struct {
 // The first word of a list also holds its action count in bits 25-31; an empty list is a single zero word.
 // Terminal parse-table cells store the action list index in bits 0-14 and `reusable` in bit 15. A reduce record
 // is two words: the symbol and child count, then the dynamic precedence and production id.
+// ABI 0x5742000f uses the full terminal cell as a list offset, bit 24 of the first
+// action for reuse, and bits 4-23 of a reduction for its record offset.
+#define TS_WIDE_ACTION_ABI 0x5742000fu
+#define TS_NAME_ROLES_ABI 0x57420014u
+#define TS_EXTRA_RETURN_ABI 0x57420010u
+#define TS_BLOCK_TABLE_ABI 0x57420011u
+#define TS_PARSE_ACTION_REUSABLE 0x1000000u
 #define TS_PARSE_ACTION_TYPE_MASK 0x7u
 #define TS_PARSE_ACTION_EXTRA 0x8u
+#define TS_PARSE_ACTION_EXTRA_START 0x10u
 #define TS_PARSE_ACTION_MASK 0xffffffu
 #define TS_PARSE_ACTION_COUNT_SHIFT 25
 #define TS_PARSE_TABLE_REUSABLE_FLAG 0x8000u
@@ -187,6 +221,8 @@ struct TSLanguage {
   const TSMapSlice *supertype_map_slices;
   const TSSymbol *supertype_map_entries;
   TSLanguageMetadata metadata;
+  uint32_t name_role_word_count;
+  const uint16_t *name_roles;
 };
 
 static inline bool set_contains(const TSCharacterRange *ranges, uint32_t len, int32_t lookahead) {
@@ -227,11 +263,15 @@ static inline bool set_contains(const TSCharacterRange *ranges, uint32_t len, in
 
 #define SHIFT(state_value) (TSParseActionTypeShift | ((uint32_t)(state_value) << 8))
 
+#define SHIFT_EXTRA_START(state_value) (SHIFT(state_value) | TS_PARSE_ACTION_EXTRA_START)
 #define SHIFT_EXTRA() (TSParseActionTypeShift | TS_PARSE_ACTION_EXTRA)
 
 #define REDUCE(record) (TSParseActionTypeReduce | ((uint32_t)(record) << 8))
 
 #define REDUCE_EXTRA(record) (TSParseActionTypeReduceExtra | ((uint32_t)(record) << 8))
+
+#define REDUCE_WIDE(record) (TSParseActionTypeReduce | ((uint32_t)(record) << 4))
+#define REDUCE_EXTRA_WIDE(record) (TSParseActionTypeReduceExtra | ((uint32_t)(record) << 4))
 
 #define RECOVER() TSParseActionTypeRecover
 
