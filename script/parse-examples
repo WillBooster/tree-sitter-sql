@@ -32,7 +32,7 @@ clone() {
     fi
     # An existing origin keeps its promisor settings, which fetch the blobs of new sparse paths.
     local current
-    if ! current=$(git -C "$dir" remote get-url origin 2> /dev/null); then
+    if ! current=$(git -C "$dir" config --get remote.origin.url); then
       git -C "$dir" remote add origin "$url"
     elif [[ $current != "$url" ]]; then
       git -C "$dir" remote set-url origin "$url"
