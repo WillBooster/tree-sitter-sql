@@ -78,9 +78,11 @@ static unsigned read_delimiter(TSLexer *lexer, int32_t *text) {
   while (lexer->lookahead != 0 && (quote ? lexer->lookahead != quote && lexer->lookahead != '\n' : !is_space(lexer->lookahead))) {
     unsigned before = bytes;
     bytes += utf8_length(lexer->lookahead);
-    if (bytes <= MAX_DELIMITER_LENGTH) text[length++] = lexer->lookahead;
-    // The client cuts this character's bytes, which no lookahead matches: the lexer reports an undecodable byte as -1.
-    else if (before < MAX_DELIMITER_LENGTH) text[length++] = INT32_MAX;
+    // The client compares bytes, testing a match only at the first byte of a character, so a delimiter matches by code
+    // point when it starts with an ASCII character and holds no undecodable byte (-1 as the lookahead, whatever its
+    // value). Any other delimiter, and one whose last character the 15 bytes cut, never matches.
+    bool matchable = lexer->lookahead > 0 && (length > 0 || lexer->lookahead < 0x80) && bytes <= MAX_DELIMITER_LENGTH;
+    if (before < MAX_DELIMITER_LENGTH) text[length++] = matchable ? lexer->lookahead : INT32_MAX;
     advance(lexer);
   }
   if (quote) {
