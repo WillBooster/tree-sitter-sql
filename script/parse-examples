@@ -30,8 +30,8 @@ clone() {
       rm -rf "$dir"
       git init -q "$dir"
     fi
-    git -C "$dir" remote remove origin 2> /dev/null || true
-    git -C "$dir" remote add origin "$url"
+    # Setting the URL of an existing origin keeps its promisor settings, which fetch the blobs of new sparse paths.
+    git -C "$dir" remote set-url origin "$url" 2> /dev/null || git -C "$dir" remote add origin "$url"
     local filter=()
     if [[ $# -gt 0 ]]; then
       git -C "$dir" sparse-checkout set --no-cone "$@"
