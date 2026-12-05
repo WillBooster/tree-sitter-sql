@@ -13,11 +13,10 @@ const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved
 
 // With contextual reserved words, ASCII patterns generate fewer MySQL parser states than keyword literals.
 /** @param {string} word */
-const keywordPattern = (word) =>
-  new RegExp(word.replaceAll(/[A-Za-z]/g, (letter) => `[${letter.toUpperCase()}${letter.toLowerCase()}]`));
+const keywordPattern = (word) => new RegExp(word, 'i');
 
 /** @param {string} word */
-const keyword = (word) => alias(keywordPattern(word), word.toUpperCase());
+const keyword = (word) => alias(keywordPattern(word), word);
 
 /** @param {string} phrase */
 const keywords = (phrase) => seq(...phrase.split(' ').map(keyword));
