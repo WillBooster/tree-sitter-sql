@@ -994,3 +994,67 @@ SELECT grouping FROM report_rows GROUP BY grouping, grouping::text, status;
             (identifier)))
         (column_reference
           (identifier))))))
+
+================================================================================
+Join nested before its condition and cross join before ON CONFLICT
+:language(postgresql)
+================================================================================
+
+SELECT * FROM a JOIN b JOIN c ON b.id = c.id ON a.id = b.id;
+INSERT INTO t (a) SELECT x.a FROM x CROSS JOIN y ON CONFLICT (a) DO NOTHING;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_clause
+      (all_columns)
+      (from_clause
+        (table_reference
+          (qualified_name
+            (identifier)))
+        (join_clause
+          (table_reference
+            (qualified_name
+              (identifier)))
+          (join_clause
+            (table_reference
+              (qualified_name
+                (identifier)))
+            (binary_expression
+              (column_reference
+                (identifier)
+                (identifier))
+              (column_reference
+                (identifier)
+                (identifier))))
+          (binary_expression
+            (column_reference
+              (identifier)
+              (identifier))
+            (column_reference
+              (identifier)
+              (identifier)))))))
+  (insert_statement
+    (qualified_name
+      (identifier))
+    (column_list
+      (identifier))
+    (select_statement
+      (select_clause
+        (select_target
+          (column_reference
+            (identifier)
+            (identifier)))
+        (from_clause
+          (table_reference
+            (qualified_name
+              (identifier)))
+          (join_clause
+            (table_reference
+              (qualified_name
+                (identifier)))))))
+    (on_conflict_clause
+      (index_element
+        (column_reference
+          (identifier))))))

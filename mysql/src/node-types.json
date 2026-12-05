@@ -6327,6 +6327,10 @@
         {
           "type": "_statement",
           "named": true
+        },
+        {
+          "type": "delimiter_command",
+          "named": true
         }
       ]
     }
@@ -6530,7 +6534,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "boolean_literal",
@@ -7789,10 +7793,6 @@
     "named": false
   },
   {
-    "type": "DELIMITER",
-    "named": false
-  },
-  {
     "type": "DESC",
     "named": false
   },
@@ -8459,6 +8459,10 @@
   },
   {
     "type": "default",
+    "named": true
+  },
+  {
+    "type": "delimiter_command",
     "named": true
   },
   {

@@ -77,16 +77,3 @@ Unclosed parenthesis in MATCH column list is invalid
 SELECT * FROM t WHERE MATCH (title AGAINST ('db');
 
 --------------------------------------------------------------------------------
-
-
-================================================================================
-DELIMITER commands that change the delimiter
-:error
-:language(mysql)
-================================================================================
-
-DELIMITER //
-CREATE PROCEDURE p() BEGIN SELECT 1; END //
-DELIMITER ;
-
---------------------------------------------------------------------------------

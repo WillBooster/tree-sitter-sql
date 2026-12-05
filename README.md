@@ -11,12 +11,12 @@
 SQL grammars for [tree-sitter](https://github.com/tree-sitter/tree-sitter), generated with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. Each generated `TSLanguage` carries
 the WillBooster ABI (`0x5742000e`), which upstream `tree-sitter` runtimes and WillBooster runtimes prior to 23.1.0
-reject. The supported WillBooster runtime is version 26.3.0 through 28.x.
+reject. The supported WillBooster runtime is version 26.3.0 through 29.x.
 
 ## Dialects
 
-Each dialect has its own grammar and, except MySQL, an external scanner in `<dialect>/`, built independently on top of
-the small DSL helpers in `common/common.mjs`:
+Each dialect has its own grammar and external scanner in `<dialect>/`, built independently on top of the small DSL
+helpers in `common/common.mjs`:
 
 | Dialect                                                                                      | Directory     | Wasm file                     | Rust constants                                 | Cargo feature |
 | -------------------------------------------------------------------------------------------- | ------------- | ----------------------------- | ---------------------------------------------- | ------------- |
@@ -39,16 +39,16 @@ Rarely written clauses inside structured statements yield `ERROR` nodes, and som
 ## Support Scope
 
 This repository maintains only full parsing, optimized for binary size and parse speed: valid code as found in
-real-world projects yields a correct tree, other valid code yields a correct tree or one with `ERROR` or `MISSING`
-nodes, and any input parses without crashing, hanging, or taking more than linear time. Invalid input may parse without
-`ERROR` or `MISSING` nodes. Incremental parsing is not supported, and no queries (highlights, locals, injections, tags)
-are shipped. Node types, field names, and the trees that error recovery produces may change; such changes are released
-as new major versions.
+real-world projects yields a correct tree, rare valid syntax whose support would noticeably grow the parser may instead
+yield `ERROR` or `MISSING` nodes, and valid code never yields an incorrect tree without them. Any input parses without
+crashing, hanging, or taking more than linear time. Invalid input may parse without `ERROR` or `MISSING` nodes.
+Incremental parsing is not supported, and no queries (highlights, locals, injections, tags) are shipped. Node types,
+field names, and the trees that error recovery produces may change; such changes are released as new major versions.
 
 ## Usage
 
 The npm package ships one `.wasm` file per dialect for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 26.3.0 through 28.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. Replace `tree-sitter-sqlite.wasm` in the
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 26.3.0 through 29.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. Replace `tree-sitter-sqlite.wasm` in the
 examples below with `tree-sitter-postgresql.wasm`, `tree-sitter-mysql.wasm`, or `tree-sitter-oracle.wasm` for another
 dialect.
 
@@ -95,10 +95,10 @@ The package also ships each dialect's `src/node-types.json`, `sqlite/grammar.js`
 `common/common.mjs`, and `tree-sitter.json`.
 
 In Rust, depend on [willbooster-tree-sitter-sql](https://crates.io/crates/willbooster-tree-sitter-sql) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) version 26.3.0 through 28.x:
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) version 26.3.0 through 29.x:
 
 ```sh
-cargo add willbooster-tree-sitter@28.0.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@29.0.2 --rename tree-sitter
 cargo add willbooster-tree-sitter-sql --rename tree-sitter-sql
 ```
 

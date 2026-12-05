@@ -1358,3 +1358,54 @@ ALTER DEFINER = CURRENT_USER SQL SECURITY INVOKER VIEW active_orders AS SELECT i
     (identifier)
     (identifier)
     (identifier)))
+
+================================================================================
+DELIMITER commands and the delimiters they set
+:language(mysql)
+================================================================================
+
+DELIMITER $$
+CREATE FUNCTION f() RETURNS INT DETERMINISTIC BEGIN RETURN 1; END$$
+DELIMITER //
+CREATE PROCEDURE p() BEGIN SELECT 1; END //
+DELIMITER ;;
+CREATE TRIGGER t BEFORE INSERT ON a FOR EACH ROW BEGIN SET NEW.x = 1; END ;;
+DELIMITER ;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (delimiter_command)
+  (create_routine_statement
+    (qualified_name
+      (identifier))
+    (parameter_list)
+    (data_type
+      (identifier))
+    (block
+      (return_statement
+        (numeric_literal))))
+  (delimiter_command)
+  (create_routine_statement
+    (qualified_name
+      (identifier))
+    (parameter_list)
+    (block
+      (select_statement
+        (select_core
+          (result_column
+            (numeric_literal))))))
+  (delimiter_command)
+  (create_trigger_statement
+    (qualified_name
+      (identifier))
+    (qualified_name
+      (identifier))
+    (block
+      (set_statement
+        (assignment
+          (column_reference
+            (identifier)
+            (identifier))
+          (numeric_literal)))))
+  (delimiter_command))

@@ -1275,21 +1275,17 @@ FROM emp;
 
 
 ================================================================================
-Multiline division before non-reserved statement-keyword operands and operators
+Division at a line end before non-reserved statement-keyword operands and operators
 :language(oracle)
 ================================================================================
 
-SELECT 6
-/
+SELECT 6 /
 merge / 2,
-6
-/
+6 /
 merge || 'x',
-6
-/
+6 /
 commit + 1,
-6
-/
+6 /
 savepoint alias_col
 FROM dual;
 

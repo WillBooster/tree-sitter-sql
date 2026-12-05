@@ -481,14 +481,12 @@ SELECT * FROM jobs WHERE status = 'NEW' FOR UPDATE OF status SKIP LOCKED;
         (identifier)))))
 
 ================================================================================
-Multiline division before Unicode and non-reserved identifiers
+Division at a line end before Unicode and non-reserved identifiers
 :language(oracle)
 ================================================================================
 
-SELECT x
-/
-ŃREATE FROM t ORDER BY 6
-/
+SELECT x /
+ŃREATE FROM t ORDER BY 6 /
 begin NULLS FIRST;
 
 --------------------------------------------------------------------------------
@@ -848,3 +846,33 @@ WITH t (id, parent) AS (SELECT id, parent FROM n UNION ALL SELECT n.id, n.parent
       (ordering_term
         (column_reference
           (identifier))))))
+
+================================================================================
+Parenthesized table function call in FROM
+:language(oracle)
+================================================================================
+
+SELECT m.id FROM (pkg.match_paths(a, b)) m;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_item
+        (column_reference
+          (identifier)
+          (identifier)))
+      (from_clause
+        (function_call
+          (object_name
+            (identifier)
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier)))
+            (argument
+              (column_reference
+                (identifier)))))
+        (identifier)))))

@@ -2224,3 +2224,29 @@ CREATE TABLE events (id int PRIMARY KEY WITH (fillfactor=70), b int UNIQUE USING
       (unique_constraint
         (identifier))
       (not_null_constraint))))
+
+================================================================================
+RETURNS NULL ON NULL INPUT after the function body
+:language(postgresql)
+================================================================================
+
+CREATE FUNCTION f(a int) RETURNS int AS 'SELECT a' LANGUAGE sql IMMUTABLE RETURNS NULL ON NULL INPUT;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_function_statement
+    (qualified_name
+      (identifier))
+    (parameter
+      (identifier)
+      (type_name
+        (identifier)))
+    (returns_clause
+      (type_name
+        (identifier)))
+    (function_body
+      (string_literal))
+    (identifier)
+    (identifier)
+    (identifier)))

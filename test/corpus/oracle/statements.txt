@@ -1369,3 +1369,129 @@ END;
           (column_reference
             (identifier)))
         (null_statement)))))
+
+================================================================================
+Statement ended by a slash line without a semicolon
+:language(oracle)
+================================================================================
+
+CREATE VIEW v AS SELECT a / 2 AS h FROM t
+/
+SELECT 1 FROM dual
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_view_statement
+    (object_name
+      (identifier))
+    (select_statement
+      (select_core
+        (select_item
+          (binary_expression
+            (column_reference
+              (identifier))
+            (numeric_literal))
+          (identifier))
+        (from_clause
+          (table_reference
+            (object_name
+              (identifier)))))))
+  (select_statement
+    (select_core
+      (select_item
+        (numeric_literal))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier)))))))
+
+================================================================================
+Generalized invocation, PRAGMA INLINE, and directives in a heading and a group
+:language(oracle)
+================================================================================
+
+CREATE TYPE BODY t AS
+  OVERRIDING MEMBER FUNCTION audit(rows NUMBER) RETURN NUMBER
+    $IF $$rc $THEN RESULT_CACHE $END
+  IS
+  BEGIN
+    PRAGMA INLINE(f, 'YES');
+    (SELF AS base_t).init(rows);
+    $IF $$b $THEN rows := nvl($IF $$a $THEN x $ELSE y $END, 0); $END
+    RETURN nvl($IF $$a $THEN x $ELSE y $END, 0) + (SELF AS base_t).size_of();
+  END;
+END;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_type_body_statement
+    (object_name
+      (identifier))
+    (identifier)
+    (identifier)
+    (subprogram_definition
+      (object_name
+        (identifier))
+      (parameter_list
+        (parameter
+          (identifier)
+          (type_name
+            (identifier))))
+      (type_name
+        (identifier))
+      (conditional_compilation
+        (inquiry_directive)
+        (identifier))
+      (block
+        (pragma
+          (identifier)
+          (token_group
+            (identifier)
+            (string_literal)))
+        (call_statement
+          (function_call
+            (member_expression
+              (generalized_invocation
+                (identifier)
+                (type_name
+                  (identifier)))
+              (identifier))
+            (argument_list
+              (argument
+                (column_reference
+                  (identifier))))))
+        (conditional_compilation
+          (inquiry_directive)
+          (identifier)
+          (identifier)
+          (token_group
+            (conditional_compilation
+              (inquiry_directive)
+              (identifier)
+              (identifier))
+            (numeric_literal)))
+        (return_statement
+          (binary_expression
+            (function_call
+              (column_reference
+                (identifier))
+              (argument_list
+                (argument
+                  (conditional_compilation
+                    (inquiry_directive)
+                    (identifier)
+                    (identifier)))
+                (argument
+                  (numeric_literal))))
+            (function_call
+              (member_expression
+                (generalized_invocation
+                  (identifier)
+                  (type_name
+                    (identifier)))
+                (identifier))
+              (argument_list))))))))
