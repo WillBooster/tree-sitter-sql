@@ -91,6 +91,10 @@ clone openemr https://github.com/openemr/openemr feea5f069488dce9e663bcd47a62152
 clone utplsql https://github.com/utPLSQL/utPLSQL f446ddd195b0d5f666f1933386a44544cd4c3ab6 '/source/' # Apache-2.0
 clone logger https://github.com/OraOpenSource/Logger 600f0c44cd0cc7f064776d31de50e9006d3476c4 '/source/' # MIT
 clone method5 https://github.com/method5/method5 398110654c2f9a752f4cb15b2aeb89f79a0127e6 '/code/' '/examples/*.sql' # LGPL-3.0
+clone atuin https://github.com/atuinsh/atuin 5920ee6a57e5d655c5920ac14cbc36c11a2fa3b2 \
+  '/crates/atuin-client/migrations/*.sql' '/crates/atuin-client/record-migrations/*.sql' # MIT
+clone navidrome https://github.com/navidrome/navidrome da467493ff585e04418fa999ab19433112f133f5 \
+  '/db/migrations/*.sql' '!/db/migrations/20230404104309_empty_sql_migration.sql' # GPL-3.0
 
 output=$(mktemp)
 failures=$(mktemp)
@@ -148,7 +152,8 @@ parse() {
 # Synapse keeps the migrations that run on both SQLite and PostgreSQL in .sql files, those for SQLite alone in
 # .sql.sqlite files, and those for PostgreSQL alone in .sql.postgres files. Camunda, Chinook, Flowable, Quartz, and
 # Spring Batch ship scripts per database system.
-parse sqlite examples/anki examples/northwind examples/synapse examples/chinook examples/spring-batch \
+parse sqlite examples/anki examples/northwind examples/synapse examples/chinook examples/spring-batch examples/atuin \
+  examples/navidrome \
   \( -name '*.sql' -o -name '*.sql.sqlite' \) \
   \( ! -path 'examples/chinook/*' -o -name 'Chinook_Sqlite*.sql' \) \
   \( ! -path 'examples/spring-batch/*' -o -name '*sqlite*.sql' \)
