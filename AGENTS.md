@@ -59,7 +59,7 @@
 
 This repository maintains only full parsing, and keeps the parser small and fast. When these conflict, prefer, in order: the properties below, a smaller Wasm built by `bun run build-wasm`, then a faster parse.
 
-Judge syntax against the latest stable version of each supported language or dialect. Where versions conflict, use that version’s interpretation. Syntax valid only in older versions may yield `ERROR` or `MISSING` nodes. Do not add version-specific rules solely to preserve an older interpretation.
+Judge syntax against the latest stable version of each supported language or dialect. Where versions conflict, use the latest stable interpretation even when the README documents an earlier release series. For MySQL executable comments, use the series-specific rule below. Syntax valid only in older versions may yield `ERROR` or `MISSING` nodes. Do not add version-specific rules solely to preserve an older interpretation.
 
 - Any input parses without crashing or hanging, in time linear in its size.
 - Valid input never yields an incorrect tree without `ERROR` or `MISSING` nodes.
