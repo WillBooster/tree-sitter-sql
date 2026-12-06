@@ -11,12 +11,9 @@ import { commaSep, commaSep1 } from '../common/common.mjs';
 const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
-// With contextual reserved words, ASCII patterns generate fewer MySQL parser states than keyword literals.
+// With contextual reservations, the spelling alias keeps the generated parse table smaller.
 /** @param {string} word */
-const keywordPattern = (word) => new RegExp(word, 'i');
-
-/** @param {string} word */
-const keyword = (word) => alias(keywordPattern(word), word);
+const keyword = (word) => alias(word, word);
 
 /** @param {string} phrase */
 const keywords = (phrase) => seq(...phrase.split(' ').map(keyword));
@@ -202,6 +199,7 @@ const statementList = ($) => repeat1(seq($._body_statement, ';'));
 
 export default grammar({
   name: 'mysql',
+  caseInsensitiveKeywords: true,
 
   // Scripts for the mysql client set a delimiter such as `$$` with a DELIMITER command to keep the semicolons in the body
   // of a stored program; the scanner reads that command and then the delimiter, which ends a statement as `;` does.
@@ -216,7 +214,7 @@ export default grammar({
   word: ($) => $.identifier,
 
   reserved: {
-    global: () => RESERVED.map(keywordPattern),
+    global: () => RESERVED,
     none: () => [],
   },
 
@@ -617,7 +615,7 @@ export default grammar({
       seq(keyword('CHECK'), '(', $._expression, ')', optional(choice(keyword('ENFORCED'), $._not_enforced))),
 
     // One token, so that a column's NOT NULL after a CHECK constraint does not conflict with NOT ENFORCED.
-    _not_enforced: () => alias(token(seq(keywordPattern('NOT'), /\s+/, keywordPattern('ENFORCED'))), 'NOT ENFORCED'),
+    _not_enforced: () => alias(token(seq('NOT', /\s+/, 'ENFORCED')), 'NOT ENFORCED'),
 
     references_clause: ($) =>
       prec.right(
@@ -835,7 +833,7 @@ export default grammar({
     table_value_constructor: ($) =>
       prec.right(
         seq(
-          alias(token(seq(keywordPattern('VALUES'), /\s+/, keywordPattern('ROW'))), 'VALUES ROW'),
+          alias(token(seq('VALUES', /\s+/, 'ROW')), 'VALUES ROW'),
           '(',
           commaSep($._value),
           ')',
@@ -1340,14 +1338,7 @@ export default grammar({
         )
       ),
 
-    typed_literal: () =>
-      token(
-        seq(
-          choice(keywordPattern('DATE'), keywordPattern('TIME'), keywordPattern('TIMESTAMP')),
-          /[\t\n\r ]*/,
-          new RegExp(STRING)
-        )
-      ),
+    typed_literal: () => token(seq(choice('DATE', 'TIME', 'TIMESTAMP'), /[\t\n\r ]*/, new RegExp(STRING))),
 
     comment: () =>
       token(

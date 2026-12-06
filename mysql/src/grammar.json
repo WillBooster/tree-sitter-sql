@@ -1,6 +1,7 @@
 {
   "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
   "name": "mysql",
+  "case_insensitive_keywords": true,
   "word": "identifier",
   "rules": {
     "source_file": {
@@ -164,9 +165,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "CREATE",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "CREATE"
                 },
                 "named": false,
                 "value": "CREATE"
@@ -174,9 +174,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "ALTER",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "ALTER"
                 },
                 "named": false,
                 "value": "ALTER"
@@ -184,9 +183,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "DROP",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "DROP"
                 },
                 "named": false,
                 "value": "DROP"
@@ -424,9 +422,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "BEGIN",
-                "flags": "i"
+                "type": "STRING",
+                "value": "BEGIN"
               },
               "named": false,
               "value": "BEGIN"
@@ -458,9 +455,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "END",
-                "flags": "i"
+                "type": "STRING",
+                "value": "END"
               },
               "named": false,
               "value": "END"
@@ -519,9 +515,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "LOOP",
-                "flags": "i"
+                "type": "STRING",
+                "value": "LOOP"
               },
               "named": false,
               "value": "LOOP"
@@ -548,9 +543,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "END",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "END"
                   },
                   "named": false,
                   "value": "END"
@@ -558,9 +552,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "LOOP",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "LOOP"
                   },
                   "named": false,
                   "value": "LOOP"
@@ -621,9 +614,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "WHILE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "WHILE"
               },
               "named": false,
               "value": "WHILE"
@@ -639,9 +631,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "DO",
-                "flags": "i"
+                "type": "STRING",
+                "value": "DO"
               },
               "named": false,
               "value": "DO"
@@ -668,9 +659,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "END",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "END"
                   },
                   "named": false,
                   "value": "END"
@@ -678,9 +668,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "WHILE",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "WHILE"
                   },
                   "named": false,
                   "value": "WHILE"
@@ -741,9 +730,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "REPEAT",
-                "flags": "i"
+                "type": "STRING",
+                "value": "REPEAT"
               },
               "named": false,
               "value": "REPEAT"
@@ -767,9 +755,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "UNTIL",
-                "flags": "i"
+                "type": "STRING",
+                "value": "UNTIL"
               },
               "named": false,
               "value": "UNTIL"
@@ -788,9 +775,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "END",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "END"
                   },
                   "named": false,
                   "value": "END"
@@ -798,9 +784,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "REPEAT",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "REPEAT"
                   },
                   "named": false,
                   "value": "REPEAT"
@@ -833,9 +818,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "IF",
-            "flags": "i"
+            "type": "STRING",
+            "value": "IF"
           },
           "named": false,
           "value": "IF"
@@ -851,9 +835,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "THEN",
-            "flags": "i"
+            "type": "STRING",
+            "value": "THEN"
           },
           "named": false,
           "value": "THEN"
@@ -882,9 +865,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "ELSEIF",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "ELSEIF"
                 },
                 "named": false,
                 "value": "ELSEIF"
@@ -900,9 +882,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "THEN",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "THEN"
                 },
                 "named": false,
                 "value": "THEN"
@@ -935,9 +916,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "ELSE",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ELSE"
                   },
                   "named": false,
                   "value": "ELSE"
@@ -971,9 +951,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "END",
-                "flags": "i"
+                "type": "STRING",
+                "value": "END"
               },
               "named": false,
               "value": "END"
@@ -981,9 +960,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "IF",
-                "flags": "i"
+                "type": "STRING",
+                "value": "IF"
               },
               "named": false,
               "value": "IF"
@@ -998,9 +976,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "CASE",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CASE"
           },
           "named": false,
           "value": "CASE"
@@ -1029,9 +1006,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "WHEN",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "WHEN"
                 },
                 "named": false,
                 "value": "WHEN"
@@ -1047,9 +1023,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "THEN",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "THEN"
                 },
                 "named": false,
                 "value": "THEN"
@@ -1082,9 +1057,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "ELSE",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ELSE"
                   },
                   "named": false,
                   "value": "ELSE"
@@ -1118,9 +1092,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "END",
-                "flags": "i"
+                "type": "STRING",
+                "value": "END"
               },
               "named": false,
               "value": "END"
@@ -1128,9 +1101,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "CASE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "CASE"
               },
               "named": false,
               "value": "CASE"
@@ -1145,9 +1117,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "RETURN",
-            "flags": "i"
+            "type": "STRING",
+            "value": "RETURN"
           },
           "named": false,
           "value": "RETURN"
@@ -1164,9 +1135,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "DECLARE",
-            "flags": "i"
+            "type": "STRING",
+            "value": "DECLARE"
           },
           "named": false,
           "value": "DECLARE"
@@ -1223,9 +1193,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "DEFAULT",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "DEFAULT"
                           },
                           "named": false,
                           "value": "DEFAULT"
@@ -1260,9 +1229,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "CONDITION",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "CONDITION"
                       },
                       "named": false,
                       "value": "CONDITION"
@@ -1270,9 +1238,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "FOR",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "FOR"
                       },
                       "named": false,
                       "value": "FOR"
@@ -1302,9 +1269,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "CURSOR",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "CURSOR"
                       },
                       "named": false,
                       "value": "CURSOR"
@@ -1312,9 +1278,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "FOR",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "FOR"
                       },
                       "named": false,
                       "value": "FOR"
@@ -1336,9 +1301,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "CONTINUE",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "CONTINUE"
                       },
                       "named": false,
                       "value": "CONTINUE"
@@ -1346,9 +1310,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "EXIT",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "EXIT"
                       },
                       "named": false,
                       "value": "EXIT"
@@ -1356,9 +1319,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "UNDO",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "UNDO"
                       },
                       "named": false,
                       "value": "UNDO"
@@ -1368,9 +1330,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "HANDLER",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "HANDLER"
                   },
                   "named": false,
                   "value": "HANDLER"
@@ -1378,9 +1339,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "FOR",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "FOR"
                   },
                   "named": false,
                   "value": "FOR"
@@ -1429,9 +1389,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "SQLSTATE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "SQLSTATE"
               },
               "named": false,
               "value": "SQLSTATE"
@@ -1442,9 +1401,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "VALUE",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "VALUE"
                   },
                   "named": false,
                   "value": "VALUE"
@@ -1466,9 +1424,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "NOT",
-                "flags": "i"
+                "type": "STRING",
+                "value": "NOT"
               },
               "named": false,
               "value": "NOT"
@@ -1495,9 +1452,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "CREATE",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CREATE"
           },
           "named": false,
           "value": "CREATE"
@@ -1511,9 +1467,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "OR",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "OR"
                   },
                   "named": false,
                   "value": "OR"
@@ -1521,9 +1476,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "REPLACE",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "REPLACE"
                   },
                   "named": false,
                   "value": "REPLACE"
@@ -1546,9 +1500,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "ALGORITHM",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "ALGORITHM"
                     },
                     "named": false,
                     "value": "ALGORITHM"
@@ -1573,9 +1526,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "DEFINER",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "DEFINER"
                     },
                     "named": false,
                     "value": "DEFINER"
@@ -1599,9 +1551,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "SQL",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "SQL"
                         },
                         "named": false,
                         "value": "SQL"
@@ -1609,9 +1560,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "SECURITY",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "SECURITY"
                         },
                         "named": false,
                         "value": "SECURITY"
@@ -1697,9 +1647,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "PROCEDURE",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "PROCEDURE"
                   },
                   "named": false,
                   "value": "PROCEDURE"
@@ -1736,9 +1685,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "FUNCTION",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "FUNCTION"
                   },
                   "named": false,
                   "value": "FUNCTION"
@@ -1770,9 +1718,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "RETURNS",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "RETURNS"
                   },
                   "named": false,
                   "value": "RETURNS"
@@ -1864,9 +1811,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "IN",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "IN"
                   },
                   "named": false,
                   "value": "IN"
@@ -1874,9 +1820,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "OUT",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "OUT"
                   },
                   "named": false,
                   "value": "OUT"
@@ -1884,9 +1829,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "INOUT",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "INOUT"
                   },
                   "named": false,
                   "value": "INOUT"
@@ -1925,9 +1869,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "COMMENT",
-                "flags": "i"
+                "type": "STRING",
+                "value": "COMMENT"
               },
               "named": false,
               "value": "COMMENT"
@@ -1944,9 +1887,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "LANGUAGE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "LANGUAGE"
               },
               "named": false,
               "value": "LANGUAGE"
@@ -1954,9 +1896,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "SQL",
-                "flags": "i"
+                "type": "STRING",
+                "value": "SQL"
               },
               "named": false,
               "value": "SQL"
@@ -1972,9 +1913,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "NOT",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "NOT"
                   },
                   "named": false,
                   "value": "NOT"
@@ -1987,9 +1927,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "DETERMINISTIC",
-                "flags": "i"
+                "type": "STRING",
+                "value": "DETERMINISTIC"
               },
               "named": false,
               "value": "DETERMINISTIC"
@@ -2002,9 +1941,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "CONTAINS",
-                "flags": "i"
+                "type": "STRING",
+                "value": "CONTAINS"
               },
               "named": false,
               "value": "CONTAINS"
@@ -2012,9 +1950,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "SQL",
-                "flags": "i"
+                "type": "STRING",
+                "value": "SQL"
               },
               "named": false,
               "value": "SQL"
@@ -2027,9 +1964,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "NO",
-                "flags": "i"
+                "type": "STRING",
+                "value": "NO"
               },
               "named": false,
               "value": "NO"
@@ -2037,9 +1973,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "SQL",
-                "flags": "i"
+                "type": "STRING",
+                "value": "SQL"
               },
               "named": false,
               "value": "SQL"
@@ -2052,9 +1987,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "READS",
-                "flags": "i"
+                "type": "STRING",
+                "value": "READS"
               },
               "named": false,
               "value": "READS"
@@ -2062,9 +1996,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "SQL",
-                "flags": "i"
+                "type": "STRING",
+                "value": "SQL"
               },
               "named": false,
               "value": "SQL"
@@ -2072,9 +2005,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "DATA",
-                "flags": "i"
+                "type": "STRING",
+                "value": "DATA"
               },
               "named": false,
               "value": "DATA"
@@ -2087,9 +2019,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "MODIFIES",
-                "flags": "i"
+                "type": "STRING",
+                "value": "MODIFIES"
               },
               "named": false,
               "value": "MODIFIES"
@@ -2097,9 +2028,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "SQL",
-                "flags": "i"
+                "type": "STRING",
+                "value": "SQL"
               },
               "named": false,
               "value": "SQL"
@@ -2107,9 +2037,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "DATA",
-                "flags": "i"
+                "type": "STRING",
+                "value": "DATA"
               },
               "named": false,
               "value": "DATA"
@@ -2125,9 +2054,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "SQL",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "SQL"
                   },
                   "named": false,
                   "value": "SQL"
@@ -2135,9 +2063,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "SECURITY",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "SECURITY"
                   },
                   "named": false,
                   "value": "SECURITY"
@@ -2166,9 +2093,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "TRIGGER",
-            "flags": "i"
+            "type": "STRING",
+            "value": "TRIGGER"
           },
           "named": false,
           "value": "TRIGGER"
@@ -2199,9 +2125,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "BEFORE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "BEFORE"
               },
               "named": false,
               "value": "BEFORE"
@@ -2209,9 +2134,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "AFTER",
-                "flags": "i"
+                "type": "STRING",
+                "value": "AFTER"
               },
               "named": false,
               "value": "AFTER"
@@ -2224,9 +2148,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "INSERT",
-                "flags": "i"
+                "type": "STRING",
+                "value": "INSERT"
               },
               "named": false,
               "value": "INSERT"
@@ -2234,9 +2157,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "UPDATE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "UPDATE"
               },
               "named": false,
               "value": "UPDATE"
@@ -2244,9 +2166,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "DELETE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "DELETE"
               },
               "named": false,
               "value": "DELETE"
@@ -2256,9 +2177,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "ON",
-            "flags": "i"
+            "type": "STRING",
+            "value": "ON"
           },
           "named": false,
           "value": "ON"
@@ -2277,9 +2197,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "FOR",
-                "flags": "i"
+                "type": "STRING",
+                "value": "FOR"
               },
               "named": false,
               "value": "FOR"
@@ -2287,9 +2206,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "EACH",
-                "flags": "i"
+                "type": "STRING",
+                "value": "EACH"
               },
               "named": false,
               "value": "EACH"
@@ -2297,9 +2215,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "ROW",
-                "flags": "i"
+                "type": "STRING",
+                "value": "ROW"
               },
               "named": false,
               "value": "ROW"
@@ -2318,9 +2235,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "FOLLOWS",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "FOLLOWS"
                       },
                       "named": false,
                       "value": "FOLLOWS"
@@ -2328,9 +2244,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "PRECEDES",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "PRECEDES"
                       },
                       "named": false,
                       "value": "PRECEDES"
@@ -2368,9 +2283,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "EVENT",
-            "flags": "i"
+            "type": "STRING",
+            "value": "EVENT"
           },
           "named": false,
           "value": "EVENT"
@@ -2401,9 +2315,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "ON",
-                "flags": "i"
+                "type": "STRING",
+                "value": "ON"
               },
               "named": false,
               "value": "ON"
@@ -2411,9 +2324,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "SCHEDULE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "SCHEDULE"
               },
               "named": false,
               "value": "SCHEDULE"
@@ -2430,9 +2342,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "DO",
-            "flags": "i"
+            "type": "STRING",
+            "value": "DO"
           },
           "named": false,
           "value": "DO"
@@ -2453,9 +2364,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "ALTER",
-            "flags": "i"
+            "type": "STRING",
+            "value": "ALTER"
           },
           "named": false,
           "value": "ALTER"
@@ -2471,9 +2381,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "ALGORITHM",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "ALGORITHM"
                     },
                     "named": false,
                     "value": "ALGORITHM"
@@ -2498,9 +2407,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "DEFINER",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "DEFINER"
                     },
                     "named": false,
                     "value": "DEFINER"
@@ -2524,9 +2432,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "SQL",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "SQL"
                         },
                         "named": false,
                         "value": "SQL"
@@ -2534,9 +2441,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "SECURITY",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "SECURITY"
                         },
                         "named": false,
                         "value": "SECURITY"
@@ -2568,9 +2474,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "VIEW",
-            "flags": "i"
+            "type": "STRING",
+            "value": "VIEW"
           },
           "named": false,
           "value": "VIEW"
@@ -2597,9 +2502,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "EVENT",
-              "flags": "i"
+              "type": "STRING",
+              "value": "EVENT"
             },
             "named": false,
             "value": "EVENT"
@@ -2632,9 +2536,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "ON",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "ON"
                         },
                         "named": false,
                         "value": "ON"
@@ -2664,9 +2567,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "DO",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "DO"
                     },
                     "named": false,
                     "value": "DO"
@@ -2699,9 +2601,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "VIEW",
-            "flags": "i"
+            "type": "STRING",
+            "value": "VIEW"
           },
           "named": false,
           "value": "VIEW"
@@ -2741,9 +2642,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "AS",
-            "flags": "i"
+            "type": "STRING",
+            "value": "AS"
           },
           "named": false,
           "value": "AS"
@@ -2761,9 +2661,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "WITH",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "WITH"
                   },
                   "named": false,
                   "value": "WITH"
@@ -2777,9 +2676,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "CASCADED",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "CASCADED"
                           },
                           "named": false,
                           "value": "CASCADED"
@@ -2787,9 +2685,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "LOCAL",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "LOCAL"
                           },
                           "named": false,
                           "value": "LOCAL"
@@ -2807,9 +2704,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "CHECK",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "CHECK"
                       },
                       "named": false,
                       "value": "CHECK"
@@ -2817,9 +2713,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "OPTION",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "OPTION"
                       },
                       "named": false,
                       "value": "OPTION"
@@ -2841,9 +2736,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "CREATE",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CREATE"
           },
           "named": false,
           "value": "CREATE"
@@ -2857,9 +2751,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "UNIQUE",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "UNIQUE"
                   },
                   "named": false,
                   "value": "UNIQUE"
@@ -2867,9 +2760,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "FULLTEXT",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "FULLTEXT"
                   },
                   "named": false,
                   "value": "FULLTEXT"
@@ -2877,9 +2769,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "SPATIAL",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "SPATIAL"
                   },
                   "named": false,
                   "value": "SPATIAL"
@@ -2894,9 +2785,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "INDEX",
-            "flags": "i"
+            "type": "STRING",
+            "value": "INDEX"
           },
           "named": false,
           "value": "INDEX"
@@ -2924,9 +2814,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "ON",
-            "flags": "i"
+            "type": "STRING",
+            "value": "ON"
           },
           "named": false,
           "value": "ON"
@@ -2958,9 +2847,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "USING",
-            "flags": "i"
+            "type": "STRING",
+            "value": "USING"
           },
           "named": false,
           "value": "USING"
@@ -3081,9 +2969,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "ASC",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ASC"
                   },
                   "named": false,
                   "value": "ASC"
@@ -3091,9 +2978,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "DESC",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "DESC"
                   },
                   "named": false,
                   "value": "DESC"
@@ -3113,9 +2999,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "CREATE",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CREATE"
           },
           "named": false,
           "value": "CREATE"
@@ -3126,9 +3011,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "TEMPORARY",
-                "flags": "i"
+                "type": "STRING",
+                "value": "TEMPORARY"
               },
               "named": false,
               "value": "TEMPORARY"
@@ -3141,9 +3025,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "TABLE",
-            "flags": "i"
+            "type": "STRING",
+            "value": "TABLE"
           },
           "named": false,
           "value": "TABLE"
@@ -3231,9 +3114,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "AS",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "AS"
                               },
                               "named": false,
                               "value": "AS"
@@ -3262,9 +3144,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "LIKE",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "LIKE"
                   },
                   "named": false,
                   "value": "LIKE"
@@ -3285,9 +3166,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "LIKE",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "LIKE"
                   },
                   "named": false,
                   "value": "LIKE"
@@ -3323,9 +3203,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "AS",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "AS"
                       },
                       "named": false,
                       "value": "AS"
@@ -3375,9 +3254,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "IF",
-            "flags": "i"
+            "type": "STRING",
+            "value": "IF"
           },
           "named": false,
           "value": "IF"
@@ -3385,9 +3263,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "NOT",
-            "flags": "i"
+            "type": "STRING",
+            "value": "NOT"
           },
           "named": false,
           "value": "NOT"
@@ -3395,9 +3272,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "EXISTS",
-            "flags": "i"
+            "type": "STRING",
+            "value": "EXISTS"
           },
           "named": false,
           "value": "EXISTS"
@@ -3410,9 +3286,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "IF",
-            "flags": "i"
+            "type": "STRING",
+            "value": "IF"
           },
           "named": false,
           "value": "IF"
@@ -3420,9 +3295,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "EXISTS",
-            "flags": "i"
+            "type": "STRING",
+            "value": "EXISTS"
           },
           "named": false,
           "value": "EXISTS"
@@ -3507,9 +3381,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "SET",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "SET"
                       },
                       "named": false,
                       "value": "SET"
@@ -3543,9 +3416,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "COLLATE",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "COLLATE"
                       },
                       "named": false,
                       "value": "COLLATE"
@@ -3578,9 +3450,8 @@
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "BINARY",
-              "flags": "i"
+              "type": "STRING",
+              "value": "BINARY"
             },
             "named": false,
             "value": "BINARY"
@@ -3652,9 +3523,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "NULL",
-            "flags": "i"
+            "type": "STRING",
+            "value": "NULL"
           },
           "named": false,
           "value": "NULL"
@@ -3665,9 +3535,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "NOT",
-                "flags": "i"
+                "type": "STRING",
+                "value": "NOT"
               },
               "named": false,
               "value": "NOT"
@@ -3675,9 +3544,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "NULL",
-                "flags": "i"
+                "type": "STRING",
+                "value": "NULL"
               },
               "named": false,
               "value": "NULL"
@@ -3690,9 +3558,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "DEFAULT",
-                "flags": "i"
+                "type": "STRING",
+                "value": "DEFAULT"
               },
               "named": false,
               "value": "DEFAULT"
@@ -3706,9 +3573,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "AUTO_INCREMENT",
-            "flags": "i"
+            "type": "STRING",
+            "value": "AUTO_INCREMENT"
           },
           "named": false,
           "value": "AUTO_INCREMENT"
@@ -3722,9 +3588,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "PRIMARY",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "PRIMARY"
                   },
                   "named": false,
                   "value": "PRIMARY"
@@ -3737,9 +3602,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "KEY",
-                "flags": "i"
+                "type": "STRING",
+                "value": "KEY"
               },
               "named": false,
               "value": "KEY"
@@ -3755,9 +3619,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "UNIQUE",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "UNIQUE"
                 },
                 "named": false,
                 "value": "UNIQUE"
@@ -3768,9 +3631,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "KEY",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "KEY"
                     },
                     "named": false,
                     "value": "KEY"
@@ -3789,9 +3651,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "COMMENT",
-                "flags": "i"
+                "type": "STRING",
+                "value": "COMMENT"
               },
               "named": false,
               "value": "COMMENT"
@@ -3808,9 +3669,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "COLLATE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "COLLATE"
               },
               "named": false,
               "value": "COLLATE"
@@ -3830,9 +3690,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "ON",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ON"
                   },
                   "named": false,
                   "value": "ON"
@@ -3840,9 +3699,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "UPDATE",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "UPDATE"
                   },
                   "named": false,
                   "value": "UPDATE"
@@ -3876,9 +3734,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "GENERATED",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "GENERATED"
                       },
                       "named": false,
                       "value": "GENERATED"
@@ -3886,9 +3743,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "ALWAYS",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "ALWAYS"
                       },
                       "named": false,
                       "value": "ALWAYS"
@@ -3903,9 +3759,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "AS",
-                "flags": "i"
+                "type": "STRING",
+                "value": "AS"
               },
               "named": false,
               "value": "AS"
@@ -3931,9 +3786,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "VIRTUAL",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "VIRTUAL"
                       },
                       "named": false,
                       "value": "VIRTUAL"
@@ -3941,9 +3795,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "STORED",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "STORED"
                       },
                       "named": false,
                       "value": "STORED"
@@ -4045,9 +3898,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "CHECK",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CHECK"
           },
           "named": false,
           "value": "CHECK"
@@ -4073,9 +3925,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "ENFORCED",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ENFORCED"
                   },
                   "named": false,
                   "value": "ENFORCED"
@@ -4101,18 +3952,16 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "PATTERN",
-              "value": "NOT",
-              "flags": "i"
+              "type": "STRING",
+              "value": "NOT"
             },
             {
               "type": "PATTERN",
               "value": "\\s+"
             },
             {
-              "type": "PATTERN",
-              "value": "ENFORCED",
-              "flags": "i"
+              "type": "STRING",
+              "value": "ENFORCED"
             }
           ]
         }
@@ -4129,9 +3978,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "REFERENCES",
-              "flags": "i"
+              "type": "STRING",
+              "value": "REFERENCES"
             },
             "named": false,
             "value": "REFERENCES"
@@ -4167,9 +4015,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "ON",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "ON"
                       },
                       "named": false,
                       "value": "ON"
@@ -4180,9 +4027,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "DELETE",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "DELETE"
                           },
                           "named": false,
                           "value": "DELETE"
@@ -4190,9 +4036,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "UPDATE",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "UPDATE"
                           },
                           "named": false,
                           "value": "UPDATE"
@@ -4205,9 +4050,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "CASCADE",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "CASCADE"
                           },
                           "named": false,
                           "value": "CASCADE"
@@ -4215,9 +4059,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "RESTRICT",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "RESTRICT"
                           },
                           "named": false,
                           "value": "RESTRICT"
@@ -4228,9 +4071,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "SET",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "SET"
                               },
                               "named": false,
                               "value": "SET"
@@ -4238,9 +4080,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "NULL",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "NULL"
                               },
                               "named": false,
                               "value": "NULL"
@@ -4253,9 +4094,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "SET",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "SET"
                               },
                               "named": false,
                               "value": "SET"
@@ -4263,9 +4103,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "DEFAULT",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "DEFAULT"
                               },
                               "named": false,
                               "value": "DEFAULT"
@@ -4278,9 +4117,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "NO",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "NO"
                               },
                               "named": false,
                               "value": "NO"
@@ -4288,9 +4126,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "ACTION",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "ACTION"
                               },
                               "named": false,
                               "value": "ACTION"
@@ -4307,9 +4144,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "MATCH",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "MATCH"
                       },
                       "named": false,
                       "value": "MATCH"
@@ -4342,9 +4178,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "CONSTRAINT",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "CONSTRAINT"
                   },
                   "named": false,
                   "value": "CONSTRAINT"
@@ -4387,9 +4222,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "PRIMARY",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "PRIMARY"
                           },
                           "named": false,
                           "value": "PRIMARY"
@@ -4397,9 +4231,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "KEY",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "KEY"
                           },
                           "named": false,
                           "value": "KEY"
@@ -4412,9 +4245,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "UNIQUE",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "UNIQUE"
                           },
                           "named": false,
                           "value": "UNIQUE"
@@ -4428,9 +4260,8 @@
                                 {
                                   "type": "ALIAS",
                                   "content": {
-                                    "type": "PATTERN",
-                                    "value": "INDEX",
-                                    "flags": "i"
+                                    "type": "STRING",
+                                    "value": "INDEX"
                                   },
                                   "named": false,
                                   "value": "INDEX"
@@ -4438,9 +4269,8 @@
                                 {
                                   "type": "ALIAS",
                                   "content": {
-                                    "type": "PATTERN",
-                                    "value": "KEY",
-                                    "flags": "i"
+                                    "type": "STRING",
+                                    "value": "KEY"
                                   },
                                   "named": false,
                                   "value": "KEY"
@@ -4457,9 +4287,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "INDEX",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "INDEX"
                       },
                       "named": false,
                       "value": "INDEX"
@@ -4467,9 +4296,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "KEY",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "KEY"
                       },
                       "named": false,
                       "value": "KEY"
@@ -4483,9 +4311,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "FULLTEXT",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "FULLTEXT"
                               },
                               "named": false,
                               "value": "FULLTEXT"
@@ -4493,9 +4320,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "SPATIAL",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "SPATIAL"
                               },
                               "named": false,
                               "value": "SPATIAL"
@@ -4511,9 +4337,8 @@
                                 {
                                   "type": "ALIAS",
                                   "content": {
-                                    "type": "PATTERN",
-                                    "value": "INDEX",
-                                    "flags": "i"
+                                    "type": "STRING",
+                                    "value": "INDEX"
                                   },
                                   "named": false,
                                   "value": "INDEX"
@@ -4521,9 +4346,8 @@
                                 {
                                   "type": "ALIAS",
                                   "content": {
-                                    "type": "PATTERN",
-                                    "value": "KEY",
-                                    "flags": "i"
+                                    "type": "STRING",
+                                    "value": "KEY"
                                   },
                                   "named": false,
                                   "value": "KEY"
@@ -4589,9 +4413,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "FOREIGN",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "FOREIGN"
                       },
                       "named": false,
                       "value": "FOREIGN"
@@ -4599,9 +4422,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "KEY",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "KEY"
                       },
                       "named": false,
                       "value": "KEY"
@@ -4677,9 +4499,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "ALTER",
-            "flags": "i"
+            "type": "STRING",
+            "value": "ALTER"
           },
           "named": false,
           "value": "ALTER"
@@ -4690,9 +4511,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "IGNORE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "IGNORE"
               },
               "named": false,
               "value": "IGNORE"
@@ -4705,9 +4525,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "TABLE",
-            "flags": "i"
+            "type": "STRING",
+            "value": "TABLE"
           },
           "named": false,
           "value": "TABLE"
@@ -4764,9 +4583,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "ADD",
-                "flags": "i"
+                "type": "STRING",
+                "value": "ADD"
               },
               "named": false,
               "value": "ADD"
@@ -4777,9 +4595,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "COLUMN",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "COLUMN"
                   },
                   "named": false,
                   "value": "COLUMN"
@@ -4861,9 +4678,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "ADD",
-                "flags": "i"
+                "type": "STRING",
+                "value": "ADD"
               },
               "named": false,
               "value": "ADD"
@@ -4880,9 +4696,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "MODIFY",
-                "flags": "i"
+                "type": "STRING",
+                "value": "MODIFY"
               },
               "named": false,
               "value": "MODIFY"
@@ -4893,9 +4708,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "COLUMN",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "COLUMN"
                   },
                   "named": false,
                   "value": "COLUMN"
@@ -4929,9 +4743,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "CHANGE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "CHANGE"
               },
               "named": false,
               "value": "CHANGE"
@@ -4942,9 +4755,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "COLUMN",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "COLUMN"
                   },
                   "named": false,
                   "value": "COLUMN"
@@ -4992,9 +4804,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "ADD",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "ADD"
                     },
                     "named": false,
                     "value": "ADD"
@@ -5012,9 +4823,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "PARTITION",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "PARTITION"
                 },
                 "named": false,
                 "value": "PARTITION"
@@ -5070,9 +4880,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "FIRST",
-            "flags": "i"
+            "type": "STRING",
+            "value": "FIRST"
           },
           "named": false,
           "value": "FIRST"
@@ -5083,9 +4892,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "AFTER",
-                "flags": "i"
+                "type": "STRING",
+                "value": "AFTER"
               },
               "named": false,
               "value": "AFTER"
@@ -5104,9 +4912,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "DROP",
-            "flags": "i"
+            "type": "STRING",
+            "value": "DROP"
           },
           "named": false,
           "value": "DROP"
@@ -5117,9 +4924,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "TEMPORARY",
-                "flags": "i"
+                "type": "STRING",
+                "value": "TEMPORARY"
               },
               "named": false,
               "value": "TEMPORARY"
@@ -5135,9 +4941,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "TABLE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "TABLE"
               },
               "named": false,
               "value": "TABLE"
@@ -5145,9 +4950,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "VIEW",
-                "flags": "i"
+                "type": "STRING",
+                "value": "VIEW"
               },
               "named": false,
               "value": "VIEW"
@@ -5155,9 +4959,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "PROCEDURE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "PROCEDURE"
               },
               "named": false,
               "value": "PROCEDURE"
@@ -5165,9 +4968,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "FUNCTION",
-                "flags": "i"
+                "type": "STRING",
+                "value": "FUNCTION"
               },
               "named": false,
               "value": "FUNCTION"
@@ -5175,9 +4977,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "TRIGGER",
-                "flags": "i"
+                "type": "STRING",
+                "value": "TRIGGER"
               },
               "named": false,
               "value": "TRIGGER"
@@ -5185,9 +4986,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "EVENT",
-                "flags": "i"
+                "type": "STRING",
+                "value": "EVENT"
               },
               "named": false,
               "value": "EVENT"
@@ -5195,9 +4995,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "DATABASE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "DATABASE"
               },
               "named": false,
               "value": "DATABASE"
@@ -5205,9 +5004,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "SCHEMA",
-                "flags": "i"
+                "type": "STRING",
+                "value": "SCHEMA"
               },
               "named": false,
               "value": "SCHEMA"
@@ -5260,9 +5058,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "CASCADE",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "CASCADE"
                   },
                   "named": false,
                   "value": "CASCADE"
@@ -5270,9 +5067,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "RESTRICT",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "RESTRICT"
                   },
                   "named": false,
                   "value": "RESTRICT"
@@ -5292,9 +5088,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "USE",
-            "flags": "i"
+            "type": "STRING",
+            "value": "USE"
           },
           "named": false,
           "value": "USE"
@@ -5315,9 +5110,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "CALL",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CALL"
           },
           "named": false,
           "value": "CALL"
@@ -5392,9 +5186,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "SET",
-            "flags": "i"
+            "type": "STRING",
+            "value": "SET"
           },
           "named": false,
           "value": "SET"
@@ -5458,9 +5251,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "NAMES",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "NAMES"
                       },
                       "named": false,
                       "value": "NAMES"
@@ -5468,9 +5260,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "CHARSET",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "CHARSET"
                       },
                       "named": false,
                       "value": "CHARSET"
@@ -5481,9 +5272,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "CHARACTER",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "CHARACTER"
                           },
                           "named": false,
                           "value": "CHARACTER"
@@ -5491,9 +5281,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "SET",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "SET"
                           },
                           "named": false,
                           "value": "SET"
@@ -5503,9 +5292,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "TRANSACTION",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "TRANSACTION"
                       },
                       "named": false,
                       "value": "TRANSACTION"
@@ -5513,9 +5301,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "PASSWORD",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "PASSWORD"
                       },
                       "named": false,
                       "value": "PASSWORD"
@@ -5523,9 +5310,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "ROLE",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "ROLE"
                       },
                       "named": false,
                       "value": "ROLE"
@@ -5536,9 +5322,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "DEFAULT",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "DEFAULT"
                           },
                           "named": false,
                           "value": "DEFAULT"
@@ -5546,9 +5331,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "ROLE",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "ROLE"
                           },
                           "named": false,
                           "value": "ROLE"
@@ -5576,9 +5360,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "GLOBAL",
-            "flags": "i"
+            "type": "STRING",
+            "value": "GLOBAL"
           },
           "named": false,
           "value": "GLOBAL"
@@ -5586,9 +5369,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "SESSION",
-            "flags": "i"
+            "type": "STRING",
+            "value": "SESSION"
           },
           "named": false,
           "value": "SESSION"
@@ -5596,9 +5378,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "LOCAL",
-            "flags": "i"
+            "type": "STRING",
+            "value": "LOCAL"
           },
           "named": false,
           "value": "LOCAL"
@@ -5606,9 +5387,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "PERSIST",
-            "flags": "i"
+            "type": "STRING",
+            "value": "PERSIST"
           },
           "named": false,
           "value": "PERSIST"
@@ -5616,9 +5396,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "PERSIST_ONLY",
-            "flags": "i"
+            "type": "STRING",
+            "value": "PERSIST_ONLY"
           },
           "named": false,
           "value": "PERSIST_ONLY"
@@ -5634,9 +5413,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "INSERT",
-                "flags": "i"
+                "type": "STRING",
+                "value": "INSERT"
               },
               "named": false,
               "value": "INSERT"
@@ -5644,9 +5422,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "REPLACE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "REPLACE"
               },
               "named": false,
               "value": "REPLACE"
@@ -5661,9 +5438,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "LOW_PRIORITY",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "LOW_PRIORITY"
                 },
                 "named": false,
                 "value": "LOW_PRIORITY"
@@ -5671,9 +5447,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "DELAYED",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "DELAYED"
                 },
                 "named": false,
                 "value": "DELAYED"
@@ -5681,9 +5456,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "HIGH_PRIORITY",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "HIGH_PRIORITY"
                 },
                 "named": false,
                 "value": "HIGH_PRIORITY"
@@ -5691,9 +5465,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "IGNORE",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "IGNORE"
                 },
                 "named": false,
                 "value": "IGNORE"
@@ -5707,9 +5480,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "INTO",
-                "flags": "i"
+                "type": "STRING",
+                "value": "INTO"
               },
               "named": false,
               "value": "INTO"
@@ -5788,9 +5560,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "AS",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "AS"
                           },
                           "named": false,
                           "value": "AS"
@@ -5826,9 +5597,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "SET",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "SET"
                   },
                   "named": false,
                   "value": "SET"
@@ -5878,9 +5648,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "ON",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "ON"
                       },
                       "named": false,
                       "value": "ON"
@@ -5888,9 +5657,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "DUPLICATE",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "DUPLICATE"
                       },
                       "named": false,
                       "value": "DUPLICATE"
@@ -5898,9 +5666,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "KEY",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "KEY"
                       },
                       "named": false,
                       "value": "KEY"
@@ -5908,9 +5675,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "UPDATE",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "UPDATE"
                       },
                       "named": false,
                       "value": "UPDATE"
@@ -5960,9 +5726,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "VALUES",
-                "flags": "i"
+                "type": "STRING",
+                "value": "VALUES"
               },
               "named": false,
               "value": "VALUES"
@@ -5970,9 +5735,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "VALUE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "VALUE"
               },
               "named": false,
               "value": "VALUE"
@@ -6015,9 +5779,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "ROW",
-                "flags": "i"
+                "type": "STRING",
+                "value": "ROW"
               },
               "named": false,
               "value": "ROW"
@@ -6082,9 +5845,8 @@
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "DEFAULT",
-              "flags": "i"
+              "type": "STRING",
+              "value": "DEFAULT"
             },
             "named": false,
             "value": "DEFAULT"
@@ -6142,9 +5904,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "ON",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ON"
                   },
                   "named": false,
                   "value": "ON"
@@ -6217,9 +5978,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "ON",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ON"
                   },
                   "named": false,
                   "value": "ON"
@@ -6250,9 +6010,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "UPDATE",
-            "flags": "i"
+            "type": "STRING",
+            "value": "UPDATE"
           },
           "named": false,
           "value": "UPDATE"
@@ -6265,9 +6024,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "LOW_PRIORITY",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "LOW_PRIORITY"
                 },
                 "named": false,
                 "value": "LOW_PRIORITY"
@@ -6275,9 +6033,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "IGNORE",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "IGNORE"
                 },
                 "named": false,
                 "value": "IGNORE"
@@ -6292,9 +6049,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "SET",
-            "flags": "i"
+            "type": "STRING",
+            "value": "SET"
           },
           "named": false,
           "value": "SET"
@@ -6380,9 +6136,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "DELETE",
-            "flags": "i"
+            "type": "STRING",
+            "value": "DELETE"
           },
           "named": false,
           "value": "DELETE"
@@ -6395,9 +6150,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "LOW_PRIORITY",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "LOW_PRIORITY"
                 },
                 "named": false,
                 "value": "LOW_PRIORITY"
@@ -6405,9 +6159,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "QUICK",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "QUICK"
                 },
                 "named": false,
                 "value": "QUICK"
@@ -6415,9 +6168,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "IGNORE",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "IGNORE"
                 },
                 "named": false,
                 "value": "IGNORE"
@@ -6461,9 +6213,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "FROM",
-            "flags": "i"
+            "type": "STRING",
+            "value": "FROM"
           },
           "named": false,
           "value": "FROM"
@@ -6481,9 +6232,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "USING",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "USING"
                   },
                   "named": false,
                   "value": "USING"
@@ -6543,9 +6293,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "PARTITION",
-            "flags": "i"
+            "type": "STRING",
+            "value": "PARTITION"
           },
           "named": false,
           "value": "PARTITION"
@@ -6693,9 +6442,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "WITH",
-            "flags": "i"
+            "type": "STRING",
+            "value": "WITH"
           },
           "named": false,
           "value": "WITH"
@@ -6706,9 +6454,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "RECURSIVE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "RECURSIVE"
               },
               "named": false,
               "value": "RECURSIVE"
@@ -6771,9 +6518,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "AS",
-            "flags": "i"
+            "type": "STRING",
+            "value": "AS"
           },
           "named": false,
           "value": "AS"
@@ -6827,18 +6573,16 @@
                 "type": "SEQ",
                 "members": [
                   {
-                    "type": "PATTERN",
-                    "value": "VALUES",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "VALUES"
                   },
                   {
                     "type": "PATTERN",
                     "value": "\\s+"
                   },
                   {
-                    "type": "PATTERN",
-                    "value": "ROW",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ROW"
                   }
                 ]
               }
@@ -6899,9 +6643,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "ROW",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ROW"
                   },
                   "named": false,
                   "value": "ROW"
@@ -7007,9 +6750,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "INTERSECT",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "INTERSECT"
                 },
                 "named": false,
                 "value": "INTERSECT"
@@ -7044,9 +6786,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "UNION",
-                "flags": "i"
+                "type": "STRING",
+                "value": "UNION"
               },
               "named": false,
               "value": "UNION"
@@ -7054,9 +6795,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "EXCEPT",
-                "flags": "i"
+                "type": "STRING",
+                "value": "EXCEPT"
               },
               "named": false,
               "value": "EXCEPT"
@@ -7083,9 +6823,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "ALL",
-            "flags": "i"
+            "type": "STRING",
+            "value": "ALL"
           },
           "named": false,
           "value": "ALL"
@@ -7093,9 +6832,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "DISTINCT",
-            "flags": "i"
+            "type": "STRING",
+            "value": "DISTINCT"
           },
           "named": false,
           "value": "DISTINCT"
@@ -7111,9 +6849,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "SELECT",
-              "flags": "i"
+              "type": "STRING",
+              "value": "SELECT"
             },
             "named": false,
             "value": "SELECT"
@@ -7249,9 +6986,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "ALL",
-            "flags": "i"
+            "type": "STRING",
+            "value": "ALL"
           },
           "named": false,
           "value": "ALL"
@@ -7259,9 +6995,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "DISTINCT",
-            "flags": "i"
+            "type": "STRING",
+            "value": "DISTINCT"
           },
           "named": false,
           "value": "DISTINCT"
@@ -7269,9 +7004,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "DISTINCTROW",
-            "flags": "i"
+            "type": "STRING",
+            "value": "DISTINCTROW"
           },
           "named": false,
           "value": "DISTINCTROW"
@@ -7279,9 +7013,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "HIGH_PRIORITY",
-            "flags": "i"
+            "type": "STRING",
+            "value": "HIGH_PRIORITY"
           },
           "named": false,
           "value": "HIGH_PRIORITY"
@@ -7289,9 +7022,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "STRAIGHT_JOIN",
-            "flags": "i"
+            "type": "STRING",
+            "value": "STRAIGHT_JOIN"
           },
           "named": false,
           "value": "STRAIGHT_JOIN"
@@ -7299,9 +7031,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "SQL_SMALL_RESULT",
-            "flags": "i"
+            "type": "STRING",
+            "value": "SQL_SMALL_RESULT"
           },
           "named": false,
           "value": "SQL_SMALL_RESULT"
@@ -7309,9 +7040,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "SQL_BIG_RESULT",
-            "flags": "i"
+            "type": "STRING",
+            "value": "SQL_BIG_RESULT"
           },
           "named": false,
           "value": "SQL_BIG_RESULT"
@@ -7319,9 +7049,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "SQL_BUFFER_RESULT",
-            "flags": "i"
+            "type": "STRING",
+            "value": "SQL_BUFFER_RESULT"
           },
           "named": false,
           "value": "SQL_BUFFER_RESULT"
@@ -7329,9 +7058,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "SQL_NO_CACHE",
-            "flags": "i"
+            "type": "STRING",
+            "value": "SQL_NO_CACHE"
           },
           "named": false,
           "value": "SQL_NO_CACHE"
@@ -7339,9 +7067,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "SQL_CALC_FOUND_ROWS",
-            "flags": "i"
+            "type": "STRING",
+            "value": "SQL_CALC_FOUND_ROWS"
           },
           "named": false,
           "value": "SQL_CALC_FOUND_ROWS"
@@ -7446,9 +7173,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "AS",
-                "flags": "i"
+                "type": "STRING",
+                "value": "AS"
               },
               "named": false,
               "value": "AS"
@@ -7477,9 +7203,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "ESCAPE",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ESCAPE"
                   },
                   "named": false,
                   "value": "ESCAPE"
@@ -7498,9 +7223,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "INTO",
-            "flags": "i"
+            "type": "STRING",
+            "value": "INTO"
           },
           "named": false,
           "value": "INTO"
@@ -7560,9 +7284,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "OUTFILE",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "OUTFILE"
                       },
                       "named": false,
                       "value": "OUTFILE"
@@ -7570,9 +7293,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "DUMPFILE",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "DUMPFILE"
                       },
                       "named": false,
                       "value": "DUMPFILE"
@@ -7611,9 +7333,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "CHARACTER",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "CHARACTER"
                       },
                       "named": false,
                       "value": "CHARACTER"
@@ -7621,9 +7342,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "SET",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "SET"
                       },
                       "named": false,
                       "value": "SET"
@@ -7633,9 +7353,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "CHARSET",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "CHARSET"
                   },
                   "named": false,
                   "value": "CHARSET"
@@ -7661,9 +7380,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "FIELDS",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "FIELDS"
                   },
                   "named": false,
                   "value": "FIELDS"
@@ -7671,9 +7389,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "COLUMNS",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "COLUMNS"
                   },
                   "named": false,
                   "value": "COLUMNS"
@@ -7681,9 +7398,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "LINES",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "LINES"
                   },
                   "named": false,
                   "value": "LINES"
@@ -7701,9 +7417,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "TERMINATED",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "TERMINATED"
                         },
                         "named": false,
                         "value": "TERMINATED"
@@ -7717,9 +7432,8 @@
                               {
                                 "type": "ALIAS",
                                 "content": {
-                                  "type": "PATTERN",
-                                  "value": "OPTIONALLY",
-                                  "flags": "i"
+                                  "type": "STRING",
+                                  "value": "OPTIONALLY"
                                 },
                                 "named": false,
                                 "value": "OPTIONALLY"
@@ -7732,9 +7446,8 @@
                           {
                             "type": "ALIAS",
                             "content": {
-                              "type": "PATTERN",
-                              "value": "ENCLOSED",
-                              "flags": "i"
+                              "type": "STRING",
+                              "value": "ENCLOSED"
                             },
                             "named": false,
                             "value": "ENCLOSED"
@@ -7744,9 +7457,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "ESCAPED",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "ESCAPED"
                         },
                         "named": false,
                         "value": "ESCAPED"
@@ -7754,9 +7466,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "STARTING",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "STARTING"
                         },
                         "named": false,
                         "value": "STARTING"
@@ -7766,9 +7477,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "BY",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "BY"
                     },
                     "named": false,
                     "value": "BY"
@@ -7790,9 +7500,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "FROM",
-            "flags": "i"
+            "type": "STRING",
+            "value": "FROM"
           },
           "named": false,
           "value": "FROM"
@@ -7853,9 +7562,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "ON",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "ON"
                         },
                         "named": false,
                         "value": "ON"
@@ -7876,9 +7584,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "USING",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "USING"
                         },
                         "named": false,
                         "value": "USING"
@@ -7909,9 +7616,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "STRAIGHT_JOIN",
-            "flags": "i"
+            "type": "STRING",
+            "value": "STRAIGHT_JOIN"
           },
           "named": false,
           "value": "STRAIGHT_JOIN"
@@ -7927,9 +7633,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "NATURAL",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "NATURAL"
                     },
                     "named": false,
                     "value": "NATURAL"
@@ -7937,9 +7642,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "INNER",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "INNER"
                     },
                     "named": false,
                     "value": "INNER"
@@ -7947,9 +7651,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "CROSS",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "CROSS"
                     },
                     "named": false,
                     "value": "CROSS"
@@ -7957,9 +7660,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "LEFT",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "LEFT"
                     },
                     "named": false,
                     "value": "LEFT"
@@ -7967,9 +7669,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "RIGHT",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "RIGHT"
                     },
                     "named": false,
                     "value": "RIGHT"
@@ -7977,9 +7678,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "OUTER",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "OUTER"
                     },
                     "named": false,
                     "value": "OUTER"
@@ -7990,9 +7690,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "JOIN",
-                "flags": "i"
+                "type": "STRING",
+                "value": "JOIN"
               },
               "named": false,
               "value": "JOIN"
@@ -8079,9 +7778,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "USE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "USE"
               },
               "named": false,
               "value": "USE"
@@ -8089,9 +7787,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "FORCE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "FORCE"
               },
               "named": false,
               "value": "FORCE"
@@ -8099,9 +7796,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "IGNORE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "IGNORE"
               },
               "named": false,
               "value": "IGNORE"
@@ -8114,9 +7810,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "INDEX",
-                "flags": "i"
+                "type": "STRING",
+                "value": "INDEX"
               },
               "named": false,
               "value": "INDEX"
@@ -8124,9 +7819,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "KEY",
-                "flags": "i"
+                "type": "STRING",
+                "value": "KEY"
               },
               "named": false,
               "value": "KEY"
@@ -8142,9 +7836,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "FOR",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "FOR"
                   },
                   "named": false,
                   "value": "FOR"
@@ -8155,9 +7848,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "JOIN",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "JOIN"
                       },
                       "named": false,
                       "value": "JOIN"
@@ -8168,9 +7860,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "ORDER",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "ORDER"
                           },
                           "named": false,
                           "value": "ORDER"
@@ -8178,9 +7869,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "BY",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "BY"
                           },
                           "named": false,
                           "value": "BY"
@@ -8193,9 +7883,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "GROUP",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "GROUP"
                           },
                           "named": false,
                           "value": "GROUP"
@@ -8203,9 +7892,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "BY",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "BY"
                           },
                           "named": false,
                           "value": "BY"
@@ -8241,9 +7929,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "PRIMARY",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "PRIMARY"
                       },
                       "named": false,
                       "value": "PRIMARY"
@@ -8269,9 +7956,8 @@
                           {
                             "type": "ALIAS",
                             "content": {
-                              "type": "PATTERN",
-                              "value": "PRIMARY",
-                              "flags": "i"
+                              "type": "STRING",
+                              "value": "PRIMARY"
                             },
                             "named": false,
                             "value": "PRIMARY"
@@ -8306,9 +7992,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "LATERAL",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "LATERAL"
                 },
                 "named": false,
                 "value": "LATERAL"
@@ -8393,9 +8078,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "WHERE",
-            "flags": "i"
+            "type": "STRING",
+            "value": "WHERE"
           },
           "named": false,
           "value": "WHERE"
@@ -8422,9 +8106,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "GROUP",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "GROUP"
                 },
                 "named": false,
                 "value": "GROUP"
@@ -8432,9 +8115,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "BY",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "BY"
                 },
                 "named": false,
                 "value": "BY"
@@ -8475,9 +8157,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "WITH",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "WITH"
                     },
                     "named": false,
                     "value": "WITH"
@@ -8485,9 +8166,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "ROLLUP",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "ROLLUP"
                     },
                     "named": false,
                     "value": "ROLLUP"
@@ -8508,9 +8188,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "HAVING",
-            "flags": "i"
+            "type": "STRING",
+            "value": "HAVING"
           },
           "named": false,
           "value": "HAVING"
@@ -8531,9 +8210,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "WINDOW",
-            "flags": "i"
+            "type": "STRING",
+            "value": "WINDOW"
           },
           "named": false,
           "value": "WINDOW"
@@ -8555,9 +8233,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "AS",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "AS"
                   },
                   "named": false,
                   "value": "AS"
@@ -8607,9 +8284,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "AS",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "AS"
                         },
                         "named": false,
                         "value": "AS"
@@ -8652,9 +8328,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "ORDER",
-                "flags": "i"
+                "type": "STRING",
+                "value": "ORDER"
               },
               "named": false,
               "value": "ORDER"
@@ -8662,9 +8337,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "BY",
-                "flags": "i"
+                "type": "STRING",
+                "value": "BY"
               },
               "named": false,
               "value": "BY"
@@ -8718,9 +8392,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "ASC",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ASC"
                   },
                   "named": false,
                   "value": "ASC"
@@ -8728,9 +8401,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "DESC",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "DESC"
                   },
                   "named": false,
                   "value": "DESC"
@@ -8750,9 +8422,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "LIMIT",
-            "flags": "i"
+            "type": "STRING",
+            "value": "LIMIT"
           },
           "named": false,
           "value": "LIMIT"
@@ -8805,9 +8476,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "OFFSET",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "OFFSET"
                           },
                           "named": false,
                           "value": "OFFSET"
@@ -8842,9 +8512,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "FOR",
-                "flags": "i"
+                "type": "STRING",
+                "value": "FOR"
               },
               "named": false,
               "value": "FOR"
@@ -8855,9 +8524,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "UPDATE",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "UPDATE"
                   },
                   "named": false,
                   "value": "UPDATE"
@@ -8865,9 +8533,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "SHARE",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "SHARE"
                   },
                   "named": false,
                   "value": "SHARE"
@@ -8883,9 +8550,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "OF",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "OF"
                       },
                       "named": false,
                       "value": "OF"
@@ -8931,9 +8597,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "NOWAIT",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "NOWAIT"
                       },
                       "named": false,
                       "value": "NOWAIT"
@@ -8944,9 +8609,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "SKIP",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "SKIP"
                           },
                           "named": false,
                           "value": "SKIP"
@@ -8954,9 +8618,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "LOCKED",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "LOCKED"
                           },
                           "named": false,
                           "value": "LOCKED"
@@ -8978,9 +8641,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "LOCK",
-                "flags": "i"
+                "type": "STRING",
+                "value": "LOCK"
               },
               "named": false,
               "value": "LOCK"
@@ -8988,9 +8650,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "IN",
-                "flags": "i"
+                "type": "STRING",
+                "value": "IN"
               },
               "named": false,
               "value": "IN"
@@ -8998,9 +8659,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "SHARE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "SHARE"
               },
               "named": false,
               "value": "SHARE"
@@ -9008,9 +8668,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "MODE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "MODE"
               },
               "named": false,
               "value": "MODE"
@@ -9125,9 +8784,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "PARTITION",
-                "flags": "i"
+                "type": "STRING",
+                "value": "PARTITION"
               },
               "named": false,
               "value": "PARTITION"
@@ -9135,9 +8793,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "BY",
-                "flags": "i"
+                "type": "STRING",
+                "value": "BY"
               },
               "named": false,
               "value": "BY"
@@ -9180,9 +8837,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "ROWS",
-                "flags": "i"
+                "type": "STRING",
+                "value": "ROWS"
               },
               "named": false,
               "value": "ROWS"
@@ -9190,9 +8846,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "RANGE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "RANGE"
               },
               "named": false,
               "value": "RANGE"
@@ -9212,9 +8867,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "BETWEEN",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "BETWEEN"
                   },
                   "named": false,
                   "value": "BETWEEN"
@@ -9226,9 +8880,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "AND",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "AND"
                   },
                   "named": false,
                   "value": "AND"
@@ -9252,9 +8905,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "CURRENT",
-                "flags": "i"
+                "type": "STRING",
+                "value": "CURRENT"
               },
               "named": false,
               "value": "CURRENT"
@@ -9262,9 +8914,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "ROW",
-                "flags": "i"
+                "type": "STRING",
+                "value": "ROW"
               },
               "named": false,
               "value": "ROW"
@@ -9280,9 +8931,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "UNBOUNDED",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "UNBOUNDED"
                   },
                   "named": false,
                   "value": "UNBOUNDED"
@@ -9299,9 +8949,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "PRECEDING",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "PRECEDING"
                   },
                   "named": false,
                   "value": "PRECEDING"
@@ -9309,9 +8958,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "FOLLOWING",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "FOLLOWING"
                   },
                   "named": false,
                   "value": "FOLLOWING"
@@ -9431,9 +9079,8 @@
     "null": {
       "type": "ALIAS",
       "content": {
-        "type": "PATTERN",
-        "value": "NULL",
-        "flags": "i"
+        "type": "STRING",
+        "value": "NULL"
       },
       "named": false,
       "value": "NULL"
@@ -9444,9 +9091,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "TRUE",
-            "flags": "i"
+            "type": "STRING",
+            "value": "TRUE"
           },
           "named": false,
           "value": "TRUE"
@@ -9454,9 +9100,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "FALSE",
-            "flags": "i"
+            "type": "STRING",
+            "value": "FALSE"
           },
           "named": false,
           "value": "FALSE"
@@ -9632,9 +9277,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "EXISTS",
-            "flags": "i"
+            "type": "STRING",
+            "value": "EXISTS"
           },
           "named": false,
           "value": "EXISTS"
@@ -9666,9 +9310,8 @@
                     "content": {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "DEFAULT",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "DEFAULT"
                       },
                       "named": false,
                       "value": "DEFAULT"
@@ -9732,9 +9375,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "DISTINCT",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "DISTINCT"
                               },
                               "named": false,
                               "value": "DISTINCT"
@@ -9742,9 +9384,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "DISTINCTROW",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "DISTINCTROW"
                               },
                               "named": false,
                               "value": "DISTINCTROW"
@@ -9752,9 +9393,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "ALL",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "ALL"
                               },
                               "named": false,
                               "value": "ALL"
@@ -9762,9 +9402,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "BOTH",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "BOTH"
                               },
                               "named": false,
                               "value": "BOTH"
@@ -9772,9 +9411,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "LEADING",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "LEADING"
                               },
                               "named": false,
                               "value": "LEADING"
@@ -9782,9 +9420,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "TRAILING",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "TRAILING"
                               },
                               "named": false,
                               "value": "TRAILING"
@@ -9842,9 +9479,8 @@
                             {
                               "type": "ALIAS",
                               "content": {
-                                "type": "PATTERN",
-                                "value": "SEPARATOR",
-                                "flags": "i"
+                                "type": "STRING",
+                                "value": "SEPARATOR"
                               },
                               "named": false,
                               "value": "SEPARATOR"
@@ -9918,9 +9554,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "AS",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "AS"
                           },
                           "named": false,
                           "value": "AS"
@@ -9937,9 +9572,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "USING",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "USING"
                           },
                           "named": false,
                           "value": "USING"
@@ -9969,9 +9603,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "FROM",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "FROM"
                           },
                           "named": false,
                           "value": "FROM"
@@ -9989,9 +9622,8 @@
                                 {
                                   "type": "ALIAS",
                                   "content": {
-                                    "type": "PATTERN",
-                                    "value": "FOR",
-                                    "flags": "i"
+                                    "type": "STRING",
+                                    "value": "FOR"
                                   },
                                   "named": false,
                                   "value": "FOR"
@@ -10015,9 +9647,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "FOR",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "FOR"
                           },
                           "named": false,
                           "value": "FOR"
@@ -10040,9 +9671,8 @@
                               {
                                 "type": "ALIAS",
                                 "content": {
-                                  "type": "PATTERN",
-                                  "value": "RETURNING",
-                                  "flags": "i"
+                                  "type": "STRING",
+                                  "value": "RETURNING"
                                 },
                                 "named": false,
                                 "value": "RETURNING"
@@ -10050,9 +9680,8 @@
                               {
                                 "type": "ALIAS",
                                 "content": {
-                                  "type": "PATTERN",
-                                  "value": "DEFAULT",
-                                  "flags": "i"
+                                  "type": "STRING",
+                                  "value": "DEFAULT"
                                 },
                                 "named": false,
                                 "value": "DEFAULT"
@@ -10060,9 +9689,8 @@
                               {
                                 "type": "ALIAS",
                                 "content": {
-                                  "type": "PATTERN",
-                                  "value": "NULL",
-                                  "flags": "i"
+                                  "type": "STRING",
+                                  "value": "NULL"
                                 },
                                 "named": false,
                                 "value": "NULL"
@@ -10070,9 +9698,8 @@
                               {
                                 "type": "ALIAS",
                                 "content": {
-                                  "type": "PATTERN",
-                                  "value": "ERROR",
-                                  "flags": "i"
+                                  "type": "STRING",
+                                  "value": "ERROR"
                                 },
                                 "named": false,
                                 "value": "ERROR"
@@ -10104,9 +9731,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "FROM",
-                "flags": "i"
+                "type": "STRING",
+                "value": "FROM"
               },
               "named": false,
               "value": "FROM"
@@ -10122,9 +9748,8 @@
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "BINARY",
-              "flags": "i"
+              "type": "STRING",
+              "value": "BINARY"
             },
             "named": false,
             "value": "BINARY"
@@ -10140,9 +9765,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "OVER",
-            "flags": "i"
+            "type": "STRING",
+            "value": "OVER"
           },
           "named": false,
           "value": "OVER"
@@ -10189,9 +9813,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "CASE",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CASE"
           },
           "named": false,
           "value": "CASE"
@@ -10228,9 +9851,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "ELSE",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ELSE"
                   },
                   "named": false,
                   "value": "ELSE"
@@ -10253,9 +9875,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "END",
-            "flags": "i"
+            "type": "STRING",
+            "value": "END"
           },
           "named": false,
           "value": "END"
@@ -10268,9 +9889,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "WHEN",
-            "flags": "i"
+            "type": "STRING",
+            "value": "WHEN"
           },
           "named": false,
           "value": "WHEN"
@@ -10286,9 +9906,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "THEN",
-            "flags": "i"
+            "type": "STRING",
+            "value": "THEN"
           },
           "named": false,
           "value": "THEN"
@@ -10309,9 +9928,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "MATCH",
-            "flags": "i"
+            "type": "STRING",
+            "value": "MATCH"
           },
           "named": false,
           "value": "MATCH"
@@ -10352,9 +9970,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "AGAINST",
-            "flags": "i"
+            "type": "STRING",
+            "value": "AGAINST"
           },
           "named": false,
           "value": "AGAINST"
@@ -10371,9 +9988,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "INTERVAL",
-            "flags": "i"
+            "type": "STRING",
+            "value": "INTERVAL"
           },
           "named": false,
           "value": "INTERVAL"
@@ -10415,9 +10031,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "NOT",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "NOT"
                   },
                   "named": false,
                   "value": "NOT"
@@ -10509,9 +10124,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "BINARY",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "BINARY"
                   },
                   "named": false,
                   "value": "BINARY"
@@ -10589,9 +10203,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "OR",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "OR"
                       },
                       "named": false,
                       "value": "OR"
@@ -10634,9 +10247,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "XOR",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "XOR"
                   },
                   "named": false,
                   "value": "XOR"
@@ -10676,9 +10288,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "AND",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "AND"
                       },
                       "named": false,
                       "value": "AND"
@@ -10790,9 +10401,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "MEMBER",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "MEMBER"
                       },
                       "named": false,
                       "value": "MEMBER"
@@ -10800,9 +10410,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "OF",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "OF"
                       },
                       "named": false,
                       "value": "OF"
@@ -11006,9 +10615,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "DIV",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "DIV"
                       },
                       "named": false,
                       "value": "DIV"
@@ -11016,9 +10624,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "MOD",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "MOD"
                       },
                       "named": false,
                       "value": "MOD"
@@ -11169,9 +10776,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "ANY",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "ANY"
                     },
                     "named": false,
                     "value": "ANY"
@@ -11179,9 +10785,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "SOME",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "SOME"
                     },
                     "named": false,
                     "value": "SOME"
@@ -11189,9 +10794,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "ALL",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "ALL"
                     },
                     "named": false,
                     "value": "ALL"
@@ -11228,9 +10832,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "IS",
-              "flags": "i"
+              "type": "STRING",
+              "value": "IS"
             },
             "named": false,
             "value": "IS"
@@ -11241,9 +10844,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "NOT",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "NOT"
                 },
                 "named": false,
                 "value": "NOT"
@@ -11259,9 +10861,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "NULL",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "NULL"
                 },
                 "named": false,
                 "value": "NULL"
@@ -11269,9 +10870,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "TRUE",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "TRUE"
                 },
                 "named": false,
                 "value": "TRUE"
@@ -11279,9 +10879,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "FALSE",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "FALSE"
                 },
                 "named": false,
                 "value": "FALSE"
@@ -11289,9 +10888,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "UNKNOWN",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "UNKNOWN"
                 },
                 "named": false,
                 "value": "UNKNOWN"
@@ -11318,9 +10916,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "COLLATE",
-              "flags": "i"
+              "type": "STRING",
+              "value": "COLLATE"
             },
             "named": false,
             "value": "COLLATE"
@@ -11384,9 +10981,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "ESCAPE",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "ESCAPE"
                     },
                     "named": false,
                     "value": "ESCAPE"
@@ -11439,9 +11035,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "NOT",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "NOT"
                           },
                           "named": false,
                           "value": "NOT"
@@ -11457,9 +11052,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "LIKE",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "LIKE"
                           },
                           "named": false,
                           "value": "LIKE"
@@ -11467,9 +11061,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "REGEXP",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "REGEXP"
                           },
                           "named": false,
                           "value": "REGEXP"
@@ -11477,9 +11070,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "RLIKE",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "RLIKE"
                           },
                           "named": false,
                           "value": "RLIKE"
@@ -11494,9 +11086,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "SOUNDS",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "SOUNDS"
                       },
                       "named": false,
                       "value": "SOUNDS"
@@ -11504,9 +11095,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "LIKE",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "LIKE"
                       },
                       "named": false,
                       "value": "LIKE"
@@ -11539,9 +11129,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "NOT",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "NOT"
                 },
                 "named": false,
                 "value": "NOT"
@@ -11554,9 +11143,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "BETWEEN",
-              "flags": "i"
+              "type": "STRING",
+              "value": "BETWEEN"
             },
             "named": false,
             "value": "BETWEEN"
@@ -11572,9 +11160,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "AND",
-              "flags": "i"
+              "type": "STRING",
+              "value": "AND"
             },
             "named": false,
             "value": "AND"
@@ -11610,9 +11197,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "NOT",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "NOT"
                 },
                 "named": false,
                 "value": "NOT"
@@ -11625,9 +11211,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "IN",
-              "flags": "i"
+              "type": "STRING",
+              "value": "IN"
             },
             "named": false,
             "value": "IN"
@@ -11799,19 +11384,16 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "PATTERN",
-                "value": "DATE",
-                "flags": "i"
+                "type": "STRING",
+                "value": "DATE"
               },
               {
-                "type": "PATTERN",
-                "value": "TIME",
-                "flags": "i"
+                "type": "STRING",
+                "value": "TIME"
               },
               {
-                "type": "PATTERN",
-                "value": "TIMESTAMP",
-                "flags": "i"
+                "type": "STRING",
+                "value": "TIMESTAMP"
               }
             ]
           },
@@ -11903,539 +11485,432 @@
   "reserved": {
     "global": [
       {
-        "type": "PATTERN",
-        "value": "ADD",
-        "flags": "i"
+        "type": "STRING",
+        "value": "ADD"
       },
       {
-        "type": "PATTERN",
-        "value": "ALL",
-        "flags": "i"
+        "type": "STRING",
+        "value": "ALL"
       },
       {
-        "type": "PATTERN",
-        "value": "ALTER",
-        "flags": "i"
+        "type": "STRING",
+        "value": "ALTER"
       },
       {
-        "type": "PATTERN",
-        "value": "AND",
-        "flags": "i"
+        "type": "STRING",
+        "value": "AND"
       },
       {
-        "type": "PATTERN",
-        "value": "AS",
-        "flags": "i"
+        "type": "STRING",
+        "value": "AS"
       },
       {
-        "type": "PATTERN",
-        "value": "ASC",
-        "flags": "i"
+        "type": "STRING",
+        "value": "ASC"
       },
       {
-        "type": "PATTERN",
-        "value": "BETWEEN",
-        "flags": "i"
+        "type": "STRING",
+        "value": "BETWEEN"
       },
       {
-        "type": "PATTERN",
-        "value": "BINARY",
-        "flags": "i"
+        "type": "STRING",
+        "value": "BINARY"
       },
       {
-        "type": "PATTERN",
-        "value": "BOTH",
-        "flags": "i"
+        "type": "STRING",
+        "value": "BOTH"
       },
       {
-        "type": "PATTERN",
-        "value": "BY",
-        "flags": "i"
+        "type": "STRING",
+        "value": "BY"
       },
       {
-        "type": "PATTERN",
-        "value": "CALL",
-        "flags": "i"
+        "type": "STRING",
+        "value": "CALL"
       },
       {
-        "type": "PATTERN",
-        "value": "CASE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "CASE"
       },
       {
-        "type": "PATTERN",
-        "value": "CHANGE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "CHANGE"
       },
       {
-        "type": "PATTERN",
-        "value": "CHECK",
-        "flags": "i"
+        "type": "STRING",
+        "value": "CHECK"
       },
       {
-        "type": "PATTERN",
-        "value": "COLLATE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "COLLATE"
       },
       {
-        "type": "PATTERN",
-        "value": "COLUMN",
-        "flags": "i"
+        "type": "STRING",
+        "value": "COLUMN"
       },
       {
-        "type": "PATTERN",
-        "value": "CONDITION",
-        "flags": "i"
+        "type": "STRING",
+        "value": "CONDITION"
       },
       {
-        "type": "PATTERN",
-        "value": "CONSTRAINT",
-        "flags": "i"
+        "type": "STRING",
+        "value": "CONSTRAINT"
       },
       {
-        "type": "PATTERN",
-        "value": "CONTINUE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "CONTINUE"
       },
       {
-        "type": "PATTERN",
-        "value": "CREATE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "CREATE"
       },
       {
-        "type": "PATTERN",
-        "value": "CROSS",
-        "flags": "i"
+        "type": "STRING",
+        "value": "CROSS"
       },
       {
-        "type": "PATTERN",
-        "value": "CURSOR",
-        "flags": "i"
+        "type": "STRING",
+        "value": "CURSOR"
       },
       {
-        "type": "PATTERN",
-        "value": "DECLARE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "DECLARE"
       },
       {
-        "type": "PATTERN",
-        "value": "DELAYED",
-        "flags": "i"
+        "type": "STRING",
+        "value": "DELAYED"
       },
       {
-        "type": "PATTERN",
-        "value": "DELETE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "DELETE"
       },
       {
-        "type": "PATTERN",
-        "value": "DESC",
-        "flags": "i"
+        "type": "STRING",
+        "value": "DESC"
       },
       {
-        "type": "PATTERN",
-        "value": "DISTINCT",
-        "flags": "i"
+        "type": "STRING",
+        "value": "DISTINCT"
       },
       {
-        "type": "PATTERN",
-        "value": "DISTINCTROW",
-        "flags": "i"
+        "type": "STRING",
+        "value": "DISTINCTROW"
       },
       {
-        "type": "PATTERN",
-        "value": "DIV",
-        "flags": "i"
+        "type": "STRING",
+        "value": "DIV"
       },
       {
-        "type": "PATTERN",
-        "value": "DROP",
-        "flags": "i"
+        "type": "STRING",
+        "value": "DROP"
       },
       {
-        "type": "PATTERN",
-        "value": "EACH",
-        "flags": "i"
+        "type": "STRING",
+        "value": "EACH"
       },
       {
-        "type": "PATTERN",
-        "value": "ELSE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "ELSE"
       },
       {
-        "type": "PATTERN",
-        "value": "ELSEIF",
-        "flags": "i"
+        "type": "STRING",
+        "value": "ELSEIF"
       },
       {
-        "type": "PATTERN",
-        "value": "EXISTS",
-        "flags": "i"
+        "type": "STRING",
+        "value": "EXISTS"
       },
       {
-        "type": "PATTERN",
-        "value": "EXIT",
-        "flags": "i"
+        "type": "STRING",
+        "value": "EXIT"
       },
       {
-        "type": "PATTERN",
-        "value": "FALSE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "FALSE"
       },
       {
-        "type": "PATTERN",
-        "value": "FOR",
-        "flags": "i"
+        "type": "STRING",
+        "value": "FOR"
       },
       {
-        "type": "PATTERN",
-        "value": "FORCE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "FORCE"
       },
       {
-        "type": "PATTERN",
-        "value": "FOREIGN",
-        "flags": "i"
+        "type": "STRING",
+        "value": "FOREIGN"
       },
       {
-        "type": "PATTERN",
-        "value": "FROM",
-        "flags": "i"
+        "type": "STRING",
+        "value": "FROM"
       },
       {
-        "type": "PATTERN",
-        "value": "FULLTEXT",
-        "flags": "i"
+        "type": "STRING",
+        "value": "FULLTEXT"
       },
       {
-        "type": "PATTERN",
-        "value": "FUNCTION",
-        "flags": "i"
+        "type": "STRING",
+        "value": "FUNCTION"
       },
       {
-        "type": "PATTERN",
-        "value": "GENERATED",
-        "flags": "i"
+        "type": "STRING",
+        "value": "GENERATED"
       },
       {
-        "type": "PATTERN",
-        "value": "GROUP",
-        "flags": "i"
+        "type": "STRING",
+        "value": "GROUP"
       },
       {
-        "type": "PATTERN",
-        "value": "HAVING",
-        "flags": "i"
+        "type": "STRING",
+        "value": "HAVING"
       },
       {
-        "type": "PATTERN",
-        "value": "HIGH_PRIORITY",
-        "flags": "i"
+        "type": "STRING",
+        "value": "HIGH_PRIORITY"
       },
       {
-        "type": "PATTERN",
-        "value": "IGNORE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "IGNORE"
       },
       {
-        "type": "PATTERN",
-        "value": "IN",
-        "flags": "i"
+        "type": "STRING",
+        "value": "IN"
       },
       {
-        "type": "PATTERN",
-        "value": "INDEX",
-        "flags": "i"
+        "type": "STRING",
+        "value": "INDEX"
       },
       {
-        "type": "PATTERN",
-        "value": "INNER",
-        "flags": "i"
+        "type": "STRING",
+        "value": "INNER"
       },
       {
-        "type": "PATTERN",
-        "value": "INOUT",
-        "flags": "i"
+        "type": "STRING",
+        "value": "INOUT"
       },
       {
-        "type": "PATTERN",
-        "value": "INTERSECT",
-        "flags": "i"
+        "type": "STRING",
+        "value": "INTERSECT"
       },
       {
-        "type": "PATTERN",
-        "value": "INTERVAL",
-        "flags": "i"
+        "type": "STRING",
+        "value": "INTERVAL"
       },
       {
-        "type": "PATTERN",
-        "value": "INTO",
-        "flags": "i"
+        "type": "STRING",
+        "value": "INTO"
       },
       {
-        "type": "PATTERN",
-        "value": "IS",
-        "flags": "i"
+        "type": "STRING",
+        "value": "IS"
       },
       {
-        "type": "PATTERN",
-        "value": "JOIN",
-        "flags": "i"
+        "type": "STRING",
+        "value": "JOIN"
       },
       {
-        "type": "PATTERN",
-        "value": "KEY",
-        "flags": "i"
+        "type": "STRING",
+        "value": "KEY"
       },
       {
-        "type": "PATTERN",
-        "value": "LATERAL",
-        "flags": "i"
+        "type": "STRING",
+        "value": "LATERAL"
       },
       {
-        "type": "PATTERN",
-        "value": "LEADING",
-        "flags": "i"
+        "type": "STRING",
+        "value": "LEADING"
       },
       {
-        "type": "PATTERN",
-        "value": "LIKE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "LIKE"
       },
       {
-        "type": "PATTERN",
-        "value": "LIMIT",
-        "flags": "i"
+        "type": "STRING",
+        "value": "LIMIT"
       },
       {
-        "type": "PATTERN",
-        "value": "LOCK",
-        "flags": "i"
+        "type": "STRING",
+        "value": "LOCK"
       },
       {
-        "type": "PATTERN",
-        "value": "LOOP",
-        "flags": "i"
+        "type": "STRING",
+        "value": "LOOP"
       },
       {
-        "type": "PATTERN",
-        "value": "LOW_PRIORITY",
-        "flags": "i"
+        "type": "STRING",
+        "value": "LOW_PRIORITY"
       },
       {
-        "type": "PATTERN",
-        "value": "MATCH",
-        "flags": "i"
+        "type": "STRING",
+        "value": "MATCH"
       },
       {
-        "type": "PATTERN",
-        "value": "NATURAL",
-        "flags": "i"
+        "type": "STRING",
+        "value": "NATURAL"
       },
       {
-        "type": "PATTERN",
-        "value": "NOT",
-        "flags": "i"
+        "type": "STRING",
+        "value": "NOT"
       },
       {
-        "type": "PATTERN",
-        "value": "NULL",
-        "flags": "i"
+        "type": "STRING",
+        "value": "NULL"
       },
       {
-        "type": "PATTERN",
-        "value": "OF",
-        "flags": "i"
+        "type": "STRING",
+        "value": "OF"
       },
       {
-        "type": "PATTERN",
-        "value": "ON",
-        "flags": "i"
+        "type": "STRING",
+        "value": "ON"
       },
       {
-        "type": "PATTERN",
-        "value": "OR",
-        "flags": "i"
+        "type": "STRING",
+        "value": "OR"
       },
       {
-        "type": "PATTERN",
-        "value": "ORDER",
-        "flags": "i"
+        "type": "STRING",
+        "value": "ORDER"
       },
       {
-        "type": "PATTERN",
-        "value": "OUT",
-        "flags": "i"
+        "type": "STRING",
+        "value": "OUT"
       },
       {
-        "type": "PATTERN",
-        "value": "OUTER",
-        "flags": "i"
+        "type": "STRING",
+        "value": "OUTER"
       },
       {
-        "type": "PATTERN",
-        "value": "PARTITION",
-        "flags": "i"
+        "type": "STRING",
+        "value": "PARTITION"
       },
       {
-        "type": "PATTERN",
-        "value": "PRIMARY",
-        "flags": "i"
+        "type": "STRING",
+        "value": "PRIMARY"
       },
       {
-        "type": "PATTERN",
-        "value": "PROCEDURE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "PROCEDURE"
       },
       {
-        "type": "PATTERN",
-        "value": "RANGE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "RANGE"
       },
       {
-        "type": "PATTERN",
-        "value": "REFERENCES",
-        "flags": "i"
+        "type": "STRING",
+        "value": "REFERENCES"
       },
       {
-        "type": "PATTERN",
-        "value": "REGEXP",
-        "flags": "i"
+        "type": "STRING",
+        "value": "REGEXP"
       },
       {
-        "type": "PATTERN",
-        "value": "RETURN",
-        "flags": "i"
+        "type": "STRING",
+        "value": "RETURN"
       },
       {
-        "type": "PATTERN",
-        "value": "RLIKE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "RLIKE"
       },
       {
-        "type": "PATTERN",
-        "value": "ROWS",
-        "flags": "i"
+        "type": "STRING",
+        "value": "ROWS"
       },
       {
-        "type": "PATTERN",
-        "value": "SELECT",
-        "flags": "i"
+        "type": "STRING",
+        "value": "SELECT"
       },
       {
-        "type": "PATTERN",
-        "value": "SEPARATOR",
-        "flags": "i"
+        "type": "STRING",
+        "value": "SEPARATOR"
       },
       {
-        "type": "PATTERN",
-        "value": "SET",
-        "flags": "i"
+        "type": "STRING",
+        "value": "SET"
       },
       {
-        "type": "PATTERN",
-        "value": "SPATIAL",
-        "flags": "i"
+        "type": "STRING",
+        "value": "SPATIAL"
       },
       {
-        "type": "PATTERN",
-        "value": "STORED",
-        "flags": "i"
+        "type": "STRING",
+        "value": "STORED"
       },
       {
-        "type": "PATTERN",
-        "value": "STRAIGHT_JOIN",
-        "flags": "i"
+        "type": "STRING",
+        "value": "STRAIGHT_JOIN"
       },
       {
-        "type": "PATTERN",
-        "value": "TABLE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "TABLE"
       },
       {
-        "type": "PATTERN",
-        "value": "THEN",
-        "flags": "i"
+        "type": "STRING",
+        "value": "THEN"
       },
       {
-        "type": "PATTERN",
-        "value": "TRAILING",
-        "flags": "i"
+        "type": "STRING",
+        "value": "TRAILING"
       },
       {
-        "type": "PATTERN",
-        "value": "TRIGGER",
-        "flags": "i"
+        "type": "STRING",
+        "value": "TRIGGER"
       },
       {
-        "type": "PATTERN",
-        "value": "TRUE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "TRUE"
       },
       {
-        "type": "PATTERN",
-        "value": "UNDO",
-        "flags": "i"
+        "type": "STRING",
+        "value": "UNDO"
       },
       {
-        "type": "PATTERN",
-        "value": "UNION",
-        "flags": "i"
+        "type": "STRING",
+        "value": "UNION"
       },
       {
-        "type": "PATTERN",
-        "value": "UNIQUE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "UNIQUE"
       },
       {
-        "type": "PATTERN",
-        "value": "UPDATE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "UPDATE"
       },
       {
-        "type": "PATTERN",
-        "value": "USE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "USE"
       },
       {
-        "type": "PATTERN",
-        "value": "USING",
-        "flags": "i"
+        "type": "STRING",
+        "value": "USING"
       },
       {
-        "type": "PATTERN",
-        "value": "VIRTUAL",
-        "flags": "i"
+        "type": "STRING",
+        "value": "VIRTUAL"
       },
       {
-        "type": "PATTERN",
-        "value": "WHEN",
-        "flags": "i"
+        "type": "STRING",
+        "value": "WHEN"
       },
       {
-        "type": "PATTERN",
-        "value": "WHERE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "WHERE"
       },
       {
-        "type": "PATTERN",
-        "value": "WHILE",
-        "flags": "i"
+        "type": "STRING",
+        "value": "WHILE"
       },
       {
-        "type": "PATTERN",
-        "value": "WINDOW",
-        "flags": "i"
+        "type": "STRING",
+        "value": "WINDOW"
       },
       {
-        "type": "PATTERN",
-        "value": "WITH",
-        "flags": "i"
+        "type": "STRING",
+        "value": "WITH"
       },
       {
-        "type": "PATTERN",
-        "value": "XOR",
-        "flags": "i"
+        "type": "STRING",
+        "value": "XOR"
       }
     ],
     "none": []
