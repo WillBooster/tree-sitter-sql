@@ -80,6 +80,13 @@ while IFS= read -r grammar; do
     training+=("${example_files[@]}")
   fi
   script/tree-sitter profile --grammar-path "$grammar" --output "$profile" "${training[@]}"
+  node - "$profile" <<'JS'
+const fs = require('node:fs');
+const path = process.argv[2];
+const profile = JSON.parse(fs.readFileSync(path, 'utf8'));
+profile.max_dense_states = Math.min(profile.max_dense_states, 2);
+fs.writeFileSync(path, JSON.stringify(profile));
+JS
   script/tree-sitter generate "$grammar/grammar.js" --profile "$profile"
   if [[ $build_wasm == true ]]; then
     script/tree-sitter build --wasm --optimization z "$grammar"
