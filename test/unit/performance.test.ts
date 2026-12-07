@@ -4,8 +4,6 @@ import path from 'node:path';
 import { Language, Parser } from '@willbooster/web-tree-sitter';
 import { describe, expect, test } from 'vitest';
 
-import { generationInputMtime } from '../helpers/generationInputs.js';
-
 const Root = path.join(import.meta.dirname, '../..');
 
 type ReadVolumeCase = [name: string, buildSource: (lines: number) => string, forbiddenNodeType?: string];
@@ -106,7 +104,7 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
       const headerGenerator = path.join(Root, grammar, 'generate-headers');
       expect(
         Math.max(
-          generationInputMtime(Root, grammar),
+          mtime('tree-sitter.json'),
           mtime('common/common.mjs'),
           mtime(`${grammar}/grammar.js`),
           fs.existsSync(headerGenerator) ? fs.statSync(headerGenerator).mtimeMs : 0
