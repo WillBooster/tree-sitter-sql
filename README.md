@@ -11,7 +11,7 @@
 SQL grammars for [tree-sitter](https://github.com/tree-sitter/tree-sitter), generated with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. Each generated `TSLanguage` carries
 the WillBooster ABI (`0x5742000e`), which upstream `tree-sitter` runtimes and WillBooster runtimes prior to 23.1.0
-reject. The supported WillBooster runtime is version 26.3.0 through 29.x.
+reject. The supported WillBooster runtime is version 26.3.0 through 29.x or 33.3.1 through 33.x.
 
 ## Dialects
 
@@ -48,7 +48,7 @@ field names, and the trees that error recovery produces may change; such changes
 ## Usage
 
 The npm package ships one `.wasm` file per dialect for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 26.3.0 through 29.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. Replace `tree-sitter-sqlite.wasm` in the
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 26.3.0 through 29.x or 33.3.1 through 33.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. Replace `tree-sitter-sqlite.wasm` in the
 examples below with `tree-sitter-postgresql.wasm`, `tree-sitter-mysql.wasm`, or `tree-sitter-oracle.wasm` for another
 dialect.
 
@@ -95,10 +95,10 @@ The package also ships each dialect's `src/node-types.json`, `sqlite/grammar.js`
 `common/common.mjs`, and `tree-sitter.json`.
 
 In Rust, depend on [willbooster-tree-sitter-sql](https://crates.io/crates/willbooster-tree-sitter-sql) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) version 26.3.0 through 29.x:
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) version 26.3.0 through 29.x or 33.3.1 through 33.x:
 
 ```sh
-cargo add willbooster-tree-sitter@29.0.2 --rename tree-sitter
+cargo add willbooster-tree-sitter@33.3.1 --rename tree-sitter
 cargo add willbooster-tree-sitter-sql --rename tree-sitter-sql
 ```
 
@@ -128,8 +128,7 @@ cargo test
 
 - Run tree-sitter CLI subcommands through `script/tree-sitter`. Upstream's `tree-sitter` CLI uses a generator and
   runtime ABI incompatible with `Cargo.lock`.
-- After changing `<dialect>/grammar.js`, `<dialect>/src/scanner.c`, `common/common.mjs`, `tree-sitter.json`, or
-  `test/corpus/<dialect>/`, run `bun run build/ci` (`script/generate --build-wasm`) and commit `<dialect>/src/`. Do not
+- After changing `<dialect>/grammar.js`, `<dialect>/src/scanner.c`, `common/common.mjs`, or `tree-sitter.json`, run `bun run build/ci` (`script/generate --build-wasm`) and commit `<dialect>/src/`. Do not
   commit `.tmp/`.
 - Every corpus case in `test/corpus/<dialect>/*.txt` requires `:language(<dialect>)` in its header. Each dialect keeps
   raw NUL byte cases in `test/corpus/<dialect>/null-characters.txt` for `.github/workflows/robustness.yml`.

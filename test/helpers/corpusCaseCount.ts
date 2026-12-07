@@ -6,10 +6,8 @@ import treeSitterConfig from '../../tree-sitter.json';
 const root = path.resolve(import.meta.dirname, '../..');
 const corpusDir = path.join(root, 'test/corpus');
 
-// The CLI exits zero and leaves a case out of its summary when it cannot read the case's header (e.g. one with a blank
-// line before its attributes), and runs a case without `:language(...)` only on the first grammar in tree-sitter.json,
-// while `tree-sitter profile` feeds untagged cases to every grammar. Every case under test/corpus/<dialect>/ must
-// therefore carry `:language(<dialect>)`, and the CLI summary must match the total number of `:language` runs.
+// The CLI silently skips unreadable headers and runs an untagged case only on the first grammar. Count the
+// language-tagged cases independently so a successful CLI exit cannot hide missing dialect coverage.
 export function corpusCaseCount(): number {
   const expectedDialects = treeSitterConfig.grammars.map(({ name }) => name).toSorted();
   const actualEntries = fs
