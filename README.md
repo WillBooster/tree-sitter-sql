@@ -128,8 +128,7 @@ cargo test
 
 - Run tree-sitter CLI subcommands through `script/tree-sitter`. Upstream's `tree-sitter` CLI uses a generator and
   runtime ABI incompatible with `Cargo.lock`.
-- After changing `<dialect>/grammar.js`, `<dialect>/src/scanner.c`, `common/common.mjs`, `tree-sitter.json`, or
-  `test/corpus/<dialect>/`, run `bun run build/ci` (`script/generate --build-wasm`) and commit `<dialect>/src/`. Do not
+- After changing `<dialect>/grammar.js`, `<dialect>/src/scanner.c`, `common/common.mjs`, or `tree-sitter.json`, run `bun run build/ci` (`script/generate --build-wasm`) and commit `<dialect>/src/`. Do not
   commit `.tmp/`.
 - Every corpus case in `test/corpus/<dialect>/*.txt` requires `:language(<dialect>)` in its header. Each dialect keeps
   raw NUL byte cases in `test/corpus/<dialect>/null-characters.txt` for `.github/workflows/robustness.yml`.
