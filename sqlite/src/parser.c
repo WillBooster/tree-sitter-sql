@@ -19321,7 +19321,7 @@ static const uint32_t ts_parse_actions[] = {
   [3183] = REDUCE_RECORD(sym__restricted_trigger_update_statement, 6, 0, 14),
 };
 
-#define LANGUAGE_VERSION 0x5742000e
+#define LANGUAGE_VERSION 0x57420015
 enum ts_external_scanner_symbol_identifiers {
   ts_external_token__module_argument_token = 0,
   ts_external_token__illegal_token = 1,

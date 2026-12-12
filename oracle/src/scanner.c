@@ -73,13 +73,8 @@ static bool scan_line_comment(TSLexer *lexer, const bool *valid_symbols) {
 
 static bool scan_block_comment(TSLexer *lexer, const bool *valid_symbols) {
   advance(lexer);
-  bool star = false, has_nul = false;
-  int32_t c = 0;
-  while (next_char(lexer, &c, &has_nul)) {
-    if (star && c == '/') return emit_token(lexer, valid_symbols, comment_symbol(valid_symbols), !has_nul);
-    star = c == '*';
-  }
-  return emit_illegal(lexer, valid_symbols);
+  TSBlockCommentResult result = lexer->scan_block_comment(lexer, TSCommentStopLF | TSCommentStopCR);
+  return emit_token(lexer, valid_symbols, comment_symbol(valid_symbols), result == TSBlockCommentClosed);
 }
 
 static bool scan_standard_string(TSLexer *lexer, const bool *valid_symbols) {
@@ -324,14 +319,7 @@ static bool skip_comment_rest(TSLexer *lexer, int32_t first) {
     return true;
   }
   advance(lexer);
-  int32_t previous = 0;
-  while (!(previous == '*' && lexer->lookahead == '/')) {
-    if (at_eof(lexer)) return false;
-    previous = lexer->lookahead;
-    advance(lexer);
-  }
-  advance(lexer);
-  return true;
+  return lexer->scan_block_comment(lexer, TSCommentStopLF | TSCommentStopCR) != TSBlockCommentUnterminated;
 }
 
 // Skips spaces and comments; false when a comment is unterminated or a lone `-` or `/` follows.
