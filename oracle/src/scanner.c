@@ -319,14 +319,7 @@ static bool skip_comment_rest(TSLexer *lexer, int32_t first) {
     return true;
   }
   advance(lexer);
-  int32_t previous = 0;
-  while (!(previous == '*' && lexer->lookahead == '/')) {
-    if (at_eof(lexer)) return false;
-    previous = lexer->lookahead;
-    advance(lexer);
-  }
-  advance(lexer);
-  return true;
+  return lexer->scan_block_comment(lexer, TSCommentStopLF | TSCommentStopCR) != TSBlockCommentUnterminated;
 }
 
 // Skips spaces and comments; false when a comment is unterminated or a lone `-` or `/` follows.
