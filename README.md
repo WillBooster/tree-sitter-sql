@@ -11,7 +11,7 @@
 SQL grammars for [tree-sitter](https://github.com/tree-sitter/tree-sitter), generated with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. Each generated `TSLanguage` carries
 the WillBooster ABI (`0x57420015`), which upstream `tree-sitter` runtimes and WillBooster runtimes prior to 33.4.0
-reject. The supported WillBooster runtime is version 33.4.0 through 33.x.
+reject. The supported WillBooster runtime is version 33.4.0 through 33.x or 36.0.3 through 36.x.
 
 ## Dialects
 
@@ -49,7 +49,7 @@ recovery produces may change; such changes are released as new major versions.
 ## Usage
 
 The npm package ships one `.wasm` file per dialect for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 33.4.0 through 33.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. Replace `tree-sitter-sqlite.wasm` in the
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 33.4.0 through 33.x or 36.0.3 through 36.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. Replace `tree-sitter-sqlite.wasm` in the
 examples below with `tree-sitter-postgresql.wasm`, `tree-sitter-mysql.wasm`, or `tree-sitter-oracle.wasm` for another
 dialect.
 
@@ -96,10 +96,10 @@ The package also ships each dialect's `src/node-types.json`, `sqlite/grammar.js`
 `common/common.mjs`, and `tree-sitter.json`.
 
 In Rust, depend on [willbooster-tree-sitter-sql](https://crates.io/crates/willbooster-tree-sitter-sql) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) version 33.4.0 through 33.x:
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) version 33.4.0 through 33.x or 36.0.3 through 36.x:
 
 ```sh
-cargo add willbooster-tree-sitter@33.4.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@36.0.3 --rename tree-sitter
 cargo add willbooster-tree-sitter-sql --rename tree-sitter-sql
 ```
 
