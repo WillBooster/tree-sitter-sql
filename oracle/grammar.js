@@ -131,6 +131,7 @@ export default grammar({
     $._json_options,
     $._slash_line,
     $._generalized_invocation_start,
+    $.sqlplus_command,
   ],
 
   // SQL*Plus ends a statement at a `/` alone on its line wherever it stands, so a state that merges with one accepting
@@ -160,7 +161,9 @@ export default grammar({
     // SQL*Plus runs the statement before a line holding only `/`, which therefore ends a statement without `;`.
     source_file: ($) =>
       seq(
-        repeat(choice(seq($._statement, choice(';', alias($._slash_line, '/'))), $._plsql_unit, ';', '/')),
+        repeat(
+          choice(seq($._statement, choice(';', alias($._slash_line, '/'))), $._plsql_unit, $.sqlplus_command, ';', '/')
+        ),
         optional($._statement)
       ),
 

@@ -91,6 +91,8 @@ clone openemr https://github.com/openemr/openemr feea5f069488dce9e663bcd47a62152
 clone utplsql https://github.com/utPLSQL/utPLSQL f446ddd195b0d5f666f1933386a44544cd4c3ab6 '/source/' # Apache-2.0
 clone logger https://github.com/OraOpenSource/Logger 600f0c44cd0cc7f064776d31de50e9006d3476c4 '/source/' # MIT
 clone method5 https://github.com/method5/method5 398110654c2f9a752f4cb15b2aeb89f79a0127e6 '/code/' '/examples/*.sql' # LGPL-3.0
+clone pljson https://github.com/pljson/pljson 09a54e4e9318af36c6d27f0e7170bd4a376276b2 '/src/' # MIT
+clone oraclebase https://github.com/oraclebase/dba 30d233fa152b9f0ba82373c5d8a2a00dfd762f25 '/miscellaneous/*.pk?' # GPL-3.0
 clone atuin https://github.com/atuinsh/atuin 5920ee6a57e5d655c5920ac14cbc36c11a2fa3b2 \
   '/crates/atuin-client/migrations/*.sql' '/crates/atuin-client/record-migrations/*.sql' # MIT
 clone navidrome https://github.com/navidrome/navidrome da467493ff585e04418fa999ab19433112f133f5 \
@@ -172,7 +174,8 @@ parse mysql examples/chinook examples/quartz examples/spring-batch examples/mysq
 # utPLSQL, Logger, and Method5 install their units with SQL*Plus scripts, which are not parsed; Method5's examples are
 # queries and jobs run by its users.
 parse oracle examples/camunda examples/flowable examples/quartz examples/spring-batch examples/utplsql examples/logger \
-  examples/method5 \( -name '*oracle*.sql' \
+  examples/method5 examples/pljson examples/oraclebase \( -name '*oracle*.sql' \
+  -o -path 'examples/pljson/*' -name '*.sql' -o -path 'examples/oraclebase/*' -name '*.pk?' \
   -o -path 'examples/utplsql/*' \( -name '*.pks' -o -name '*.pkb' -o -name '*.tps' -o -name '*.tpb' \) \
   -o -path 'examples/logger/source/*/*' ! -path '*/install/*' ! -path '*/scripts/*' \( -name '*.sql' -o -name '*.pk?' \) \
   -o -path 'examples/method5/*' ! -path '*/tests/*' \( -name '*.pck' -o -name '*.plsql' -o -name '*.tp?' -o -name '*.spc' -o -name '*.bdy' \

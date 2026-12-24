@@ -6,7 +6,7 @@
 
 enum TokenType {
   ILLEGAL_TOKEN, ERROR_SENTINEL, COMMENT, STRING_LITERAL, QUOTED_IDENTIFIER, NUMBER, SIZE_LITERAL, BIND_VARIABLE,
-  JSON_OPTIONS, SLASH_LINE, GENERALIZED_INVOCATION_START,
+  JSON_OPTIONS, SLASH_LINE, GENERALIZED_INVOCATION_START, SQLPLUS_COMMAND,
 };
 
 static bool is_digit(int32_t c) { return c >= '0' && c <= '9'; }
@@ -312,6 +312,26 @@ static bool scan_slash_line(TSLexer *lexer, const bool *valid_symbols) {
   return lexer->lookahead == '\n' || at_eof(lexer);
 }
 
+// A SQL*Plus SHOW or SET command, which ends at the end of its line. SET TRANSACTION, SET ROLE, and SET CONSTRAINT[S]
+// are SQL statements, which SQL*Plus sends to the database.
+static bool scan_sqlplus_command(TSLexer *lexer) {
+  char word[16];
+  if (!read_word(lexer, word)) return false;
+  if (strcmp(word, "set") == 0) {
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') advance(lexer);
+    if (read_word(lexer, word) && (strcmp(word, "transaction") == 0 || strcmp(word, "role") == 0 ||
+                                   strcmp(word, "constraint") == 0 || strcmp(word, "constraints") == 0)) {
+      return false;
+    }
+  } else if (strcmp(word, "show") != 0 && strcmp(word, "sho") != 0) {
+    return false;
+  }
+  while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !at_eof(lexer)) advance(lexer);
+  lexer->mark_end(lexer);
+  lexer->result_symbol = SQLPLUS_COMMAND;
+  return true;
+}
+
 // Skips the rest of a comment after its first character; false when a block comment is unterminated.
 static bool skip_comment_rest(TSLexer *lexer, int32_t first) {
   if (first == '-') {
@@ -352,16 +372,24 @@ static bool scan_generalized_invocation_start(TSLexer *lexer) {
   return skip_trivia(lexer) && read_word(lexer, word) && strcmp(word, "as") == 0;
 }
 
-bool tree_sitter_oracle_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
-  (void)payload;
-  bool line_start = false;
+// Skips spaces; true when the next character is the first other than a space on its line.
+static bool skip_spaces(TSLexer *lexer, bool line_start) {
   while (is_space(lexer->lookahead)) {
     line_start = line_start || lexer->lookahead == '\n';
     lexer->advance(lexer, true);
   }
+  return line_start;
+}
+
+bool tree_sitter_oracle_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
+  (void)payload;
+  bool line_start = skip_spaces(lexer, valid_symbols[SQLPLUS_COMMAND] && lexer->get_column(lexer) == 0);
   lexer->mark_end(lexer);
   if (line_start && lexer->lookahead == '/' && valid_symbols[SLASH_LINE] && !valid_symbols[ERROR_SENTINEL]) {
     return scan_slash_line(lexer, valid_symbols);
+  }
+  if (line_start && (lexer->lookahead | 0x20) == 's' && valid_symbols[SQLPLUS_COMMAND] && !valid_symbols[ERROR_SENTINEL]) {
+    return scan_sqlplus_command(lexer);
   }
   if (lexer->lookahead == '(' && valid_symbols[GENERALIZED_INVOCATION_START] && !valid_symbols[ERROR_SENTINEL]) {
     return scan_generalized_invocation_start(lexer);
