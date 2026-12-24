@@ -377,15 +377,15 @@ static bool skip_trivia(TSLexer *lexer) {
   }
 }
 
-// Words that may follow an operand and precede `(`, as in `new IN (1, 2)`, `SELECT new FROM (...)`, or
-// `JSON_TABLE(new COLUMNS (...))`, where `new` is a name. Oracle reserves most of them, so they never name an object
-// type unquoted.
+// Words that may follow an operand and precede `(` or `;`, as in `new IN (1, 2)`, `SELECT new FROM (...)`,
+// `JSON_TABLE(new COLUMNS (...))`, or `FOR UPDATE OF new NOWAIT;`, where `new` is a name. Oracle reserves most of them,
+// so they never name an object type unquoted.
 static const char *const OPERAND_FOLLOWERS[] = {
   "all", "and", "any", "as", "asc", "at", "begin", "between", "by", "case", "collate", "columns", "connect", "continue",
   "declare", "default", "desc", "else", "elsif", "end", "escape", "except", "exists", "exit", "fetch", "for", "from",
   "group", "groups", "having", "if", "in", "intersect", "into", "is", "join", "keep", "like", "like2", "like4", "likec",
   "limit", "loop", "member", "minus", "multiset", "not", "nowait", "nulls", "of", "offset", "on", "or", "order", "over",
-  "partition", "passing", "path", "prior", "raise", "range", "return", "returning", "rows", "select", "set", "some",
+  "partition", "prior", "raise", "range", "return", "returning", "rows", "select", "set", "some",
   "start", "submultiset", "then", "to", "type", "union", "using", "value", "values", "when", "where", "while", "with",
   "within",
 };
