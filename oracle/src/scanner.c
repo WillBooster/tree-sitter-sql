@@ -312,22 +312,40 @@ static bool scan_slash_line(TSLexer *lexer, const bool *valid_symbols) {
   return lexer->lookahead == '\n' || at_eof(lexer);
 }
 
-// A SQL*Plus SHOW or SET command, which ends at the end of its line. SET TRANSACTION, SET ROLE, and SET CONSTRAINT[S]
-// are SQL statements, which SQL*Plus sends to the database.
+// SET TRANSACTION, SET ROLE, and SET CONSTRAINT[S] are SQL statements, which SQL*Plus sends to the database.
+static bool is_sql_set_word(const char *word) {
+  return strcmp(word, "transaction") == 0 || strcmp(word, "role") == 0 || strcmp(word, "constraint") == 0 ||
+         strcmp(word, "constraints") == 0;
+}
+
+// Reads the rest of a SQL*Plus command up to the end of its line, continuing on the next line after a line that ends
+// with `-`, and ends the token at its last character other than a space.
+static void skip_sqlplus_command_rest(TSLexer *lexer) {
+  bool continued = false;
+  while (!at_eof(lexer) && (lexer->lookahead != '\n' || continued)) {
+    int32_t c = lexer->lookahead;
+    advance(lexer);
+    if (c == ' ' || c == '\t' || c == '\r' || c == '\n') continue;
+    continued = c == '-';
+    lexer->mark_end(lexer);
+  }
+}
+
+// A SQL*Plus SHOW or SET command.
 static bool scan_sqlplus_command(TSLexer *lexer) {
   char word[16];
   if (!read_word(lexer, word)) return false;
+  lexer->mark_end(lexer);
   if (strcmp(word, "set") == 0) {
     while (lexer->lookahead == ' ' || lexer->lookahead == '\t') advance(lexer);
-    if (read_word(lexer, word) && (strcmp(word, "transaction") == 0 || strcmp(word, "role") == 0 ||
-                                   strcmp(word, "constraint") == 0 || strcmp(word, "constraints") == 0)) {
-      return false;
+    if (read_word(lexer, word)) {
+      if (is_sql_set_word(word)) return false;
+      lexer->mark_end(lexer);
     }
   } else if (strcmp(word, "show") != 0 && strcmp(word, "sho") != 0) {
     return false;
   }
-  while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !at_eof(lexer)) advance(lexer);
-  lexer->mark_end(lexer);
+  skip_sqlplus_command_rest(lexer);
   lexer->result_symbol = SQLPLUS_COMMAND;
   return true;
 }

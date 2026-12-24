@@ -1420,6 +1420,8 @@ END;
 /
 SHOW ERRORS
 sho err
+set linesize 100 -
+  pagesize 0
 SET TRANSACTION READ ONLY;
 SELECT 1 FROM dual; set x = 1;
 
@@ -1432,6 +1434,7 @@ SELECT 1 FROM dual; set x = 1;
       (identifier))
     (block
       (null_statement)))
+  (sqlplus_command)
   (sqlplus_command)
   (sqlplus_command)
   (generic_statement
