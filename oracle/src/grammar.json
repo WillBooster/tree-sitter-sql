@@ -44,6 +44,10 @@
                 "name": "_plsql_unit"
               },
               {
+                "type": "SYMBOL",
+                "name": "sqlplus_command"
+              },
+              {
                 "type": "STRING",
                 "value": ";"
               },
@@ -10933,6 +10937,10 @@
     {
       "type": "SYMBOL",
       "name": "_generalized_invocation_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "sqlplus_command"
     }
   ],
   "inline": [],

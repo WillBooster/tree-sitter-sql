@@ -1408,6 +1408,52 @@ SELECT 1 FROM dual
             (identifier)))))))
 
 ================================================================================
+SQL*Plus SHOW and SET commands on lines of their own
+:language(oracle)
+================================================================================
+
+set define off
+CREATE PROCEDURE p AS
+BEGIN
+  NULL;
+END;
+/
+SHOW ERRORS
+sho err
+set linesize 100 -
+  pagesize 0
+SET TRANSACTION READ ONLY;
+SELECT 1 FROM dual; set x = 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (sqlplus_command)
+  (create_subprogram_statement
+    (object_name
+      (identifier))
+    (block
+      (null_statement)))
+  (sqlplus_command)
+  (sqlplus_command)
+  (sqlplus_command)
+  (generic_statement
+    (identifier)
+    (identifier)
+    (identifier))
+  (select_statement
+    (select_core
+      (select_item
+        (numeric_literal))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))))))
+  (generic_statement
+    (identifier)
+    (numeric_literal)))
+
+================================================================================
 Generalized invocation, PRAGMA INLINE, and directives in a heading and a group
 :language(oracle)
 ================================================================================
