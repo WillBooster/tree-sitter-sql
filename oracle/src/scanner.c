@@ -382,11 +382,11 @@ static bool skip_trivia(TSLexer *lexer) {
 static const char *const OPERAND_FOLLOWERS[] = {
   "all", "and", "any", "as", "asc", "at", "begin", "between", "by", "case", "collate", "connect", "continue",
   "declare", "default", "desc", "else", "elsif", "end", "escape", "except", "exists", "exit", "fetch", "for", "from",
-  "group", "having", "if", "in", "intersect", "into", "is", "join", "keep", "like", "likec", "like2", "like4", "limit",
-  "loop", "match_recognize", "member", "minus", "multiset", "not", "nulls", "of", "offset", "on", "or", "order",
-  "over", "partition", "pivot", "prior", "raise", "return", "returning", "select", "set", "some", "start",
-  "submultiset", "then", "to", "union", "unpivot", "using", "values", "when", "where", "while", "window", "with",
-  "within",
+  "group", "groups", "having", "if", "in", "intersect", "into", "is", "join", "keep", "like", "likec", "like2",
+  "like4", "limit", "loop", "match_recognize", "member", "minus", "multiset", "not", "nulls", "of", "offset", "on",
+  "or", "order", "over", "partition", "pivot", "prior", "raise", "range", "return", "returning", "rows", "select",
+  "set", "some", "start", "submultiset", "then", "to", "union", "unpivot", "using", "values", "when", "where", "while",
+  "window", "with", "within",
 };
 
 static bool is_operand_follower(const char *word) {
