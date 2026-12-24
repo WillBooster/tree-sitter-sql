@@ -1459,6 +1459,79 @@ FROM XMLTABLE(XMLNAMESPACES(DEFAULT 'urn:a', 'urn:b' AS "b"), '/r' PASSING d COL
         (identifier)))))
 
 ================================================================================
+Object constructor invocations with NEW and NEW as a name
+:language(oracle)
+================================================================================
+
+BEGIN
+  x := NEW t_string('a');
+  y := new app.t_pair (1, 2);
+  o := new json_object_t;
+  z := new.a;
+  IF new IN ('A') THEN
+    NULL;
+  END IF;
+  w := CASE WHEN a THEN new END;
+END;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (anonymous_block
+    (block
+      (assignment_statement
+        (column_reference
+          (identifier))
+        (unary_expression
+          (function_call
+            (column_reference
+              (identifier))
+            (argument_list
+              (argument
+                (string_literal))))))
+      (assignment_statement
+        (column_reference
+          (identifier))
+        (unary_expression
+          (function_call
+            (column_reference
+              (identifier)
+              (identifier))
+            (argument_list
+              (argument
+                (numeric_literal))
+              (argument
+                (numeric_literal))))))
+      (assignment_statement
+        (column_reference
+          (identifier))
+        (unary_expression
+          (object_name
+            (identifier))))
+      (assignment_statement
+        (column_reference
+          (identifier))
+        (column_reference
+          (identifier)
+          (identifier)))
+      (if_statement
+        (in_expression
+          (column_reference
+            (identifier))
+          (expression_list
+            (string_literal)))
+        (null_statement))
+      (assignment_statement
+        (column_reference
+          (identifier))
+        (case_expression
+          (when_clause
+            (column_reference
+              (identifier))
+            (column_reference
+              (identifier))))))))
+================================================================================
 JSON_TRANSFORM operations
 :language(oracle)
 ================================================================================

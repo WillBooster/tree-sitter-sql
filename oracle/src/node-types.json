@@ -9969,6 +9969,10 @@
             "named": true
           },
           {
+            "type": "object_name",
+            "named": true
+          },
+          {
             "type": "outer_join_column",
             "named": true
           },
@@ -10008,6 +10012,10 @@
           },
           {
             "type": "CONNECT_BY_ROOT",
+            "named": false
+          },
+          {
+            "type": "NEW",
             "named": false
           },
           {
@@ -11515,6 +11523,10 @@
   },
   {
     "type": "NATURAL",
+    "named": false
+  },
+  {
+    "type": "NEW",
     "named": false
   },
   {

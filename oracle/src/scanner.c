@@ -7,6 +7,7 @@
 enum TokenType {
   ILLEGAL_TOKEN, ERROR_SENTINEL, COMMENT, STRING_LITERAL, QUOTED_IDENTIFIER, NUMBER, SIZE_LITERAL, BIND_VARIABLE,
   JSON_OPTIONS, SLASH_LINE, GENERALIZED_INVOCATION_START, SQLPLUS_COMMAND,
+  CONSTRUCTOR_NEW, BARE_CONSTRUCTOR_NEW,
 };
 
 static bool is_digit(int32_t c) { return c >= '0' && c <= '9'; }
@@ -114,10 +115,15 @@ static bool scan_q_string(TSLexer *lexer, const bool *valid_symbols) {
   return emit_illegal(lexer, valid_symbols);
 }
 
+static bool scan_constructor_new_rest(TSLexer *lexer);
+
 static bool scan_prefixed_string(TSLexer *lexer, const bool *valid_symbols, int32_t first) {
   advance(lexer);
   if (first == 'n' || first == 'N') {
     if (lexer->lookahead == '\'') return scan_standard_string(lexer, valid_symbols);
+    if ((lexer->lookahead | 0x20) == 'e' && valid_symbols[CONSTRUCTOR_NEW] && !valid_symbols[ERROR_SENTINEL]) {
+      return scan_constructor_new_rest(lexer);
+    }
     if (lexer->lookahead != 'q' && lexer->lookahead != 'Q') return false;
     advance(lexer);
   }
@@ -369,6 +375,51 @@ static bool skip_trivia(TSLexer *lexer) {
     advance(lexer);
     if (lexer->lookahead != (first == '-' ? '-' : '*') || !skip_comment_rest(lexer, first)) return false;
   }
+}
+
+// Oracle's reserved words (the SQL reserved words and PL/SQL's Table D-1) that may follow an operand and precede `(`
+// or `;`, as in `new IN (1, 2)`, `SELECT new FROM (...)`, or `CASE WHEN a THEN new END;`, where `new` is a name. A
+// reserved word never names an object type unquoted, whereas a word Oracle does not reserve may, so `new` before such a
+// word and `(` or `;` is read as NEW.
+static const char *const OPERAND_FOLLOWERS[] = {
+  "all", "and", "any", "as", "asc", "at", "begin", "between", "by", "case", "columns", "connect", "declare", "default",
+  "desc", "else", "end", "exists", "fetch", "for", "from", "group", "having", "if", "in", "intersect", "into", "is",
+  "like", "minus", "not", "of", "on", "or", "order", "prior", "rows", "select", "set", "start", "then", "to", "type",
+  "union", "values", "when", "where", "with",
+};
+
+static bool is_operand_follower(const char *word) {
+  for (size_t i = 0; i < sizeof(OPERAND_FOLLOWERS) / sizeof(OPERAND_FOLLOWERS[0]); i++) {
+    if (strcmp(word, OPERAND_FOLLOWERS[i]) == 0) return true;
+  }
+  return false;
+}
+
+// Skips a name of letters, digits, `_`, `$`, and `#`; false when it is missing or is a word of OPERAND_FOLLOWERS.
+static bool skip_type_name_part(TSLexer *lexer) {
+  if (!skip_trivia(lexer) || !is_identifier_start(lexer->lookahead)) return false;
+  char word[16];
+  unsigned length = 0;
+  for (; is_identifier_char(lexer->lookahead); advance(lexer)) {
+    if (length < 15) word[length] = (char)(lexer->lookahead | 0x20);
+    length++;
+  }
+  word[length < 15 ? length : 15] = 0;
+  return !(length < 15 && is_operand_follower(word)) && skip_trivia(lexer);
+}
+
+// The rest of the NEW of a constructor invocation such as `NEW t(1)`, `NEW s.t (1)`, or `NEW t;`, which a type name and
+// `(` or `;` follow, so that `new` stays a name elsewhere.
+static bool scan_constructor_new_rest(TSLexer *lexer) {
+  char word[16];
+  if (!read_word(lexer, word) || strcmp(word, "ew") != 0 || !is_space(lexer->lookahead)) return false;
+  lexer->mark_end(lexer);
+  lexer->result_symbol = CONSTRUCTOR_NEW;
+  do {
+    if (!skip_type_name_part(lexer)) return false;
+  } while (lexer->lookahead == '.' && (advance(lexer), true));
+  if (lexer->lookahead == ';') lexer->result_symbol = BARE_CONSTRUCTOR_NEW;
+  return lexer->lookahead == '(' || lexer->lookahead == ';';
 }
 
 // The `(` of `(SELF AS supertype)`, which is followed by a name and AS.

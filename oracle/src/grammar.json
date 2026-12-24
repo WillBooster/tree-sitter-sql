@@ -8726,6 +8726,72 @@
               }
             ]
           }
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 11,
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "FIELD",
+                    "name": "operator",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_constructor_new"
+                      },
+                      "named": false,
+                      "value": "NEW"
+                    }
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "operand",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "function_call"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "FIELD",
+                    "name": "operator",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_bare_constructor_new"
+                      },
+                      "named": false,
+                      "value": "NEW"
+                    }
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "operand",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_dotted_name"
+                      },
+                      "named": true,
+                      "value": "object_name"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     },
@@ -10993,6 +11059,14 @@
     {
       "type": "SYMBOL",
       "name": "sqlplus_command"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_constructor_new"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_bare_constructor_new"
     }
   ],
   "inline": [],
