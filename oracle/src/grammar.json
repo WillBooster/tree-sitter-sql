@@ -5757,7 +5757,7 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "_name"
+              "name": "_plsql_name"
             },
             {
               "type": "BLANK"
@@ -5951,8 +5951,13 @@
             "type": "FIELD",
             "name": "name",
             "content": {
-              "type": "SYMBOL",
-              "name": "object_name"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_subprogram_name"
+              },
+              "named": true,
+              "value": "object_name"
             }
           },
           {
@@ -10799,6 +10804,49 @@
       "type": "SYMBOL",
       "name": "_dotted_name"
     },
+    "_subprogram_name": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_plsql_name"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_subprogram_name"
+            },
+            {
+              "type": "STRING",
+              "value": "."
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_member_name"
+            }
+          ]
+        }
+      ]
+    },
+    "_plsql_name": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "RESERVED",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          },
+          "context_name": "plsql"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "quoted_identifier"
+        }
+      ]
+    },
     "_dotted_name": {
       "type": "CHOICE",
       "members": [
@@ -11183,6 +11231,212 @@
       {
         "type": "STRING",
         "value": "TRIGGER"
+      },
+      {
+        "type": "STRING",
+        "value": "UNION"
+      },
+      {
+        "type": "STRING",
+        "value": "UNIQUE"
+      },
+      {
+        "type": "STRING",
+        "value": "UPDATE"
+      },
+      {
+        "type": "STRING",
+        "value": "VALUES"
+      },
+      {
+        "type": "STRING",
+        "value": "VIEW"
+      },
+      {
+        "type": "STRING",
+        "value": "WHERE"
+      },
+      {
+        "type": "STRING",
+        "value": "WITH"
+      }
+    ],
+    "plsql": [
+      {
+        "type": "STRING",
+        "value": "ALL"
+      },
+      {
+        "type": "STRING",
+        "value": "ALTER"
+      },
+      {
+        "type": "STRING",
+        "value": "AND"
+      },
+      {
+        "type": "STRING",
+        "value": "ANY"
+      },
+      {
+        "type": "STRING",
+        "value": "AS"
+      },
+      {
+        "type": "STRING",
+        "value": "ASC"
+      },
+      {
+        "type": "STRING",
+        "value": "BETWEEN"
+      },
+      {
+        "type": "STRING",
+        "value": "BY"
+      },
+      {
+        "type": "STRING",
+        "value": "CHECK"
+      },
+      {
+        "type": "STRING",
+        "value": "CONNECT"
+      },
+      {
+        "type": "STRING",
+        "value": "CREATE"
+      },
+      {
+        "type": "STRING",
+        "value": "DEFAULT"
+      },
+      {
+        "type": "STRING",
+        "value": "DESC"
+      },
+      {
+        "type": "STRING",
+        "value": "DISTINCT"
+      },
+      {
+        "type": "STRING",
+        "value": "DROP"
+      },
+      {
+        "type": "STRING",
+        "value": "ELSE"
+      },
+      {
+        "type": "STRING",
+        "value": "FOR"
+      },
+      {
+        "type": "STRING",
+        "value": "FROM"
+      },
+      {
+        "type": "STRING",
+        "value": "GRANT"
+      },
+      {
+        "type": "STRING",
+        "value": "GROUP"
+      },
+      {
+        "type": "STRING",
+        "value": "HAVING"
+      },
+      {
+        "type": "STRING",
+        "value": "IN"
+      },
+      {
+        "type": "STRING",
+        "value": "INDEX"
+      },
+      {
+        "type": "STRING",
+        "value": "INSERT"
+      },
+      {
+        "type": "STRING",
+        "value": "INTERSECT"
+      },
+      {
+        "type": "STRING",
+        "value": "INTO"
+      },
+      {
+        "type": "STRING",
+        "value": "IS"
+      },
+      {
+        "type": "STRING",
+        "value": "LIKE"
+      },
+      {
+        "type": "STRING",
+        "value": "LOCK"
+      },
+      {
+        "type": "STRING",
+        "value": "MINUS"
+      },
+      {
+        "type": "STRING",
+        "value": "NOT"
+      },
+      {
+        "type": "STRING",
+        "value": "NOWAIT"
+      },
+      {
+        "type": "STRING",
+        "value": "NULL"
+      },
+      {
+        "type": "STRING",
+        "value": "OF"
+      },
+      {
+        "type": "STRING",
+        "value": "ON"
+      },
+      {
+        "type": "STRING",
+        "value": "OPTION"
+      },
+      {
+        "type": "STRING",
+        "value": "OR"
+      },
+      {
+        "type": "STRING",
+        "value": "ORDER"
+      },
+      {
+        "type": "STRING",
+        "value": "REVOKE"
+      },
+      {
+        "type": "STRING",
+        "value": "SELECT"
+      },
+      {
+        "type": "STRING",
+        "value": "START"
+      },
+      {
+        "type": "STRING",
+        "value": "TABLE"
+      },
+      {
+        "type": "STRING",
+        "value": "THEN"
+      },
+      {
+        "type": "STRING",
+        "value": "TO"
       },
       {
         "type": "STRING",

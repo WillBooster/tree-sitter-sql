@@ -96,6 +96,25 @@ const RESERVED = [
   'WITH',
 ];
 
+// The words of RESERVED that PL/SQL does not reserve (PL/SQL Language Reference, PL/SQL Reserved Words), so that they
+// may name a packaged subprogram, as in `PROCEDURE delete`.
+const PLSQL_NONRESERVED = new Set([
+  'ADD',
+  'COLUMN',
+  'COMMENT',
+  'CURRENT',
+  'DELETE',
+  'EXISTS',
+  'IMMEDIATE',
+  'MODIFY',
+  'NOAUDIT',
+  'PRIOR',
+  'RENAME',
+  'ROW',
+  'SET',
+  'TRIGGER',
+]);
+
 const IDENTIFIER_START = String.raw`A-Za-z\u0080-\uFEFE\uFF00-\u{10FFFF}`;
 const IDENTIFIER_PART = String.raw`A-Za-z0-9_$#\u0080-\u{10FFFF}`;
 
@@ -143,6 +162,7 @@ export default grammar({
   // The set with the highest index applies where several meet, so a word that may be any word wins there.
   reserved: {
     global: () => RESERVED.map(keyword),
+    plsql: () => RESERVED.filter((word) => !PLSQL_NONRESERVED.has(word)).map(keyword),
     any_word: () => [],
   },
 
@@ -951,7 +971,7 @@ export default grammar({
         repeat1($._plsql_statement),
         optional($.exception_section),
         keyword('END'),
-        optional($._name),
+        optional($._plsql_name),
         ';'
       ),
 
@@ -983,7 +1003,7 @@ export default grammar({
         seq(
           choice(keyword('PROCEDURE'), keyword('FUNCTION')),
           optional($.if_not_exists),
-          field('name', $.object_name),
+          field('name', alias($._subprogram_name, $.object_name)),
           optional($.parameter_list),
           optional(
             seq(keyword('RETURN'), field('return_type', choice($.type_name, alias($._self_as_result, $.type_name))))
@@ -1662,6 +1682,10 @@ export default grammar({
     type_arguments: ($) => parens(repeat1($._token)),
 
     object_name: ($) => $._dotted_name,
+
+    _subprogram_name: ($) => choice($._plsql_name, seq($._subprogram_name, '.', $._member_name)),
+
+    _plsql_name: ($) => choice(reserved('plsql', $.identifier), $.quoted_identifier),
 
     _dotted_name: ($) => choice($._name, seq($._dotted_name, '.', $._member_name)),
 
