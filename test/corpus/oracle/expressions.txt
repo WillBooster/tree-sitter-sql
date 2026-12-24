@@ -1473,6 +1473,7 @@ BEGIN
 END;
 /
 SELECT * FROM a JOIN b ON b.y = new JOIN (SELECT 1 z FROM dual) c ON c.z = a.x;
+SELECT JSON_OBJECT(new VALUE (x)) FROM t;
 
 --------------------------------------------------------------------------------
 
@@ -1550,7 +1551,24 @@ SELECT * FROM a JOIN b ON b.y = new JOIN (SELECT 1 z FROM dual) c ON c.z = a.x;
               (identifier))
             (column_reference
               (identifier)
-              (identifier))))))))
+              (identifier)))))))
+  (select_statement
+    (select_core
+      (select_item
+        (function_call
+          (column_reference
+            (identifier))
+          (argument_list
+            (argument
+              (column_reference
+                (identifier))
+              (identifier)
+              (token_group
+                (identifier))))))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier)))))))
 
 ================================================================================
 JSON_TRANSFORM operations
