@@ -152,6 +152,7 @@ export default grammar({
     $._generalized_invocation_start,
     $.sqlplus_command,
     $._constructor_new,
+    $._bare_constructor_new,
   ],
 
   // SQL*Plus ends a statement at a `/` alone on its line wherever it stands, so a state that merges with one accepting
@@ -1406,10 +1407,16 @@ export default grammar({
             field('operand', $._expression)
           )
         ),
-        // An object type's constructor invocation, as in `NEW t(1)`.
+        // An object type's constructor invocation, as in `NEW t(1)` or `NEW t`.
         prec.right(
           PREC.POSTFIX,
-          seq(field('operator', alias($._constructor_new, 'NEW')), field('operand', $.function_call))
+          choice(
+            seq(field('operator', alias($._constructor_new, 'NEW')), field('operand', $.function_call)),
+            seq(
+              field('operator', alias($._bare_constructor_new, 'NEW')),
+              field('operand', alias($._dotted_name, $.object_name))
+            )
+          )
         )
       ),
 

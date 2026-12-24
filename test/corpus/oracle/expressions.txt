@@ -1466,6 +1466,7 @@ Object constructor invocations with NEW and NEW as a name
 BEGIN
   x := NEW t_string('a');
   y := new app.t_pair (1, 2);
+  o := new json_object_t;
   z := new.a;
   IF new IN ('A') THEN
     NULL;
@@ -1503,6 +1504,12 @@ SELECT JSON_OBJECT(new VALUE (x)) FROM t;
                 (numeric_literal))
               (argument
                 (numeric_literal))))))
+      (assignment_statement
+        (column_reference
+          (identifier))
+        (unary_expression
+          (object_name
+            (identifier))))
       (assignment_statement
         (column_reference
           (identifier))

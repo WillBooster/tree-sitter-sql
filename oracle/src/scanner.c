@@ -7,7 +7,7 @@
 enum TokenType {
   ILLEGAL_TOKEN, ERROR_SENTINEL, COMMENT, STRING_LITERAL, QUOTED_IDENTIFIER, NUMBER, SIZE_LITERAL, BIND_VARIABLE,
   JSON_OPTIONS, SLASH_LINE, GENERALIZED_INVOCATION_START, SQLPLUS_COMMAND,
-  CONSTRUCTOR_NEW,
+  CONSTRUCTOR_NEW, BARE_CONSTRUCTOR_NEW,
 };
 
 static bool is_digit(int32_t c) { return c >= '0' && c <= '9'; }
@@ -384,7 +384,7 @@ static const char *const OPERAND_FOLLOWERS[] = {
   "all", "and", "any", "as", "asc", "at", "begin", "between", "by", "case", "collate", "columns", "connect", "continue",
   "declare", "default", "desc", "else", "elsif", "end", "escape", "except", "exists", "exit", "fetch", "for", "from",
   "group", "groups", "having", "if", "in", "intersect", "into", "is", "join", "keep", "like", "like2", "like4", "likec",
-  "limit", "loop", "member", "minus", "multiset", "not", "nulls", "of", "offset", "on", "or", "order", "over",
+  "limit", "loop", "member", "minus", "multiset", "not", "nowait", "nulls", "of", "offset", "on", "or", "order", "over",
   "partition", "passing", "path", "prior", "raise", "range", "return", "returning", "rows", "select", "set", "some",
   "start", "submultiset", "then", "to", "type", "union", "using", "value", "values", "when", "where", "while", "with",
   "within",
@@ -410,8 +410,8 @@ static bool skip_type_name_part(TSLexer *lexer) {
   return !(length < 15 && is_operand_follower(word)) && skip_trivia(lexer);
 }
 
-// The rest of the NEW of a constructor invocation such as `NEW t(1)` or `NEW s.t (1)`, which a type name and `(`
-// follow, so that `new` stays a name elsewhere.
+// The rest of the NEW of a constructor invocation such as `NEW t(1)`, `NEW s.t (1)`, or `NEW t;`, which a type name and
+// `(` or `;` follow, so that `new` stays a name elsewhere.
 static bool scan_constructor_new_rest(TSLexer *lexer) {
   char word[16];
   if (!read_word(lexer, word) || strcmp(word, "ew") != 0 || !is_space(lexer->lookahead)) return false;
@@ -420,7 +420,8 @@ static bool scan_constructor_new_rest(TSLexer *lexer) {
   do {
     if (!skip_type_name_part(lexer)) return false;
   } while (lexer->lookahead == '.' && (advance(lexer), true));
-  return lexer->lookahead == '(';
+  if (lexer->lookahead == ';') lexer->result_symbol = BARE_CONSTRUCTOR_NEW;
+  return lexer->lookahead == '(' || lexer->lookahead == ';';
 }
 
 // The `(` of `(SELF AS supertype)`, which is followed by a name and AS.
