@@ -866,6 +866,73 @@ CREATE PACKAGE BODY "body" SHARING = METADATA IS BEGIN NULL; END "body";
     (quoted_identifier)))
 
 ================================================================================
+Packaged subprograms named by words SQL reserves but PL/SQL does not
+:language(oracle)
+================================================================================
+
+CREATE PACKAGE p AS
+  PROCEDURE delete(k VARCHAR2);
+  FUNCTION set RETURN NUMBER;
+END p;
+
+CREATE PACKAGE BODY p AS
+  PROCEDURE delete(k VARCHAR2) IS
+  BEGIN
+    NULL;
+  END delete;
+
+  FUNCTION set RETURN NUMBER IS
+  BEGIN
+    RETURN 1;
+  END set;
+END p;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_package_statement
+    (object_name
+      (identifier))
+    (subprogram_declaration
+      (object_name
+        (identifier))
+      (parameter_list
+        (parameter
+          (identifier)
+          (type_name
+            (identifier)))))
+    (subprogram_declaration
+      (object_name
+        (identifier))
+      (type_name
+        (identifier)))
+    (identifier))
+  (create_package_statement
+    (object_name
+      (identifier))
+    (subprogram_definition
+      (object_name
+        (identifier))
+      (parameter_list
+        (parameter
+          (identifier)
+          (type_name
+            (identifier))))
+      (block
+        (null_statement)
+        (identifier)))
+    (subprogram_definition
+      (object_name
+        (identifier))
+      (type_name
+        (identifier))
+      (block
+        (return_statement
+          (numeric_literal))
+        (identifier)))
+    (identifier)))
+
+================================================================================
 FORALL over INDICES OF and VALUES OF
 :language(oracle)
 ================================================================================
