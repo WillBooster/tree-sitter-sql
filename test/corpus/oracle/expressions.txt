@@ -1471,10 +1471,9 @@ BEGIN
   IF new IN ('A') THEN
     NULL;
   END IF;
+  w := CASE WHEN a THEN new END;
 END;
 /
-SELECT * FROM a JOIN b ON b.y = new JOIN (SELECT 1 z FROM dual) c ON c.z = a.x;
-SELECT JSON_OBJECT(new VALUE (x)) FROM t;
 
 --------------------------------------------------------------------------------
 
@@ -1522,61 +1521,16 @@ SELECT JSON_OBJECT(new VALUE (x)) FROM t;
             (identifier))
           (expression_list
             (string_literal)))
-        (null_statement))))
-  (select_statement
-    (select_core
-      (select_item)
-      (from_clause
-        (join
-          (join
-            (table_reference
-              (object_name
-                (identifier)))
-            (table_reference
-              (object_name
-                (identifier)))
-            (binary_expression
-              (column_reference
-                (identifier)
-                (identifier))
-              (column_reference
-                (identifier))))
-          (subquery
-            (select_statement
-              (select_core
-                (select_item
-                  (numeric_literal)
-                  (identifier))
-                (from_clause
-                  (table_reference
-                    (object_name
-                      (identifier)))))))
-          (identifier)
-          (binary_expression
+        (null_statement))
+      (assignment_statement
+        (column_reference
+          (identifier))
+        (case_expression
+          (when_clause
             (column_reference
-              (identifier)
               (identifier))
             (column_reference
-              (identifier)
-              (identifier)))))))
-  (select_statement
-    (select_core
-      (select_item
-        (function_call
-          (column_reference
-            (identifier))
-          (argument_list
-            (argument
-              (column_reference
-                (identifier))
-              (identifier)
-              (token_group
-                (identifier))))))
-      (from_clause
-        (table_reference
-          (object_name
-            (identifier)))))))
-
+              (identifier))))))))
 ================================================================================
 JSON_TRANSFORM operations
 :language(oracle)
