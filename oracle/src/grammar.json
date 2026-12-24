@@ -10816,7 +10816,7 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "_dotted_name"
+              "name": "_subprogram_name"
             },
             {
               "type": "STRING",

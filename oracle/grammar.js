@@ -1683,7 +1683,7 @@ export default grammar({
 
     object_name: ($) => $._dotted_name,
 
-    _subprogram_name: ($) => choice($._plsql_name, seq($._dotted_name, '.', $._member_name)),
+    _subprogram_name: ($) => choice($._plsql_name, seq($._subprogram_name, '.', $._member_name)),
 
     _plsql_name: ($) => choice(reserved('plsql', $.identifier), $.quoted_identifier),
 
