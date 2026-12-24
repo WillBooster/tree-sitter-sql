@@ -382,10 +382,11 @@ static bool skip_trivia(TSLexer *lexer) {
 static const char *const OPERAND_FOLLOWERS[] = {
   "all", "and", "any", "as", "asc", "at", "begin", "between", "by", "case", "collate", "connect", "continue",
   "declare", "default", "desc", "else", "elsif", "end", "escape", "except", "exists", "exit", "fetch", "for", "from",
-  "group", "having", "if", "in", "intersect", "into", "is", "keep", "like", "likec", "like2", "like4", "limit", "loop",
-  "member", "minus", "multiset", "not", "nulls", "of", "offset", "on", "or", "order", "over", "partition", "prior",
-  "raise", "return", "returning", "select", "set", "some", "start", "submultiset", "then", "to", "union", "using",
-  "values", "when", "where", "while", "with", "within",
+  "group", "having", "if", "in", "intersect", "into", "is", "join", "keep", "like", "likec", "like2", "like4", "limit",
+  "loop", "match_recognize", "member", "minus", "multiset", "not", "nulls", "of", "offset", "on", "or", "order",
+  "over", "partition", "pivot", "prior", "raise", "return", "returning", "select", "set", "some", "start",
+  "submultiset", "then", "to", "union", "unpivot", "using", "values", "when", "where", "while", "window", "with",
+  "within",
 };
 
 static bool is_operand_follower(const char *word) {
@@ -401,11 +402,11 @@ static bool skip_type_name_part(TSLexer *lexer) {
   char word[16];
   unsigned length = 0;
   for (; is_identifier_char(lexer->lookahead); advance(lexer)) {
-    if (length < 15) word[length] = (char)(lexer->lookahead | 0x20);
+    if (length < sizeof(word) - 1) word[length] = (char)(lexer->lookahead | 0x20);
     length++;
   }
-  word[length < 15 ? length : 15] = 0;
-  return !(length < 15 && is_operand_follower(word)) && skip_trivia(lexer);
+  word[length < sizeof(word) ? length : sizeof(word) - 1] = 0;
+  return !(length < sizeof(word) && is_operand_follower(word)) && skip_trivia(lexer);
 }
 
 // The rest of the NEW of a constructor invocation such as `NEW t(1)` or `NEW s.t (1)`, which a type name and `(`

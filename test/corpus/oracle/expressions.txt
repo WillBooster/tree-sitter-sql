@@ -1471,6 +1471,8 @@ BEGIN
     NULL;
   END IF;
 END;
+/
+SELECT * FROM a JOIN b ON b.y = new JOIN (SELECT 1 z FROM dual) c ON c.z = a.x;
 
 --------------------------------------------------------------------------------
 
@@ -1512,7 +1514,43 @@ END;
             (identifier))
           (expression_list
             (string_literal)))
-        (null_statement)))))
+        (null_statement))))
+  (select_statement
+    (select_core
+      (select_item)
+      (from_clause
+        (join
+          (join
+            (table_reference
+              (object_name
+                (identifier)))
+            (table_reference
+              (object_name
+                (identifier)))
+            (binary_expression
+              (column_reference
+                (identifier)
+                (identifier))
+              (column_reference
+                (identifier))))
+          (subquery
+            (select_statement
+              (select_core
+                (select_item
+                  (numeric_literal)
+                  (identifier))
+                (from_clause
+                  (table_reference
+                    (object_name
+                      (identifier)))))))
+          (identifier)
+          (binary_expression
+            (column_reference
+              (identifier)
+              (identifier))
+            (column_reference
+              (identifier)
+              (identifier))))))))
 
 ================================================================================
 JSON_TRANSFORM operations
