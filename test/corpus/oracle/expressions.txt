@@ -1413,6 +1413,52 @@ SELECT a FROM t WHERE name COLLATE BINARY_CI = 'x' ORDER BY a COLLATE BINARY_CI;
           (identifier))))))
 
 ================================================================================
+XMLNAMESPACES with a default namespace
+:language(oracle)
+================================================================================
+
+SELECT x.a
+FROM XMLTABLE(XMLNAMESPACES(DEFAULT 'urn:a', 'urn:b' AS "b"), '/r' PASSING d COLUMNS a VARCHAR2(10) PATH 'b:a') x;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_item
+        (column_reference
+          (identifier)
+          (identifier)))
+      (from_clause
+        (function_call
+          (object_name
+            (identifier))
+          (argument_list
+            (argument
+              (function_call
+                (column_reference
+                  (identifier))
+                (argument_list
+                  (argument
+                    (string_literal))
+                  (argument
+                    (string_literal)
+                    (identifier)
+                    (quoted_identifier)))))
+            (argument
+              (string_literal)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (token_group
+                (numeric_literal))
+              (identifier)
+              (string_literal))))
+        (identifier)))))
+
+================================================================================
 JSON_TRANSFORM operations
 :language(oracle)
 ================================================================================
