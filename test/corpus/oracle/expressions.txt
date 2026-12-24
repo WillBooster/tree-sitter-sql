@@ -1467,6 +1467,9 @@ BEGIN
   x := NEW t_string('a');
   y := new app.t_pair (1, 2);
   z := new.a;
+  IF new IN ('A') THEN
+    NULL;
+  END IF;
 END;
 
 --------------------------------------------------------------------------------
@@ -1502,7 +1505,14 @@ END;
           (identifier))
         (column_reference
           (identifier)
-          (identifier))))))
+          (identifier)))
+      (if_statement
+        (in_expression
+          (column_reference
+            (identifier))
+          (expression_list
+            (string_literal)))
+        (null_statement)))))
 
 ================================================================================
 JSON_TRANSFORM operations

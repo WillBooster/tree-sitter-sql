@@ -377,6 +377,37 @@ static bool skip_trivia(TSLexer *lexer) {
   }
 }
 
+// Words that may follow an operand and precede `(`, as in `new IN (1, 2)` or `SELECT new FROM (...)`, where `new` is a
+// name. Oracle reserves most of them, so they never name an object type unquoted.
+static const char *const OPERAND_FOLLOWERS[] = {
+  "all", "and", "any", "as", "asc", "at", "begin", "between", "by", "case", "collate", "connect", "continue",
+  "declare", "default", "desc", "else", "elsif", "end", "escape", "except", "exists", "exit", "fetch", "for", "from",
+  "group", "having", "if", "in", "intersect", "into", "is", "keep", "like", "likec", "like2", "like4", "limit", "loop",
+  "member", "minus", "multiset", "not", "nulls", "of", "offset", "on", "or", "order", "over", "partition", "prior",
+  "raise", "return", "returning", "select", "set", "some", "start", "submultiset", "then", "to", "union", "using",
+  "values", "when", "where", "while", "with", "within",
+};
+
+static bool is_operand_follower(const char *word) {
+  for (size_t i = 0; i < sizeof(OPERAND_FOLLOWERS) / sizeof(OPERAND_FOLLOWERS[0]); i++) {
+    if (strcmp(word, OPERAND_FOLLOWERS[i]) == 0) return true;
+  }
+  return false;
+}
+
+// Skips a name of letters, digits, `_`, `$`, and `#`; false when it is missing or is a word of OPERAND_FOLLOWERS.
+static bool skip_type_name_part(TSLexer *lexer) {
+  if (!skip_trivia(lexer) || !is_identifier_start(lexer->lookahead)) return false;
+  char word[16];
+  unsigned length = 0;
+  for (; is_identifier_char(lexer->lookahead); advance(lexer)) {
+    if (length < 15) word[length] = (char)(lexer->lookahead | 0x20);
+    length++;
+  }
+  word[length < 15 ? length : 15] = 0;
+  return !(length < 15 && is_operand_follower(word)) && skip_trivia(lexer);
+}
+
 // The rest of the NEW of a constructor invocation such as `NEW t(1)` or `NEW s.t (1)`, which a type name and `(`
 // follow, so that `new` stays a name elsewhere.
 static bool scan_constructor_new_rest(TSLexer *lexer) {
@@ -385,9 +416,7 @@ static bool scan_constructor_new_rest(TSLexer *lexer) {
   lexer->mark_end(lexer);
   lexer->result_symbol = CONSTRUCTOR_NEW;
   do {
-    if (!skip_trivia(lexer) || !is_identifier_start(lexer->lookahead)) return false;
-    skip_identifier_chars(lexer);
-    if (!skip_trivia(lexer)) return false;
+    if (!skip_type_name_part(lexer)) return false;
   } while (lexer->lookahead == '.' && (advance(lexer), true));
   return lexer->lookahead == '(';
 }
