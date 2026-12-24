@@ -151,6 +151,7 @@ export default grammar({
     $._slash_line,
     $._generalized_invocation_start,
     $.sqlplus_command,
+    $._constructor_new,
   ],
 
   // SQL*Plus ends a statement at a `/` alone on its line wherever it stands, so a state that merges with one accepting
@@ -1404,6 +1405,11 @@ export default grammar({
             field('operator', choice('+', '-', keyword('PRIOR'), keyword('CONNECT_BY_ROOT'))),
             field('operand', $._expression)
           )
+        ),
+        // An object type's constructor invocation, as in `NEW t(1)`.
+        prec.right(
+          PREC.POSTFIX,
+          seq(field('operator', alias($._constructor_new, 'NEW')), field('operand', $.function_call))
         )
       ),
 

@@ -7,6 +7,7 @@
 enum TokenType {
   ILLEGAL_TOKEN, ERROR_SENTINEL, COMMENT, STRING_LITERAL, QUOTED_IDENTIFIER, NUMBER, SIZE_LITERAL, BIND_VARIABLE,
   JSON_OPTIONS, SLASH_LINE, GENERALIZED_INVOCATION_START, SQLPLUS_COMMAND,
+  CONSTRUCTOR_NEW,
 };
 
 static bool is_digit(int32_t c) { return c >= '0' && c <= '9'; }
@@ -114,10 +115,15 @@ static bool scan_q_string(TSLexer *lexer, const bool *valid_symbols) {
   return emit_illegal(lexer, valid_symbols);
 }
 
+static bool scan_constructor_new_rest(TSLexer *lexer);
+
 static bool scan_prefixed_string(TSLexer *lexer, const bool *valid_symbols, int32_t first) {
   advance(lexer);
   if (first == 'n' || first == 'N') {
     if (lexer->lookahead == '\'') return scan_standard_string(lexer, valid_symbols);
+    if ((lexer->lookahead | 0x20) == 'e' && valid_symbols[CONSTRUCTOR_NEW] && !valid_symbols[ERROR_SENTINEL]) {
+      return scan_constructor_new_rest(lexer);
+    }
     if (lexer->lookahead != 'q' && lexer->lookahead != 'Q') return false;
     advance(lexer);
   }
@@ -369,6 +375,21 @@ static bool skip_trivia(TSLexer *lexer) {
     advance(lexer);
     if (lexer->lookahead != (first == '-' ? '-' : '*') || !skip_comment_rest(lexer, first)) return false;
   }
+}
+
+// The rest of the NEW of a constructor invocation such as `NEW t(1)` or `NEW s.t (1)`, which a type name and `(`
+// follow, so that `new` stays a name elsewhere.
+static bool scan_constructor_new_rest(TSLexer *lexer) {
+  char word[16];
+  if (!read_word(lexer, word) || strcmp(word, "ew") != 0 || !is_space(lexer->lookahead)) return false;
+  lexer->mark_end(lexer);
+  lexer->result_symbol = CONSTRUCTOR_NEW;
+  do {
+    if (!skip_trivia(lexer) || !is_identifier_start(lexer->lookahead)) return false;
+    skip_identifier_chars(lexer);
+    if (!skip_trivia(lexer)) return false;
+  } while (lexer->lookahead == '.' && (advance(lexer), true));
+  return lexer->lookahead == '(';
 }
 
 // The `(` of `(SELF AS supertype)`, which is followed by a name and AS.

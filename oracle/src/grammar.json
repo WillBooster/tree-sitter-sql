@@ -8726,6 +8726,36 @@
               }
             ]
           }
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 11,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_constructor_new"
+                  },
+                  "named": false,
+                  "value": "NEW"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "operand",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "function_call"
+                }
+              }
+            ]
+          }
         }
       ]
     },
@@ -10993,6 +11023,10 @@
     {
       "type": "SYMBOL",
       "name": "sqlplus_command"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_constructor_new"
     }
   ],
   "inline": [],

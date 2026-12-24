@@ -10011,6 +10011,10 @@
             "named": false
           },
           {
+            "type": "NEW",
+            "named": false
+          },
+          {
             "type": "NOT",
             "named": false
           },
@@ -11515,6 +11519,10 @@
   },
   {
     "type": "NATURAL",
+    "named": false
+  },
+  {
+    "type": "NEW",
     "named": false
   },
   {

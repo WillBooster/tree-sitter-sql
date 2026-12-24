@@ -95,6 +95,7 @@ clone pljson https://github.com/pljson/pljson 09a54e4e9318af36c6d27f0e7170bd4a37
 clone oraclebase https://github.com/oraclebase/dba 30d233fa152b9f0ba82373c5d8a2a00dfd762f25 '/miscellaneous/*.pk?' # GPL-3.0
 clone pit https://github.com/j-sieben/PIT 3713c09e0140b31095c2d50130ae2324157839eb \
   '/PIT/core/packages/' '/PIT/core/types/' # MIT
+clone tapigen https://github.com/OraMUC/table-api-generator e022500132268a4d2c0b358d1bac70b9a473a041 '/src/*.pk?' # MIT
 clone atuin https://github.com/atuinsh/atuin 5920ee6a57e5d655c5920ac14cbc36c11a2fa3b2 \
   '/crates/atuin-client/migrations/*.sql' '/crates/atuin-client/record-migrations/*.sql' # MIT
 clone navidrome https://github.com/navidrome/navidrome da467493ff585e04418fa999ab19433112f133f5 \
@@ -176,9 +177,9 @@ parse mysql examples/chinook examples/quartz examples/spring-batch examples/mysq
 # utPLSQL, Logger, and Method5 install their units with SQL*Plus scripts, which are not parsed; Method5's examples are
 # queries and jobs run by its users.
 parse oracle examples/camunda examples/flowable examples/quartz examples/spring-batch examples/utplsql examples/logger \
-  examples/method5 examples/pljson examples/oraclebase examples/pit \( -name '*oracle*.sql' \
+  examples/method5 examples/pljson examples/oraclebase examples/pit examples/tapigen \( -name '*oracle*.sql' \
   -o -path 'examples/pljson/*' -name '*.sql' -o -path 'examples/oraclebase/*' -name '*.pk?' \
-  -o -path 'examples/pit/*' \( -name '*.pk?' -o -name '*.tp?' \) \
+  -o -path 'examples/pit/*' \( -name '*.pk?' -o -name '*.tp?' \) -o -path 'examples/tapigen/*' -name '*.pk?' \
   -o -path 'examples/utplsql/*' \( -name '*.pks' -o -name '*.pkb' -o -name '*.tps' -o -name '*.tpb' \) \
   -o -path 'examples/logger/source/*/*' ! -path '*/install/*' ! -path '*/scripts/*' \( -name '*.sql' -o -name '*.pk?' \) \
   -o -path 'examples/method5/*' ! -path '*/tests/*' \( -name '*.pck' -o -name '*.plsql' -o -name '*.tp?' -o -name '*.spc' -o -name '*.bdy' \
