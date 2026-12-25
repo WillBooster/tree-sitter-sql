@@ -389,10 +389,7 @@ export default grammar({
 
     create_index_statement: ($) =>
       seq(
-        keyword('CREATE'),
-        optional(keyword('UNIQUE')),
-        keyword('INDEX'),
-        optional($.if_not_exists),
+        $._create_index_head,
         field('name', $.qualified_name),
         keyword('ON'),
         field('table', $._name),
@@ -401,6 +398,9 @@ export default grammar({
         ')',
         optional($.where_clause)
       ),
+
+    _create_index_head: ($) =>
+      seq(keyword('CREATE'), optional(keyword('UNIQUE')), keyword('INDEX'), optional($.if_not_exists)),
 
     create_trigger_statement: ($) =>
       seq(
@@ -511,13 +511,18 @@ export default grammar({
 
     insert_statement: ($) =>
       seq(
-        optional($.with_clause),
-        choice(seq(keyword('INSERT'), optional($._or_conflict)), keyword('REPLACE')),
-        keyword('INTO'),
+        $._insert_head,
         field('table', $.table_target),
         optional($.column_list),
         choice(seq($.select_statement, repeat($.upsert_clause)), keywords('DEFAULT VALUES')),
         optional($.returning_clause)
+      ),
+
+    _insert_head: ($) =>
+      seq(
+        optional($.with_clause),
+        choice(seq(keyword('INSERT'), optional($._or_conflict)), keyword('REPLACE')),
+        keyword('INTO')
       ),
 
     _or_conflict: ($) => seq(keyword('OR'), $._conflict_resolution),
@@ -532,15 +537,20 @@ export default grammar({
 
     update_statement: ($) =>
       seq(
-        optional($.with_clause),
-        keyword('UPDATE'),
-        optional($._or_conflict),
-        field('table', $.table_target),
-        optional($.indexed_clause),
+        $._update_target,
         $.set_clause,
         optional($.from_clause),
         optional($.where_clause),
         optional($.returning_clause)
+      ),
+
+    _update_target: ($) =>
+      seq(
+        optional($.with_clause),
+        keyword('UPDATE'),
+        optional($._or_conflict),
+        field('table', $.table_target),
+        optional($.indexed_clause)
       ),
 
     set_clause: ($) => seq(keyword('SET'), commaSep1($.assignment)),
