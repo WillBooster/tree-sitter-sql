@@ -117,6 +117,9 @@ const PLSQL_NONRESERVED = new Set([
 
 const IDENTIFIER_START = String.raw`A-Za-z\u0080-\uFEFE\uFF00-\u{10FFFF}`;
 const IDENTIFIER_PART = String.raw`A-Za-z0-9_$#\u0080-\u{10FFFF}`;
+// SQL*Plus replaces `&name` and `&&name` before it runs a statement. A period right after the name ends it, so
+// `&owner..t` stands for a table in the schema that `owner` holds.
+const SUBSTITUTION_VARIABLE = String.raw`&&?[${IDENTIFIER_PART}]+\.?`;
 
 /** @param {RuleOrLiteral} rule */
 const parens = (rule) => seq('(', rule, ')');
@@ -1747,6 +1750,10 @@ export default grammar({
 
     _member_name: ($) => choice($._word, $.quoted_identifier),
 
-    identifier: () => new RegExp(`[${IDENTIFIER_START}][${IDENTIFIER_PART}]*`, 'u'),
+    identifier: () =>
+      new RegExp(
+        `([${IDENTIFIER_START}]|${SUBSTITUTION_VARIABLE})([${IDENTIFIER_PART}]|${SUBSTITUTION_VARIABLE})*`,
+        'u'
+      ),
   },
 });

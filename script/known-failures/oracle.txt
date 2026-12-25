@@ -1,15 +1,2 @@
 examples/flowable/modules/flowable-engine/src/main/resources/org/flowable/db/upgrade/flowable.oracle.upgradestep.52.to.53.history.sql
 examples/flowable/modules/flowable-event-registry/src/main/resources/org/flowable/eventregistry/db/upgrade/flowable.oracle.upgradestep.6710.to.6720.eventregistry.sql
-examples/method5/examples/ASM Forecast.sql
-examples/pit/PIT/core/packages/pit_util.pkb
-examples/pit/PIT/core/packages/pit_util.pks
-examples/pit/PIT/core/types/msg_param.tps
-examples/pit/PIT/core/types/msg_param_23.tps
-examples/pit/PIT/core/types/pit_args.tps
-examples/pit/PIT/core/types/pit_call_stack_type.tps
-examples/pit/PIT/core/types/pit_context_type.tps
-examples/pit/PIT/core/types/pit_default_adapter.tps
-examples/pit/PIT/core/types/pit_module_meta.tps
-examples/utplsql/source/core/annotations/ut_annotation_cache_manager.pkb
-examples/utplsql/source/core/ut_suite_cache_manager.pkb
-examples/utplsql/source/core/ut_suite_manager.pkb

@@ -395,17 +395,33 @@ static bool is_operand_follower(const char *word) {
   return false;
 }
 
-// Skips a name of letters, digits, `_`, `$`, and `#`; false when it is missing or is a word of OPERAND_FOLLOWERS.
-static bool skip_type_name_part(TSLexer *lexer) {
-  if (!skip_trivia(lexer) || !is_identifier_start(lexer->lookahead)) return false;
-  char word[16];
+// Skips an unquoted name as `identifier` in grammar.js defines it, and copies it in lower case to `word`, which is empty
+// for a name that is too long or holds a substitution variable; false when no name follows.
+static bool skip_name(TSLexer *lexer, char word[16]) {
+  if (!is_identifier_start(lexer->lookahead) && lexer->lookahead != '&') return false;
   unsigned length = 0;
-  for (; is_identifier_char(lexer->lookahead); advance(lexer)) {
-    if (length < 15) word[length] = (char)(lexer->lookahead | 0x20);
-    length++;
+  while (is_identifier_char(lexer->lookahead) || lexer->lookahead == '&') {
+    if (lexer->lookahead == '&') {
+      advance(lexer);
+      if (lexer->lookahead == '&') advance(lexer);
+      if (!is_identifier_char(lexer->lookahead)) return false;
+      skip_identifier_chars(lexer);
+      if (lexer->lookahead == '.') advance(lexer);
+      length = 16;
+    } else {
+      if (length < 15) word[length] = (char)(lexer->lookahead | 0x20);
+      length++;
+      advance(lexer);
+    }
   }
-  word[length < 15 ? length : 15] = 0;
-  return !(length < 15 && is_operand_follower(word)) && skip_trivia(lexer);
+  word[length < 16 ? length : 0] = 0;
+  return true;
+}
+
+// Skips a part of a type name; false when it is missing or is a word of OPERAND_FOLLOWERS.
+static bool skip_type_name_part(TSLexer *lexer) {
+  char word[16];
+  return skip_trivia(lexer) && skip_name(lexer, word) && !is_operand_follower(word) && skip_trivia(lexer);
 }
 
 // The rest of the NEW of a constructor invocation such as `NEW t(1)`, `NEW s.t (1)`, or `NEW t;`, which a type name and
@@ -427,16 +443,15 @@ static bool scan_generalized_invocation_start(TSLexer *lexer) {
   advance(lexer);
   lexer->mark_end(lexer);
   if (!skip_trivia(lexer)) return false;
+  char word[16];
   if (lexer->lookahead == '"') {
     do advance(lexer);
     while (lexer->lookahead != '"' && lexer->lookahead != '\n' && !at_eof(lexer));
     if (lexer->lookahead != '"') return false;
     advance(lexer);
   } else {
-    if (!is_identifier_start(lexer->lookahead)) return false;
-    skip_identifier_chars(lexer);
+    if (!skip_name(lexer, word)) return false;
   }
-  char word[16];
   lexer->result_symbol = GENERALIZED_INVOCATION_START;
   return skip_trivia(lexer) && read_word(lexer, word) && strcmp(word, "as") == 0;
 }

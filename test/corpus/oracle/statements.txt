@@ -1608,3 +1608,80 @@ END;
                     (identifier)))
                 (identifier))
               (argument_list))))))))
+
+================================================================================
+SQL*Plus substitution variables
+:language(oracle)
+================================================================================
+
+SELECT &col., &1 + 1, t.&prefix._id FROM &&owner..t&suffix WHERE name = '&name';
+
+CREATE OR REPLACE TYPE BODY &&owner..ty AS MEMBER FUNCTION f RETURN &ret_type. IS v &num_type := &default.; BEGIN v := new &&owner..ut_&t.(1); (SELF AS &&owner..p).f; RETURN v; END; END;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_item
+        (column_reference
+          (identifier)))
+      (select_item
+        (binary_expression
+          (column_reference
+            (identifier))
+          (numeric_literal)))
+      (select_item
+        (column_reference
+          (identifier)
+          (identifier)))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier)
+            (identifier))))
+      (where_clause
+        (binary_expression
+          (column_reference
+            (identifier))
+          (string_literal)))))
+  (create_type_body_statement
+    (object_name
+      (identifier)
+      (identifier))
+    (identifier)
+    (subprogram_definition
+      (object_name
+        (identifier))
+      (type_name
+        (identifier))
+      (variable_declaration
+        (identifier)
+        (type_name
+          (identifier))
+        (column_reference
+          (identifier)))
+      (block
+        (assignment_statement
+          (column_reference
+            (identifier))
+          (unary_expression
+            (function_call
+              (column_reference
+                (identifier)
+                (identifier))
+              (argument_list
+                (argument
+                  (numeric_literal))))))
+        (call_statement
+          (member_expression
+            (generalized_invocation
+              (identifier)
+              (type_name
+                (identifier)
+                (identifier)))
+            (identifier)))
+        (return_statement
+          (column_reference
+            (identifier)))))))
