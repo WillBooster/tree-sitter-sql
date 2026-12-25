@@ -272,10 +272,7 @@ export default grammar({
 
     create_table_statement: ($) =>
       seq(
-        keyword('CREATE'),
-        optional($.temporary),
-        keyword('TABLE'),
-        optional($.if_not_exists),
+        $._create_table_head,
         field('name', $.qualified_name),
         choice(
           seq(parens(commaSep($._table_element)), optional($._generic_tail)),
@@ -289,6 +286,9 @@ export default grammar({
           $._word_tail
         )
       ),
+
+    _create_table_head: ($) =>
+      seq(keyword('CREATE'), optional($.temporary), keyword('TABLE'), optional($.if_not_exists)),
 
     // Options that start with a word, which keeps them apart from a parenthesized list.
     _word_tail: ($) => seq($._generic_word, optional($._generic_tail)),
@@ -439,15 +439,20 @@ export default grammar({
 
     _index_head: ($) =>
       seq(
-        keyword('CREATE'),
-        optional(keyword('UNIQUE')),
-        keyword('INDEX'),
-        optional(keyword('CONCURRENTLY')),
-        optional(seq(optional($.if_not_exists), field('name', $._name))),
+        $._index_name,
         keyword('ON'),
         optional(keyword('ONLY')),
         field('table', $.qualified_name),
         optional(seq(keyword('USING'), field('method', $._name)))
+      ),
+
+    _index_name: ($) =>
+      seq(
+        keyword('CREATE'),
+        optional(keyword('UNIQUE')),
+        keyword('INDEX'),
+        optional(keyword('CONCURRENTLY')),
+        optional(seq(optional($.if_not_exists), field('name', $._name)))
       ),
 
     index_element: ($) =>
@@ -472,16 +477,21 @@ export default grammar({
 
     _view_head: ($) =>
       seq(
+        $._view_kind,
+        field('name', $.qualified_name),
+        optional($.column_list),
+        optional($._word_tail),
+        keyword('AS')
+      ),
+
+    _view_kind: ($) =>
+      seq(
         createHead(),
         optional($.temporary),
         choice(
           seq(optional(keyword('RECURSIVE')), keyword('VIEW')),
           seq(keywords('MATERIALIZED VIEW'), optional($.if_not_exists))
-        ),
-        field('name', $.qualified_name),
-        optional($.column_list),
-        optional($._word_tail),
-        keyword('AS')
+        )
       ),
 
     create_sequence_statement: ($) =>
@@ -532,12 +542,17 @@ export default grammar({
 
     parameter: ($) =>
       seq(
+        $._parameter_type,
+        optional(alias($._type_reference, '%TYPE')),
+        optional(seq(choice(keyword('DEFAULT'), '='), field('default', $._expression)))
+      ),
+
+    _parameter_type: ($) =>
+      seq(
         optional($._parameter_mode),
         optional(field('name', $._name)),
         optional($._parameter_mode),
-        field('type', $.type_name),
-        optional(alias($._type_reference, '%TYPE')),
-        optional(seq(choice(keyword('DEFAULT'), '='), field('default', $._expression)))
+        field('type', $.type_name)
       ),
 
     _parameter_mode: () => choice(keyword('IN'), keyword('OUT'), keyword('INOUT'), keyword('VARIADIC')),
@@ -1127,29 +1142,27 @@ export default grammar({
 
     // Special forms such as `EXTRACT(YEAR FROM t)`, `SUBSTRING(s FROM 1 FOR 2)`, and `TRIM(BOTH 'x' FROM s)` separate
     // their arguments with keywords.
-    argument_list: ($) =>
-      parens(
-        optional(
-          choice(
-            alias('*', $.all_columns),
+    argument_list: ($) => parens(optional($._arguments)),
+
+    _arguments: ($) =>
+      choice(
+        alias('*', $.all_columns),
+        seq(
+          optional(keyword('DISTINCT')),
+          $._argument_items,
+          optional(
             seq(
-              optional(keyword('DISTINCT')),
-              commaSep1($._argument),
-              optional(
-                seq(
-                  $.order_by_clause,
-                  // The null policy and result type of JSON_ARRAYAGG.
-                  optional(
-                    seq(choice(keyword('ABSENT'), keyword('NULL'), keyword('RETURNING')), repeat($._generic_token))
-                  )
-                )
-              )
-            ),
-            // A SQL/JSON constructor without arguments, such as `JSON_OBJECT(RETURNING jsonb)`.
-            seq(choice(keyword('RETURNING'), keyword('WITH')), repeat($._generic_token))
+              $.order_by_clause,
+              // The null policy and result type of JSON_ARRAYAGG.
+              optional(seq(choice(keyword('ABSENT'), keyword('NULL'), keyword('RETURNING')), repeat($._generic_token)))
+            )
           )
-        )
+        ),
+        // A SQL/JSON constructor without arguments, such as `JSON_OBJECT(RETURNING jsonb)`.
+        seq(choice(keyword('RETURNING'), keyword('WITH')), repeat($._generic_token))
       ),
+
+    _argument_items: ($) => commaSep1($._argument),
 
     _argument: ($) =>
       choice(
@@ -1175,13 +1188,14 @@ export default grammar({
         prec.left(PREC.CAST, seq(field('value', $._expression), '::', field('type', $.type_name)))
       ),
 
-    case_expression: ($) =>
+    case_expression: ($) => seq($._case_branches, keyword('END')),
+
+    _case_branches: ($) =>
       seq(
         keyword('CASE'),
         optional(field('operand', $._expression)),
         repeat1($.when_clause),
-        optional(seq(keyword('ELSE'), field('else', $._expression))),
-        keyword('END')
+        optional(seq(keyword('ELSE'), field('else', $._expression)))
       ),
 
     when_clause: ($) =>
@@ -1192,7 +1206,9 @@ export default grammar({
 
     subscript_expression: ($) => prec(PREC.POSTFIX, seq(field('value', $._expression), $.subscript)),
 
-    subscript: ($) => seq('[', optional($._expression), optional(seq(':', optional($._expression))), ']'),
+    subscript: ($) => seq($._subscript_bounds, ']'),
+
+    _subscript_bounds: ($) => seq('[', optional($._expression), optional(seq(':', optional($._expression)))),
 
     unary_expression: ($) =>
       choice(

@@ -485,16 +485,21 @@ export default grammar({
 
     create_view_statement: ($) =>
       seq(
-        $._create_head,
-        keyword('VIEW'),
-        optional($.if_not_exists),
-        field('name', $.qualified_name),
-        optional($.column_list),
+        $._view_head,
         keyword('AS'),
         $.select_statement,
         optional(
           seq(keyword('WITH'), optional(choice(keyword('CASCADED'), keyword('LOCAL'))), keywords('CHECK OPTION'))
         )
+      ),
+
+    _view_head: ($) =>
+      seq(
+        $._create_head,
+        keyword('VIEW'),
+        optional($.if_not_exists),
+        field('name', $.qualified_name),
+        optional($.column_list)
       ),
 
     create_index_statement: ($) =>
@@ -524,10 +529,7 @@ export default grammar({
 
     create_table_statement: ($) =>
       seq(
-        keyword('CREATE'),
-        optional(keyword('TEMPORARY')),
-        keyword('TABLE'),
-        optional($.if_not_exists),
+        $._create_table_head,
         field('name', $.qualified_name),
         choice(
           seq(
@@ -542,6 +544,9 @@ export default grammar({
           seq(optional($.table_options), optional(keyword('AS')), $.select_statement)
         )
       ),
+
+    _create_table_head: ($) =>
+      seq(keyword('CREATE'), optional(keyword('TEMPORARY')), keyword('TABLE'), optional($.if_not_exists)),
 
     // Table options and partitioning.
     table_options: ($) => prec.right(seq(word($), repeat($._generic_token))),
@@ -646,22 +651,25 @@ export default grammar({
       seq(
         optional(seq(keyword('CONSTRAINT'), optional(field('name', $._name)))),
         choice(
-          seq(
-            choice(
-              keywords('PRIMARY KEY'),
-              seq(keyword('UNIQUE'), optional(choice(keyword('INDEX'), keyword('KEY')))),
-              keyword('INDEX'),
-              keyword('KEY'),
-              seq(choice(keyword('FULLTEXT'), keyword('SPATIAL')), optional(choice(keyword('INDEX'), keyword('KEY'))))
-            ),
-            optional(field('name', $._name)),
-            optional($._index_type),
-            $.key_part_list,
-            repeat($._index_option)
-          ),
+          seq($._key_head, $.key_part_list, repeat($._index_option)),
           seq(keywords('FOREIGN KEY'), optional(field('name', $._name)), $.column_list, $.references_clause),
           $.check_constraint
         )
+      ),
+
+    _key_head: ($) =>
+      seq(
+        choice(
+          keywords('PRIMARY KEY'),
+          seq(
+            choice(keyword('UNIQUE'), keyword('FULLTEXT'), keyword('SPATIAL')),
+            optional(choice(keyword('INDEX'), keyword('KEY')))
+          ),
+          keyword('INDEX'),
+          keyword('KEY')
+        ),
+        optional(field('name', $._name)),
+        optional($._index_type)
       ),
 
     // Index options, such as `USING BTREE`, `COMMENT 'text'`, or `INVISIBLE`.
@@ -751,18 +759,28 @@ export default grammar({
 
     insert_statement: ($) =>
       seq(
-        choice(keyword('INSERT'), keyword('REPLACE')),
-        repeat(choice(keyword('LOW_PRIORITY'), keyword('DELAYED'), keyword('HIGH_PRIORITY'), keyword('IGNORE'))),
-        optional(keyword('INTO')),
+        $._insert_head,
         field('table', $.qualified_name),
         optional($.partition_clause),
         optional(choice($.column_list, seq('(', ')'))),
+        $._insert_source
+      ),
+
+    _insert_source: ($) =>
+      seq(
         choice(
           seq($.values_clause, optional(seq(keyword('AS'), $._name, optional($.column_list)))),
           seq(keyword('SET'), commaSep1($.assignment)),
           $.select_statement
         ),
         optional(seq(keywords('ON DUPLICATE KEY UPDATE'), commaSep1($.assignment)))
+      ),
+
+    _insert_head: () =>
+      seq(
+        choice(keyword('INSERT'), keyword('REPLACE')),
+        repeat(choice(keyword('LOW_PRIORITY'), keyword('DELAYED'), keyword('HIGH_PRIORITY'), keyword('IGNORE'))),
+        optional(keyword('INTO'))
       ),
 
     values_clause: ($) => seq(choice(keyword('VALUES'), keyword('VALUE')), commaSep1($.row)),
@@ -780,9 +798,7 @@ export default grammar({
 
     update_statement: ($) =>
       seq(
-        optional($.with_clause),
-        keyword('UPDATE'),
-        repeat(choice(keyword('LOW_PRIORITY'), keyword('IGNORE'))),
+        $._update_head,
         $._table_references,
         keyword('SET'),
         commaSep1($.assignment),
@@ -791,18 +807,26 @@ export default grammar({
         optional($.limit_clause)
       ),
 
+    _update_head: ($) =>
+      seq(optional($.with_clause), keyword('UPDATE'), repeat(choice(keyword('LOW_PRIORITY'), keyword('IGNORE')))),
+
     delete_statement: ($) =>
       seq(
-        optional($.with_clause),
-        keyword('DELETE'),
-        repeat(choice(keyword('LOW_PRIORITY'), keyword('QUICK'), keyword('IGNORE'))),
-        optional(commaSep1($.qualified_name)),
-        keyword('FROM'),
+        $._delete_head,
         $._table_references,
         optional(seq(keyword('USING'), $._table_references)),
         optional($.where_clause),
         optional($.order_by_clause),
         optional($.limit_clause)
+      ),
+
+    _delete_head: ($) =>
+      seq(
+        optional($.with_clause),
+        keyword('DELETE'),
+        repeat(choice(keyword('LOW_PRIORITY'), keyword('QUICK'), keyword('IGNORE'))),
+        optional(commaSep1($.qualified_name)),
+        keyword('FROM')
       ),
 
     partition_clause: ($) => seq(keyword('PARTITION'), '(', commaSep1($._name), ')'),
@@ -1097,36 +1121,35 @@ export default grammar({
 
     exists_expression: ($) => seq(keyword('EXISTS'), $.subquery),
 
-    function_call: ($) =>
-      seq(
-        choice(
-          field('name', choice($._name, alias(keyword('DEFAULT'), $.identifier))),
-          seq(field('schema', $._name), '.', field('name', $._dotted_name))
-        ),
-        '(',
-        optional(
-          choice(
-            '*',
-            seq(
-              optional(
-                choice(
-                  keyword('DISTINCT'),
-                  keyword('DISTINCTROW'),
-                  keyword('ALL'),
-                  keyword('BOTH'),
-                  keyword('LEADING'),
-                  keyword('TRAILING')
-                )
-              ),
-              commaSep1($._call_argument),
-              optional($.order_by_clause),
-              optional(seq(keyword('SEPARATOR'), choice($.string_literal, $.numeric_literal)))
-            )
-          )
-        ),
-        ')',
-        optional($.over_clause)
+    function_call: ($) => seq($._function_name, '(', optional($._call_arguments), ')', optional($.over_clause)),
+
+    _function_name: ($) =>
+      choice(
+        field('name', choice($._name, alias(keyword('DEFAULT'), $.identifier))),
+        seq(field('schema', $._name), '.', field('name', $._dotted_name))
       ),
+
+    _call_arguments: ($) =>
+      choice(
+        '*',
+        seq(
+          optional(
+            choice(
+              keyword('DISTINCT'),
+              keyword('DISTINCTROW'),
+              keyword('ALL'),
+              keyword('BOTH'),
+              keyword('LEADING'),
+              keyword('TRAILING')
+            )
+          ),
+          $._call_argument_list,
+          optional($.order_by_clause),
+          optional(seq(keyword('SEPARATOR'), choice($.string_literal, $.numeric_literal)))
+        )
+      ),
+
+    _call_argument_list: ($) => commaSep1($._call_argument),
 
     // An argument, or the keyword-separated arguments of CAST, CONVERT, EXTRACT, SUBSTRING, and TRIM.
     _call_argument: ($) =>
@@ -1157,13 +1180,14 @@ export default grammar({
 
     over_clause: ($) => seq(keyword('OVER'), choice($._name, seq('(', optional($.window_definition), ')'))),
 
-    case_expression: ($) =>
+    case_expression: ($) => seq($._case_branches, keyword('END')),
+
+    _case_branches: ($) =>
       seq(
         keyword('CASE'),
         optional(field('operand', $._expression)),
         repeat1($.when_clause),
-        optional(seq(keyword('ELSE'), field('else', $._expression))),
-        keyword('END')
+        optional(seq(keyword('ELSE'), field('else', $._expression)))
       ),
 
     when_clause: ($) =>

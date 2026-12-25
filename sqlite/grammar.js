@@ -197,10 +197,7 @@ export default grammar({
 
     create_table_statement: ($) =>
       seq(
-        keyword('CREATE'),
-        optional($.temporary),
-        keyword('TABLE'),
-        optional($.if_not_exists),
+        $._create_table_head,
         field('name', $.qualified_name),
         choice(
           seq(
@@ -213,6 +210,9 @@ export default grammar({
           seq(keyword('AS'), $.select_statement)
         )
       ),
+
+    _create_table_head: ($) =>
+      seq(keyword('CREATE'), optional($.temporary), keyword('TABLE'), optional($.if_not_exists)),
 
     temporary: () => choice(keyword('TEMP'), keyword('TEMPORARY')),
 
@@ -404,21 +404,36 @@ export default grammar({
 
     create_trigger_statement: ($) =>
       seq(
+        $._trigger_head,
+        $._trigger_event,
+        field('table', $.qualified_name),
+        optional(keywords('FOR EACH ROW')),
+        optional(seq(keyword('WHEN'), field('condition', $._expression))),
+        $._trigger_body
+      ),
+
+    _trigger_head: ($) =>
+      seq(
         keyword('CREATE'),
         optional($.temporary),
         keyword('TRIGGER'),
         optional($.if_not_exists),
         field('name', $.qualified_name),
-        optional(choice(keyword('BEFORE'), keyword('AFTER'), keywords('INSTEAD OF'))),
+        optional(choice(keyword('BEFORE'), keyword('AFTER'), keywords('INSTEAD OF')))
+      ),
+
+    _trigger_event: ($) =>
+      seq(
         choice(
           keyword('DELETE'),
           keyword('INSERT'),
           seq(keyword('UPDATE'), optional(seq(keyword('OF'), commaSep1($._name))))
         ),
-        keyword('ON'),
-        field('table', $.qualified_name),
-        optional(keywords('FOR EACH ROW')),
-        optional(seq(keyword('WHEN'), field('condition', $._expression))),
+        keyword('ON')
+      ),
+
+    _trigger_body: ($) =>
+      seq(
         keyword('BEGIN'),
         repeat1(seq(choice($.update_statement, $.insert_statement, $.delete_statement, $.select_statement), ';')),
         keyword('END')
@@ -761,20 +776,14 @@ export default grammar({
       seq(
         field('name', $._identifier),
         '(',
-        optional(
-          choice(
-            alias('*', $.all_columns),
-            seq(
-              optional(choice(keyword('DISTINCT'), keyword('ALL'))),
-              commaSep($._expression),
-              optional($.order_by_clause)
-            )
-          )
-        ),
+        optional(choice(alias('*', $.all_columns), $._arguments)),
         ')',
         optional($.filter_clause),
         optional($.over_clause)
       ),
+
+    _arguments: ($) =>
+      seq(optional(choice(keyword('DISTINCT'), keyword('ALL'))), commaSep1($._expression), optional($.order_by_clause)),
 
     filter_clause: ($) => seq(keyword('FILTER'), '(', $.where_clause, ')'),
 
@@ -784,13 +793,14 @@ export default grammar({
     cast_expression: ($) =>
       seq(keyword('CAST'), '(', field('value', $._expression), keyword('AS'), optional($.type_name), ')'),
 
-    case_expression: ($) =>
+    case_expression: ($) => seq($._case_branches, keyword('END')),
+
+    _case_branches: ($) =>
       seq(
         keyword('CASE'),
         optional(field('operand', $._expression)),
         repeat1($.when_clause),
-        optional(seq(keyword('ELSE'), field('else', $._expression))),
-        keyword('END')
+        optional(seq(keyword('ELSE'), field('else', $._expression)))
       ),
 
     when_clause: ($) =>
