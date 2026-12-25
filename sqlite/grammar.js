@@ -115,7 +115,7 @@ export default grammar({
   name: 'sqlite',
 
   // A byte order mark is white space anywhere.
-  extras: ($) => [/[\t\n\f\r ][\t\n\v\f\r ]*/, new RegExp(String.raw`\uFEFF`), $.comment],
+  extras: ($) => [/[\t\n\v\f\r ]+/, new RegExp(String.raw`\uFEFF`), $.comment],
 
   word: ($) => $.identifier,
 

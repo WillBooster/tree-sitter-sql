@@ -6855,7 +6855,7 @@
   "extras": [
     {
       "type": "PATTERN",
-      "value": "[\\t\\n\\f\\r ][\\t\\n\\v\\f\\r ]*"
+      "value": "[\\t\\n\\v\\f\\r ]+"
     },
     {
       "type": "PATTERN",

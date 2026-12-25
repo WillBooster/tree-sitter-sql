@@ -139,7 +139,7 @@ export default grammar({
   caseInsensitiveKeywords: true,
   name: 'oracle',
 
-  extras: ($) => [/[\t\n\f\r ][\t\n\v\f\r ]*/, /\uFEFF/, $.comment],
+  extras: ($) => [/[\t\n\v\f\r ]+/, /\uFEFF/, $.comment],
 
   externals: ($) => [
     $._illegal_token,

@@ -27,8 +27,8 @@ the small DSL helpers in `common/common.mjs`:
 
 `sqlite` is modeled on SQLite's parser (`src/parse.y`) and tokenizer (`src/tokenize.c`) in its default build, with small
 differences. It accepts some input that SQLite rejects, such as contradictory join types. It does not parse `GENERATED` as
-a word of a type name (`a INT GENERATED`), a Tcl-style variable with an unbalanced quote in a module
-argument (`m($foo(a'b))`), a NUL character (which ends input for SQLite's C parser), or invalid UTF-8/UTF-16.
+a word of a type name (`a INT GENERATED`), a Tcl-style variable with an unbalanced quote in a module argument
+(`m($foo(a'b))`), or a NUL character (which ends input for SQLite's C parser).
 
 The other three grammars favor size and speed over completeness: they target the SQL found in application code and
 schema scripts, give structured trees to its common statements, and parse most other statements as a
