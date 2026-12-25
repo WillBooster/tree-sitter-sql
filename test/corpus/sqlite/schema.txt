@@ -105,9 +105,6 @@ CREATE TABLE t (a DEFAULT 'x', b DEFAULT (1 + 2), c DEFAULT +1.5, d DEFAULT true
             (identifier)))))
     (column_definition
       (identifier)
-      (type_name
-        (identifier)
-        (identifier))
       (generated_column_constraint
         (numeric_literal)))))
 
@@ -605,7 +602,8 @@ Tokens in module arguments
 :language(sqlite)
 ================================================================================
 
-CREATE VIRTUAL TABLE t USING m(1__000, 1_, $foo(a'b), $a::b, @9, a->>b, $foo(());
+CREATE VIRTUAL TABLE t USING fts5(a UNINDEXED, content='b,''c', tokenize = "x (y", -- a comment, )
+  d[(], 1_/2 - 3, `e)`, f((g, h), i));
 
 --------------------------------------------------------------------------------
 
@@ -617,6 +615,7 @@ CREATE VIRTUAL TABLE t USING m(1__000, 1_, $foo(a'b), $a::b, @9, a->>b, $foo(())
     (module_argument)
     (module_argument)
     (module_argument)
+    (comment)
     (module_argument)
     (module_argument)
     (module_argument)
@@ -656,11 +655,11 @@ CREATE TABLE t (a, b, c, PRIMARY KEY ((a) COLLATE nocase DESC, 'b'), UNIQUE ("c"
           (quoted_identifier))))))
 
 ================================================================================
-GENERATED as a word of a type name
+Generated columns after a type or another constraint
 :language(sqlite)
 ================================================================================
 
-CREATE TABLE t (a GENERATED, b INT GENERATED ALWAYS AS (1), c INT(5) GENERATED ALWAYS AS (2), d NOT NULL GENERATED ALWAYS AS (3));
+CREATE TABLE t (b INT GENERATED ALWAYS AS (1), c INT(5) GENERATED ALWAYS AS (2), d NOT NULL GENERATED ALWAYS AS (3));
 
 --------------------------------------------------------------------------------
 
@@ -671,12 +670,6 @@ CREATE TABLE t (a GENERATED, b INT GENERATED ALWAYS AS (1), c INT(5) GENERATED A
     (column_definition
       (identifier)
       (type_name
-        (identifier)))
-    (column_definition
-      (identifier)
-      (type_name
-        (identifier)
-        (identifier)
         (identifier))
       (generated_column_constraint
         (numeric_literal)))

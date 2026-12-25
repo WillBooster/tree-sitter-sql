@@ -4,13 +4,12 @@
 /** @import {GrammarSymbols, RuleOrLiteral} from '@willbooster/web-tree-sitter/dsl' */
 
 // The SQL dialect that SQLite's parser accepts in its default build. The rules follow SQLite's own grammar, src/parse.y,
-// and its tokenizer, src/tokenize.c, and also reject what SQLite rejects while parsing, beyond those two files (e.g. an
-// unknown join type, or ORDER BY on a SELECT before UNION).
+// and its tokenizer, src/tokenize.c.
 
 import { commaSep, commaSep1, keyword, keywords } from '../common/common.mjs';
 
 // The CLI injects the DSL before loading this grammar.
-const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, token } =
+const { grammar, alias, choice, field, optional, prec, repeat, repeat1, seq, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
 // The tokens below contain no NUL character, which ends the input of SQLite and is therefore an error wherever it
@@ -102,9 +101,6 @@ const RESERVED = [
   'WHEN',
   'WHERE',
 ];
-// Names (`nm` in parse.y) may also be these, but an identifier in a narrower position (`id` and `ids`) may not.
-const JOIN_KEYWORDS = ['CROSS', 'FULL', 'INNER', 'LEFT', 'NATURAL', 'OUTER', 'RIGHT'];
-
 // SQLite's identifier characters: ASCII letters, digits, `_`, `$`, and every non-ASCII character. A byte order mark
 // before an identifier is white space instead.
 const IDENTIFIER_START = String.raw`A-Za-z_\u0080-\uFEFE\uFF00-\u{10FFFF}`;
@@ -114,45 +110,6 @@ const IDENTIFIER_PART = String.raw`A-Za-z0-9_$\u0080-\u{10FFFF}`;
 const DIGITS = '[0-9](_?[0-9])*';
 const HEX_DIGITS = '[0-9a-fA-F](_?[0-9a-fA-F])*';
 
-/**
- * @param {GrammarSymbols<string>} $
- * @param {RuleOrLiteral} target
- */
-const insertHead = ($, target) =>
-  seq(
-    choice(seq(keyword('INSERT'), optional($._or_conflict)), keyword('REPLACE')),
-    keyword('INTO'),
-    field('table', target),
-    optional($.column_list)
-  );
-
-/**
- * @param {GrammarSymbols<string>} $
- * @param {RuleOrLiteral} target
- */
-const triggerUpdate = ($, target) =>
-  seq(
-    keyword('UPDATE'),
-    optional($._or_conflict),
-    field('table', target),
-    $.set_clause,
-    optional($.from_clause),
-    optional($.where_clause)
-  );
-
-/**
- * @param {GrammarSymbols<string>} $
- * @param {RuleOrLiteral} head
- */
-const triggerInsert = ($, head) =>
-  seq(head, $.select_statement, repeat($.upsert_clause), optional(alias($._final_upsert_clause, $.upsert_clause)));
-
-/**
- * @param {GrammarSymbols<string>} $
- * @param {RuleOrLiteral} target
- */
-const triggerDelete = ($, target) => seq(keywords('DELETE FROM'), field('table', target), optional($.where_clause));
-
 export default grammar({
   caseInsensitiveKeywords: true,
   name: 'sqlite',
@@ -160,27 +117,10 @@ export default grammar({
   // A byte order mark is white space anywhere.
   extras: ($) => [/[\t\n\f\r ][\t\n\v\f\r ]*/, new RegExp(String.raw`\uFEFF`), $.comment],
 
-  externals: ($) => [
-    $._module_argument_token,
-    $._illegal_token,
-    $._unreachable,
-    $.comment,
-    $.blob_literal,
-    $._over_before_window,
-    // WINDOW before a name and AS is the keyword wherever it appears (`analyzeWindowKeyword` in src/tokenize.c): the
-    // scanner reads it as this token where a WINDOW clause may start, and as an illegal token where a name may appear.
-    $._window_before_name,
-  ],
-
   word: ($) => $.identifier,
 
   reserved: {
     global: () => RESERVED.map(keyword),
-    // `ids` in parse.y: the alias that follows an expression or a table without `AS`, a type name, or a collation.
-    ids: () => [...RESERVED, ...JOIN_KEYWORDS, 'INDEXED'].map(keyword),
-    window_name: () => [...RESERVED, 'FILTER', 'INDEXED'].map(keyword),
-    // `id` in parse.y: an identifier as a default value.
-    id: () => [...RESERVED, ...JOIN_KEYWORDS].map(keyword),
   },
 
   supertypes: ($) => [$._statement],
@@ -255,14 +195,13 @@ export default grammar({
 
     // Schema statements
 
-    // A temporary table or view may name only the temp schema (`sqlite3StartTable` in src/build.c).
     create_table_statement: ($) =>
       seq(
         keyword('CREATE'),
-        choice(
-          seq($.temporary, keyword('TABLE'), optional($.if_not_exists), field('name', $._temporary_object_name)),
-          seq(keyword('TABLE'), optional($.if_not_exists), field('name', $.qualified_name))
-        ),
+        optional($.temporary),
+        keyword('TABLE'),
+        optional($.if_not_exists),
+        field('name', $.qualified_name),
         choice(
           seq(
             '(',
@@ -283,41 +222,10 @@ export default grammar({
 
     table_option: () => choice(keywords('WITHOUT ROWID'), keyword('STRICT')),
 
-    // GENERATED after a column name or a type name without a size is a word of the type name, since SQLite's parser
-    // lets the keyword fall back to an identifier where it has no action of its own (`%fallback ID` in src/parse.y);
-    // a GENERATED ALWAYS constraint may follow a sized type or another constraint only.
-    column_definition: ($) =>
-      seq(
-        field('name', $._name),
-        choice(
-          seq(
-            optional(alias($._type_words, $.type_name)),
-            optional(seq($._leading_column_constraint, repeat($._column_constraint)))
-          ),
-          seq(alias($._sized_type_name, $.type_name), repeat($._column_constraint))
-        )
-      ),
+    column_definition: ($) => seq(field('name', $._name), optional($.type_name), repeat($._column_constraint)),
 
-    type_name: ($) => choice($._type_words, $._sized_type_name),
-
-    _type_words: ($) => repeat1(choice($._narrow_name, alias(keyword('GENERATED'), $.identifier))),
-
-    _sized_type_name: ($) => seq($._type_words, '(', $._signed_number, optional(seq(',', $._signed_number)), ')'),
-
-    _leading_column_constraint: ($) =>
-      choice(
-        $.constraint_name,
-        $.default_constraint,
-        $.null_constraint,
-        $.not_null_constraint,
-        $.primary_key_constraint,
-        $.unique_constraint,
-        $.check_constraint,
-        $.foreign_key_clause,
-        $.deferrable_clause,
-        $.collate_clause,
-        alias($._generated_column_expression, $.generated_column_constraint)
-      ),
+    type_name: ($) =>
+      seq(repeat1($._name), optional(seq('(', $._signed_number, optional(seq(',', $._signed_number)), ')'))),
 
     _column_constraint: ($) =>
       choice(
@@ -341,13 +249,7 @@ export default grammar({
         keyword('DEFAULT'),
         field(
           'value',
-          choice(
-            $._term,
-            seq('(', $._expression, ')'),
-            alias($._signed_term, $.unary_expression),
-            reserved('id', $.identifier),
-            $.quoted_identifier
-          )
+          choice($._term, seq('(', $._expression, ')'), alias($._signed_term, $.unary_expression), $._identifier)
         )
       ),
 
@@ -357,40 +259,29 @@ export default grammar({
 
     not_null_constraint: ($) => seq(keywords('NOT NULL'), optional($.conflict_clause)),
 
-    // A descending primary key is no alias of the rowid, so it may not autoincrement (`sqlite3AddPrimaryKey` in
-    // src/build.c).
     primary_key_constraint: ($) =>
       seq(
         keywords('PRIMARY KEY'),
-        choice(
-          seq(optional(keyword('ASC')), optional($.conflict_clause), optional(keyword('AUTOINCREMENT'))),
-          seq(keyword('DESC'), optional($.conflict_clause))
-        )
+        optional(choice(keyword('ASC'), keyword('DESC'))),
+        optional($.conflict_clause),
+        optional(keyword('AUTOINCREMENT'))
       ),
 
     unique_constraint: ($) => seq(keyword('UNIQUE'), optional($.conflict_clause)),
 
-    check_constraint: ($) => seq(keyword('CHECK'), '(', $._expression, ')'),
+    check_constraint: ($) => seq(keyword('CHECK'), '(', $._expression, ')', optional($.conflict_clause)),
 
-    collate_clause: ($) => seq(keyword('COLLATE'), field('collation', $._narrow_name)),
+    collate_clause: ($) => seq(keyword('COLLATE'), field('collation', $._name)),
 
     generated_column_constraint: ($) =>
-      choice(seq(keywords('GENERATED ALWAYS'), $._generated_column_expression), $._generated_column_expression),
-
-    // An identifier after the expression names how the column is stored, and GENERATED falls back to one there, so it
-    // starts no further constraint.
-    _generated_column_expression: ($) =>
-      prec.right(
-        seq(
-          keyword('AS'),
-          '(',
-          $._expression,
-          ')',
-          optional(choice(keyword('STORED'), keyword('VIRTUAL'), $._generated_as_storage))
-        )
+      seq(
+        optional(keywords('GENERATED ALWAYS')),
+        keyword('AS'),
+        '(',
+        $._expression,
+        ')',
+        optional(choice(keyword('STORED'), keyword('VIRTUAL')))
       ),
-
-    _generated_as_storage: ($) => seq(keyword('GENERATED'), $._unreachable),
 
     conflict_clause: ($) => seq(keywords('ON CONFLICT'), $._conflict_resolution),
 
@@ -432,7 +323,7 @@ export default grammar({
         $.constraint_name,
         alias($._table_primary_key_constraint, $.primary_key_constraint),
         alias($._table_unique_constraint, $.unique_constraint),
-        alias($._table_check_constraint, $.check_constraint),
+        $.check_constraint,
         $.foreign_key_constraint
       ),
 
@@ -440,16 +331,14 @@ export default grammar({
       seq(
         keywords('PRIMARY KEY'),
         '(',
-        // Only a single column may autoincrement (`sqlite3AddPrimaryKey` in src/build.c).
-        choice(seq($.indexed_column, keyword('AUTOINCREMENT')), commaSep1($.indexed_column)),
+        commaSep1($.indexed_column),
+        optional(keyword('AUTOINCREMENT')),
         ')',
         optional($.conflict_clause)
       ),
 
     _table_unique_constraint: ($) =>
       seq(keyword('UNIQUE'), '(', commaSep1($.indexed_column), ')', optional($.conflict_clause)),
-
-    _table_check_constraint: ($) => seq(keyword('CHECK'), '(', $._expression, ')', optional($.conflict_clause)),
 
     foreign_key_constraint: ($) =>
       seq(keywords('FOREIGN KEY'), $.column_list, $.foreign_key_clause, optional($.deferrable_clause)),
@@ -469,16 +358,30 @@ export default grammar({
     // A module receives the text of each argument and parses it itself.
     module_argument: ($) => repeat1(choice($._module_argument_token, $._module_argument_group)),
 
+    // `-` and `/` may start a comment. `\x5B` is `[`, which the generator takes for a nested class.
+    _module_argument_token: () =>
+      token(
+        choice(
+          /[^\t\n\v\f\r \uFEFF\u0000(),'"`\u005B\-/]+/,
+          '-',
+          '/',
+          quoted("'"),
+          quoted('"'),
+          quoted('`'),
+          /\[[^\]\u0000]*\]/
+        )
+      ),
+
     _module_argument_group: ($) =>
       seq('(', repeat(choice($._module_argument_token, ',', $._module_argument_group)), ')'),
 
     create_view_statement: ($) =>
       seq(
         keyword('CREATE'),
-        choice(
-          seq($.temporary, keyword('VIEW'), optional($.if_not_exists), field('name', $._temporary_object_name)),
-          seq(keyword('VIEW'), optional($.if_not_exists), field('name', $.qualified_name))
-        ),
+        optional($.temporary),
+        keyword('VIEW'),
+        optional($.if_not_exists),
+        field('name', $.qualified_name),
         optional($.column_list),
         keyword('AS'),
         $.select_statement
@@ -499,141 +402,27 @@ export default grammar({
         optional($.where_clause)
       ),
 
-    // A statement in a trigger may name its target table with a schema only if the trigger belongs to the temp schema
-    // (`sqlite3TriggerStepSrc` in src/trigger.c): a temporary trigger, which may not have a qualified name itself
-    // (`sqlite3BeginTrigger`), or one whose name or table is in the temp schema. A table without a schema may be in it.
     create_trigger_statement: ($) =>
       seq(
         keyword('CREATE'),
-        choice(
-          seq(
-            $.temporary,
-            keyword('TRIGGER'),
-            optional($.if_not_exists),
-            field('name', $._unqualified_temp_name),
-            $._trigger_event,
-            field('table', $.qualified_name),
-            $._trigger_body
-          ),
-          seq(
-            keyword('TRIGGER'),
-            optional($.if_not_exists),
-            choice(
-              seq(
-                field('name', $._temp_qualified_name),
-                $._trigger_event,
-                field('table', $.qualified_name),
-                $._trigger_body
-              ),
-              seq(
-                field('name', $._other_qualified_name),
-                $._trigger_event,
-                field('table', $.qualified_name),
-                $._restricted_trigger_body
-              ),
-              seq(
-                field('name', $._unqualified_temp_name),
-                $._trigger_event,
-                choice(
-                  seq(field('table', choice($._unqualified_temp_name, $._temp_qualified_name)), $._trigger_body),
-                  seq(field('table', $._other_qualified_name), $._restricted_trigger_body)
-                )
-              )
-            )
-          )
-        )
-      ),
-
-    _unqualified_name: ($) => alias($._name_only, $.qualified_name),
-
-    _temporary_object_name: ($) => choice($._unqualified_temp_name, $._temp_qualified_name),
-
-    // Where a name in the temp schema may start, `temp` is a keyword or a token of its own, which may still be a name.
-    _unqualified_temp_name: ($) => choice($._unqualified_name, alias($._temp_name_only, $.qualified_name)),
-
-    _name_only: ($) => field('name', $._name),
-
-    _temp_name_only: ($) => field('name', $._temp_schema),
-
-    // SQLite looks up a schema by its name without quotes, ignoring case (`sqlite3FindDb` in src/build.c).
-    _temp_schema: ($) =>
-      choice(
-        alias(keyword('TEMP'), $.identifier),
-        alias($._quoted_temp, $.quoted_identifier),
-        alias($._string_temp, $.string_literal)
-      ),
-
-    _quoted_temp: () => token(prec(1, choice(/"[tT][eE][mM][pP]"/, /`[tT][eE][mM][pP]`/, /\[[tT][eE][mM][pP]\]/))),
-
-    _string_temp: () => token(prec(1, /'[tT][eE][mM][pP]'/)),
-
-    _temp_qualified_name: ($) => alias($._temp_qualified_name_parts, $.qualified_name),
-
-    _temp_qualified_name_parts: ($) => seq(field('schema', $._temp_schema), '.', field('name', $._name)),
-
-    _other_qualified_name: ($) => alias($._other_qualified_name_parts, $.qualified_name),
-
-    _other_qualified_name_parts: ($) =>
-      seq(field('schema', choice($.identifier, $.quoted_identifier, $.string_literal)), '.', field('name', $._name)),
-
-    _trigger_event: ($) =>
-      seq(
+        optional($.temporary),
+        keyword('TRIGGER'),
+        optional($.if_not_exists),
+        field('name', $.qualified_name),
         optional(choice(keyword('BEFORE'), keyword('AFTER'), keywords('INSTEAD OF'))),
         choice(
           keyword('DELETE'),
           keyword('INSERT'),
           seq(keyword('UPDATE'), optional(seq(keyword('OF'), commaSep1($._name))))
         ),
-        keyword('ON')
-      ),
-
-    _trigger_body: ($) => seq($._trigger_condition, repeat1(seq($._trigger_statement, ';')), keyword('END')),
-
-    _restricted_trigger_body: ($) =>
-      seq($._trigger_condition, repeat1(seq($._restricted_trigger_statement, ';')), keyword('END')),
-
-    _trigger_condition: ($) =>
-      seq(
+        keyword('ON'),
+        field('table', $.qualified_name),
         optional(keywords('FOR EACH ROW')),
         optional(seq(keyword('WHEN'), field('condition', $._expression))),
-        keyword('BEGIN')
+        keyword('BEGIN'),
+        repeat1(seq(choice($.update_statement, $.insert_statement, $.delete_statement, $.select_statement), ';')),
+        keyword('END')
       ),
-
-    // INSERT, UPDATE, and DELETE statements in a trigger take no WITH clause, INDEXED BY clause, or RETURNING clause.
-    _trigger_statement: ($) =>
-      choice(
-        alias($._trigger_update_statement, $.update_statement),
-        alias($._trigger_insert_statement, $.insert_statement),
-        alias($._trigger_delete_statement, $.delete_statement),
-        $.select_statement
-      ),
-
-    _restricted_trigger_statement: ($) =>
-      choice(
-        alias($._restricted_trigger_update_statement, $.update_statement),
-        alias($._restricted_trigger_insert_statement, $.insert_statement),
-        alias($._restricted_trigger_delete_statement, $.delete_statement),
-        $.select_statement
-      ),
-
-    _trigger_update_statement: ($) => triggerUpdate($, $.table_target),
-
-    _restricted_trigger_update_statement: ($) => triggerUpdate($, $._unqualified_table_target),
-
-    _trigger_insert_statement: ($) => triggerInsert($, $._insert_head),
-
-    _restricted_trigger_insert_statement: ($) => triggerInsert($, $._restricted_insert_head),
-
-    _trigger_delete_statement: ($) => triggerDelete($, $.table_target),
-
-    _restricted_trigger_delete_statement: ($) => triggerDelete($, $._unqualified_table_target),
-
-    _unqualified_table_target: ($) => alias($._unqualified_table_target_parts, $.table_target),
-
-    _unqualified_table_target_parts: ($) =>
-      seq(field('name', $._unqualified_name), optional(seq(keyword('AS'), field('alias', $._name)))),
-
-    _restricted_insert_head: ($) => insertHead($, $._unqualified_table_target),
 
     drop_statement: ($) =>
       seq(
@@ -665,7 +454,7 @@ export default grammar({
             field('column', $._name),
             choice(keywords('DROP NOT NULL'), seq(keywords('SET NOT NULL'), optional($.conflict_clause)))
           ),
-          seq(keyword('ADD'), optional($.constraint_name), alias($._table_check_constraint, $.check_constraint))
+          seq(keyword('ADD'), optional($.constraint_name), $.check_constraint)
         )
       ),
 
@@ -678,16 +467,7 @@ export default grammar({
         optional(choice(seq('=', field('value', $._pragma_value)), seq('(', field('value', $._pragma_value), ')')))
       ),
 
-    // A name, which takes the illegal tokens, stands for the unsigned number's.
-    _pragma_value: ($) =>
-      choice(
-        $._unseparated_number,
-        alias($._signed_unseparated_number, $.unary_expression),
-        $._name,
-        keyword('ON'),
-        keyword('DELETE'),
-        keyword('DEFAULT')
-      ),
+    _pragma_value: ($) => choice($._signed_number, $._name, keyword('ON'), keyword('DELETE'), keyword('DEFAULT')),
 
     vacuum_statement: ($) =>
       seq(
@@ -717,28 +497,19 @@ export default grammar({
     insert_statement: ($) =>
       seq(
         optional($.with_clause),
-        $._insert_head,
-        choice(
-          seq(
-            $.select_statement,
-            repeat($.upsert_clause),
-            optional(alias($._final_upsert_clause, $.upsert_clause)),
-            optional($.returning_clause)
-          ),
-          seq(keywords('DEFAULT VALUES'), optional($.returning_clause))
-        )
+        choice(seq(keyword('INSERT'), optional($._or_conflict)), keyword('REPLACE')),
+        keyword('INTO'),
+        field('table', $.table_target),
+        optional($.column_list),
+        choice(seq($.select_statement, repeat($.upsert_clause)), keywords('DEFAULT VALUES')),
+        optional($.returning_clause)
       ),
-
-    _insert_head: ($) => insertHead($, $.table_target),
 
     _or_conflict: ($) => seq(keyword('OR'), $._conflict_resolution),
 
     table_target: ($) => seq(field('name', $.qualified_name), optional(seq(keyword('AS'), field('alias', $._name)))),
 
-    // Only the last upsert clause may leave out the conflict target.
-    upsert_clause: ($) => seq(keywords('ON CONFLICT'), $.conflict_target, keyword('DO'), $._upsert_action),
-
-    _final_upsert_clause: ($) => seq(keywords('ON CONFLICT'), keyword('DO'), $._upsert_action),
+    upsert_clause: ($) => seq(keywords('ON CONFLICT'), optional($.conflict_target), keyword('DO'), $._upsert_action),
 
     conflict_target: ($) => seq('(', commaSep1($.indexed_column), ')', optional($.where_clause)),
 
@@ -771,17 +542,18 @@ export default grammar({
         optional($.returning_clause)
       ),
 
-    // `TABLE.*` is an error in a RETURNING clause (`isAsteriskTerm` in src/trigger.c).
-    returning_clause: ($) => seq(keyword('RETURNING'), commaSep1(choice($.result_column, alias('*', $.all_columns)))),
+    returning_clause: ($) => seq(keyword('RETURNING'), $._result_columns),
 
     // Queries
 
     select_statement: ($) =>
       seq(
         optional($.with_clause),
-        repeat(seq(choice($.select_core, $.values_clause), $.compound_operator)),
-        // An ORDER BY or LIMIT clause applies to the whole compound query, and follows a SELECT, not VALUES.
-        choice($.values_clause, seq($.select_core, optional($.order_by_clause), optional($.limit_clause)))
+        choice($.select_core, $.values_clause),
+        repeat(seq($.compound_operator, choice($.select_core, $.values_clause))),
+        // An ORDER BY or LIMIT clause applies to the whole compound query.
+        optional($.order_by_clause),
+        optional($.limit_clause)
       ),
 
     with_clause: ($) => seq(keyword('WITH'), optional(keyword('RECURSIVE')), commaSep1($.common_table_expression)),
@@ -807,13 +579,15 @@ export default grammar({
       seq(
         keyword('SELECT'),
         optional(choice(keyword('DISTINCT'), keyword('ALL'))),
-        commaSep1(choice($.result_column, alias('*', $.all_columns), $.table_columns)),
+        $._result_columns,
         optional($.from_clause),
         optional($.where_clause),
         optional($.group_by_clause),
         optional($.having_clause),
         optional($.window_clause)
       ),
+
+    _result_columns: ($) => commaSep1(choice($.result_column, alias('*', $.all_columns), $.table_columns)),
 
     result_column: ($) => seq(field('value', $._expression), optional($._alias)),
 
@@ -825,7 +599,7 @@ export default grammar({
         field(
           'alias',
           choice(
-            $._narrow_name,
+            $._name,
             alias(keyword('OVER'), $.identifier),
             alias(keyword('FILTER'), $.identifier),
             alias(keyword('WINDOW'), $.identifier)
@@ -835,24 +609,10 @@ export default grammar({
 
     from_clause: ($) => seq(keyword('FROM'), $._join_list),
 
-    // SQLite reads ON after a table as a join constraint even where that is an error, so ON never starts an upsert
-    // clause after a FROM clause.
-    _join_list: ($) => prec.right(seq($._table_or_subquery, optional($._misplaced_join_constraint), repeat($._join))),
+    _join_list: ($) => prec.right(seq($._table_or_subquery, repeat($._join))),
 
-    _join: ($) =>
-      prec.right(
-        choice(
-          seq($.join_operator, $._table_or_subquery, optional($.join_constraint)),
-          seq(
-            alias($._natural_join_operator, $.join_operator),
-            $._table_or_subquery,
-            optional($._misplaced_join_constraint)
-          )
-        )
-      ),
-
-    // ON is an error after the first table or after a natural join (`sqlite3SrcListAppendFromTerm` in src/build.c).
-    _misplaced_join_constraint: ($) => seq(keyword('ON'), $._unreachable),
+    // ON after a joined table starts its join constraint rather than an upsert clause.
+    _join: ($) => prec.right(seq($.join_operator, $._table_or_subquery, optional($.join_constraint))),
 
     _table_or_subquery: ($) => choice($.table, $.table_function, $.subquery_table, $.join_table),
 
@@ -866,60 +626,25 @@ export default grammar({
 
     indexed_clause: ($) => choice(seq(keywords('INDEXED BY'), field('index', $._name)), keywords('NOT INDEXED')),
 
-    // SQLite accepts any sequence of one to three join keywords whose combination is not contradictory
-    // (`sqlite3JoinType` in src/select.c): `INNER` or `CROSS` with an outer join, or `OUTER` without a side, is an
-    // error. Partitioning by the leading keyword avoids unrolling all 180 combinations into grammar.json.
-    join_operator: ($) =>
+    // SQLite accepts one to three join keywords in any order (`sqlite3JoinType` in src/select.c).
+    join_operator: () =>
       choice(
         ',',
         seq(
-          choice(
-            seq($._join_inner, optional(seq($._join_inner, optional($._join_inner)))),
-            seq($._join_side, optional(seq($._join_side_or_outer, optional($._join_side_or_outer)))),
-            seq(keyword('OUTER'), $._join_side, optional($._join_side_or_outer)),
-            seq(keyword('OUTER'), keyword('OUTER'), $._join_side)
+          repeat(
+            choice(
+              keyword('NATURAL'),
+              keyword('LEFT'),
+              keyword('RIGHT'),
+              keyword('FULL'),
+              keyword('INNER'),
+              keyword('CROSS'),
+              keyword('OUTER')
+            )
           ),
           keyword('JOIN')
-        ),
-        keyword('JOIN')
+        )
       ),
-
-    // A natural join may not have an ON or USING clause.
-    _natural_join_operator: ($) =>
-      seq(
-        choice(
-          seq(
-            $._join_inner,
-            choice(seq(keyword('NATURAL'), optional($._join_inner_or_natural)), seq($._join_inner, keyword('NATURAL')))
-          ),
-          seq(
-            $._join_side,
-            choice(
-              seq(keyword('NATURAL'), optional($._join_outer_word)),
-              seq($._join_side_or_outer, keyword('NATURAL'))
-            )
-          ),
-          seq(keyword('OUTER'), choice(seq($._join_side, keyword('NATURAL')), seq(keyword('NATURAL'), $._join_side))),
-          seq(
-            keyword('NATURAL'),
-            optional(
-              choice(
-                seq(keyword('NATURAL'), optional(choice(keyword('NATURAL'), $._join_inner, $._join_side))),
-                seq($._join_inner, optional($._join_inner_or_natural)),
-                seq($._join_side, optional($._join_outer_word)),
-                seq(keyword('OUTER'), $._join_side)
-              )
-            )
-          )
-        ),
-        keyword('JOIN')
-      ),
-
-    _join_inner: () => choice(keyword('INNER'), keyword('CROSS')),
-    _join_side: () => choice(keyword('LEFT'), keyword('RIGHT'), keyword('FULL')),
-    _join_side_or_outer: ($) => choice($._join_side, keyword('OUTER')),
-    _join_inner_or_natural: ($) => choice($._join_inner, keyword('NATURAL')),
-    _join_outer_word: ($) => choice($._join_side, keyword('OUTER'), keyword('NATURAL')),
 
     join_constraint: ($) =>
       choice(seq(keyword('ON'), field('condition', $._expression)), seq(keyword('USING'), $.column_list)),
@@ -930,20 +655,7 @@ export default grammar({
 
     having_clause: ($) => seq(keyword('HAVING'), field('condition', $._expression)),
 
-    window_clause: ($) =>
-      seq(
-        choice(keyword('WINDOW'), alias($._window_before_name, 'WINDOW')),
-        alias($._first_named_window, $.named_window),
-        repeat(seq(',', $.named_window))
-      ),
-
-    // SQLite's tokenizer reads WINDOW and OVER as keywords only before a token that its `getToken` (src/tokenize.c)
-    // counts as a name, which neither FILTER nor INDEXED is, though both are names elsewhere.
-    _first_named_window: ($) =>
-      seq(field('name', $._window_name), keyword('AS'), '(', optional($.window_definition), ')'),
-
-    _window_name: ($) =>
-      choice(reserved('window_name', $.identifier), $.quoted_identifier, $.string_literal, $._illegal),
+    window_clause: ($) => seq(keyword('WINDOW'), commaSep1($.named_window)),
 
     named_window: ($) => seq(field('name', $._name), keyword('AS'), '(', optional($.window_definition), ')'),
 
@@ -962,45 +674,15 @@ export default grammar({
     frame_clause: ($) =>
       seq(
         choice(keyword('RANGE'), keyword('ROWS'), keyword('GROUPS')),
-        // A frame may not start after it ends (`sqlite3WindowAlloc` in src/window.c); a frame with a single bound ends at
-        // the current row.
-        choice(
-          $._frame_start_before_current_row,
-          alias($._current_row, $.frame_bound),
-          seq(
-            keyword('BETWEEN'),
-            choice(
-              seq($._frame_start_before_current_row, keyword('AND'), $._frame_end),
-              seq(
-                alias($._current_row, $.frame_bound),
-                keyword('AND'),
-                choice(alias($._current_row, $.frame_bound), $._frame_end_after_current_row)
-              ),
-              seq(alias($._following, $.frame_bound), keyword('AND'), $._frame_end_after_current_row)
-            )
-          )
-        ),
+        choice($.frame_bound, seq(keyword('BETWEEN'), $.frame_bound, keyword('AND'), $.frame_bound)),
         optional($.frame_exclusion)
       ),
 
-    _frame_start_before_current_row: ($) =>
-      choice(alias($._unbounded_preceding, $.frame_bound), alias($._preceding, $.frame_bound)),
-
-    _frame_end: ($) =>
-      choice(alias($._preceding, $.frame_bound), alias($._current_row, $.frame_bound), $._frame_end_after_current_row),
-
-    _frame_end_after_current_row: ($) =>
-      choice(alias($._following, $.frame_bound), alias($._unbounded_following, $.frame_bound)),
-
-    _unbounded_preceding: () => keywords('UNBOUNDED PRECEDING'),
-
-    _unbounded_following: () => keywords('UNBOUNDED FOLLOWING'),
-
-    _preceding: ($) => seq($._expression, keyword('PRECEDING')),
-
-    _following: ($) => seq($._expression, keyword('FOLLOWING')),
-
-    _current_row: () => keywords('CURRENT ROW'),
+    frame_bound: ($) =>
+      choice(
+        keywords('CURRENT ROW'),
+        seq(choice(keyword('UNBOUNDED'), $._expression), choice(keyword('PRECEDING'), keyword('FOLLOWING')))
+      ),
 
     frame_exclusion: () =>
       seq(
@@ -1054,11 +736,7 @@ export default grammar({
         $.null_test_expression
       ),
 
-    _term: ($) => choice($.null, $.numeric_literal, $.string_literal, $.blob_literal, $.current_time, $._illegal),
-
-    // A token that SQLite's tokenizer rejects, which the scanner reports where a literal or a name may appear. It never
-    // completes a rule, so it always leaves an error.
-    _illegal: ($) => seq($._illegal_token, $._unreachable),
+    _term: ($) => choice($.null, $.numeric_literal, $.string_literal, $.blob_literal, $.current_time),
 
     null: () => keyword('NULL'),
 
@@ -1100,13 +778,8 @@ export default grammar({
 
     filter_clause: ($) => seq(keyword('FILTER'), '(', $.where_clause, ')'),
 
-    // OVER before WINDOW is the keyword, never an alias (`analyzeOverKeyword` in src/tokenize.c); the scanner reads it
-    // so that the parser does not also try the alias.
     over_clause: ($) =>
-      seq(
-        choice(keyword('OVER'), alias($._over_before_window, 'OVER')),
-        choice(seq('(', optional($.window_definition), ')'), field('window', $._window_name))
-      ),
+      seq(keyword('OVER'), choice(seq('(', optional($.window_definition), ')'), field('window', $._name))),
 
     cast_expression: ($) =>
       seq(keyword('CAST'), '(', field('value', $._expression), keyword('AS'), optional($.type_name), ')'),
@@ -1175,10 +848,7 @@ export default grammar({
     },
 
     collate_expression: ($) =>
-      prec.left(
-        PREC.COLLATE,
-        seq(field('value', $._expression), keyword('COLLATE'), field('collation', $._narrow_name))
-      ),
+      prec.left(PREC.COLLATE, seq(field('value', $._expression), keyword('COLLATE'), field('collation', $._name))),
 
     // An ESCAPE belongs to the innermost LIKE whose pattern it follows, since it binds more tightly than LIKE (src/parse.y),
     // while the whole expression with its escape operand binds as LIKE. The precedence of a region governs the positions
@@ -1241,10 +911,7 @@ export default grammar({
     qualified_name: ($) => seq(optional(seq(field('schema', $._name), '.')), field('name', $._name)),
 
     // `nm` in parse.y: a name, which may also be a string literal.
-    _name: ($) => choice($._identifier, $.string_literal, $._illegal),
-
-    // `ids` in parse.y.
-    _narrow_name: ($) => choice(reserved('ids', $.identifier), $.quoted_identifier, $.string_literal, $._illegal),
+    _name: ($) => choice($._identifier, $.string_literal),
 
     _identifier: ($) => choice($.identifier, $.quoted_identifier),
 
@@ -1264,17 +931,9 @@ export default grammar({
         )
       ),
 
-    // A number without digit separators (`number` in parse.y).
-    // Each position of a number also takes the illegal tokens the scanner reports, such as a number followed by an
-    // identifier character, which the lexer would otherwise split.
-    _signed_number: ($) => choice($._unsigned_number, alias($._signed_unseparated_number, $.unary_expression)),
+    _signed_number: ($) => choice($.numeric_literal, alias($._signed_numeric_literal, $.unary_expression)),
 
-    _unsigned_number: ($) => choice($._unseparated_number, $._illegal),
-
-    _signed_unseparated_number: ($) => seq(field('operator', choice('+', '-')), field('operand', $._unsigned_number)),
-
-    _unseparated_number: ($) =>
-      alias(token(choice(/0[xX][0-9a-fA-F]+/, /([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?/)), $.numeric_literal),
+    _signed_numeric_literal: ($) => seq(field('operator', choice('+', '-')), field('operand', $.numeric_literal)),
 
     blob_literal: () => /[xX]'([0-9a-fA-F][0-9a-fA-F])*'/,
 

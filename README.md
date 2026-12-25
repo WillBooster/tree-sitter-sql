@@ -15,7 +15,7 @@ reject. The supported WillBooster runtime is version 33.4.0 through 33.x, 36.0.3
 
 ## Dialects
 
-Each dialect has its own grammar and external scanner in `<dialect>/`, built independently on top of the small DSL
+Each dialect has its own grammar and, except SQLite, an external scanner in `<dialect>/`, built independently on top of the small DSL
 helpers in `common/common.mjs`:
 
 | Dialect                                                                                      | Directory     | Wasm file                     | Rust constants                                 | Cargo feature |
@@ -25,11 +25,9 @@ helpers in `common/common.mjs`:
 | [MySQL](https://dev.mysql.com/doc/refman/8.4/en/sql-statements.html) 8.4                     | `mysql/`      | `tree-sitter-mysql.wasm`      | `LANGUAGE_MYSQL`, `MYSQL_NODE_TYPES`           | `mysql`       |
 | [Oracle Database](https://docs.oracle.com/en/database/oracle/oracle-database/23/sqlrf/) 23ai | `oracle/`     | `tree-sitter-oracle.wasm`     | `LANGUAGE_ORACLE`, `ORACLE_NODE_TYPES`         | `oracle`      |
 
-`sqlite` follows SQLite's parser (`src/parse.y`) and tokenizer (`src/tokenize.c`) in its default build, except for
-`OVER` as an alias without `AS` before `WINDOW` after a non-call closing parenthesis (such as
-`SELECT (1) OVER WINDOW w AS ()`), a NUL character (which ends input for SQLite's C parser), and invalid UTF-8/UTF-16.
-It rejects what SQLite's parser grammar and tokenizer reject, plus single-clause shape checks; semantic, compile-time,
-scope, label, numeric-range, limit, catalog, and cross-clause errors are accepted without `ERROR` nodes.
+`sqlite` follows SQLite's parser (`src/parse.y`) and tokenizer (`src/tokenize.c`) in its default build, except for a NUL
+character (which ends input for SQLite's C parser) and invalid UTF-8/UTF-16. It also accepts some input that SQLite
+rejects, such as contradictory join types.
 
 The other three grammars favor size and speed over completeness: they target the SQL found in application code and
 schema scripts, give structured trees to its common statements, and parse most other statements as a
