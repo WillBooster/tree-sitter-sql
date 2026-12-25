@@ -75,8 +75,8 @@ const DialectSuites: Record<string, DialectChecks> = {
   },
   sqlite: {
     errorLine: 'SELECT a FROM WHERE b;\n',
-    // The scanner reads the tokens of a module argument; an unbalanced parenthesis or quote in one statement must not
-    // make it read the rest of the input again for each later statement.
+    // An unbalanced parenthesis or quote in a module argument must not make the lexer read the rest of the input again
+    // for each later statement.
     readVolumeCases: [
       ['parenthesis in module argument', (lines) => 'CREATE VIRTUAL TABLE t USING m((a\n'.repeat(lines)],
       [
@@ -101,14 +101,9 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
     // linear. `tree-sitter build --wasm` compiles src/ without regenerating it, so each step is checked on its own.
     test('uses a Wasm build built from the current parser', () => {
       const mtime = (file: string): number => fs.statSync(path.join(Root, file)).mtimeMs;
-      const headerGenerator = path.join(Root, grammar, 'generate-headers');
       expect(
-        Math.max(
-          mtime('tree-sitter.json'),
-          mtime('common/common.mjs'),
-          mtime(`${grammar}/grammar.js`),
-          fs.existsSync(headerGenerator) ? fs.statSync(headerGenerator).mtimeMs : 0
-        ) > mtime(`${grammar}/src/parser.c`),
+        Math.max(mtime('tree-sitter.json'), mtime('common/common.mjs'), mtime(`${grammar}/grammar.js`)) >
+          mtime(`${grammar}/src/parser.c`),
         `generation inputs changed after ${grammar}/src/parser.c was generated; run \`bun run build/ci\``
       ).toBe(false);
       const cSources = [
@@ -117,7 +112,6 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
         'tree_sitter/parser.h',
         'tree_sitter/alloc.h',
         'tree_sitter/array.h',
-        ...(grammar === 'sqlite' ? ['reserved_words.h'] : []),
       ].map((file) => mtime(`${grammar}/src/${file}`));
       expect(
         Math.max(...cSources) > fs.statSync(wasmPath).mtimeMs,

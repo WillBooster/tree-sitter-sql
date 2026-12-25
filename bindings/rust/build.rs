@@ -53,13 +53,6 @@ fn main() {
                 src_dir.join(header).to_str().unwrap()
             );
         }
-        if dialect == "sqlite" {
-            // The scanner includes the reserved words that script/generate writes beside it.
-            println!(
-                "cargo:rerun-if-changed={}",
-                src_dir.join("reserved_words.h").to_str().unwrap()
-            );
-        }
     }
 
     c_config.compile("tree-sitter-sql");

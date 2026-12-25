@@ -139,7 +139,7 @@ export default grammar({
   caseInsensitiveKeywords: true,
   name: 'oracle',
 
-  extras: ($) => [/[\t\n\f\r ][\t\n\v\f\r ]*/, /\uFEFF/, $.comment],
+  extras: ($) => [/[\t\n\v\f\r ]+/, /\uFEFF/, $.comment],
 
   externals: ($) => [
     $._illegal_token,
@@ -441,13 +441,14 @@ export default grammar({
 
     table_reference: ($) =>
       seq(
-        field('table', $.object_name),
-        optional(seq('@', $._dotted_name)),
+        $._linked_table_name,
         optional($.partition_extension),
         optional($.sample_clause),
         optional($.flashback_query_clause),
         optional($._source_alias)
       ),
+
+    _linked_table_name: ($) => seq(field('table', $.object_name), optional(seq('@', $._dotted_name))),
 
     // A PIVOT or UNPIVOT clause kept as tokens.
     pivot_clause: ($) =>
@@ -503,15 +504,7 @@ export default grammar({
           field('left', $._table_expression),
           choice(
             seq(
-              optional(keyword('NATURAL')),
-              optional(
-                choice(
-                  keyword('INNER'),
-                  seq(choice(keyword('LEFT'), keyword('RIGHT'), keyword('FULL')), optional(keyword('OUTER'))),
-                  keyword('CROSS')
-                )
-              ),
-              keyword('JOIN'),
+              $._join_operator,
               field('right', $._table_primary),
               optional(
                 choice(seq(keyword('ON'), field('condition', $._expression)), seq(keyword('USING'), $.column_list))
@@ -520,6 +513,19 @@ export default grammar({
             seq(choice(keyword('CROSS'), keyword('OUTER')), keyword('APPLY'), field('right', $._table_primary))
           )
         )
+      ),
+
+    _join_operator: () =>
+      seq(
+        optional(keyword('NATURAL')),
+        optional(
+          choice(
+            keyword('INNER'),
+            seq(choice(keyword('LEFT'), keyword('RIGHT'), keyword('FULL')), optional(keyword('OUTER'))),
+            keyword('CROSS')
+          )
+        ),
+        keyword('JOIN')
       ),
 
     where_clause: ($) => seq(keyword('WHERE'), $._expression),
@@ -631,8 +637,7 @@ export default grammar({
 
     delete_statement: ($) =>
       seq(
-        keyword('DELETE'),
-        optional(keyword('FROM')),
+        $._delete_head,
         field('table', $._dml_target),
         optional($._dml_alias),
         optional($.from_clause),
@@ -640,6 +645,8 @@ export default grammar({
         optional($.returning_clause),
         optional($.error_logging_clause)
       ),
+
+    _delete_head: () => seq(keyword('DELETE'), optional(keyword('FROM'))),
 
     // A DML target may have the alias log, which the token after it tells from LOG ERRORS.
     _dml_alias: ($) => choice($._alias, field('alias', alias(keyword('LOG'), $.identifier))),
@@ -705,15 +712,20 @@ export default grammar({
     create_table_statement: ($) =>
       prec.right(
         seq(
-          keyword('CREATE'),
-          optional(seq(choice(keyword('GLOBAL'), keyword('PRIVATE')), keyword('TEMPORARY'))),
-          keyword('TABLE'),
-          optional($.if_not_exists),
+          $._create_table_head,
           field('name', $.object_name),
           optional($.table_element_list),
           optional(seq($._word, repeat(choice($._token, keyword('AS'))))),
           optional(seq(keyword('AS'), $.select_statement))
         )
+      ),
+
+    _create_table_head: ($) =>
+      seq(
+        keyword('CREATE'),
+        optional(seq(choice(keyword('GLOBAL'), keyword('PRIVATE')), keyword('TEMPORARY'))),
+        keyword('TABLE'),
+        optional($.if_not_exists)
       ),
 
     table_element_list: ($) => parens(commaSep1(choice($.column_definition, $.table_constraint))),
@@ -732,16 +744,7 @@ export default grammar({
       prec.right(
         seq(
           choice(
-            seq(
-              keyword('DEFAULT'),
-              optional(
-                seq(
-                  keywords('ON NULL'),
-                  optional(seq(keywords('FOR INSERT'), choice(keyword('ONLY'), keywords('AND UPDATE'))))
-                )
-              ),
-              $._default_value
-            ),
+            seq($._default_head, $._default_value),
             seq(keyword('CONSTRAINT'), $._name),
             keywords('NOT NULL'),
             keyword('NULL'),
@@ -764,6 +767,17 @@ export default grammar({
             )
           ),
           repeat($._element_word)
+        )
+      ),
+
+    _default_head: () =>
+      seq(
+        keyword('DEFAULT'),
+        optional(
+          seq(
+            keywords('ON NULL'),
+            optional(seq(keywords('FOR INSERT'), choice(keyword('ONLY'), keywords('AND UPDATE'))))
+          )
         )
       ),
 
@@ -883,13 +897,7 @@ export default grammar({
     create_view_statement: ($) =>
       prec.right(
         seq(
-          keyword('CREATE'),
-          orReplace($),
-          optional(choice(keyword('FORCE'), keywords('NO FORCE'))),
-          optional($._editionable),
-          optional(choice(keyword('EDITIONING'), keyword('MATERIALIZED'))),
-          keyword('VIEW'),
-          optional($.if_not_exists),
+          $._view_head,
           field('name', $.object_name),
           optional($.column_list),
           optional($._options),
@@ -903,6 +911,17 @@ export default grammar({
             )
           )
         )
+      ),
+
+    _view_head: ($) =>
+      seq(
+        keyword('CREATE'),
+        orReplace($),
+        optional(choice(keyword('FORCE'), keywords('NO FORCE'))),
+        optional($._editionable),
+        optional(choice(keyword('EDITIONING'), keyword('MATERIALIZED'))),
+        keyword('VIEW'),
+        optional($.if_not_exists)
       ),
 
     // An object type specification has no statement inside, so its attributes and methods are kept as tokens.
@@ -1042,9 +1061,7 @@ export default grammar({
 
     create_package_statement: ($) =>
       seq(
-        keyword('CREATE'),
-        orReplace($),
-        optional($._editionable),
+        $._create_head,
         keyword('PACKAGE'),
         choice(
           seq(
@@ -1070,6 +1087,11 @@ export default grammar({
             optional(seq($._word, repeat($._element_token)))
           )
         ),
+        $._package_tail
+      ),
+
+    _package_tail: ($) =>
+      seq(
         choice(keyword('IS'), keyword('AS')),
         repeat($._declaration),
         optional(seq(keyword('BEGIN'), repeat1($._plsql_statement), optional($.exception_section))),
@@ -1077,6 +1099,8 @@ export default grammar({
         optional($._name),
         ';'
       ),
+
+    _create_head: ($) => seq(keyword('CREATE'), orReplace($), optional($._editionable)),
 
     _body_name: ($) => alias(keyword('BODY'), $.identifier),
 
@@ -1097,25 +1121,31 @@ export default grammar({
 
     create_trigger_statement: ($) =>
       seq(
-        keyword('CREATE'),
-        orReplace($),
-        optional($._editionable),
-        keyword('TRIGGER'),
-        optional($.if_not_exists),
-        field('name', $.object_name),
-        optional($._options_with_as),
+        $._trigger_head,
         choice(
           seq(optional($._declare_section), $.block),
           seq(keyword('CALL'), repeat($._token), ';'),
-          seq(
-            keywords('COMPOUND TRIGGER'),
-            repeat($._declaration),
-            repeat1($.timing_point_section),
-            keyword('END'),
-            optional($._name),
-            ';'
-          )
+          $._compound_trigger_body
         )
+      ),
+
+    _compound_trigger_body: ($) =>
+      seq(
+        keywords('COMPOUND TRIGGER'),
+        repeat($._declaration),
+        repeat1($.timing_point_section),
+        keyword('END'),
+        optional($._name),
+        ';'
+      ),
+
+    _trigger_head: ($) =>
+      seq(
+        $._create_head,
+        keyword('TRIGGER'),
+        optional($.if_not_exists),
+        field('name', $.object_name),
+        optional($._options_with_as)
       ),
 
     timing_point_section: ($) =>
@@ -1485,21 +1515,24 @@ export default grammar({
       ),
 
     like_expression: ($) =>
+      prec.left(PREC.COMPARISON, seq($._like_head, $._expression, optional(seq(keyword('ESCAPE'), $._expression)))),
+
+    _like_head: ($) =>
       prec.left(
         PREC.COMPARISON,
         seq(
           $._expression,
           optional(keyword('NOT')),
-          choice(keyword('LIKE'), keyword('LIKEC'), keyword('LIKE2'), keyword('LIKE4')),
-          $._expression,
-          optional(seq(keyword('ESCAPE'), $._expression))
+          choice(keyword('LIKE'), keyword('LIKEC'), keyword('LIKE2'), keyword('LIKE4'))
         )
       ),
 
-    between_expression: ($) =>
+    between_expression: ($) => prec.left(PREC.COMPARISON, seq($._between_head, $._expression)),
+
+    _between_head: ($) =>
       prec.left(
         PREC.COMPARISON,
-        seq($._expression, optional(keyword('NOT')), keyword('BETWEEN'), $._expression, keyword('AND'), $._expression)
+        seq($._expression, optional(keyword('NOT')), keyword('BETWEEN'), $._expression, keyword('AND'))
       ),
 
     in_expression: ($) =>
@@ -1577,22 +1610,20 @@ export default grammar({
         )
       ),
 
-    argument_list: ($) =>
-      seq(
-        '(',
-        optional(
-          choice(
-            seq('*', optional($._argument_tail)),
-            $.select_statement,
-            seq(
-              optional(choice(keyword('DISTINCT'), keyword('UNIQUE'), keyword('ALL'))),
-              commaSep1($.argument),
-              optional(seq($.order_by_clause, optional($._argument_tail)))
-            )
-          )
-        ),
-        ')'
+    argument_list: ($) => seq('(', optional($._arguments), ')'),
+
+    _arguments: ($) =>
+      choice(
+        seq('*', optional($._argument_tail)),
+        $.select_statement,
+        seq(
+          optional(choice(keyword('DISTINCT'), keyword('UNIQUE'), keyword('ALL'))),
+          $._argument_items,
+          optional(seq($.order_by_clause, optional($._argument_tail)))
+        )
       ),
+
+    _argument_items: ($) => commaSep1($.argument),
 
     argument: ($) =>
       choice(
@@ -1635,12 +1666,13 @@ export default grammar({
 
     window_specification: ($) =>
       seq(
-        '(',
-        optional(seq(keywords('PARTITION BY'), commaSep1($._expression))),
-        optional($.order_by_clause),
+        $._window_head,
         optional(seq(choice(keyword('ROWS'), keyword('RANGE'), keyword('GROUPS')), repeat1($._element_token))),
         ')'
       ),
+
+    _window_head: ($) =>
+      seq('(', optional(seq(keywords('PARTITION BY'), commaSep1($._expression))), optional($.order_by_clause)),
 
     // `DATE '...'` and `TIMESTAMP '...'`.
     typed_literal: ($) => prec(1, seq(field('type', $.identifier), $.string_literal)),
@@ -1669,6 +1701,19 @@ export default grammar({
     type_name: ($) =>
       prec.right(
         seq(
+          $._type_base,
+          optional(
+            choice(
+              seq(keyword('WITH'), optional(keyword('LOCAL')), keywords('TIME ZONE')),
+              seq(keyword('TO'), choice(keyword('MONTH'), keyword('SECOND')), optional($.type_arguments))
+            )
+          )
+        )
+      ),
+
+    _type_base: ($) =>
+      prec.right(
+        seq(
           // An object reference, as in `REF customer_t`. One token with the space after it, so that REF does not start
           // a separate path through every type.
           optional(alias(token(seq(keyword('REF'), /\s+/)), 'REF')),
@@ -1685,13 +1730,7 @@ export default grammar({
               seq('%', $._word)
             )
           ),
-          optional($.type_arguments),
-          optional(
-            choice(
-              seq(keyword('WITH'), optional(keyword('LOCAL')), keywords('TIME ZONE')),
-              seq(keyword('TO'), choice(keyword('MONTH'), keyword('SECOND')), optional($.type_arguments))
-            )
-          )
+          optional($.type_arguments)
         )
       ),
 
