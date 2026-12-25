@@ -1305,7 +1305,9 @@ export default grammar({
     // Reserved words are names after a dot.
     _dotted_name: ($) => choice(word($), $.quoted_identifier),
 
-    identifier: () => new RegExp(`[0-9]*[A-Za-z_\\u0080-\\u{10FFFF}]${IDENTIFIER_PARTS}*`, 'u'),
+    // An identifier that starts with a byte order mark, which is white space, would overlap `extras`, and the generator
+    // could then hardly merge states that accept different keywords: the Wasm would be 70 % larger.
+    identifier: () => new RegExp(`[0-9]*[A-Za-z_\\u0080-\\uFEFE\\uFF00-\\u{10FFFF}]${IDENTIFIER_PARTS}*`, 'u'),
 
     quoted_identifier: () => QUOTED_IDENTIFIER,
 
