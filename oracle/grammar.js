@@ -634,8 +634,7 @@ export default grammar({
 
     delete_statement: ($) =>
       seq(
-        keyword('DELETE'),
-        optional(keyword('FROM')),
+        $._delete_head,
         field('table', $._dml_target),
         optional($._dml_alias),
         optional($.from_clause),
@@ -643,6 +642,8 @@ export default grammar({
         optional($.returning_clause),
         optional($.error_logging_clause)
       ),
+
+    _delete_head: () => seq(keyword('DELETE'), optional(keyword('FROM'))),
 
     // A DML target may have the alias log, which the token after it tells from LOG ERRORS.
     _dml_alias: ($) => choice($._alias, field('alias', alias(keyword('LOG'), $.identifier))),
@@ -708,15 +709,20 @@ export default grammar({
     create_table_statement: ($) =>
       prec.right(
         seq(
-          keyword('CREATE'),
-          optional(seq(choice(keyword('GLOBAL'), keyword('PRIVATE')), keyword('TEMPORARY'))),
-          keyword('TABLE'),
-          optional($.if_not_exists),
+          $._create_table_head,
           field('name', $.object_name),
           optional($.table_element_list),
           optional(seq($._word, repeat(choice($._token, keyword('AS'))))),
           optional(seq(keyword('AS'), $.select_statement))
         )
+      ),
+
+    _create_table_head: ($) =>
+      seq(
+        keyword('CREATE'),
+        optional(seq(choice(keyword('GLOBAL'), keyword('PRIVATE')), keyword('TEMPORARY'))),
+        keyword('TABLE'),
+        optional($.if_not_exists)
       ),
 
     table_element_list: ($) => parens(commaSep1(choice($.column_definition, $.table_constraint))),
@@ -735,16 +741,7 @@ export default grammar({
       prec.right(
         seq(
           choice(
-            seq(
-              keyword('DEFAULT'),
-              optional(
-                seq(
-                  keywords('ON NULL'),
-                  optional(seq(keywords('FOR INSERT'), choice(keyword('ONLY'), keywords('AND UPDATE'))))
-                )
-              ),
-              $._default_value
-            ),
+            seq($._default_head, $._default_value),
             seq(keyword('CONSTRAINT'), $._name),
             keywords('NOT NULL'),
             keyword('NULL'),
@@ -767,6 +764,17 @@ export default grammar({
             )
           ),
           repeat($._element_word)
+        )
+      ),
+
+    _default_head: () =>
+      seq(
+        keyword('DEFAULT'),
+        optional(
+          seq(
+            keywords('ON NULL'),
+            optional(seq(keywords('FOR INSERT'), choice(keyword('ONLY'), keywords('AND UPDATE'))))
+          )
         )
       ),
 
@@ -1504,14 +1512,15 @@ export default grammar({
       ),
 
     like_expression: ($) =>
+      prec.left(PREC.COMPARISON, seq($._like_head, $._expression, optional(seq(keyword('ESCAPE'), $._expression)))),
+
+    _like_head: ($) =>
       prec.left(
         PREC.COMPARISON,
         seq(
           $._expression,
           optional(keyword('NOT')),
-          choice(keyword('LIKE'), keyword('LIKEC'), keyword('LIKE2'), keyword('LIKE4')),
-          $._expression,
-          optional(seq(keyword('ESCAPE'), $._expression))
+          choice(keyword('LIKE'), keyword('LIKEC'), keyword('LIKE2'), keyword('LIKE4'))
         )
       ),
 

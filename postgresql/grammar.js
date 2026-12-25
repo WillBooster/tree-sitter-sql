@@ -643,8 +643,7 @@ export default grammar({
 
     alter_column: ($) =>
       seq(
-        keyword('ALTER'),
-        optional(keyword('COLUMN')),
+        $._alter_column_head,
         field('name', $._name),
         choice(
           seq(
@@ -662,6 +661,8 @@ export default grammar({
           seq(keyword('ADD'), $.generated_constraint)
         )
       ),
+
+    _alter_column_head: () => seq(keyword('ALTER'), optional(keyword('COLUMN'))),
 
     rename_action: ($) =>
       seq(
@@ -834,12 +835,19 @@ export default grammar({
     select_clause: ($) =>
       prec.right(
         seq(
-          keyword('SELECT'),
-          optional(seq(keyword('DISTINCT'), optional(seq(keyword('ON'), parens(commaSep1($._expression)))))),
+          $._select_head,
           commaSep($._select_target),
           repeat(
             choice($.into_clause, $.from_clause, $.where_clause, $.group_by_clause, $.having_clause, $.window_clause)
           )
+        )
+      ),
+
+    _select_head: ($) =>
+      prec.right(
+        seq(
+          keyword('SELECT'),
+          optional(seq(keyword('DISTINCT'), optional(seq(keyword('ON'), parens(commaSep1($._expression))))))
         )
       ),
 
@@ -1005,10 +1013,15 @@ export default grammar({
 
     locking_clause: ($) =>
       seq(
-        keyword('FOR'),
-        choice(keyword('UPDATE'), keyword('SHARE'), keywords('NO KEY UPDATE'), keywords('KEY SHARE')),
+        $._lock_strength,
         optional(seq(keyword('OF'), commaSep1($.qualified_name))),
         optional(choice(keyword('NOWAIT'), keywords('SKIP LOCKED')))
+      ),
+
+    _lock_strength: () =>
+      seq(
+        keyword('FOR'),
+        choice(keyword('UPDATE'), keyword('SHARE'), keywords('NO KEY UPDATE'), keywords('KEY SHARE'))
       ),
 
     // =========================================================================
