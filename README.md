@@ -25,9 +25,10 @@ the small DSL helpers in `common/common.mjs`:
 | [MySQL](https://dev.mysql.com/doc/refman/8.4/en/sql-statements.html) 8.4                     | `mysql/`      | `tree-sitter-mysql.wasm`      | `LANGUAGE_MYSQL`, `MYSQL_NODE_TYPES`           | `mysql`       |
 | [Oracle Database](https://docs.oracle.com/en/database/oracle/oracle-database/23/sqlrf/) 23ai | `oracle/`     | `tree-sitter-oracle.wasm`     | `LANGUAGE_ORACLE`, `ORACLE_NODE_TYPES`         | `oracle`      |
 
-`sqlite` follows SQLite's parser (`src/parse.y`) and tokenizer (`src/tokenize.c`) in its default build, except for a NUL
-character (which ends input for SQLite's C parser) and invalid UTF-8/UTF-16. It also accepts some input that SQLite
-rejects, such as contradictory join types.
+`sqlite` is modeled on SQLite's parser (`src/parse.y`) and tokenizer (`src/tokenize.c`) in its default build, with small
+differences. It accepts some input that SQLite rejects, such as contradictory join types. It does not parse `GENERATED` as
+a word of a type name (`a INT GENERATED`), a Tcl-style variable with an unbalanced quote in a module
+argument (`m($foo(a'b))`), a NUL character (which ends input for SQLite's C parser), or invalid UTF-8/UTF-16.
 
 The other three grammars favor size and speed over completeness: they target the SQL found in application code and
 schema scripts, give structured trees to its common statements, and parse most other statements as a
