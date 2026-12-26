@@ -456,8 +456,18 @@ static bool scan_generalized_invocation_start(TSLexer *lexer) {
   return skip_trivia(lexer) && read_word(lexer, word) && strcmp(word, "as") == 0;
 }
 
+// Whether the lexer is at the start of a line. `get_column` reads the line again up to the lexer, which would take
+// quadratic time when error recovery skips the tokens of a long line, so it is called only where a byte order mark, which
+// it leaves out, may be all that precedes the lexer.
+static bool at_line_start(TSLexer *lexer) {
+  TSLexerPosition position;
+  lexer->get_position(lexer, &position);
+  return position.column == 0 || (position.bytes <= 3 && lexer->get_column(lexer) == 0);
+}
+
 // Skips spaces; true when the next character is the first other than a space on its line.
-static bool skip_spaces(TSLexer *lexer, bool line_start) {
+static bool skip_spaces(TSLexer *lexer) {
+  bool line_start = at_line_start(lexer);
   while (is_space(lexer->lookahead)) {
     line_start = line_start || lexer->lookahead == '\n';
     lexer->advance(lexer, true);
@@ -467,7 +477,7 @@ static bool skip_spaces(TSLexer *lexer, bool line_start) {
 
 bool tree_sitter_oracle_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   (void)payload;
-  bool line_start = skip_spaces(lexer, valid_symbols[SQLPLUS_COMMAND] && lexer->get_column(lexer) == 0);
+  bool line_start = skip_spaces(lexer);
   lexer->mark_end(lexer);
   if (line_start && lexer->lookahead == '/' && valid_symbols[SLASH_LINE] && !valid_symbols[ERROR_SENTINEL]) {
     return scan_slash_line(lexer, valid_symbols);

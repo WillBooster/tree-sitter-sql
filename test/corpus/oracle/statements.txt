@@ -1475,11 +1475,10 @@ SELECT 1 FROM dual
             (identifier)))))))
 
 ================================================================================
-SQL*Plus SHOW and SET commands on lines of their own
+SQL*Plus SHOW and SET commands on lines of their own, the first after a byte order mark
 :language(oracle)
 ================================================================================
-
-set define off
+﻿set define off
 CREATE PROCEDURE p AS
 BEGIN
   NULL;
