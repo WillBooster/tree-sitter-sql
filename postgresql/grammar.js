@@ -154,8 +154,17 @@ export default grammar({
 
   supertypes: ($) => [$._statement],
 
-  // Copied into the rules that use them, which takes a smaller table than sharing them.
-  inline: ($) => [$._name, $._drop_behavior],
+  inline: ($) => [
+    $._name,
+    $._drop_behavior,
+    $._generic_word,
+    $._table_element,
+    $._constraint_columns,
+    $._key_column,
+    $._parameter_mode,
+    $._set_quantifier,
+    $._sort_direction,
+  ],
 
   conflicts: ($) => [[$._query, $._from_item], [$.parenthesized_select, $.subquery], [$._from_item]],
 
