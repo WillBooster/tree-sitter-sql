@@ -188,11 +188,7 @@ const labeled = ($, body) =>
   seq(optional(seq(field('label', $._name), ':')), body, optional(field('end_label', $._name)));
 
 /** @param {GrammarSymbols<string>} $ */
-const assignmentParts = ($) => [
-  field('left', choice($.column_reference, $.variable)),
-  choice('=', ':='),
-  field('right', choice($._value, alias(keyword('ON'), $.identifier))),
-];
+const assignmentParts = ($) => [field('left', choice($.column_reference, $.variable)), $._assigned_value];
 
 /** @param {GrammarSymbols<string>} $ */
 const statementList = ($) => repeat1(seq($._body_statement, ';'));
@@ -774,10 +770,15 @@ export default grammar({
 
     values_clause: ($) => seq(choice(keyword('VALUES'), keyword('VALUE')), commaSep1($.row)),
 
-    row: ($) => seq(optional(keyword('ROW')), '(', commaSep($._value), ')'),
+    _values_start: ($) => seq('(', commaSep($._value)),
+
+    row: ($) => seq(optional(keyword('ROW')), $._values_start, ')'),
 
     // A value to insert or assign, which may be DEFAULT, the column's default.
     _value: ($) => choice($._expression, alias(keyword('DEFAULT'), $.default)),
+
+    _assigned_value: ($) =>
+      seq(choice('=', ':='), field('right', choice($._value, alias(keyword('ON'), $.identifier)))),
 
     assignment: ($) => seq(...assignmentParts($)),
 
@@ -849,10 +850,9 @@ export default grammar({
       prec.right(
         seq(
           alias(token(seq('VALUES', /\s+/, 'ROW')), 'VALUES ROW'),
-          '(',
-          commaSep($._value),
+          $._values_start,
           ')',
-          repeat(seq(',', keyword('ROW'), '(', commaSep($._value), ')'))
+          repeat(seq(',', keyword('ROW'), $._values_start, ')'))
         )
       ),
 
