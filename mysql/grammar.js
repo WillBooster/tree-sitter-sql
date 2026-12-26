@@ -508,6 +508,7 @@ export default grammar({
 
     // Tables
 
+    // Writing this in its only user takes a larger table.
     _table_elements: ($) => commaSep1($._table_element),
 
     create_table_statement: ($) =>

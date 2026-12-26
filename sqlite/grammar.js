@@ -908,6 +908,7 @@ export default grammar({
         )
       ),
 
+    // Writing these two in their only users takes a larger table.
     _in_operator: () => seq(optional(keyword('NOT')), keyword('IN')),
 
     _between_operator: () => seq(optional(keyword('NOT')), keyword('BETWEEN')),

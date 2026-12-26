@@ -899,11 +899,13 @@ export default grammar({
         optional($.tablesample_clause)
       ),
 
-    _row_functions: ($) => commaSep1(seq($.function_call, optional(seq(keyword('AS'), $.column_definition_list)))),
-
     // `ROWS FROM (` is one token, so that a table named rows, even with an alias starting with `from`, still parses.
     rows_from: ($) =>
-      seq(alias(token(seq(keyword('ROWS'), /\s+/, keyword('FROM'), /\s*\(/)), 'ROWS FROM ('), $._row_functions, ')'),
+      seq(
+        alias(token(seq(keyword('ROWS'), /\s+/, keyword('FROM'), /\s*\(/)), 'ROWS FROM ('),
+        commaSep1(seq($.function_call, optional(seq(keyword('AS'), $.column_definition_list)))),
+        ')'
+      ),
 
     tablesample_clause: ($) =>
       seq(
@@ -1333,11 +1335,13 @@ export default grammar({
     // Types and names
     // =========================================================================
 
-    // Rules that call themselves on the left take fewer states than `repeat` does.
     _signed_number: ($) => seq(optional('-'), $.numeric_literal),
 
     type_name: ($) => prec.right($._type),
 
+    // `_type`, `_dotted_name`, and `_call` call themselves on the left, which takes fewer states than `repeat`. The
+    // runtime does not balance such rules, so walking a long one takes quadratic time: write only constructs that are
+    // short in real SQL this way, never lists.
     _type: ($) =>
       choice(
         $._name,
