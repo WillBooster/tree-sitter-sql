@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { Language, Parser, type Tree, type TreeCursor } from '@willbooster/web-tree-sitter';
+import { Language, Parser } from '@willbooster/web-tree-sitter';
+import { Language as PeerLanguage, Parser as PeerParser, type Tree, type TreeCursor } from 'sql-peer-runtime';
 import { describe, expect, test } from 'vitest';
 
 const Root = path.join(import.meta.dirname, '../..');
@@ -90,9 +91,9 @@ const DialectSuites: Record<string, DialectChecks> = {
 };
 
 await Parser.init();
+await PeerParser.init();
 
 for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Object.entries(DialectSuites)) {
-  // The Wasm build is the one the package ships.
   const wasmPath = path.join(Root, `tree-sitter-${grammar}.wasm`);
   const parser = new Parser();
   parser.setLanguage(await Language.load(wasmPath));
@@ -120,37 +121,37 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
       ).toBe(false);
     });
 
-    // Consumers parse files being edited, so recovering from many errors must stay linear: ten times the lines take
-    // about ten times as long, against a hundred times for quadratic recovery. The ratio catches a cost that grows
-    // faster than the input even on a slow CI runner. The parses are timed in the CPU time of the thread that runs them:
-    // wall-clock time is inflated unevenly by the test files running alongside, and the process's CPU time also counts
-    // the engine's background threads, which compile the Wasm build and collect garbage during the parses. 2,000 and
-    // 20,000 lines are measured after warm-up parses and in alternation, each keeping its fastest run; their ratio is
-    // about 10 locally, and 18 leaves a margin over that while failing for growth faster than about n^1.25.
     test('recovers from an error on each line in linear time', { timeout: 60_000 }, () => {
       expectLinearParse(parser, errorLine.repeat(2000), errorLine.repeat(20_000));
     });
 
-    // The runtime balances the nodes of `repeat`, but not those of a hidden rule that calls itself on the left. A list
-    // written as such a rule parses to the same tree, and walking it takes quadratic time.
-    test('yields a tree of a long list that is walked in linear time', { timeout: 60_000 }, () => {
-      const [small, large] = [1000, 10_000].map((count) => {
-        const names = `${'a, '.repeat(count)}a`;
-        const tree = parser.parse(`SELECT ${names}, sum(a) OVER (PARTITION BY ${names}) FROM t WHERE a IN (${names});`);
-        if (!tree) throw new Error('The parser returned no tree');
-        expect(tree.rootNode.hasError).toBe(false);
-        return tree;
-      }) as [Tree, Tree];
-      try {
-        expectLinearCpuTime(
-          () => walk(small),
-          () => walk(large)
-        );
-      } finally {
-        small.delete();
-        large.delete();
+    // A hidden left-recursive list walks quadratically on the oldest supported runtime, even when newer
+    // runtimes handle it in linear time. Matching item counts limits cache effects. A linear walk costs
+    // about 1× and can approach 2× under load. Even one quadratic PARTITION BY list costs over 8×.
+    test(
+      'walks long lists in linear time on the oldest supported runtime',
+      { timeout: 60_000 },
+      async ({ onTestFinished }) => {
+        const peerParser = new PeerParser();
+        onTestFinished(() => peerParser.delete());
+        peerParser.setLanguage(await PeerLanguage.load(wasmPath));
+        const [shortLists, longLists] = [10, 1].map((statements) => {
+          const names = `${'a, '.repeat(10_000 / statements - 1)}a`;
+          const query = `SELECT ${names}, sum(a) OVER (PARTITION BY ${names}) FROM t WHERE a IN (${names});`;
+          const tree = peerParser.parse(query.repeat(statements));
+          if (!tree) throw new Error('The parser returned no tree');
+          onTestFinished(() => tree.delete());
+          expect(tree.rootNode.hasError).toBe(false);
+          return tree;
+        }) as [Tree, Tree];
+        expect(
+          cpuTimeRatio(
+            () => walk(shortLists),
+            () => walk(longLists)
+          )
+        ).toBeLessThan(3);
       }
-    });
+    );
 
     if (cpuTimeCases.length > 0) {
       test.each(cpuTimeCases)(
@@ -172,13 +173,15 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
 }
 
 function expectLinearParse(parser: Parser, small: string, large: string): void {
-  expectLinearCpuTime(
-    () => parseWithError(parser, small),
-    () => parseWithError(parser, large)
-  );
+  expect(
+    cpuTimeRatio(
+      () => parseWithError(parser, small),
+      () => parseWithError(parser, large)
+    )
+  ).toBeLessThan(18);
 }
 
-function expectLinearCpuTime(runSmall: () => void, runLarge: () => void): void {
+function cpuTimeRatio(runSmall: () => void, runLarge: () => void): number {
   cpuTime(runLarge);
   cpuTime(runLarge);
   let smallFastest = Infinity;
@@ -187,7 +190,7 @@ function expectLinearCpuTime(runSmall: () => void, runLarge: () => void): void {
     smallFastest = Math.min(smallFastest, cpuTime(runSmall));
     largeFastest = Math.min(largeFastest, cpuTime(runLarge));
   }
-  expect(largeFastest / smallFastest).toBeLessThan(18);
+  return largeFastest / smallFastest;
 }
 
 function parseWithError(parser: Parser, source: string): void {

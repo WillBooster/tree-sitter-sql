@@ -11145,7 +11145,15 @@
     }
   ],
   "inline": [
-    "_call_suffix"
+    "_call_suffix",
+    "_generic_token",
+    "_token",
+    "_word",
+    "_cycle_value",
+    "_insert_target",
+    "_default_value",
+    "_plsql_statement",
+    "_conditional_token"
   ],
   "supertypes": [
     "_statement"

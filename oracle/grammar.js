@@ -173,7 +173,17 @@ export default grammar({
 
   supertypes: ($) => [$._statement],
 
-  inline: ($) => [$._call_suffix],
+  inline: ($) => [
+    $._call_suffix,
+    $._generic_token,
+    $._token,
+    $._word,
+    $._cycle_value,
+    $._insert_target,
+    $._default_value,
+    $._plsql_statement,
+    $._conditional_token,
+  ],
 
   conflicts: ($) => [
     [$._insert_into],

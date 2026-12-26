@@ -11270,7 +11270,16 @@
     }
   ],
   "inline": [
-    "_routine_characteristic"
+    "_routine_characteristic",
+    "_delimiter",
+    "_generic_token",
+    "_table_elements",
+    "_collation",
+    "_type_arguments",
+    "_column_attribute",
+    "_not_enforced",
+    "_set_quantifier",
+    "_select_option"
   ],
   "supertypes": [
     "_statement"

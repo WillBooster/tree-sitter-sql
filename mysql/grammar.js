@@ -216,7 +216,18 @@ export default grammar({
 
   supertypes: ($) => [$._statement],
 
-  inline: ($) => [$._routine_characteristic],
+  inline: ($) => [
+    $._routine_characteristic,
+    $._delimiter,
+    $._generic_token,
+    $._table_elements,
+    $._collation,
+    $._type_arguments,
+    $._column_attribute,
+    $._not_enforced,
+    $._set_quantifier,
+    $._select_option,
+  ],
 
   rules: {
     source_file: ($) =>

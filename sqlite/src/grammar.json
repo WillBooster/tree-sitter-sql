@@ -6650,7 +6650,10 @@
   "inline": [
     "_name",
     "_identifier",
-    "_case_branches"
+    "_case_branches",
+    "_conflict_resolution",
+    "_table_constraint",
+    "_like_head"
   ],
   "supertypes": [
     "_statement"

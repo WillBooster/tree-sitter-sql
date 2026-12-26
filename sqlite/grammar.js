@@ -125,8 +125,7 @@ export default grammar({
 
   supertypes: ($) => [$._statement],
 
-  // Copied into the rules that use them, which takes fewer states than sharing them.
-  inline: ($) => [$._name, $._identifier, $._case_branches],
+  inline: ($) => [$._name, $._identifier, $._case_branches, $._conflict_resolution, $._table_constraint, $._like_head],
 
   conflicts: ($) => [
     // `OVER`, `FILTER`, and `WINDOW` are keywords only when the tokens after them make them one (`analyzeOverKeyword`
