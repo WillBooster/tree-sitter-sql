@@ -456,12 +456,18 @@ static bool scan_generalized_invocation_start(TSLexer *lexer) {
   return skip_trivia(lexer) && read_word(lexer, word) && strcmp(word, "as") == 0;
 }
 
-// Skips spaces; true when the next character is the first other than a space on its line. `get_column` would read the line
-// again for each token that error recovery skips, in quadratic time on a long line.
-static bool skip_spaces(TSLexer *lexer) {
+// Whether the lexer is at the start of a line. `get_column` reads the line again up to the lexer, which would take
+// quadratic time when error recovery skips the tokens of a long line, so it is called only where a byte order mark, which
+// it leaves out, may be all that precedes the lexer.
+static bool at_line_start(TSLexer *lexer) {
   TSLexerPosition position;
   lexer->get_position(lexer, &position);
-  bool line_start = position.column == 0;
+  return position.column == 0 || (position.bytes <= 3 && lexer->get_column(lexer) == 0);
+}
+
+// Skips spaces; true when the next character is the first other than a space on its line.
+static bool skip_spaces(TSLexer *lexer) {
+  bool line_start = at_line_start(lexer);
   while (is_space(lexer->lookahead)) {
     line_start = line_start || lexer->lookahead == '\n';
     lexer->advance(lexer, true);
