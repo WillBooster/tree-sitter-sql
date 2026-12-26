@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { Language, Parser } from '@willbooster/web-tree-sitter';
+import { Language, Parser, type Tree, type TreeCursor } from '@willbooster/web-tree-sitter';
 import { describe, expect, test } from 'vitest';
 
 const Root = path.join(import.meta.dirname, '../..');
@@ -128,7 +128,28 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
     // 20,000 lines are measured after warm-up parses and in alternation, each keeping its fastest run; their ratio is
     // about 10 locally, and 18 leaves a margin over that while failing for growth faster than about n^1.25.
     test('recovers from an error on each line in linear time', { timeout: 60_000 }, () => {
-      expectLinearCpuTime(parser, errorLine.repeat(2000), errorLine.repeat(20_000));
+      expectLinearParse(parser, errorLine.repeat(2000), errorLine.repeat(20_000));
+    });
+
+    // The runtime balances the nodes of `repeat`, but not those of a hidden rule that calls itself on the left. A list
+    // written as such a rule parses to the same tree, and walking it takes quadratic time.
+    test('yields a tree of a long list that is walked in linear time', { timeout: 60_000 }, () => {
+      const [small, large] = [1000, 10_000].map((count) => {
+        const names = `${'a, '.repeat(count)}a`;
+        const tree = parser.parse(`SELECT ${names}, sum(a) OVER (PARTITION BY ${names}) FROM t WHERE a IN (${names});`);
+        if (!tree) throw new Error('The parser returned no tree');
+        expect(tree.rootNode.hasError).toBe(false);
+        return tree;
+      }) as [Tree, Tree];
+      try {
+        expectLinearCpuTime(
+          () => walk(small),
+          () => walk(large)
+        );
+      } finally {
+        small.delete();
+        large.delete();
+      }
     });
 
     if (cpuTimeCases.length > 0) {
@@ -136,7 +157,7 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
         'recovers from %s in linear time',
         { timeout: 60_000 },
         (_, buildSource, smallCount, largeCount) => {
-          expectLinearCpuTime(parser, buildSource(smallCount), buildSource(largeCount));
+          expectLinearParse(parser, buildSource(smallCount), buildSource(largeCount));
         }
       );
     }
@@ -150,16 +171,44 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
   });
 }
 
-function expectLinearCpuTime(parser: Parser, small: string, large: string): void {
-  parseCpuTime(parser, large);
-  parseCpuTime(parser, large);
+function expectLinearParse(parser: Parser, small: string, large: string): void {
+  expectLinearCpuTime(
+    () => parseWithError(parser, small),
+    () => parseWithError(parser, large)
+  );
+}
+
+function expectLinearCpuTime(runSmall: () => void, runLarge: () => void): void {
+  cpuTime(runLarge);
+  cpuTime(runLarge);
   let smallFastest = Infinity;
   let largeFastest = Infinity;
   for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, parseCpuTime(parser, small));
-    largeFastest = Math.min(largeFastest, parseCpuTime(parser, large));
+    smallFastest = Math.min(smallFastest, cpuTime(runSmall));
+    largeFastest = Math.min(largeFastest, cpuTime(runLarge));
   }
   expect(largeFastest / smallFastest).toBeLessThan(18);
+}
+
+function parseWithError(parser: Parser, source: string): void {
+  const tree = parser.parse(source);
+  if (!tree) throw new Error('The parser returned no tree');
+  const { hasError } = tree.rootNode;
+  tree.delete();
+  expect(hasError).toBe(true);
+}
+
+function walk(tree: Tree): void {
+  const cursor = tree.walk();
+  while (cursor.gotoFirstChild() || cursor.gotoNextSibling() || gotoNextAncestorSibling(cursor)) continue;
+  cursor.delete();
+}
+
+function gotoNextAncestorSibling(cursor: TreeCursor): boolean {
+  while (cursor.gotoParent()) {
+    if (cursor.gotoNextSibling()) return true;
+  }
+  return false;
 }
 
 function countReads(parser: Parser, source: string, forbiddenNodeType?: string): number {
@@ -180,23 +229,19 @@ function countReads(parser: Parser, source: string, forbiddenNodeType?: string):
   return reads;
 }
 
-// The thread's CPU clock may tick only every few milliseconds, so a parse is repeated until the clock has advanced
-// many ticks, and the mean time of one parse is returned.
+// The thread's CPU clock may tick only every few milliseconds, so an operation is repeated until the clock has advanced
+// many ticks, and its mean time is returned.
 const MinMeasuredMicroseconds = 100_000;
 
-function parseCpuTime(parser: Parser, source: string): number {
+function cpuTime(operation: () => void): number {
   const start = process.threadCpuUsage();
-  let parses = 0;
+  let runs = 0;
   let elapsed = 0;
   do {
-    const tree = parser.parse(source);
-    if (!tree) throw new Error('The parser returned no tree');
-    const { hasError } = tree.rootNode;
-    tree.delete();
-    expect(hasError).toBe(true);
-    parses++;
+    operation();
+    runs++;
     const { system, user } = process.threadCpuUsage(start);
     elapsed = system + user;
   } while (elapsed < MinMeasuredMicroseconds);
-  return elapsed / parses;
+  return elapsed / runs;
 }
