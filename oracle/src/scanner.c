@@ -1,3 +1,4 @@
+// code-gauge-allow ncss -- the tokens of one external scanner share its lookahead helpers
 #include "tree_sitter/parser.h"
 
 #include <stdbool.h>
@@ -331,7 +332,8 @@ static void skip_sqlplus_command_rest(TSLexer *lexer) {
   while (!at_eof(lexer) && (lexer->lookahead != '\n' || continued)) {
     int32_t c = lexer->lookahead;
     advance(lexer);
-    if (c == ' ' || c == '\t' || c == '\r' || c == '\n') continue;
+    if (c == '\n') continued = false;
+    if (is_space(c)) continue;
     continued = c == '-';
     lexer->mark_end(lexer);
   }
@@ -355,24 +357,27 @@ static bool is_sqlplus_command(const char *word) {
   return false;
 }
 
-// `@` runs a script, and `!` and `$` run a command of the operating system.
-static bool is_sqlplus_symbol(int32_t c) { return c == '@' || c == '!' || c == '$'; }
+// `@` runs a script, `!` and `$` run a command of the operating system, and `.` alone on its line ends the SQL buffer.
+static bool is_sqlplus_symbol(int32_t c) { return c == '@' || c == '!' || c == '$' || c == '.'; }
+
+// Reads the name of a command, and of the option that SET changes, unless they start a SQL statement.
+static bool read_sqlplus_command_name(TSLexer *lexer) {
+  char word[16];
+  if (!read_word(lexer, word) || !is_sqlplus_command(word)) return false;
+  lexer->mark_end(lexer);
+  if (strcmp(word, "set") != 0) return true;
+  while (lexer->lookahead == ' ' || lexer->lookahead == '\t') advance(lexer);
+  if (!read_word(lexer, word)) return true;
+  lexer->mark_end(lexer);
+  return !is_sql_set_word(word);
+}
 
 static bool scan_sqlplus_command(TSLexer *lexer) {
   if (is_sqlplus_symbol(lexer->lookahead)) {
     advance(lexer);
     lexer->mark_end(lexer);
-  } else {
-    char word[16];
-    if (!read_word(lexer, word) || !is_sqlplus_command(word)) return false;
-    lexer->mark_end(lexer);
-    if (strcmp(word, "set") == 0) {
-      while (lexer->lookahead == ' ' || lexer->lookahead == '\t') advance(lexer);
-      if (read_word(lexer, word)) {
-        if (is_sql_set_word(word)) return false;
-        lexer->mark_end(lexer);
-      }
-    }
+  } else if (!read_sqlplus_command_name(lexer)) {
+    return false;
   }
   skip_sqlplus_command_rest(lexer);
   lexer->result_symbol = SQLPLUS_COMMAND;
