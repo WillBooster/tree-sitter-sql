@@ -1540,6 +1540,7 @@ CREATE TABLE t (a NUMBER)
 exec dbms_stats.gather_table_stats(user, 'T');
 DESCRIBE t
 COMMENT ON TABLE t IS 'x';
+.
 COMMIT;
 SELECT a prompt FROM t
 WHERE a = 1
@@ -1573,6 +1574,7 @@ spool off
     (object_name
       (identifier))
     (string_literal))
+  (sqlplus_command)
   (generic_statement)
   (select_statement
     (select_core

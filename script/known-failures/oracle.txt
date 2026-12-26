@@ -1,5 +1,3 @@
-examples/db-sample-schemas/order_entry/cmnt_v3.sql
-examples/db-sample-schemas/order_entry/oe_comnt.sql
 examples/db-sample-schemas/order_entry/oe_p_ar.sql
 examples/db-sample-schemas/order_entry/oe_p_ca.sql
 examples/db-sample-schemas/order_entry/oe_p_cs.sql

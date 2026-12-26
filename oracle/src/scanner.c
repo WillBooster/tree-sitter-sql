@@ -357,8 +357,8 @@ static bool is_sqlplus_command(const char *word) {
   return false;
 }
 
-// `@` runs a script, and `!` and `$` run a command of the operating system.
-static bool is_sqlplus_symbol(int32_t c) { return c == '@' || c == '!' || c == '$'; }
+// `@` runs a script, `!` and `$` run a command of the operating system, and `.` alone on its line ends the SQL buffer.
+static bool is_sqlplus_symbol(int32_t c) { return c == '@' || c == '!' || c == '$' || c == '.'; }
 
 // Reads the name of a command, and of the option that SET changes, unless they start a SQL statement.
 static bool read_sqlplus_command_name(TSLexer *lexer) {
