@@ -125,6 +125,9 @@ export default grammar({
 
   supertypes: ($) => [$._statement],
 
+  // Copied into the rules that use them, which takes fewer states than sharing them.
+  inline: ($) => [$._name, $._identifier],
+
   conflicts: ($) => [
     // `OVER`, `FILTER`, and `WINDOW` are keywords only when the tokens after them make them one (`analyzeOverKeyword`
     // and its siblings in src/tokenize.c); otherwise they are an alias.
@@ -215,6 +218,8 @@ export default grammar({
       seq(keyword('CREATE'), optional($.temporary), keyword('TABLE'), optional($.if_not_exists)),
 
     temporary: () => choice(keyword('TEMP'), keyword('TEMPORARY')),
+
+    _new_name: ($) => seq(optional($.if_not_exists), field('name', $.qualified_name)),
 
     if_not_exists: () => keywords('IF NOT EXISTS'),
 
@@ -331,25 +336,25 @@ export default grammar({
       seq(
         keywords('PRIMARY KEY'),
         '(',
-        commaSep1($.indexed_column),
+        $._indexed_columns,
         optional(keyword('AUTOINCREMENT')),
         ')',
         optional($.conflict_clause)
       ),
 
-    _table_unique_constraint: ($) =>
-      seq(keyword('UNIQUE'), '(', commaSep1($.indexed_column), ')', optional($.conflict_clause)),
+    _table_unique_constraint: ($) => seq(keyword('UNIQUE'), '(', $._indexed_columns, ')', optional($.conflict_clause)),
 
     foreign_key_constraint: ($) =>
       seq(keywords('FOREIGN KEY'), $.column_list, $.foreign_key_clause, optional($.deferrable_clause)),
+
+    _indexed_columns: ($) => commaSep1($.indexed_column),
 
     column_list: ($) => seq('(', commaSep1($._name), ')'),
 
     create_virtual_table_statement: ($) =>
       seq(
         keywords('CREATE VIRTUAL TABLE'),
-        optional($.if_not_exists),
-        field('name', $.qualified_name),
+        $._new_name,
         keyword('USING'),
         field('module', $._name),
         optional(seq('(', optional($.module_argument), repeat(seq(',', optional($.module_argument))), ')'))
@@ -376,16 +381,9 @@ export default grammar({
       seq('(', repeat(choice($._module_argument_token, ',', $._module_argument_group)), ')'),
 
     create_view_statement: ($) =>
-      seq(
-        keyword('CREATE'),
-        optional($.temporary),
-        keyword('VIEW'),
-        optional($.if_not_exists),
-        field('name', $.qualified_name),
-        optional($.column_list),
-        keyword('AS'),
-        $.select_statement
-      ),
+      seq(keyword('CREATE'), optional($.temporary), keyword('VIEW'), $._new_name, $._columns_as, $.select_statement),
+
+    _columns_as: ($) => seq(optional($.column_list), keyword('AS')),
 
     create_index_statement: ($) =>
       seq(
@@ -394,7 +392,7 @@ export default grammar({
         keyword('ON'),
         field('table', $._name),
         '(',
-        commaSep1($.indexed_column),
+        $._indexed_columns,
         ')',
         optional($.where_clause)
       ),
@@ -417,8 +415,7 @@ export default grammar({
         keyword('CREATE'),
         optional($.temporary),
         keyword('TRIGGER'),
-        optional($.if_not_exists),
-        field('name', $.qualified_name),
+        $._new_name,
         optional(choice(keyword('BEFORE'), keyword('AFTER'), keywords('INSTEAD OF')))
       ),
 
@@ -531,7 +528,7 @@ export default grammar({
 
     upsert_clause: ($) => seq(keywords('ON CONFLICT'), optional($.conflict_target), keyword('DO'), $._upsert_action),
 
-    conflict_target: ($) => seq('(', commaSep1($.indexed_column), ')', optional($.where_clause)),
+    conflict_target: ($) => seq('(', $._indexed_columns, ')', optional($.where_clause)),
 
     _upsert_action: ($) => choice(keyword('NOTHING'), seq(keyword('UPDATE'), $.set_clause, optional($.where_clause))),
 
@@ -586,8 +583,7 @@ export default grammar({
     common_table_expression: ($) =>
       seq(
         field('name', $._name),
-        optional($.column_list),
-        keyword('AS'),
+        $._columns_as,
         optional(choice(keyword('MATERIALIZED'), keywords('NOT MATERIALIZED'))),
         '(',
         $.select_statement,
@@ -612,9 +608,11 @@ export default grammar({
         optional($.window_clause)
       ),
 
-    _result_columns: ($) => commaSep1(choice($.result_column, alias('*', $.all_columns), $.table_columns)),
+    _result_columns: ($) => commaSep1(choice($.result_column, $._star, $.table_columns)),
 
     result_column: ($) => seq(field('value', $._expression), optional($._alias)),
+
+    _star: ($) => alias('*', $.all_columns),
 
     table_columns: ($) => seq(field('table', $._name), '.', '*'),
 
@@ -643,7 +641,7 @@ export default grammar({
 
     table: ($) => seq(field('name', $.qualified_name), optional($._alias), optional($.indexed_clause)),
 
-    table_function: ($) => seq(field('name', $.qualified_name), '(', commaSep($._expression), ')', optional($._alias)),
+    table_function: ($) => seq(field('name', $.qualified_name), '(', optional($._expressions), ')', optional($._alias)),
 
     subquery_table: ($) => seq('(', $.select_statement, ')', optional($._alias)),
 
@@ -681,7 +679,9 @@ export default grammar({
 
     window_clause: ($) => seq(keyword('WINDOW'), commaSep1($.named_window)),
 
-    named_window: ($) => seq(field('name', $._name), keyword('AS'), '(', optional($.window_definition), ')'),
+    named_window: ($) => seq(field('name', $._name), keyword('AS'), $._window_start, ')'),
+
+    _window_start: ($) => seq('(', optional($.window_definition)),
 
     window_definition: ($) =>
       choice(seq(field('base', $._name), optional($._window_specification)), $._window_specification),
@@ -789,7 +789,7 @@ export default grammar({
       seq(
         field('name', $._identifier),
         '(',
-        optional(choice(alias('*', $.all_columns), $._arguments)),
+        optional(choice($._star, $._arguments)),
         ')',
         optional($.filter_clause),
         optional($.over_clause)
@@ -800,8 +800,7 @@ export default grammar({
 
     filter_clause: ($) => seq(keyword('FILTER'), '(', $.where_clause, ')'),
 
-    over_clause: ($) =>
-      seq(keyword('OVER'), choice(seq('(', optional($.window_definition), ')'), field('window', $._name))),
+    over_clause: ($) => seq(keyword('OVER'), choice(seq($._window_start, ')'), field('window', $._name))),
 
     cast_expression: ($) =>
       seq(keyword('CAST'), '(', field('value', $._expression), keyword('AS'), optional($.type_name), ')'),
@@ -919,8 +918,8 @@ export default grammar({
           field('value', $._expression),
           $._in_operator,
           choice(
-            seq('(', choice($.select_statement, commaSep($._expression)), ')'),
-            seq(field('table', $.qualified_name), optional(seq('(', commaSep($._expression), ')')))
+            seq('(', choice($.select_statement, optional($._expressions)), ')'),
+            seq(field('table', $.qualified_name), optional(seq('(', optional($._expressions), ')')))
           )
         )
       ),

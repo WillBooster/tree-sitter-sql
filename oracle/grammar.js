@@ -173,6 +173,8 @@ export default grammar({
 
   supertypes: ($) => [$._statement],
 
+  inline: ($) => [$._call_suffix],
+
   conflicts: ($) => [
     [$._insert_into],
     [$.create_table_statement],
@@ -740,34 +742,32 @@ export default grammar({
         )
       ),
 
-    _column_item: ($) =>
-      prec.right(
+    _column_item: ($) => prec.right($._column_item_words),
+
+    _column_item_words: ($) =>
+      choice(
+        seq($._default_head, $._default_value),
+        seq(keyword('CONSTRAINT'), $._name),
+        keywords('NOT NULL'),
+        keyword('NULL'),
+        keyword('VISIBLE'),
+        keyword('INVISIBLE'),
+        keyword('ENCRYPT'),
+        keywords('PRIMARY KEY'),
+        keyword('UNIQUE'),
+        $.references_clause,
+        seq(keyword('CHECK'), parens($._expression)),
         seq(
-          choice(
-            seq($._default_head, $._default_value),
-            seq(keyword('CONSTRAINT'), $._name),
-            keywords('NOT NULL'),
-            keyword('NULL'),
-            keyword('VISIBLE'),
-            keyword('INVISIBLE'),
-            keyword('ENCRYPT'),
-            keywords('PRIMARY KEY'),
-            keyword('UNIQUE'),
-            $.references_clause,
-            seq(keyword('CHECK'), parens($._expression)),
+          optional(
             seq(
-              optional(
-                seq(
-                  keyword('GENERATED'),
-                  optional(choice(keyword('ALWAYS'), seq(keywords('BY DEFAULT'), optional(keywords('ON NULL')))))
-                )
-              ),
-              keyword('AS'),
-              choice(keyword('IDENTITY'), parens($._expression))
+              keyword('GENERATED'),
+              optional(choice(keyword('ALWAYS'), seq(keywords('BY DEFAULT'), optional(keywords('ON NULL')))))
             )
           ),
-          repeat($._element_word)
-        )
+          keyword('AS'),
+          choice(keyword('IDENTITY'), parens($._expression))
+        ),
+        seq($._column_item_words, $._element_word)
       ),
 
     _default_head: () =>
@@ -793,8 +793,10 @@ export default grammar({
         $.token_group
       ),
 
-    table_constraint: ($) =>
-      prec.right(
+    table_constraint: ($) => prec.right($._table_constraint_words),
+
+    _table_constraint_words: ($) =>
+      choice(
         seq(
           optional(seq(keyword('CONSTRAINT'), field('name', $._name))),
           choice(
@@ -802,9 +804,9 @@ export default grammar({
             seq(keyword('UNIQUE'), $.column_list),
             seq(keywords('FOREIGN KEY'), $.column_list, $.references_clause),
             seq(keyword('CHECK'), parens($._expression))
-          ),
-          repeat($._element_word)
-        )
+          )
+        ),
+        seq($._table_constraint_words, $._element_word)
       ),
 
     references_clause: ($) =>

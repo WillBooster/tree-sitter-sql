@@ -154,6 +154,9 @@ export default grammar({
 
   supertypes: ($) => [$._statement],
 
+  // Copied into the rules that use them, which takes a smaller table than sharing them.
+  inline: ($) => [$._name, $._drop_behavior],
+
   conflicts: ($) => [[$._query, $._from_item], [$.parenthesized_select, $.subquery], [$._from_item]],
 
   rules: {
@@ -276,19 +279,15 @@ export default grammar({
         field('name', $.qualified_name),
         choice(
           seq(parens(commaSep($._table_element)), optional($._generic_tail)),
-          seq(
-            optional($.column_list),
-            optional($._word_tail),
-            keyword('AS'),
-            $.select_statement,
-            optional($.with_data)
-          ),
+          seq(optional($.column_list), $._words_as, $.select_statement, optional($.with_data)),
           $._word_tail
         )
       ),
 
     _create_table_head: ($) =>
       seq(keyword('CREATE'), optional($.temporary), keyword('TABLE'), optional($.if_not_exists)),
+
+    _words_as: ($) => seq(optional($._word_tail), keyword('AS')),
 
     // Options that start with a word, which keeps them apart from a parenthesized list.
     _word_tail: ($) => seq($._generic_word, optional($._generic_tail)),
@@ -342,7 +341,7 @@ export default grammar({
 
     unique_constraint: ($) => seq(keyword('UNIQUE'), optional($._nulls_distinct), optional($._index_parameters)),
 
-    check_constraint: ($) => seq(keyword('CHECK'), parens($._expression), optional(keywords('NO INHERIT'))),
+    check_constraint: ($) => seq(keyword('CHECK'), $._expression_start, ')', optional(keywords('NO INHERIT'))),
 
     collate_clause: ($) => seq(keyword('COLLATE'), field('collation', $.qualified_name)),
 
@@ -352,7 +351,7 @@ export default grammar({
         choice(keyword('ALWAYS'), keywords('BY DEFAULT')),
         keyword('AS'),
         choice(
-          seq(parens($._expression), optional(choice(keyword('STORED'), keyword('VIRTUAL')))),
+          seq($._expression_start, ')', optional(choice(keyword('STORED'), keyword('VIRTUAL')))),
           seq(keyword('IDENTITY'), optional(alias($._generic_group, $.generic_group)))
         )
       ),
@@ -395,7 +394,7 @@ export default grammar({
       choice(
         seq(keywords('PRIMARY KEY'), $._constraint_columns),
         seq(keyword('UNIQUE'), optional($._nulls_distinct), $._constraint_columns),
-        seq(keyword('CHECK'), parens($._expression), optional(keywords('NO INHERIT'))),
+        seq(keyword('CHECK'), $._expression_start, ')', optional(keywords('NO INHERIT'))),
         seq(keywords('NOT NULL'), $._name, optional(keywords('NO INHERIT'))),
         seq(keyword('EXCLUDE'), repeat1($._generic_token))
       ),
@@ -438,13 +437,7 @@ export default grammar({
       ),
 
     _index_head: ($) =>
-      seq(
-        $._index_name,
-        keyword('ON'),
-        optional(keyword('ONLY')),
-        field('table', $.qualified_name),
-        optional(seq(keyword('USING'), field('method', $._name)))
-      ),
+      seq($._index_name, keyword('ON'), $._only_table, optional(seq(keyword('USING'), field('method', $._name)))),
 
     _index_name: ($) =>
       seq(
@@ -475,14 +468,7 @@ export default grammar({
         )
       ),
 
-    _view_head: ($) =>
-      seq(
-        $._view_kind,
-        field('name', $.qualified_name),
-        optional($.column_list),
-        optional($._word_tail),
-        keyword('AS')
-      ),
+    _view_head: ($) => seq($._view_kind, field('name', $.qualified_name), optional($.column_list), $._words_as),
 
     _view_kind: ($) =>
       seq(
@@ -509,7 +495,9 @@ export default grammar({
         createHead(),
         choice(keyword('FUNCTION'), keyword('PROCEDURE')),
         field('name', $.qualified_name),
-        parens(commaSep($.parameter)),
+        '(',
+        optional($._parameters),
+        ')',
         repeat(
           choice(
             $.returns_clause,
@@ -531,12 +519,14 @@ export default grammar({
 
     return_statement: ($) => seq(keyword('RETURN'), $._expression),
 
+    _parameters: ($) => commaSep1($.parameter),
+
     returns_clause: ($) =>
       seq(
         keyword('RETURNS'),
         choice(
           prec.right(seq(optional(keyword('SETOF')), $.type_name, optional(alias($._type_reference, '%TYPE')))),
-          seq(keyword('TABLE'), parens(commaSep1($.parameter)))
+          seq(keyword('TABLE'), '(', $._parameters, ')')
         )
       ),
 
@@ -573,7 +563,7 @@ export default grammar({
             $.quoted_identifier,
             $.deferrable_clause,
             seq(keyword('FOR'), optional(keyword('EACH')), choice(keyword('ROW'), keyword('STATEMENT'))),
-            seq(keyword('WHEN'), parens($._expression))
+            seq(keyword('WHEN'), $._expression_start, ')')
           )
         ),
         keyword('EXECUTE'),
@@ -737,13 +727,10 @@ export default grammar({
 
     _delete_head: ($) => seq(optional($.with_clause), keywords('DELETE FROM'), $._target_table),
 
+    _only_table: ($) => seq(optional(keyword('ONLY')), field('table', $.qualified_name)),
+
     _target_table: ($) =>
-      seq(
-        optional(keyword('ONLY')),
-        field('table', $.qualified_name),
-        optional('*'),
-        optional(seq(optional(keyword('AS')), field('alias', $._name)))
-      ),
+      seq($._only_table, optional('*'), optional(seq(optional(keyword('AS')), field('alias', $._name)))),
 
     set_clause: ($) => seq(keyword('SET'), commaSep1($.assignment)),
 
@@ -779,8 +766,7 @@ export default grammar({
     _query: ($) => choice($.select_clause, $.values_clause, $.table_query, $.parenthesized_select, $.compound_query),
 
     // `TABLE t`, short for `SELECT * FROM t`.
-    table_query: ($) =>
-      seq(keyword('TABLE'), optional(keyword('ONLY')), field('table', $.qualified_name), optional('*')),
+    table_query: ($) => seq(keyword('TABLE'), $._only_table, optional('*')),
 
     parenthesized_select: ($) => parens($.select_statement),
 
@@ -896,20 +882,18 @@ export default grammar({
         optional($.tablesample_clause)
       ),
 
+    _row_functions: ($) => commaSep1(seq($.function_call, optional(seq(keyword('AS'), $.column_definition_list)))),
+
     // `ROWS FROM (` is one token, so that a table named rows, even with an alias starting with `from`, still parses.
     rows_from: ($) =>
-      seq(
-        alias(token(seq(keyword('ROWS'), /\s+/, keyword('FROM'), /\s*\(/)), 'ROWS FROM ('),
-        commaSep1(seq($.function_call, optional(seq(keyword('AS'), $.column_definition_list)))),
-        ')'
-      ),
+      seq(alias(token(seq(keyword('ROWS'), /\s+/, keyword('FROM'), /\s*\(/)), 'ROWS FROM ('), $._row_functions, ')'),
 
     tablesample_clause: ($) =>
       seq(
         keyword('TABLESAMPLE'),
         field('method', $.qualified_name),
         $.argument_list,
-        optional(seq(keyword('REPEATABLE'), parens($._expression)))
+        optional(seq(keyword('REPEATABLE'), $._expression_start, ')'))
       ),
 
     table_reference: ($) => seq(optional(keyword('ONLY')), field('name', $.qualified_name), optional('*')),
@@ -1056,6 +1040,8 @@ export default grammar({
 
     _expressions: ($) => commaSep1($._expression),
 
+    _expression_start: ($) => seq('(', $._expression),
+
     _condition: ($) => field('condition', $._expression),
 
     _literal: ($) => choice($.numeric_literal, $.string_literal, $.bit_string_literal, $.boolean_literal, $.null),
@@ -1119,9 +1105,9 @@ export default grammar({
         )
       ),
 
-    parenthesized_expression: ($) => parens($._expression),
+    parenthesized_expression: ($) => seq($._expression_start, ')'),
 
-    row_expression: ($) => seq('(', $._expression, ',', $._expressions, ')'),
+    row_expression: ($) => seq($._expression_start, ',', $._expressions, ')'),
 
     subquery: ($) => parens($.select_statement),
 
@@ -1132,7 +1118,9 @@ export default grammar({
 
     array_expression: ($) => seq(keyword('ARRAY'), choice($.array_elements, $.subquery)),
 
-    array_elements: ($) => seq('[', commaSep(choice($._expression, $.array_elements)), ']'),
+    _array_element: ($) => choice($._expression, $.array_elements),
+
+    array_elements: ($) => seq('[', commaSep($._array_element), ']'),
 
     quantified_expression: ($) =>
       seq(choice(keyword('ANY'), keyword('SOME'), keyword('ALL')), parens(choice($.select_statement, $._expression))),
@@ -1327,6 +1315,8 @@ export default grammar({
     // =========================================================================
 
     // Rules that call themselves on the left take fewer states than `repeat` does.
+    _signed_number: ($) => seq(optional('-'), $.numeric_literal),
+
     type_name: ($) => prec.right($._type),
 
     _type: ($) =>
@@ -1338,7 +1328,7 @@ export default grammar({
           choice(
             seq('.', $._label),
             keyword('VARYING'),
-            parens(commaSep1(choice(seq(optional('-'), $.numeric_literal), $.string_literal, $._name))),
+            parens(commaSep1(choice($._signed_number, $.string_literal, $._name))),
             $.time_zone_suffix,
             $.interval_fields,
             seq('[', optional($.numeric_literal), ']'),
