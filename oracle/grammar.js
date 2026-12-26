@@ -422,7 +422,7 @@ export default grammar({
 
     all_columns: ($) => seq($._dotted_name, '.', '*'),
 
-    into_clause: ($) => seq(optional(keywords('BULK COLLECT')), keyword('INTO'), commaSep1($._expression)),
+    into_clause: ($) => seq(optional(keywords('BULK COLLECT')), keyword('INTO'), $._expressions),
 
     from_clause: ($) => seq(keyword('FROM'), commaSep1($._table_expression)),
 
@@ -667,10 +667,10 @@ export default grammar({
     returning_clause: ($) =>
       seq(
         choice(keyword('RETURN'), keyword('RETURNING')),
-        commaSep1($._expression),
+        $._expressions,
         optional(keywords('BULK COLLECT')),
         keyword('INTO'),
-        commaSep1($._expression)
+        $._expressions
       ),
 
     merge_statement: ($) =>
@@ -1385,6 +1385,8 @@ export default grammar({
         $.collate_expression
       ),
 
+    _expressions: ($) => commaSep1($._expression),
+
     _primary: ($) =>
       choice(
         $.column_reference,
@@ -1558,7 +1560,7 @@ export default grammar({
 
     subquery: ($) => parens($.select_statement),
 
-    parenthesized_expression: ($) => parens(commaSep1($._expression)),
+    parenthesized_expression: ($) => parens($._expressions),
 
     case_expression: ($) =>
       seq(
@@ -1671,8 +1673,7 @@ export default grammar({
         ')'
       ),
 
-    _window_head: ($) =>
-      seq('(', optional(seq(keywords('PARTITION BY'), commaSep1($._expression))), optional($.order_by_clause)),
+    _window_head: ($) => seq('(', optional(seq(keywords('PARTITION BY'), $._expressions)), optional($.order_by_clause)),
 
     // `DATE '...'` and `TIMESTAMP '...'`.
     typed_literal: ($) => prec(1, seq(field('type', $.identifier), $.string_literal)),

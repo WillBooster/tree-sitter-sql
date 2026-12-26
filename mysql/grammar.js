@@ -1059,7 +1059,7 @@ export default grammar({
         $.frame_clause
       ),
 
-    partition_by_clause: ($) => seq(keywords('PARTITION BY'), commaSep1($._expression)),
+    partition_by_clause: ($) => seq(keywords('PARTITION BY'), $._expressions),
 
     frame_clause: ($) =>
       seq(
@@ -1098,6 +1098,8 @@ export default grammar({
         $.collate_expression
       ),
 
+    _expressions: ($) => commaSep1($._expression),
+
     _literal: ($) => choice($.numeric_literal, $.string_literal, $.typed_literal, $.boolean_literal, $.null),
 
     null: () => keyword('NULL'),
@@ -1115,7 +1117,7 @@ export default grammar({
 
     parenthesized_expression: ($) => seq('(', $._expression, ')'),
 
-    row_expression: ($) => seq('(', $._expression, ',', commaSep1($._expression), ')'),
+    row_expression: ($) => seq('(', $._expression, ',', $._expressions, ')'),
 
     subquery: ($) => prec(1, seq('(', $.select_statement, ')')),
 

@@ -598,7 +598,7 @@ export default grammar({
 
     values_clause: ($) => seq(keyword('VALUES'), commaSep1($.row)),
 
-    row: ($) => seq('(', commaSep1($._expression), ')'),
+    row: ($) => seq('(', $._expressions, ')'),
 
     select_core: ($) =>
       seq(
@@ -671,14 +671,13 @@ export default grammar({
         )
       ),
 
-    join_constraint: ($) =>
-      choice(seq(keyword('ON'), field('condition', $._expression)), seq(keyword('USING'), $.column_list)),
+    join_constraint: ($) => choice(seq(keyword('ON'), $._condition), seq(keyword('USING'), $.column_list)),
 
-    where_clause: ($) => seq(keyword('WHERE'), field('condition', $._expression)),
+    where_clause: ($) => seq(keyword('WHERE'), $._condition),
 
-    group_by_clause: ($) => seq(keywords('GROUP BY'), commaSep1($._expression)),
+    group_by_clause: ($) => seq(keywords('GROUP BY'), $._expressions),
 
-    having_clause: ($) => seq(keyword('HAVING'), field('condition', $._expression)),
+    having_clause: ($) => seq(keyword('HAVING'), $._condition),
 
     window_clause: ($) => seq(keyword('WINDOW'), commaSep1($.named_window)),
 
@@ -694,7 +693,7 @@ export default grammar({
         $.frame_clause
       ),
 
-    partition_by_clause: ($) => seq(keywords('PARTITION BY'), commaSep1($._expression)),
+    partition_by_clause: ($) => seq(keywords('PARTITION BY'), $._expressions),
 
     frame_clause: ($) =>
       seq(
@@ -761,6 +760,10 @@ export default grammar({
         $.null_test_expression
       ),
 
+    _expressions: ($) => commaSep1($._expression),
+
+    _condition: ($) => field('condition', $._expression),
+
     _term: ($) => choice($.null, $.numeric_literal, $.string_literal, $.blob_literal, $.current_time),
 
     null: () => keyword('NULL'),
@@ -776,7 +779,7 @@ export default grammar({
 
     parenthesized_expression: ($) => seq('(', $._expression, ')'),
 
-    row_value: ($) => seq('(', $._expression, ',', commaSep1($._expression), ')'),
+    row_value: ($) => seq('(', $._expression, ',', $._expressions, ')'),
 
     subquery: ($) => seq('(', $.select_statement, ')'),
 
@@ -793,7 +796,7 @@ export default grammar({
       ),
 
     _arguments: ($) =>
-      seq(optional(choice(keyword('DISTINCT'), keyword('ALL'))), commaSep1($._expression), optional($.order_by_clause)),
+      seq(optional(choice(keyword('DISTINCT'), keyword('ALL'))), $._expressions, optional($.order_by_clause)),
 
     filter_clause: ($) => seq(keyword('FILTER'), '(', $.where_clause, ')'),
 
@@ -898,21 +901,23 @@ export default grammar({
         PREC.EQUALITY,
         seq(
           field('value', $._expression),
-          optional(keyword('NOT')),
-          keyword('BETWEEN'),
+          $._between_operator,
           field('low', $._expression),
           keyword('AND'),
           field('high', $._expression)
         )
       ),
 
+    _in_operator: () => seq(optional(keyword('NOT')), keyword('IN')),
+
+    _between_operator: () => seq(optional(keyword('NOT')), keyword('BETWEEN')),
+
     in_expression: ($) =>
       prec.left(
         PREC.EQUALITY,
         seq(
           field('value', $._expression),
-          optional(keyword('NOT')),
-          keyword('IN'),
+          $._in_operator,
           choice(
             seq('(', choice($.select_statement, commaSep($._expression)), ')'),
             seq(field('table', $.qualified_name), optional(seq('(', commaSep($._expression), ')')))
