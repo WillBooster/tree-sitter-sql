@@ -1525,6 +1525,8 @@ SQL*Plus commands of install scripts
 ================================================================================
 
 Rem It's a remark; not a statement
+Rem ---------------
+
 prompt Creating "it's" ...
 WHENEVER SQLERROR EXIT SQL.SQLCODE
 define owner = &1
@@ -1547,6 +1549,7 @@ spool off
 --------------------------------------------------------------------------------
 
 (source_file
+  (sqlplus_command)
   (sqlplus_command)
   (sqlplus_command)
   (sqlplus_command)

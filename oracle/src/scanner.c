@@ -332,7 +332,8 @@ static void skip_sqlplus_command_rest(TSLexer *lexer) {
   while (!at_eof(lexer) && (lexer->lookahead != '\n' || continued)) {
     int32_t c = lexer->lookahead;
     advance(lexer);
-    if (c == ' ' || c == '\t' || c == '\r' || c == '\n') continue;
+    if (c == '\n') continued = false;
+    if (is_space(c)) continue;
     continued = c == '-';
     lexer->mark_end(lexer);
   }
