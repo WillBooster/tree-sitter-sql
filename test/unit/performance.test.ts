@@ -49,6 +49,7 @@ const DialectSuites: Record<string, DialectChecks> = {
     ],
     cpuTimeCases: [
       ['unfinished CREATE TABLE with line comments', (count) => `CREATE TABLE t (${'a--x\n'.repeat(count)}`, 500, 5000],
+      ['statements without terminators on one line', (count) => 'SELECT a FROM t '.repeat(count), 500, 5000],
     ],
   },
   postgresql: {
