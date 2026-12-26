@@ -135,7 +135,8 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
     // written as such a rule parses to the same tree, and walking it takes quadratic time.
     test('yields a tree of a long list that is walked in linear time', { timeout: 60_000 }, () => {
       const [small, large] = [1000, 10_000].map((count) => {
-        const tree = parser.parse(`SELECT ${'a, '.repeat(count)}a FROM t WHERE a IN (${'1, '.repeat(count)}1);`);
+        const names = `${'a, '.repeat(count)}a`;
+        const tree = parser.parse(`SELECT ${names}, sum(a) OVER (PARTITION BY ${names}) FROM t WHERE a IN (${names});`);
         if (!tree) throw new Error('The parser returned no tree');
         expect(tree.rootNode.hasError).toBe(false);
         return tree;
