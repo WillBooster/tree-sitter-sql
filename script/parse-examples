@@ -99,7 +99,7 @@ clone tapigen https://github.com/OraMUC/table-api-generator e022500132268a4d2c0b
 clone flowsforapex https://github.com/flowsforapex/apex-flowsforapex ea5d7bb918bee63d32c4d8fa7f023494d4a4f465 \
   '/src/plsql/' # MIT
 clone db-sample-schemas https://github.com/oracle-samples/db-sample-schemas 6660bad68c07bd143430ace58565b3f727e17263 \
-  '/*/*.sql' '!/order_entry/oe_p_*.sql' # MIT
+  '/*/*.sql' # MIT
 clone atuin https://github.com/atuinsh/atuin 5920ee6a57e5d655c5920ac14cbc36c11a2fa3b2 \
   '/crates/atuin-client/migrations/*.sql' '/crates/atuin-client/record-migrations/*.sql' # MIT
 clone navidrome https://github.com/navidrome/navidrome da467493ff585e04418fa999ab19433112f133f5 \
