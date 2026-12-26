@@ -1481,3 +1481,35 @@ CREATE TEMPORARY TABLE t ENGINE=MEMORY AS SELECT 1;
       (select_core
         (result_column
           (numeric_literal))))))
+
+================================================================================
+ALTER TABLE adding a parenthesized list of columns and constraints
+:language(mysql)
+================================================================================
+
+ALTER TABLE t ADD (a INT, CONSTRAINT c FOREIGN KEY (a) REFERENCES u (a), INDEX (a));
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (alter_table_statement
+    (qualified_name
+      (identifier))
+    (alter_action
+      (column_definition
+        (identifier)
+        (data_type
+          (identifier)))
+      (table_constraint
+        (identifier)
+        (column_list
+          (identifier))
+        (references_clause
+          (qualified_name
+            (identifier))
+          (column_list
+            (identifier))))
+      (table_constraint
+        (key_part_list
+          (key_part
+            (identifier)))))))

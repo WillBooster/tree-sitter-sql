@@ -1475,11 +1475,10 @@ SELECT 1 FROM dual
             (identifier)))))))
 
 ================================================================================
-SQL*Plus SHOW and SET commands on lines of their own
+SQL*Plus SHOW and SET commands on lines of their own, the first after a byte order mark
 :language(oracle)
 ================================================================================
-
-set define off
+﻿set define off
 CREATE PROCEDURE p AS
 BEGIN
   NULL;
@@ -1519,6 +1518,80 @@ SELECT 1 FROM dual; set x = 1;
   (generic_statement
     (identifier)
     (numeric_literal)))
+
+================================================================================
+SQL*Plus commands of install scripts
+:language(oracle)
+================================================================================
+
+Rem It's a remark; not a statement
+Rem ---------------
+
+prompt Creating "it's" ...
+WHENEVER SQLERROR EXIT SQL.SQLCODE
+define owner = &1
+COL name FOR a30
+@@tables.sql
+@ install/views
+! rm params.tmp
+$ del params.tmp
+CREATE TABLE t (a NUMBER)
+/
+exec dbms_stats.gather_table_stats(user, 'T');
+DESCRIBE t
+COMMENT ON TABLE t IS 'x';
+.
+COMMIT;
+SELECT a prompt FROM t
+WHERE a = 1
+/
+spool off
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (sqlplus_command)
+  (sqlplus_command)
+  (sqlplus_command)
+  (sqlplus_command)
+  (sqlplus_command)
+  (sqlplus_command)
+  (sqlplus_command)
+  (sqlplus_command)
+  (sqlplus_command)
+  (sqlplus_command)
+  (create_table_statement
+    (object_name
+      (identifier))
+    (table_element_list
+      (column_definition
+        (identifier)
+        (type_name
+          (identifier)))))
+  (sqlplus_command)
+  (sqlplus_command)
+  (comment_statement
+    (object_name
+      (identifier))
+    (string_literal))
+  (sqlplus_command)
+  (generic_statement)
+  (select_statement
+    (select_core
+      (select_item
+        (column_reference
+          (identifier))
+        (identifier))
+      (from_clause
+        (table_reference
+          (object_name
+            (identifier))))
+      (where_clause
+        (binary_expression
+          (column_reference
+            (identifier))
+          (numeric_literal)))))
+  (sqlplus_command))
 
 ================================================================================
 Generalized invocation, PRAGMA INLINE, and directives in a heading and a group

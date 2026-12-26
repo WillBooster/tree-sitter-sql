@@ -360,7 +360,7 @@ export default grammar({
       seq(
         keyword('REFERENCES'),
         field('table', $.qualified_name),
-        optional($.column_list),
+        optional(alias($._key_column_list, $.column_list)),
         repeat(choice($.referential_action, seq(keyword('MATCH'), choice(keyword('FULL'), $._name))))
       ),
 
@@ -400,7 +400,10 @@ export default grammar({
       ),
 
     _constraint_columns: ($) =>
-      choice(seq($.column_list, optional($._index_parameters)), seq(keywords('USING INDEX'), $._name)),
+      choice(
+        seq(alias($._key_column_list, $.column_list), optional($._index_parameters)),
+        seq(keywords('USING INDEX'), $._name)
+      ),
 
     _index_parameters: ($) =>
       repeat1(
@@ -413,9 +416,18 @@ export default grammar({
 
     _nulls_distinct: () => seq(keyword('NULLS'), optional(keyword('NOT')), keyword('DISTINCT')),
 
-    foreign_key_constraint: ($) => seq(keywords('FOREIGN KEY'), $.column_list, $.references_clause),
+    foreign_key_constraint: ($) =>
+      seq(keywords('FOREIGN KEY'), alias($._key_column_list, $.column_list), $.references_clause),
 
     column_list: ($) => parens($._names),
+
+    _key_column_list: ($) => parens($._key_columns),
+
+    _key_columns: ($) =>
+      choice($._key_column, seq($._key_columns, ',', $._key_column), seq($._key_columns, keywords('WITHOUT OVERLAPS'))),
+
+    // PERIOD is not reserved, so a column may have that name.
+    _key_column: ($) => choice($._name, seq(keyword('PERIOD'), $._name), alias(keyword('PERIOD'), $.identifier)),
 
     // VALUES is not reserved, so a column may be named values, even first in an INSERT column list, where VALUES would
     // otherwise start a parenthesized source query.
