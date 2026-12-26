@@ -414,7 +414,7 @@ export default grammar({
           optional(
             choice(
               seq(optional(keyword('AS')), field('alias', $._name)),
-              field('alias', alias(keyword('LOG'), $.identifier))
+              field('alias', alias(choice(keyword('LOG'), keyword('OFFSET')), $.identifier))
             )
           )
         )
@@ -435,7 +435,7 @@ export default grammar({
         $.table_reference,
         seq(optional(keyword('LATERAL')), $.subquery, optional($._source_alias)),
         seq(alias(choice($._table_call, $._parenthesized_table_call), $.function_call), optional($._source_alias)),
-        parens($.join),
+        parens(choice($.join, $.table_reference)),
         $.pivot_table
       ),
 

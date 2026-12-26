@@ -1510,8 +1510,13 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "column_list"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_key_column_list"
+              },
+              "named": true,
+              "value": "column_list"
             },
             {
               "type": "BLANK"
@@ -1916,8 +1921,13 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "column_list"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_key_column_list"
+              },
+              "named": true,
+              "value": "column_list"
             },
             {
               "type": "CHOICE",
@@ -2064,8 +2074,13 @@
           ]
         },
         {
-          "type": "SYMBOL",
-          "name": "column_list"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_key_column_list"
+          },
+          "named": true,
+          "value": "column_list"
         },
         {
           "type": "SYMBOL",
@@ -2108,6 +2123,102 @@
         {
           "type": "STRING",
           "value": ")"
+        }
+      ]
+    },
+    "_key_column_list": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_key_columns"
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "_key_columns": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_key_column"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_key_columns"
+            },
+            {
+              "type": "STRING",
+              "value": ","
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_key_column"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_key_columns"
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "WITHOUT"
+                },
+                {
+                  "type": "STRING",
+                  "value": "OVERLAPS"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_key_column": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_name"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "PERIOD"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_name"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "PERIOD"
+          },
+          "named": true,
+          "value": "identifier"
         }
       ]
     },

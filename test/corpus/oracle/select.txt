@@ -876,3 +876,42 @@ SELECT m.id FROM (pkg.match_paths(a, b)) m;
               (column_reference
                 (identifier)))))
         (identifier)))))
+
+================================================================================
+OFFSET as a column alias, and a parenthesized table
+:language(oracle)
+================================================================================
+
+SELECT a * 8 offset, b offset FROM (t) JOIN (&1) ON a = b
+OFFSET 5 ROWS;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (select_statement
+    (select_core
+      (select_item
+        (binary_expression
+          (column_reference
+            (identifier))
+          (numeric_literal))
+        (identifier))
+      (select_item
+        (column_reference
+          (identifier))
+        (identifier))
+      (from_clause
+        (join
+          (table_reference
+            (object_name
+              (identifier)))
+          (table_reference
+            (object_name
+              (identifier)))
+          (binary_expression
+            (column_reference
+              (identifier))
+            (column_reference
+              (identifier))))))
+    (offset_clause
+      (numeric_literal))))
