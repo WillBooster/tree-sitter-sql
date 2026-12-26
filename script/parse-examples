@@ -100,6 +100,12 @@ clone flowsforapex https://github.com/flowsforapex/apex-flowsforapex ea5d7bb918b
   '/src/plsql/' # MIT
 clone db-sample-schemas https://github.com/oracle-samples/db-sample-schemas 6660bad68c07bd143430ace58565b3f727e17263 \
   '/*/*.sql' # MIT
+clone tpt-oracle https://github.com/tanelpoder/tpt-oracle 6f41daa3e020582b29c1e3977b70db8d50026d83 \
+  '/exadata/exadisktopo2.sql' '/lastchanged.sql' '/measure_io.sql' '/mysx.sql' # Apache-2.0
+clone ranger https://github.com/apache/ranger ce74c75afec2eff1a748d25eea3ed877942e8812 \
+  '/security-admin/db/mysql/init/schema_mysql.sql' # Apache-2.0
+clone pagila https://github.com/devrimgunduz/pagila 5319fe9ed304a4e69889d55a05ce6f8d93bc8432 \
+  '/pagila-temporal-setup.sql' # PostgreSQL
 clone atuin https://github.com/atuinsh/atuin 5920ee6a57e5d655c5920ac14cbc36c11a2fa3b2 \
   '/crates/atuin-client/migrations/*.sql' '/crates/atuin-client/record-migrations/*.sql' # MIT
 clone navidrome https://github.com/navidrome/navidrome da467493ff585e04418fa999ab19433112f133f5 \
@@ -168,21 +174,21 @@ parse sqlite examples/anki examples/northwind examples/synapse examples/chinook 
   \( ! -path 'examples/spring-batch/*' -o -name '*sqlite*.sql' \)
 
 parse postgresql examples/synapse examples/quartz examples/spring-batch examples/coder examples/supabase-postgres \
-  examples/ohdsi-vocabulary \( -name '*.sql' -o -name '*.sql.postgres' \) \
+  examples/ohdsi-vocabulary examples/pagila \( -name '*.sql' -o -name '*.sql.postgres' \) \
   \( ! -path 'examples/quartz/*' -o -name '*postgres*.sql' \) \
   \( ! -path 'examples/spring-batch/*' -o -name '*postgresql*.sql' \)
 
 parse mysql examples/chinook examples/quartz examples/spring-batch examples/mysql-sys examples/bhima examples/echoctf \
-  examples/openemr -name '*.sql' \
+  examples/openemr examples/ranger -name '*.sql' \
   \( ! -path 'examples/chinook/*' -o -name 'Chinook_MySql*.sql' \) \
   \( ! -path 'examples/quartz/*' -o -name '*mysql*.sql' \) \
   \( ! -path 'examples/spring-batch/*' -o -name '*mysql*.sql' \)
 
 parse oracle examples/camunda examples/flowable examples/quartz examples/spring-batch examples/utplsql examples/logger \
   examples/method5 examples/pljson examples/oraclebase examples/pit examples/tapigen \
-  examples/flowsforapex examples/db-sample-schemas \( -name '*oracle*.sql' \
+  examples/flowsforapex examples/db-sample-schemas examples/tpt-oracle \( -name '*oracle*.sql' \
   -o \( -path 'examples/pljson/*' -o -path 'examples/utplsql/*' -o -path 'examples/logger/*' -o -path 'examples/method5/*' \
-  -o -path 'examples/db-sample-schemas/*' \) -name '*.sql' -o -path 'examples/oraclebase/*' -name '*.pk?' \
+  -o -path 'examples/db-sample-schemas/*' -o -path 'examples/tpt-oracle/*' \) -name '*.sql' -o -path 'examples/oraclebase/*' -name '*.pk?' \
   -o -path 'examples/pit/*' \( -name '*.pk?' -o -name '*.tp?' \) -o -path 'examples/tapigen/*' -name '*.pk?' \
   -o -path 'examples/flowsforapex/*' -name '*.pk?' \
   -o -path 'examples/utplsql/*' \( -name '*.pks' -o -name '*.pkb' -o -name '*.tps' -o -name '*.tpb' \) \

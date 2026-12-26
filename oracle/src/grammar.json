@@ -1304,8 +1304,17 @@
                       "content": {
                         "type": "ALIAS",
                         "content": {
-                          "type": "STRING",
-                          "value": "LOG"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "LOG"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "OFFSET"
+                            }
+                          ]
                         },
                         "named": true,
                         "value": "identifier"
@@ -1549,8 +1558,17 @@
               "value": "("
             },
             {
-              "type": "SYMBOL",
-              "name": "join"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "join"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "table_reference"
+                }
+              ]
             },
             {
               "type": "STRING",

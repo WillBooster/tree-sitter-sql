@@ -689,7 +689,7 @@ export default grammar({
         seq(
           keyword('ADD'),
           optional(keyword('COLUMN')),
-          choice(seq($.column_definition, optional($._column_position)), seq('(', commaSep1($.column_definition), ')'))
+          choice(seq($.column_definition, optional($._column_position)), seq('(', commaSep1($._table_element), ')'))
         ),
         seq(keyword('ADD'), $.table_constraint),
         seq(keyword('MODIFY'), optional(keyword('COLUMN')), $.column_definition, optional($._column_position)),

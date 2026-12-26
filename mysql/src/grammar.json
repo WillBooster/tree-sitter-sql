@@ -4633,7 +4633,7 @@
                       "members": [
                         {
                           "type": "SYMBOL",
-                          "name": "column_definition"
+                          "name": "_table_element"
                         },
                         {
                           "type": "REPEAT",
@@ -4646,7 +4646,7 @@
                               },
                               {
                                 "type": "SYMBOL",
-                                "name": "column_definition"
+                                "name": "_table_element"
                               }
                             ]
                           }
