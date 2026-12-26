@@ -126,7 +126,8 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
     });
 
     // A hidden left-recursive list walks quadratically on the oldest supported runtime, even when newer
-    // runtimes handle it in linear time. Equal item counts prevent a cache advantage for the short lists.
+    // runtimes handle it in linear time. Matching item counts limits cache effects. A linear walk costs
+    // about 1× and can approach 2× under load. Even one quadratic PARTITION BY list costs over 8×.
     test(
       'walks long lists in linear time on the oldest supported runtime',
       { timeout: 60_000 },
@@ -148,7 +149,7 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
             () => walk(shortLists),
             () => walk(longLists)
           )
-        ).toBeLessThan(1.8);
+        ).toBeLessThan(3);
       }
     );
 
