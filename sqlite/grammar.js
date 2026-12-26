@@ -126,7 +126,7 @@ export default grammar({
   supertypes: ($) => [$._statement],
 
   // Copied into the rules that use them, which takes fewer states than sharing them.
-  inline: ($) => [$._name, $._identifier],
+  inline: ($) => [$._name, $._identifier, $._case_branches],
 
   conflicts: ($) => [
     // `OVER`, `FILTER`, and `WINDOW` are keywords only when the tokens after them make them one (`analyzeOverKeyword`
@@ -214,8 +214,9 @@ export default grammar({
         )
       ),
 
-    _create_table_head: ($) =>
-      seq(keyword('CREATE'), optional($.temporary), keyword('TABLE'), optional($.if_not_exists)),
+    _create_table_head: ($) => seq($._create, keyword('TABLE'), optional($.if_not_exists)),
+
+    _create: ($) => seq(keyword('CREATE'), optional($.temporary)),
 
     temporary: () => choice(keyword('TEMP'), keyword('TEMPORARY')),
 
@@ -380,8 +381,7 @@ export default grammar({
     _module_argument_group: ($) =>
       seq('(', repeat(choice($._module_argument_token, ',', $._module_argument_group)), ')'),
 
-    create_view_statement: ($) =>
-      seq(keyword('CREATE'), optional($.temporary), keyword('VIEW'), $._new_name, $._columns_as, $.select_statement),
+    create_view_statement: ($) => seq($._create, keyword('VIEW'), $._new_name, $._columns_as, $.select_statement),
 
     _columns_as: ($) => seq(optional($.column_list), keyword('AS')),
 
@@ -412,8 +412,7 @@ export default grammar({
 
     _trigger_head: ($) =>
       seq(
-        keyword('CREATE'),
-        optional($.temporary),
+        $._create,
         keyword('TRIGGER'),
         $._new_name,
         optional(choice(keyword('BEFORE'), keyword('AFTER'), keywords('INSTEAD OF')))
@@ -641,7 +640,7 @@ export default grammar({
 
     table: ($) => seq(field('name', $.qualified_name), optional($._alias), optional($.indexed_clause)),
 
-    table_function: ($) => seq(field('name', $.qualified_name), '(', optional($._expressions), ')', optional($._alias)),
+    table_function: ($) => seq(field('name', $.qualified_name), $._values_start, ')', optional($._alias)),
 
     subquery_table: ($) => seq('(', $.select_statement, ')', optional($._alias)),
 
@@ -761,6 +760,8 @@ export default grammar({
       ),
 
     _expressions: ($) => commaSep1($._expression),
+
+    _values_start: ($) => seq('(', optional($._expressions)),
 
     _condition: ($) => field('condition', $._expression),
 
@@ -919,7 +920,7 @@ export default grammar({
           $._in_operator,
           choice(
             seq('(', choice($.select_statement, optional($._expressions)), ')'),
-            seq(field('table', $.qualified_name), optional(seq('(', optional($._expressions), ')')))
+            seq(field('table', $.qualified_name), optional(seq($._values_start, ')')))
           )
         )
       ),
