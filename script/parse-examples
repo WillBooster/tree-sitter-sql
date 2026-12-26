@@ -98,6 +98,8 @@ clone pit https://github.com/j-sieben/PIT 3713c09e0140b31095c2d50130ae2324157839
 clone tapigen https://github.com/OraMUC/table-api-generator e022500132268a4d2c0b358d1bac70b9a473a041 '/src/*.pk?' # MIT
 clone flowsforapex https://github.com/flowsforapex/apex-flowsforapex ea5d7bb918bee63d32c4d8fa7f023494d4a4f465 \
   '/src/plsql/' # MIT
+clone db-sample-schemas https://github.com/oracle-samples/db-sample-schemas 6660bad68c07bd143430ace58565b3f727e17263 \
+  '/*/*.sql' # MIT
 clone atuin https://github.com/atuinsh/atuin 5920ee6a57e5d655c5920ac14cbc36c11a2fa3b2 \
   '/crates/atuin-client/migrations/*.sql' '/crates/atuin-client/record-migrations/*.sql' # MIT
 clone navidrome https://github.com/navidrome/navidrome da467493ff585e04418fa999ab19433112f133f5 \
@@ -176,15 +178,13 @@ parse mysql examples/chinook examples/quartz examples/spring-batch examples/mysq
   \( ! -path 'examples/quartz/*' -o -name '*mysql*.sql' \) \
   \( ! -path 'examples/spring-batch/*' -o -name '*mysql*.sql' \)
 
-# utPLSQL, Logger, and Method5 install their units with SQL*Plus scripts, which are not parsed; Method5's examples are
-# queries and jobs run by its users.
 parse oracle examples/camunda examples/flowable examples/quartz examples/spring-batch examples/utplsql examples/logger \
   examples/method5 examples/pljson examples/oraclebase examples/pit examples/tapigen \
-  examples/flowsforapex \( -name '*oracle*.sql' \
-  -o -path 'examples/pljson/*' -name '*.sql' -o -path 'examples/oraclebase/*' -name '*.pk?' \
+  examples/flowsforapex examples/db-sample-schemas \( -name '*oracle*.sql' \
+  -o \( -path 'examples/pljson/*' -o -path 'examples/utplsql/*' -o -path 'examples/logger/*' -o -path 'examples/method5/*' \
+  -o -path 'examples/db-sample-schemas/*' \) -name '*.sql' -o -path 'examples/oraclebase/*' -name '*.pk?' \
   -o -path 'examples/pit/*' \( -name '*.pk?' -o -name '*.tp?' \) -o -path 'examples/tapigen/*' -name '*.pk?' \
   -o -path 'examples/flowsforapex/*' -name '*.pk?' \
   -o -path 'examples/utplsql/*' \( -name '*.pks' -o -name '*.pkb' -o -name '*.tps' -o -name '*.tpb' \) \
-  -o -path 'examples/logger/source/*/*' ! -path '*/install/*' ! -path '*/scripts/*' \( -name '*.sql' -o -name '*.pk?' \) \
-  -o -path 'examples/method5/*' ! -path '*/tests/*' \( -name '*.pck' -o -name '*.plsql' -o -name '*.tp?' -o -name '*.spc' -o -name '*.bdy' \
-  -o -path 'examples/method5/examples/*.sql' \) \)
+  -o -path 'examples/logger/*' -name '*.pk?' \
+  -o -path 'examples/method5/*' ! -path '*/tests/*' \( -name '*.pck' -o -name '*.plsql' -o -name '*.tp?' -o -name '*.spc' -o -name '*.bdy' \) \)

@@ -1,3 +1,4 @@
+// code-gauge-allow ncss -- the tokens of one external scanner share its lookahead helpers
 #include "tree_sitter/parser.h"
 
 #include <stdbool.h>
@@ -331,24 +332,51 @@ static void skip_sqlplus_command_rest(TSLexer *lexer) {
   while (!at_eof(lexer) && (lexer->lookahead != '\n' || continued)) {
     int32_t c = lexer->lookahead;
     advance(lexer);
-    if (c == ' ' || c == '\t' || c == '\r' || c == '\n') continue;
+    if (c == '\n') continued = false;
+    if (is_space(c)) continue;
     continued = c == '-';
     lexer->mark_end(lexer);
   }
 }
 
-// A SQL*Plus SHOW or SET command.
-static bool scan_sqlplus_command(TSLexer *lexer) {
+// The commands of SQL*Plus, and LOAD of SQLcl, that scripts use, each with the letters that its abbreviations may omit in
+// upper case.
+static const char SQLPLUS_COMMANDS[] =
+  "accEPT archive attrIBUTE breAK btiTLE clEAR colUMN compUTE connECT copy defINE descRIBE discONNECT edIT execUTE exit "
+  "get help hoST lIST load oradebug passwORD pauSE priNT proMPT quit recover remARK repfOOTER rephEADER rUN savE set "
+  "shoW shutdown spoOL staRT startup store timiNG ttiTLE undefINE varIABLE whenever xquery";
+
+static bool is_sqlplus_command(const char *word) {
+  const char *command = SQLPLUS_COMMANDS;
+  while (*command) {
+    const char *rest = word;
+    while (*rest && *rest == (*command | 0x20)) rest++, command++;
+    if (!*rest && *command < 'a') return true;
+    while (*command && *command++ != ' ') continue;
+  }
+  return false;
+}
+
+// `@` runs a script, `!` and `$` run a command of the operating system, and `.` alone on its line ends the SQL buffer.
+static bool is_sqlplus_symbol(int32_t c) { return c == '@' || c == '!' || c == '$' || c == '.'; }
+
+// Reads the name of a command, and of the option that SET changes, unless they start a SQL statement.
+static bool read_sqlplus_command_name(TSLexer *lexer) {
   char word[16];
-  if (!read_word(lexer, word)) return false;
+  if (!read_word(lexer, word) || !is_sqlplus_command(word)) return false;
   lexer->mark_end(lexer);
-  if (strcmp(word, "set") == 0) {
-    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') advance(lexer);
-    if (read_word(lexer, word)) {
-      if (is_sql_set_word(word)) return false;
-      lexer->mark_end(lexer);
-    }
-  } else if (strcmp(word, "show") != 0 && strcmp(word, "sho") != 0) {
+  if (strcmp(word, "set") != 0) return true;
+  while (lexer->lookahead == ' ' || lexer->lookahead == '\t') advance(lexer);
+  if (!read_word(lexer, word)) return true;
+  lexer->mark_end(lexer);
+  return !is_sql_set_word(word);
+}
+
+static bool scan_sqlplus_command(TSLexer *lexer) {
+  if (is_sqlplus_symbol(lexer->lookahead)) {
+    advance(lexer);
+    lexer->mark_end(lexer);
+  } else if (!read_sqlplus_command_name(lexer)) {
     return false;
   }
   skip_sqlplus_command_rest(lexer);
@@ -482,7 +510,8 @@ bool tree_sitter_oracle_external_scanner_scan(void *payload, TSLexer *lexer, con
   if (line_start && lexer->lookahead == '/' && valid_symbols[SLASH_LINE] && !valid_symbols[ERROR_SENTINEL]) {
     return scan_slash_line(lexer, valid_symbols);
   }
-  if (line_start && (lexer->lookahead | 0x20) == 's' && valid_symbols[SQLPLUS_COMMAND] && !valid_symbols[ERROR_SENTINEL]) {
+  if (line_start && valid_symbols[SQLPLUS_COMMAND] && !valid_symbols[ERROR_SENTINEL] &&
+      (is_identifier_start(lexer->lookahead) || is_sqlplus_symbol(lexer->lookahead))) {
     return scan_sqlplus_command(lexer);
   }
   if (lexer->lookahead == '(' && valid_symbols[GENERALIZED_INVOCATION_START] && !valid_symbols[ERROR_SENTINEL]) {
