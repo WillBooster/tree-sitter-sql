@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { Language, Parser, type Tree, type TreeCursor } from '@willbooster/web-tree-sitter';
+import { Language, Parser } from '@willbooster/web-tree-sitter';
+import { Language as PeerLanguage, Parser as PeerParser, type Tree, type TreeCursor } from 'sql-peer-runtime';
 import { describe, expect, test } from 'vitest';
 
 const Root = path.join(import.meta.dirname, '../..');
@@ -90,6 +91,7 @@ const DialectSuites: Record<string, DialectChecks> = {
 };
 
 await Parser.init();
+await PeerParser.init();
 
 for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Object.entries(DialectSuites)) {
   const wasmPath = path.join(Root, `tree-sitter-${grammar}.wasm`);
@@ -123,29 +125,32 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
       expectLinearParse(parser, errorLine.repeat(2000), errorLine.repeat(20_000));
     });
 
-    // Keep the working sets comparable. Walking one short statement repeatedly can fit in cache and make a
-    // linear walk look superlinear. A quadratic walk within each statement would still cost ten times as much.
-    test('yields a tree of a long list that is walked in linear time', { timeout: 60_000 }, () => {
-      const [shortLists, longLists] = [10, 1].map((statements) => {
-        const names = `${'a, '.repeat(10_000 / statements - 1)}a`;
-        const query = `SELECT ${names}, sum(a) OVER (PARTITION BY ${names}) FROM t WHERE a IN (${names});`;
-        const tree = parser.parse(query.repeat(statements));
-        if (!tree) throw new Error('The parser returned no tree');
-        expect(tree.rootNode.hasError).toBe(false);
-        return tree;
-      }) as [Tree, Tree];
-      try {
+    // A hidden left-recursive list walks quadratically on the oldest supported runtime, even when newer
+    // runtimes handle it in linear time. Equal item counts prevent a cache advantage for the short lists.
+    test(
+      'walks long lists in linear time on the oldest supported runtime',
+      { timeout: 60_000 },
+      async ({ onTestFinished }) => {
+        const peerParser = new PeerParser();
+        onTestFinished(() => peerParser.delete());
+        peerParser.setLanguage(await PeerLanguage.load(wasmPath));
+        const [shortLists, longLists] = [10, 1].map((statements) => {
+          const names = `${'a, '.repeat(10_000 / statements - 1)}a`;
+          const query = `SELECT ${names}, sum(a) OVER (PARTITION BY ${names}) FROM t WHERE a IN (${names});`;
+          const tree = peerParser.parse(query.repeat(statements));
+          if (!tree) throw new Error('The parser returned no tree');
+          onTestFinished(() => tree.delete());
+          expect(tree.rootNode.hasError).toBe(false);
+          return tree;
+        }) as [Tree, Tree];
         expect(
           cpuTimeRatio(
             () => walk(shortLists),
             () => walk(longLists)
           )
         ).toBeLessThan(1.8);
-      } finally {
-        shortLists.delete();
-        longLists.delete();
       }
-    });
+    );
 
     if (cpuTimeCases.length > 0) {
       test.each(cpuTimeCases)(

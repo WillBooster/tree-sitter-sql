@@ -3,9 +3,11 @@
   "extends": ["github>WillBooster/willbooster-configs:renovate.jsonc"],
   "packageRules": [
     {
-      // The Wasm tests run on @willbooster/web-tree-sitter, and the Rust tests, the fuzz job, and script/tree-sitter,
-      // which generates, builds, and tests the parser, on the version of willbooster-tree-sitter that Cargo.lock locks.
-      // Both are the same runtime, so they are updated together.
+      // The list traversal test must exercise the oldest supported web runtime.
+      "matchDepNames": ["sql-peer-runtime"],
+      "enabled": false,
+    },
+    {
       "matchPackageNames": ["@willbooster/web-tree-sitter", "willbooster-tree-sitter"],
       "groupName": "tree-sitter",
     },
