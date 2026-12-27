@@ -164,6 +164,7 @@ export default grammar({
     $._parameter_mode,
     $._set_quantifier,
     $._sort_direction,
+    $._column_constraint,
   ],
 
   conflicts: ($) => [[$._query, $._from_item], [$.parenthesized_select, $.subquery], [$._from_item]],
@@ -1382,7 +1383,6 @@ export default grammar({
 
     identifier: () => /[A-Za-z_\u0080-\u{10FFFF}][A-Za-z0-9_$\u0080-\u{10FFFF}]*/u,
 
-    numeric_literal: () =>
-      /0[xX]_?[0-9a-fA-F](_?[0-9a-fA-F])*|0[oO]_?[0-7](_?[0-7])*|0[bB]_?[01](_?[01])*|([0-9](_?[0-9])*(\.([0-9](_?[0-9])*)?)?|\.[0-9](_?[0-9])*)([eE][+-]?[0-9](_?[0-9])*)?/,
+    numeric_literal: () => /0[xXoObB][0-9a-fA-F_]+|([0-9][0-9_]*(\.[0-9_]*)?|\.[0-9][0-9_]*)([eE][+-]?[0-9_]+)?/,
   },
 });

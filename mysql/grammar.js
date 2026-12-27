@@ -227,6 +227,9 @@ export default grammar({
     $._not_enforced,
     $._set_quantifier,
     $._select_option,
+    $._table_element,
+    $._default_value,
+    $._export_option,
   ],
 
   rules: {
