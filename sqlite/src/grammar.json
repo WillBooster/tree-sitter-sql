@@ -6509,20 +6509,8 @@
       "value": "'([^'\\x00]|'')*'"
     },
     "numeric_literal": {
-      "type": "TOKEN",
-      "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "PATTERN",
-            "value": "0[xX][0-9a-fA-F](_?[0-9a-fA-F])*"
-          },
-          {
-            "type": "PATTERN",
-            "value": "([0-9](_?[0-9])*(\\.([0-9](_?[0-9])*)?)?|\\.[0-9](_?[0-9])*)([eE][+-]?[0-9](_?[0-9])*)?"
-          }
-        ]
-      }
+      "type": "PATTERN",
+      "value": "0[xX][0-9a-fA-F_]+|([0-9][0-9_]*(\\.[0-9_]*)?|\\.[0-9][0-9_]*)([eE][+-]?[0-9_]+)?"
     },
     "_signed_number": {
       "type": "CHOICE",
@@ -6574,7 +6562,7 @@
     },
     "blob_literal": {
       "type": "PATTERN",
-      "value": "[xX]'([0-9a-fA-F][0-9a-fA-F])*'"
+      "value": "[xX]'[0-9a-fA-F]*'"
     },
     "bind_parameter": {
       "type": "PATTERN",
@@ -6653,7 +6641,11 @@
     "_case_branches",
     "_conflict_resolution",
     "_table_constraint",
-    "_like_head"
+    "_like_head",
+    "_pragma_value",
+    "_join",
+    "_table_or_subquery",
+    "_window_start"
   ],
   "supertypes": [
     "_statement"

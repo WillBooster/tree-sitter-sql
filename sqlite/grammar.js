@@ -106,10 +106,6 @@ const RESERVED = [
 const IDENTIFIER_START = String.raw`A-Za-z_\u0080-\uFEFE\uFF00-\u{10FFFF}`;
 const IDENTIFIER_PART = String.raw`A-Za-z0-9_$\u0080-\u{10FFFF}`;
 
-// Digit separators (`_`) may appear only between two digits.
-const DIGITS = '[0-9](_?[0-9])*';
-const HEX_DIGITS = '[0-9a-fA-F](_?[0-9a-fA-F])*';
-
 export default grammar({
   caseInsensitiveKeywords: true,
   name: 'sqlite',
@@ -125,7 +121,18 @@ export default grammar({
 
   supertypes: ($) => [$._statement],
 
-  inline: ($) => [$._name, $._identifier, $._case_branches, $._conflict_resolution, $._table_constraint, $._like_head],
+  inline: ($) => [
+    $._name,
+    $._identifier,
+    $._case_branches,
+    $._conflict_resolution,
+    $._table_constraint,
+    $._like_head,
+    $._pragma_value,
+    $._join,
+    $._table_or_subquery,
+    $._window_start,
+  ],
 
   conflicts: ($) => [
     // `OVER`, `FILTER`, and `WINDOW` are keywords only when the tokens after them make them one (`analyzeOverKeyword`
@@ -948,19 +955,13 @@ export default grammar({
 
     string_literal: () => quoted("'"),
 
-    numeric_literal: () =>
-      token(
-        choice(
-          new RegExp(`0[xX]${HEX_DIGITS}`),
-          new RegExp(`(${DIGITS}(\\.(${DIGITS})?)?|\\.${DIGITS})([eE][+-]?${DIGITS})?`)
-        )
-      ),
+    numeric_literal: () => /0[xX][0-9a-fA-F_]+|([0-9][0-9_]*(\.[0-9_]*)?|\.[0-9][0-9_]*)([eE][+-]?[0-9_]+)?/,
 
     _signed_number: ($) => choice($.numeric_literal, alias($._signed_numeric_literal, $.unary_expression)),
 
     _signed_numeric_literal: ($) => seq(field('operator', choice('+', '-')), field('operand', $.numeric_literal)),
 
-    blob_literal: () => /[xX]'([0-9a-fA-F][0-9a-fA-F])*'/,
+    blob_literal: () => /[xX]'[0-9a-fA-F]*'/,
 
     // A `#` followed by a digit names a register, which only SQLite's own nested statements may use, and a numbered
     // parameter counts from 1 (`sqlite3ExprAssignVarNumber` in src/expr.c).

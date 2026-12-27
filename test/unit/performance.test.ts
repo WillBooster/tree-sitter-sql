@@ -144,12 +144,11 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
           expect(tree.rootNode.hasError).toBe(false);
           return tree;
         }) as [Tree, Tree];
-        expect(
-          cpuTimeRatio(
-            () => walk(shortLists),
-            () => walk(longLists)
-          )
-        ).toBeLessThan(3);
+        expectCpuTimeRatio(
+          () => walk(shortLists),
+          () => walk(longLists),
+          3
+        );
       }
     );
 
@@ -173,24 +172,22 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
 }
 
 function expectLinearParse(parser: Parser, small: string, large: string): void {
-  expect(
-    cpuTimeRatio(
-      () => parseWithError(parser, small),
-      () => parseWithError(parser, large)
-    )
-  ).toBeLessThan(18);
+  expectCpuTimeRatio(
+    () => parseWithError(parser, small),
+    () => parseWithError(parser, large),
+    18
+  );
 }
 
-function cpuTimeRatio(runSmall: () => void, runLarge: () => void): number {
+function expectCpuTimeRatio(runSmall: () => void, runLarge: () => void, limit: number): void {
   cpuTime(runLarge);
   cpuTime(runLarge);
-  let smallFastest = Infinity;
-  let largeFastest = Infinity;
-  for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, cpuTime(runSmall));
+  const smallFastest = Math.min(...Array.from({ length: 5 }, () => cpuTime(runSmall)));
+  let largeFastest = cpuTime(runLarge);
+  for (let run = 1; run < 5 && largeFastest >= smallFastest * limit; run++) {
     largeFastest = Math.min(largeFastest, cpuTime(runLarge));
   }
-  return largeFastest / smallFastest;
+  expect(largeFastest / smallFastest).toBeLessThan(limit);
 }
 
 function parseWithError(parser: Parser, source: string): void {

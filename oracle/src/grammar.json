@@ -11153,7 +11153,10 @@
     "_insert_target",
     "_default_value",
     "_plsql_statement",
-    "_conditional_token"
+    "_conditional_token",
+    "_column_item",
+    "_declaration",
+    "_plsql_name"
   ],
   "supertypes": [
     "_statement"
