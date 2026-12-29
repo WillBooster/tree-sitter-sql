@@ -158,6 +158,8 @@ export default grammar({
     $._name,
     $._drop_behavior,
     $._generic_word,
+    $._generic_token,
+    $._additive_operator,
     $._table_element,
     $._key_column,
     $._parameter_mode,
@@ -1256,11 +1258,11 @@ export default grammar({
         [PREC.OR, keyword('OR')],
         [PREC.AND, keyword('AND')],
         [PREC.IS, $._is_operator],
-        [PREC.COMPARISON, $._comparison_operator],
+        [PREC.COMPARISON, choice('=', '<>', '!=', '<', '<=', '>', '>=')],
         [PREC.PATTERN, $._pattern_operator],
-        [PREC.OP, $._custom_operator],
+        [PREC.OP, choice($.custom_operator, $.operator_invocation)],
         [PREC.ADDITIVE, $._additive_operator],
-        [PREC.MULTIPLICATIVE, $._multiplicative_operator],
+        [PREC.MULTIPLICATIVE, choice('*', '/', '%')],
         [PREC.EXPONENT, '^'],
         [PREC.AT, keywords('AT TIME ZONE')],
       ];
@@ -1304,13 +1306,7 @@ export default grammar({
         keyword('OVERLAPS')
       ),
 
-    _comparison_operator: () => choice('=', '<>', '!=', '<', '<=', '>', '>='),
-
     _additive_operator: () => choice('+', '-'),
-
-    _multiplicative_operator: () => choice('*', '/', '%'),
-
-    _custom_operator: ($) => choice($.custom_operator, $.operator_invocation),
 
     operator_invocation: ($) => seq(keyword('OPERATOR'), parens(seq(repeat(seq($._name, '.')), $._operator))),
 
