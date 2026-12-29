@@ -11156,7 +11156,8 @@
     "_conditional_token",
     "_column_item",
     "_declaration",
-    "_plsql_name"
+    "_plsql_name",
+    "_plsql_unit"
   ],
   "supertypes": [
     "_statement"

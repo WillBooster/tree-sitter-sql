@@ -159,7 +159,6 @@ export default grammar({
     $._drop_behavior,
     $._generic_word,
     $._table_element,
-    $._constraint_columns,
     $._key_column,
     $._parameter_mode,
     $._set_quantifier,
@@ -219,7 +218,7 @@ export default grammar({
         $.positional_parameter,
         $.custom_operator,
         $._illegal,
-        alias($._generic_group, $.generic_group),
+        $.generic_group,
         '+',
         '-',
         '*',
@@ -241,7 +240,7 @@ export default grammar({
         alias($._generic_bracket_group, $.generic_group)
       ),
 
-    _generic_group: ($) => parens(optional($._generic_tail)),
+    generic_group: ($) => parens(optional($._generic_tail)),
 
     // Brackets are balanced like parentheses, so that a comma inside `ARRAY[a, b]` stays in its group.
     _generic_bracket_group: ($) => seq('[', optional($._generic_tail), ']'),
@@ -251,7 +250,7 @@ export default grammar({
     explain_statement: ($) =>
       seq(
         keyword('EXPLAIN'),
-        optional(alias($._generic_group, $.generic_group)),
+        optional($.generic_group),
         optional(choice(keyword('ANALYZE'), keyword('ANALYSE'))),
         optional(keyword('VERBOSE')),
         $._dml_statement
@@ -362,7 +361,7 @@ export default grammar({
         keyword('AS'),
         choice(
           seq($._expression_start, ')', optional(choice(keyword('STORED'), keyword('VIRTUAL')))),
-          seq(keyword('IDENTITY'), optional(alias($._generic_group, $.generic_group)))
+          seq(keyword('IDENTITY'), optional($.generic_group))
         )
       ),
 
@@ -419,7 +418,7 @@ export default grammar({
       repeat1(
         choice(
           seq(keyword('INCLUDE'), $.column_list),
-          seq(keyword('WITH'), alias($._generic_group, $.generic_group)),
+          seq(keyword('WITH'), $.generic_group),
           seq(keywords('USING INDEX TABLESPACE'), $._name)
         )
       ),
@@ -452,7 +451,7 @@ export default grammar({
           choice(
             seq(keyword('INCLUDE'), $.column_list),
             $._nulls_distinct,
-            seq(keyword('WITH'), alias($._generic_group, $.generic_group)),
+            seq(keyword('WITH'), $.generic_group),
             seq(keyword('TABLESPACE'), $._name)
           )
         ),
@@ -476,7 +475,7 @@ export default grammar({
     index_element: ($) =>
       seq(
         field('value', $._expression),
-        optional(seq(field('operator_class', $.qualified_name), optional(alias($._generic_group, $.generic_group)))),
+        optional(seq(field('operator_class', $.qualified_name), optional($.generic_group))),
         optional($._sort_direction),
         optional($._nulls_order)
       ),
@@ -672,7 +671,7 @@ export default grammar({
           seq(choice(keyword('SET'), keyword('DROP')), keywords('NOT NULL')),
           keywords('DROP DEFAULT'),
           seq(optional(choice(keyword('SET'), keyword('DROP'))), $._word_action),
-          seq(keyword('SET'), alias($._generic_group, $.generic_group)),
+          seq(keyword('SET'), $.generic_group),
           seq(keyword('ADD'), $.generated_constraint)
         )
       ),

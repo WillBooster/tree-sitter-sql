@@ -356,7 +356,9 @@ export default grammar({
 
     _indexed_columns: ($) => commaSep1($.indexed_column),
 
-    column_list: ($) => seq('(', commaSep1($._name), ')'),
+    column_list: ($) => seq('(', $._names, ')'),
+
+    _names: ($) => commaSep1($._name),
 
     create_virtual_table_statement: ($) =>
       seq(
@@ -426,11 +428,7 @@ export default grammar({
 
     _trigger_event: ($) =>
       seq(
-        choice(
-          keyword('DELETE'),
-          keyword('INSERT'),
-          seq(keyword('UPDATE'), optional(seq(keyword('OF'), commaSep1($._name))))
-        ),
+        choice(keyword('DELETE'), keyword('INSERT'), seq(keyword('UPDATE'), optional(seq(keyword('OF'), $._names)))),
         keyword('ON')
       ),
 
