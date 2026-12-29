@@ -11,14 +11,12 @@ type ReadVolumeCase = [name: string, buildSource: (lines: number) => string, for
 type CpuTimeCase = [name: string, buildSource: (count: number) => string, smallCount: number, largeCount: number];
 
 interface DialectChecks {
-  errorLine: string;
   readVolumeCases: ReadVolumeCase[];
   cpuTimeCases?: CpuTimeCase[];
 }
 
 const DialectSuites: Record<string, DialectChecks> = {
   mysql: {
-    errorLine: 'SELECT a FROM WHERE b;\n',
     readVolumeCases: [
       [
         'unclosed backslash-escaped string',
@@ -43,7 +41,6 @@ const DialectSuites: Record<string, DialectChecks> = {
     ],
   },
   oracle: {
-    errorLine: 'SELECT a FROM WHERE b;\n',
     readVolumeCases: [
       ['unclosed alternative-quoted literal', (lines) => "SELECT q'[hello\n".repeat(lines), 'string_literal'],
       ['unclosed block comment', (lines) => 'SELECT /* hello\n'.repeat(lines), 'comment'],
@@ -54,7 +51,6 @@ const DialectSuites: Record<string, DialectChecks> = {
     ],
   },
   postgresql: {
-    errorLine: 'SELECT a FROM WHERE b;\n',
     readVolumeCases: [
       ['unclosed nested block comment', (lines) => 'SELECT /* /* a\n'.repeat(lines), 'comment'],
       ['plus-minus operator run', (lines) => `SELECT ${'+-'.repeat(lines)}`, 'custom_operator'],
@@ -76,9 +72,6 @@ const DialectSuites: Record<string, DialectChecks> = {
     ],
   },
   sqlite: {
-    errorLine: 'SELECT a FROM WHERE b;\n',
-    // An unbalanced parenthesis or quote in a module argument must not make the lexer read the rest of the input again
-    // for each later statement.
     readVolumeCases: [
       ['parenthesis in module argument', (lines) => 'CREATE VIRTUAL TABLE t USING m((a\n'.repeat(lines)],
       [
@@ -93,7 +86,7 @@ const DialectSuites: Record<string, DialectChecks> = {
 await Parser.init();
 await PeerParser.init();
 
-for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Object.entries(DialectSuites)) {
+for (const [grammar, { readVolumeCases, cpuTimeCases = [] }] of Object.entries(DialectSuites)) {
   const wasmPath = path.join(Root, `tree-sitter-${grammar}.wasm`);
   const parser = new Parser();
   parser.setLanguage(await Language.load(wasmPath));
@@ -122,6 +115,7 @@ for (const [grammar, { errorLine, readVolumeCases, cpuTimeCases = [] }] of Objec
     });
 
     test('recovers from an error on each line in linear time', { timeout: 60_000 }, () => {
+      const errorLine = 'SELECT a FROM WHERE b;\n';
       expectLinearParse(parser, errorLine.repeat(2000), errorLine.repeat(20_000));
     });
 
@@ -180,8 +174,8 @@ function expectLinearParse(parser: Parser, small: string, large: string): void {
 }
 
 function expectCpuTimeRatio(runSmall: () => void, runLarge: () => void, limit: number): void {
-  cpuTime(runLarge);
-  cpuTime(runLarge);
+  runSmall();
+  runLarge();
   const smallFastest = Math.min(...Array.from({ length: 5 }, () => cpuTime(runSmall)));
   let largeFastest = cpuTime(runLarge);
   for (let run = 1; run < 5 && largeFastest >= smallFastest * limit; run++) {
