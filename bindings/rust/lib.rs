@@ -22,11 +22,10 @@
 //! All four dialect features (`sqlite`, `postgresql`, `mysql`, `oracle`) are enabled by default. Disable default
 //! features to compile only the dialects you need.
 //!
-//! The supported [willbooster-tree-sitter] runtime is version 56.0.0 or later. The
-//! generated `TSLanguage` carries the WillBooster ABI (`0x57420016`), which upstream `tree-sitter`
-//! runtimes and WillBooster runtimes prior to 56.0.0 reject.
+//! The generated `TSLanguage` carries the WillBooster ABI (`0x57420017`), which requires
+//! [willbooster-tree-sitter] 60.0.3 or later. Upstream `tree-sitter` runtimes reject this ABI.
 //!
-//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/59.0.0/tree_sitter/struct.Parser.html
+//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/61.0.5/tree_sitter/struct.Parser.html
 //! [tree-sitter]: https://tree-sitter.github.io/
 //! [willbooster-tree-sitter]: https://crates.io/crates/willbooster-tree-sitter
 

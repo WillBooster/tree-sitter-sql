@@ -186,6 +186,7 @@ export default grammar({
     $._column_item,
     $._declaration,
     $._plsql_name,
+    $._plsql_unit,
   ],
 
   conflicts: ($) => [

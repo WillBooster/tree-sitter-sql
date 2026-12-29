@@ -230,6 +230,7 @@ export default grammar({
     $._table_element,
     $._default_value,
     $._export_option,
+    $._dotted_name,
   ],
 
   rules: {

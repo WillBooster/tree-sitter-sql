@@ -11282,7 +11282,8 @@
     "_select_option",
     "_table_element",
     "_default_value",
-    "_export_option"
+    "_export_option",
+    "_dotted_name"
   ],
   "supertypes": [
     "_statement"
