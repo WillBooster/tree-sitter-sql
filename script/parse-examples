@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
 
-# Parses real-world SQL files cloned into examples/ with each grammar, and rewrites
-# script/known-failures/<dialect>.txt, the list of files that fail to parse. With --check, fails instead when a list
-# would change.
-
 set -euo pipefail
 
 check=false
@@ -16,22 +12,18 @@ if [[ $# -gt 0 ]]; then
   exit 1
 fi
 
-# Each example repository is pinned to a commit so that the list of failures changes only with the grammar.
 # Moving a pin requires running this script without --check to update the list. The checkouts under
 # examples/ belong to this script: local changes there are discarded so that the pinned files are parsed.
-# The hosts occasionally answer with a server error, so each fetch is retried in place.
-# Paths after the commit limit the checkout to them, and their blobs alone are downloaded.
 clone() {
-  local dir=examples/$1 url=$2 commit=$3
+  local dir=examples/$1 url=$2 commit=$3 head
   shift 3
-  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$commit" ||
+  head=$(git -C "$dir" rev-parse HEAD 2> /dev/null || true)
+  if [[ $head != "$commit" ||
     $(git -C "$dir" sparse-checkout list 2> /dev/null) != "$(printf '%s\n' "$@")" ]]; then
     if [[ ! -d $dir/.git ]]; then
       rm -rf "$dir"
       git init -q "$dir"
     fi
-    # Points origin at the URL, keeping an existing origin and its promisor settings, which fetch the blobs of new
-    # sparse paths.
     set_origin() {
       local current
       if ! current=$(git -C "$dir" config --get remote.origin.url); then
@@ -40,18 +32,13 @@ clone() {
         git -C "$dir" remote set-url origin "$url"
       fi
     }
-    local fetch=(fetch -q --depth=1) sparse=(disable)
-    if [[ $# -gt 0 ]]; then
-      fetch+=(--filter=blob:none)
-      sparse=(set --no-cone "$@")
-    fi
     # Overlapping runs may contend on Git's locks, and changing the sparse paths of a blob-less checkout fetches the
     # blobs they add, so these steps are retried with the fetch.
     local attempt
     for attempt in 1 2 3 4; do
       if set_origin &&
-        git -C "$dir" sparse-checkout "${sparse[@]}" &&
-        git -C "$dir" "${fetch[@]}" origin "$commit" &&
+        git -C "$dir" sparse-checkout set --no-cone "$@" &&
+        { [[ $head == "$commit" ]] || git -C "$dir" fetch -q --depth=1 --filter=blob:none origin "$commit"; } &&
         git -C "$dir" checkout -q -f --detach "$commit"; then
         break
       fi
@@ -68,14 +55,22 @@ clone() {
 cd "$(dirname "$0")/.."
 
 # Each line ends with the SPDX identifier of the repository's license.
-clone chinook https://github.com/lerocha/chinook-database 7f67772503d71ba90f19283c38e93923addb43fa # MIT
-clone quartz https://github.com/quartz-scheduler/quartz 741ccc3cff96a32e4ab07d69624eaaa534624245 # Apache-2.0
-clone spring-batch https://github.com/spring-projects/spring-batch 86b656768ab09cf5d2b1b07f650a987652cd3e1b # Apache-2.0
-clone anki https://github.com/ankitects/anki 641aae52f59b9d9579817cfe80d3020059b5da46 # AGPL-3.0-or-later
-clone northwind https://github.com/jpwhite3/northwind-SQLite3 4f56e7f5906dfd23b25244c5bfe8fb5da6402efd # MIT
-clone synapse https://github.com/element-hq/synapse 4a8532b2597ce1e41d69b550559bd6f53be835f9 # AGPL-3.0
-clone camunda https://github.com/camunda/camunda-bpm-platform ee4826e5e76c2348a1510ef46a2f4ccd3b080e48 # Apache-2.0
-clone flowable https://github.com/flowable/flowable-engine 18735ec8a720886aa6b3ff0e576bf1fd5e6ad24d # Apache-2.0
+clone chinook https://github.com/lerocha/chinook-database 7f67772503d71ba90f19283c38e93923addb43fa \
+  'Chinook_Sqlite*.sql' 'Chinook_MySql*.sql' # MIT
+clone quartz https://github.com/quartz-scheduler/quartz 741ccc3cff96a32e4ab07d69624eaaa534624245 \
+  '*postgres*.sql' '*mysql*.sql' '*oracle*.sql' # Apache-2.0
+clone spring-batch https://github.com/spring-projects/spring-batch 86b656768ab09cf5d2b1b07f650a987652cd3e1b \
+  '*sqlite*.sql' '*postgresql*.sql' '*mysql*.sql' '*oracle*.sql' # Apache-2.0
+clone anki https://github.com/ankitects/anki 641aae52f59b9d9579817cfe80d3020059b5da46 \
+  '*.sql' # AGPL-3.0-or-later
+clone northwind https://github.com/jpwhite3/northwind-SQLite3 4f56e7f5906dfd23b25244c5bfe8fb5da6402efd \
+  '*.sql' # MIT
+clone synapse https://github.com/element-hq/synapse 4a8532b2597ce1e41d69b550559bd6f53be835f9 \
+  '*.sql' '*.sql.sqlite' '*.sql.postgres' # AGPL-3.0
+clone camunda https://github.com/camunda/camunda-bpm-platform ee4826e5e76c2348a1510ef46a2f4ccd3b080e48 \
+  '*oracle*.sql' # Apache-2.0
+clone flowable https://github.com/flowable/flowable-engine 18735ec8a720886aa6b3ff0e576bf1fd5e6ad24d \
+  '*oracle*.sql' # Apache-2.0
 clone coder https://github.com/coder/coder d02992fddc781453c3c1c610bce1a3a239709045 \
   '/coderd/database/queries/' '/coderd/database/migrations/*.sql' # AGPL-3.0
 clone supabase-postgres https://github.com/supabase/postgres c84ffc90a12c88532c63a9058de9a6be51b05023 \
