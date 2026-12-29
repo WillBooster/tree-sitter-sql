@@ -25,7 +25,7 @@
 //! The generated `TSLanguage` carries the WillBooster ABI (`0x57420017`), which requires
 //! [willbooster-tree-sitter] 60.0.3 or later. Upstream `tree-sitter` runtimes reject this ABI.
 //!
-//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/61.0.4/tree_sitter/struct.Parser.html
+//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/61.0.5/tree_sitter/struct.Parser.html
 //! [tree-sitter]: https://tree-sitter.github.io/
 //! [willbooster-tree-sitter]: https://crates.io/crates/willbooster-tree-sitter
 
