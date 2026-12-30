@@ -7,14 +7,13 @@ parallel=false
 if [[ ${1:-} == --check ]]; then
   check=true
   shift
-  # testCommand can stop the entire process group on timeout or interruption.
   if [[ ${1:-} == --private-process-group ]]; then
     parallel=true
     shift
   fi
 fi
 if [[ $# -gt 0 ]]; then
-  echo "Usage: $0 [--check [--private-process-group]]" >&2
+  echo "Usage: $0 [--check]" >&2
   exit 1
 fi
 
