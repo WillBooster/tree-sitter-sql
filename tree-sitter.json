@@ -33,7 +33,7 @@
   ],
   "metadata": {
     "version": "0.0.0",
-    "license": "MIT",
+    "license": "Apache-2.0",
     "description": "SQL grammars (SQLite, PostgreSQL, MySQL, and Oracle) for tree-sitter",
     "authors": [
       {

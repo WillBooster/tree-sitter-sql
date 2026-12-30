@@ -11,13 +11,14 @@
     "sqlite",
     "tree-sitter"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "WillBooster Inc.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/WillBooster/tree-sitter-sql.git"
   },
   "files": [
+    "NOTICE",
     "common/common.mjs",
     "mysql/src/node-types.json",
     "oracle/src/node-types.json",
