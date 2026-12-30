@@ -3,18 +3,45 @@
 set -euo pipefail
 
 check=false
+parallel=false
 if [[ ${1:-} == --check ]]; then
   check=true
   shift
+  # testCommand can stop the entire process group on timeout or interruption.
+  if [[ ${1:-} == --private-process-group ]]; then
+    parallel=true
+    shift
+  fi
 fi
 if [[ $# -gt 0 ]]; then
-  echo "Usage: $0 [--check]" >&2
+  echo "Usage: $0 [--check [--private-process-group]]" >&2
   exit 1
 fi
 
-# Moving a pin requires running this script without --check to update the list. The checkouts under
-# examples/ belong to this script: local changes there are discarded so that the pinned files are parsed.
+pids=()
 clone() {
+  if [[ $parallel == false ]]; then
+    prepare_checkout "$@"
+    return
+  fi
+  if ((${#pids[@]} == 6)); then
+    wait_for_checkouts
+  fi
+  prepare_checkout "$@" &
+  pids+=("$!")
+}
+
+wait_for_checkouts() {
+  local pid status=0
+  for pid in "${pids[@]}"; do
+    wait "$pid" || status=1
+  done
+  pids=()
+  return "$status"
+}
+
+# Local changes in these checkouts are discarded so that only the pinned files are parsed.
+prepare_checkout() {
   local dir=examples/$1 url=$2 commit=$3 head
   shift 3
   head=$(git -C "$dir" rev-parse HEAD 2> /dev/null || true)
@@ -105,6 +132,10 @@ clone atuin https://github.com/atuinsh/atuin 5920ee6a57e5d655c5920ac14cbc36c11a2
   '/crates/atuin-client/migrations/*.sql' '/crates/atuin-client/record-migrations/*.sql' # MIT
 clone navidrome https://github.com/navidrome/navidrome da467493ff585e04418fa999ab19433112f133f5 \
   '/db/migrations/*.sql' '!/db/migrations/20230404104309_empty_sql_migration.sql' # GPL-3.0
+
+if [[ $parallel == true ]]; then
+  wait_for_checkouts
+fi
 
 output=$(mktemp)
 failures=$(mktemp)
