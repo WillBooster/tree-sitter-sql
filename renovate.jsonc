@@ -8,10 +8,6 @@
       "enabled": false,
     },
     {
-      "matchPackageNames": ["@willbooster/web-tree-sitter", "willbooster-tree-sitter"],
-      "groupName": "tree-sitter",
-    },
-    {
       // Cargo's publish-age gate admits willbooster-tree-sitter only seven days after its release, so the npm runtime
       // released from the same commit, which the preset otherwise exempts, waits as long to keep the grouped update in
       // step. For an approved early release, set the exact `=<version>` in Cargo.toml, run
@@ -19,15 +15,6 @@
       "matchDatasources": ["npm"],
       "matchPackageNames": ["@willbooster/web-tree-sitter"],
       "minimumReleaseAge": "7 days",
-    },
-    // 8.0.0: Version 8 removes the default export required by both execa 8.0.1 and 9.6.1 in semantic-release; a fresh install fails to import execa. Fixing these dependencies would require patching or downgrading them. https://github.com/moxystudio/node-cross-spawn/releases/tag/v8.0.0
-    {
-      "enabled": false,
-      "matchDepNames": ["cross-spawn"],
-      "matchJsonata": [
-        "$matchRegexOrGlob(newVersion, '/^v?(8[.]0[.]0)$/')",
-        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(8[.]0[.]0)$/')",
-      ],
     },
   ],
 }
