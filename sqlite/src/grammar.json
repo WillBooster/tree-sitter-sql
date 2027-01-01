@@ -3689,45 +3689,53 @@
       ]
     },
     "_result_columns": {
-      "type": "CHOICE",
+      "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_result_item"
-        },
-        {
-          "type": "SEQ",
+          "type": "CHOICE",
           "members": [
             {
               "type": "SYMBOL",
-              "name": "_result_columns"
-            },
-            {
-              "type": "STRING",
-              "value": ","
+              "name": "result_column"
             },
             {
               "type": "SYMBOL",
-              "name": "_result_item"
+              "name": "_star"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "table_columns"
             }
           ]
-        }
-      ]
-    },
-    "_result_item": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "result_column"
         },
         {
-          "type": "SYMBOL",
-          "name": "_star"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "table_columns"
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ","
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "result_column"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_star"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "table_columns"
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     },
@@ -4901,28 +4909,27 @@
       ]
     },
     "_expressions": {
-      "type": "CHOICE",
+      "type": "SEQ",
       "members": [
         {
           "type": "SYMBOL",
           "name": "_expression"
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_expressions"
-            },
-            {
-              "type": "STRING",
-              "value": ","
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_expression"
-            }
-          ]
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ","
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_expression"
+              }
+            ]
+          }
         }
       ]
     },

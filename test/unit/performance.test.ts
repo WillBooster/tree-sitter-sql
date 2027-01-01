@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { Language, Parser, type Tree, type TreeCursor } from '@willbooster/web-tree-sitter';
+import { Language, type Node, Parser, type Tree } from '@willbooster/web-tree-sitter';
 import { describe, expect, test } from 'vitest';
 
 const Root = path.join(import.meta.dirname, '../..');
@@ -117,8 +117,9 @@ for (const [grammar, { readVolumeCases, cpuTimeCases = [] }] of Object.entries(D
       expectLinearParse(parser, errorLine.repeat(2000), errorLine.repeat(20_000));
     });
 
+    // A cursor retains its path through hidden nodes and can mask quadratic sibling access.
     // Keep the item count fixed so the ratio measures sensitivity to list depth.
-    test('walks long lists in linear time', { timeout: 60_000 }, ({ onTestFinished }) => {
+    test('avoids quadratic sibling access in long lists', { timeout: 60_000 }, ({ onTestFinished }) => {
       const [shortLists, longLists] = [10, 1].map((statements) => {
         const names = `${'a, '.repeat(10_000 / statements - 1)}a`;
         const query = `SELECT ${names}, sum(a) OVER (PARTITION BY ${names}) FROM t WHERE a IN (${names});`;
@@ -129,8 +130,8 @@ for (const [grammar, { readVolumeCases, cpuTimeCases = [] }] of Object.entries(D
         return tree;
       }) as [Tree, Tree];
       expectCpuTimeRatio(
-        () => walk(shortLists),
-        () => walk(longLists),
+        () => walk(shortLists.rootNode),
+        () => walk(longLists.rootNode),
         3
       );
     });
@@ -181,17 +182,8 @@ function parseWithError(parser: Parser, source: string): void {
   expect(hasError).toBe(true);
 }
 
-function walk(tree: Tree): void {
-  const cursor = tree.walk();
-  while (cursor.gotoFirstChild() || cursor.gotoNextSibling() || gotoNextAncestorSibling(cursor)) continue;
-  cursor.delete();
-}
-
-function gotoNextAncestorSibling(cursor: TreeCursor): boolean {
-  while (cursor.gotoParent()) {
-    if (cursor.gotoNextSibling()) return true;
-  }
-  return false;
+function walk(node: Node): void {
+  for (let child = node.firstNamedChild; child; child = child.nextNamedSibling) walk(child);
 }
 
 function countReads(parser: Parser, source: string, forbiddenNodeType?: string): number {
