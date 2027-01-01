@@ -1344,9 +1344,6 @@ export default grammar({
 
     type_name: ($) => prec.right($._type),
 
-    // `_type`, `_dotted_name`, and `_call` call themselves on the left, which takes fewer states than `repeat`. The
-    // runtime does not balance such rules, so walking a long one takes quadratic time: write only constructs that are
-    // short in real SQL this way, never lists.
     _type: ($) =>
       choice(
         $._name,

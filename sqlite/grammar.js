@@ -611,7 +611,8 @@ export default grammar({
         optional($.window_clause)
       ),
 
-    _result_columns: ($) => commaSep1(choice($.result_column, $._star, $.table_columns)),
+    _result_columns: ($) => choice($._result_item, seq($._result_columns, ',', $._result_item)),
+    _result_item: ($) => choice($.result_column, $._star, $.table_columns),
 
     result_column: ($) => seq(field('value', $._expression), optional($._alias)),
 
@@ -763,7 +764,7 @@ export default grammar({
         $.null_test_expression
       ),
 
-    _expressions: ($) => commaSep1($._expression),
+    _expressions: ($) => choice($._expression, seq($._expressions, ',', $._expression)),
 
     _values_start: ($) => seq('(', optional($._expressions)),
 

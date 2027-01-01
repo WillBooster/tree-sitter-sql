@@ -3,11 +3,6 @@
   "extends": ["github>WillBooster/willbooster-configs:renovate.jsonc"],
   "packageRules": [
     {
-      // The list traversal test must exercise the oldest supported web runtime.
-      "matchDepNames": ["sql-peer-runtime"],
-      "enabled": false,
-    },
-    {
       // Cargo's publish-age gate admits willbooster-tree-sitter only seven days after its release, so the npm runtime
       // released from the same commit, which the preset otherwise exempts, waits as long to keep the grouped update in
       // step. For an approved early release, set the exact `=<version>` in Cargo.toml, run

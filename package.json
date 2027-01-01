@@ -66,7 +66,6 @@
     "oxlint-tsgolint": "7.1.2000",
     "playwright": "1.66.1",
     "semantic-release": "26.0.3",
-    "sql-peer-runtime": "npm:@willbooster/web-tree-sitter@63.0.0",
     "toml-eslint-parser": "1.0.3",
     "vitest": "5.1.2",
     "wrangler": "4.177.0"

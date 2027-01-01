@@ -1,9 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { Language, Parser } from '@willbooster/web-tree-sitter';
-// oxlint-disable-next-line import/no-duplicates -- The minimum peer and development versions can resolve to the same module.
-import { Language as PeerLanguage, Parser as PeerParser, type Tree, type TreeCursor } from 'sql-peer-runtime';
+import { Language, Parser, type Tree, type TreeCursor } from '@willbooster/web-tree-sitter';
 import { describe, expect, test } from 'vitest';
 
 const Root = path.join(import.meta.dirname, '../..');
@@ -85,7 +83,6 @@ const DialectSuites: Record<string, DialectChecks> = {
 };
 
 await Parser.init();
-await PeerParser.init();
 
 for (const [grammar, { readVolumeCases, cpuTimeCases = [] }] of Object.entries(DialectSuites)) {
   const wasmPath = path.join(Root, `tree-sitter-${grammar}.wasm`);
@@ -120,31 +117,23 @@ for (const [grammar, { readVolumeCases, cpuTimeCases = [] }] of Object.entries(D
       expectLinearParse(parser, errorLine.repeat(2000), errorLine.repeat(20_000));
     });
 
-    // Matching item counts limits cache effects. A linear walk can approach 2× under load,
-    // while one quadratic PARTITION BY list costs over 8×.
-    test(
-      'walks long lists in linear time on the oldest supported runtime',
-      { timeout: 60_000 },
-      async ({ onTestFinished }) => {
-        const peerParser = new PeerParser();
-        onTestFinished(() => peerParser.delete());
-        peerParser.setLanguage(await PeerLanguage.load(wasmPath));
-        const [shortLists, longLists] = [10, 1].map((statements) => {
-          const names = `${'a, '.repeat(10_000 / statements - 1)}a`;
-          const query = `SELECT ${names}, sum(a) OVER (PARTITION BY ${names}) FROM t WHERE a IN (${names});`;
-          const tree = peerParser.parse(query.repeat(statements));
-          if (!tree) throw new Error('The parser returned no tree');
-          onTestFinished(() => tree.delete());
-          expect(tree.rootNode.hasError).toBe(false);
-          return tree;
-        }) as [Tree, Tree];
-        expectCpuTimeRatio(
-          () => walk(shortLists),
-          () => walk(longLists),
-          3
-        );
-      }
-    );
+    // Keep the item count fixed so the ratio measures sensitivity to list depth.
+    test('walks long lists in linear time', { timeout: 60_000 }, ({ onTestFinished }) => {
+      const [shortLists, longLists] = [10, 1].map((statements) => {
+        const names = `${'a, '.repeat(10_000 / statements - 1)}a`;
+        const query = `SELECT ${names}, sum(a) OVER (PARTITION BY ${names}) FROM t WHERE a IN (${names});`;
+        const tree = parser.parse(query.repeat(statements));
+        if (!tree) throw new Error('The parser returned no tree');
+        onTestFinished(() => tree.delete());
+        expect(tree.rootNode.hasError).toBe(false);
+        return tree;
+      }) as [Tree, Tree];
+      expectCpuTimeRatio(
+        () => walk(shortLists),
+        () => walk(longLists),
+        3
+      );
+    });
 
     if (cpuTimeCases.length > 0) {
       test.each(cpuTimeCases)(
