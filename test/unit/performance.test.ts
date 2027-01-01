@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { Language, Parser } from '@willbooster/web-tree-sitter';
+// oxlint-disable-next-line import/no-duplicates -- The minimum peer and development versions can resolve to the same module.
 import { Language as PeerLanguage, Parser as PeerParser, type Tree, type TreeCursor } from 'sql-peer-runtime';
 import { describe, expect, test } from 'vitest';
 
@@ -119,9 +120,8 @@ for (const [grammar, { readVolumeCases, cpuTimeCases = [] }] of Object.entries(D
       expectLinearParse(parser, errorLine.repeat(2000), errorLine.repeat(20_000));
     });
 
-    // A hidden left-recursive list walks quadratically on the oldest supported runtime, even when newer
-    // runtimes handle it in linear time. Matching item counts limits cache effects. A linear walk costs
-    // about 1× and can approach 2× under load. Even one quadratic PARTITION BY list costs over 8×.
+    // Matching item counts limits cache effects. A linear walk can approach 2× under load,
+    // while one quadratic PARTITION BY list costs over 8×.
     test(
       'walks long lists in linear time on the oldest supported runtime',
       { timeout: 60_000 },
