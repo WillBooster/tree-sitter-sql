@@ -1,8 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { Language, Parser } from '@willbooster/web-tree-sitter';
-import { Language as PeerLanguage, Parser as PeerParser, type Tree, type TreeCursor } from 'sql-peer-runtime';
+import { Language, type Node, Parser, type Tree } from '@willbooster/web-tree-sitter';
 import { describe, expect, test } from 'vitest';
 
 const Root = path.join(import.meta.dirname, '../..');
@@ -84,7 +83,6 @@ const DialectSuites: Record<string, DialectChecks> = {
 };
 
 await Parser.init();
-await PeerParser.init();
 
 for (const [grammar, { readVolumeCases, cpuTimeCases = [] }] of Object.entries(DialectSuites)) {
   const wasmPath = path.join(Root, `tree-sitter-${grammar}.wasm`);
@@ -119,32 +117,24 @@ for (const [grammar, { readVolumeCases, cpuTimeCases = [] }] of Object.entries(D
       expectLinearParse(parser, errorLine.repeat(2000), errorLine.repeat(20_000));
     });
 
-    // A hidden left-recursive list walks quadratically on the oldest supported runtime, even when newer
-    // runtimes handle it in linear time. Matching item counts limits cache effects. A linear walk costs
-    // about 1× and can approach 2× under load. Even one quadratic PARTITION BY list costs over 8×.
-    test(
-      'walks long lists in linear time on the oldest supported runtime',
-      { timeout: 60_000 },
-      async ({ onTestFinished }) => {
-        const peerParser = new PeerParser();
-        onTestFinished(() => peerParser.delete());
-        peerParser.setLanguage(await PeerLanguage.load(wasmPath));
-        const [shortLists, longLists] = [10, 1].map((statements) => {
-          const names = `${'a, '.repeat(10_000 / statements - 1)}a`;
-          const query = `SELECT ${names}, sum(a) OVER (PARTITION BY ${names}) FROM t WHERE a IN (${names});`;
-          const tree = peerParser.parse(query.repeat(statements));
-          if (!tree) throw new Error('The parser returned no tree');
-          onTestFinished(() => tree.delete());
-          expect(tree.rootNode.hasError).toBe(false);
-          return tree;
-        }) as [Tree, Tree];
-        expectCpuTimeRatio(
-          () => walk(shortLists),
-          () => walk(longLists),
-          3
-        );
-      }
-    );
+    // A cursor retains its path through hidden nodes and can mask quadratic sibling access.
+    // Keep the item count fixed so the ratio measures sensitivity to list depth.
+    test('avoids quadratic sibling access in long lists', { timeout: 60_000 }, ({ onTestFinished }) => {
+      const [shortLists, longLists] = [10, 1].map((statements) => {
+        const names = `${'a, '.repeat(10_000 / statements - 1)}a`;
+        const query = `SELECT ${names}, sum(a) OVER (PARTITION BY ${names}) FROM t WHERE a IN (${names});`;
+        const tree = parser.parse(query.repeat(statements));
+        if (!tree) throw new Error('The parser returned no tree');
+        onTestFinished(() => tree.delete());
+        expect(tree.rootNode.hasError).toBe(false);
+        return tree;
+      }) as [Tree, Tree];
+      expectCpuTimeRatio(
+        () => walk(shortLists.rootNode),
+        () => walk(longLists.rootNode),
+        3
+      );
+    });
 
     if (cpuTimeCases.length > 0) {
       test.each(cpuTimeCases)(
@@ -192,17 +182,8 @@ function parseWithError(parser: Parser, source: string): void {
   expect(hasError).toBe(true);
 }
 
-function walk(tree: Tree): void {
-  const cursor = tree.walk();
-  while (cursor.gotoFirstChild() || cursor.gotoNextSibling() || gotoNextAncestorSibling(cursor)) continue;
-  cursor.delete();
-}
-
-function gotoNextAncestorSibling(cursor: TreeCursor): boolean {
-  while (cursor.gotoParent()) {
-    if (cursor.gotoNextSibling()) return true;
-  }
-  return false;
+function walk(node: Node): void {
+  for (let child = node.firstNamedChild; child; child = child.nextNamedSibling) walk(child);
 }
 
 function countReads(parser: Parser, source: string, forbiddenNodeType?: string): number {
