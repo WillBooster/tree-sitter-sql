@@ -1344,6 +1344,9 @@ export default grammar({
 
     type_name: ($) => prec.right($._type),
 
+    // Left recursion saves states for short constructs such as _type, _dotted_name and _call.
+    // Keep long lists such as VALUES rows on repeat. The runtime cannot balance hidden left recursion,
+    // so visiting every item by sibling, parent or indexed child access can take quadratic time.
     _type: ($) =>
       choice(
         $._name,
